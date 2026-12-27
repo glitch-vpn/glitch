@@ -6,7 +6,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/reduce_motion.dart';
 import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/country_flag.dart';
@@ -22,7 +24,7 @@ import 'shelf_tiles.dart' show ShelfFade;
 /// the list to the country, and the strip brings the marked tab into view. It
 /// runs across the screen's width, the cut tab saying there is more, with a
 /// fade at its right edge and, once scrolled, at its left.
-class CountryStrip extends StatefulWidget {
+class CountryStrip extends ConsumerStatefulWidget {
   const CountryStrip({
     required this.countries,
     required this.inView,
@@ -57,10 +59,10 @@ class CountryStrip extends StatefulWidget {
   final ValueChanged<String> onTap;
 
   @override
-  State<CountryStrip> createState() => _CountryStripState();
+  ConsumerState<CountryStrip> createState() => _CountryStripState();
 }
 
-class _CountryStripState extends State<CountryStrip> {
+class _CountryStripState extends ConsumerState<CountryStrip> {
   final _scroll = ScrollController();
   final _keys = <String, GlobalKey>{};
   bool _scrolled = false;
@@ -96,7 +98,9 @@ class _CountryStripState extends State<CountryStrip> {
     final code = widget.inView.value ?? widget.firstCode;
     final marked = _keys[code]?.currentContext?.findRenderObject();
     if (marked == null || !_scroll.hasClients) return;
-    final reduced = MediaQuery.disableAnimationsOf(context);
+    final reduced =
+        ref.read(reduceMotionProvider) ||
+        MediaQuery.disableAnimationsOf(context);
     // The strip's own scroll alone: the page that holds the strip scrolls
     // under a finger, and an ancestor-wide ensureVisible would pull it back.
     unawaited(
