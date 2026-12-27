@@ -166,7 +166,7 @@ class PlayHomeDesktop extends ConsumerWidget {
 }
 
 /// The providers in a column, each a row of the list's height, and under the
-/// open one its countries one level in.
+/// open one its countries one level in, where it has more than one.
 class _ProviderTree extends StatefulWidget {
   const _ProviderTree({
     required this.model,
@@ -214,6 +214,15 @@ class _ProviderTreeState extends State<_ProviderTree>
     }
   }
 
+  /// Whether the tile's countries can stand under it: a provider whose servers
+  /// are in several.
+  bool _holdsCountries(ShelfTile tile) {
+    final group = widget.model.groups[tile.id];
+    return group != null &&
+        !group.kind.poolsAcrossProviders &&
+        spanCountries(group.servers);
+  }
+
   @override
   Widget build(BuildContext context) {
     final model = widget.model;
@@ -221,12 +230,13 @@ class _ProviderTreeState extends State<_ProviderTree>
     final collapsed = widget.collapsed;
     Widget row(ShelfTile tile) {
       final open = !collapsed && tile.id == model.openId;
+      final holdsCountries = _holdsCountries(tile);
       final child = _TreeRow(
         tile: tile,
         open: open,
-        folded: open && _folded,
+        expanded: holdsCountries ? open && !_folded : null,
         onTap:
-            open && tile.icon == null
+            open && holdsCountries
                 ? () => setState(() => _folded = !_folded)
                 : () => widget.onOpen(tile.id),
       );
@@ -251,7 +261,7 @@ class _ProviderTreeState extends State<_ProviderTree>
             if (!collapsed &&
                 !_folded &&
                 tile.id == model.openId &&
-                named.length > 1)
+                _holdsCountries(tile))
               Padding(
                 padding: EdgeInsets.only(
                   left: _TreeRow.leadSlot * metrics.scale + metrics.spacingXs,
@@ -286,14 +296,14 @@ class _ProviderTreeState extends State<_ProviderTree>
   }
 }
 
-/// A provider in the tree: the expander, down while its countries show, or the
-/// sign of Auto and Favourites, which open no countries; its name, `fg` while
-/// it is open; and the check of the choice in force at the end.
+/// A provider in the tree: the expander where it holds countries, down while
+/// they show, or the sign of Auto and Favourites; its name, `fg` while it is
+/// open; and the check of the choice in force at the end.
 class _TreeRow extends StatelessWidget {
   const _TreeRow({
     required this.tile,
     required this.open,
-    required this.folded,
+    required this.expanded,
     required this.onTap,
   });
 
@@ -302,7 +312,9 @@ class _TreeRow extends StatelessWidget {
 
   final ShelfTile tile;
   final bool open;
-  final bool folded;
+
+  /// Whether its countries show; null where it has none to show.
+  final bool? expanded;
   final VoidCallback onTap;
 
   @override
@@ -311,12 +323,11 @@ class _TreeRow extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final tone = open ? colors.fg : colors.strongMuted;
-    final expanded = open && !folded;
 
     return SelectableButtonSemantics(
       label: tile.name,
       selected: open,
-      expanded: tile.icon == null ? expanded : null,
+      expanded: expanded,
       onTap: onTap,
       child: GlitchSurface(
         calm: colors.bg,
@@ -337,7 +348,7 @@ class _TreeRow extends StatelessWidget {
               children: [
                 if (tile.icon case final icon?)
                   GlyphSlot(icon: icon, size: leadSlot, color: tone)
-                else
+                else if (expanded case final expanded?)
                   GlyphSlot(
                     icon:
                         expanded
@@ -346,7 +357,9 @@ class _TreeRow extends StatelessWidget {
                     size: expanded ? leadSlot : GlitchMetrics.chevronGlyphSize,
                     box: leadSlot,
                     color: tone,
-                  ),
+                  )
+                else
+                  SizedBox(width: leadSlot * metrics.scale),
                 Expanded(
                   child: Text(
                     tile.name,

@@ -597,6 +597,7 @@ void main() {
         expect(spoken().flagsCollection.isExpanded, Tristate.isFalse);
         expect(spoken().flagsCollection.isSelected, Tristate.isTrue);
         expect(inHead('Example VPN'), findsOne);
+        expect(find.text('Amsterdam 2'), findsOne);
 
         await press();
         await pumpFrames(tester);
@@ -617,14 +618,59 @@ void main() {
               )
               .first;
 
+      Finder germany() => find.descendant(
+        of: find.byType(CountryColumnItem),
+        matching: find.text('Germany'),
+      );
+
       await tester.tap(row('Example VPN'));
       await pumpFrames(tester);
+      expect(germany(), findsNothing);
       await tester.tap(row('SpeedyVPN'));
       await pumpFrames(tester);
+      expect(inHead('SpeedyVPN'), findsOne);
       await tester.tap(row('Example VPN'));
       await pumpFrames(tester);
 
-      expect(find.byType(CountryColumnItem), findsWidgets);
+      expect(germany(), findsOne);
+    });
+
+    testWidgets('a provider with no countries has no arrow to turn', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpDesktop(tester);
+      final row =
+          find
+              .descendant(
+                of: find.byType(SelectableButtonSemantics),
+                matching: find.text('SecureNet VPN'),
+              )
+              .first;
+      Finder arrows() => find.descendant(
+        of: find.ancestor(
+          of: row,
+          matching: find.byType(SelectableButtonSemantics),
+        ),
+        matching: find.byType(GlyphSlot),
+      );
+
+      for (var press = 0; press < 2; press++) {
+        await tester.tap(row);
+        await pumpFrames(tester);
+
+        expect(
+          tester
+              .getSemantics(row)
+              .getSemanticsData()
+              .flagsCollection
+              .isExpanded,
+          Tristate.none,
+        );
+        expect(arrows(), findsNothing);
+        expect(inHead('SecureNet VPN'), findsOne);
+      }
+      semantics.dispose();
     });
 
     testWidgets('Ctrl+F puts the caret in the search and Esc clears it', (
