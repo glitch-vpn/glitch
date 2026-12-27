@@ -160,12 +160,24 @@ ROWS = [
 ]
 
 
-def timing_table():
+# A proposal: takes the place of the drawer's rows above once approved.
+DRAWER_PROPOSED = [
+    ('drawer · in', 'translateX 100% → 0', '90% at 245ms', 'spring, ω 16, no bounce', 'the drawer opened; at rest within 1 px', 'stiffness 256, damping 32'),
+    ('drawer · out', 'translateX → 100%, aimed 10% past the edge', '180ms', 'spring, ω 22, no bounce', '×, Esc, a click on the scrim; over once it crosses the edge', 'new'),
+    ('scrim', 'opacity on a spring of its own, not the panel’s', '90% at 280, out 215ms', 'springs, ω 14 in, ω 18 out', 'with the panel, and a little after it', 'new'),
+    ('page beside', 'the panel’s share of its own shift', 'as the panel', 'as the panel', 'Standard’s Home (K3)', 'K3'),
+    ('turned midway', 'the panel and the scrim go on from their place and speed', '—', 'as above', '× before it rests; a drawer opened while one leaves takes over from it', 'new'),
+    ('from another', 'the new one comes over the first, which stays until covered; the scrim and the page stand still', 'as drawer · in', 'as drawer · in', 'the bell or + over an open drawer', 'new'),
+    ('reduced motion', 'opacity only; the page changes place at the press', '150ms', 'ease', 'prefers-reduced-motion', 'F11'),
+]
+
+
+def timing_table(rows=ROWS):
     hcell = (f'padding:8px 8px 8px 0;border-bottom:1px solid var(--surface3);font:500 12px/16px {TEK};letter-spacing:0.08em;'
              f'color:var(--muted-fg);text-transform:uppercase;padding-top:16px;')
     cell = 'padding:8px 8px 8px 0;border-bottom:1px solid var(--surface3);'
     out = ''.join(f'<span style="{hcell}">{h}</span>' for h in ('element', 'what changes', 'time', 'curve', 'when', 'source'))
-    for element, what, time, curve, when, source in ROWS:
+    for element, what, time, curve, when, source in rows:
         out += (f'<span style="{cell}font:400 12px/16px {MONO};color:var(--fg);">{element}</span>'
                 f'<span style="{cell}font:400 12px/16px {FIRA};color:var(--strong-muted);">{what}</span>'
                 f'<span style="{cell}font:400 12px/16px {MONO};color:var(--strong-muted);">{time}</span>'
@@ -188,10 +200,13 @@ def build():
         tile('reduced motion · opacity only', t_reduced()),
     ])
     grid = f'<div style="display:grid;grid-template-columns:repeat(4,240px);gap:16px 24px;">{tiles}</div>'
-    body = grid + '\n' + timing_table() + '\n' + notes([
+    body = grid + '\n' + timing_table() + '\n' + head('drawer · proposal #1254') + timing_table(DRAWER_PROPOSED) + '\n' + notes([
         ('Demo', 'The loops run in a circle so the motion stays visible. In the product each motion is one pass on an event. '
                  'The “Glitch: pause” pill does not stop these CSS loops — the same as the F11 loops.'),
         ('New', 'A source of “new” is motion that is in neither F6 nor F11: the sheet leaving, the swipe, the step change, the dialog leaving.'),
+        ('Proposal #1254', 'For every F12 drawer, the tablet’s and the notification centre too; the sheet, the dialog, the menu and the shared curve of F16 and F17 stay. '
+                           'Rejected: today’s 200ms, 78% of the way in 50ms and still for 100ms on closing; the panel fading in 48 beside its place, its words over the page’s. '
+                           'Live: design/explorations/1254-drawer-motion.html.'),
         ('Scrim', 'A flat overlay; only opacity changes. There is no blur anywhere — not on the scrim, not on the containers.'),
     ])
     return card(1120, body)
