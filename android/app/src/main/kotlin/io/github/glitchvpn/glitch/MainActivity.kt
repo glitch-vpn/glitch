@@ -34,7 +34,6 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import kotlin.concurrent.thread
-import kotlin.math.min
 
 /**
  * Hands the `glitch://` link an intent carries to Dart, once each ([PressHandover]).
@@ -217,7 +216,7 @@ class MainActivity : FlutterActivity() {
         } else {
             windowManager.defaultDisplay.getRealSize(size)
         }
-        val wanted = orientationFor(min(size.x, size.y) / density, TelevisionPlugin.isTelevision(this))
+        val wanted = orientationFor(size.x, size.y, density, TelevisionPlugin.isTelevision(this))
         if (requestedOrientation != wanted) requestedOrientation = wanted
     }
 
