@@ -36,8 +36,9 @@ function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', busy = 
 const FACT = { ...T.bodyS, color: 'var(--muted-fg)', flexShrink: 0 };
 
 // geoFiles: the provider's geo files are coming or did not come (K4's GeoFilesNote): the note stands in the dates' place. Its
-// Refresh is the provider's Update, which every pane with this head has.
-function SubscriptionFacts({ used = 12.5, limit = 20, expires = '01.08.2026', updated = 'Updated at 13:04', updating = false, geoFiles }) {
+// Refresh is the provider's Update, which every pane with this head has. `ending` is the tile's fact near the end (K10): the
+// count stands in the date's place, in its colour; where the line is short, the update's time goes first (`updated` null).
+function SubscriptionFacts({ used = 12.5, limit = 20, expires = '01.08.2026', ending, updated = 'Updated at 13:04', updating = false, geoFiles }) {
   return (
     <>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
@@ -48,8 +49,8 @@ function SubscriptionFacts({ used = 12.5, limit = 20, expires = '01.08.2026', up
         <GeoFilesNote state={geoFiles} />
       ) : (
         <>
-          <span style={FACT}>{`Expires: ${expires}`}</span>
-          <span style={FACT}>{updating ? 'Updating…' : updated}</span>
+          {ending ? <span style={{ ...FACT, color: META_TONE[ending.tone] }}>{ending.text}</span> : <span style={FACT}>{`Expires: ${expires}`}</span>}
+          {(updating || updated) && <span style={FACT}>{updating ? 'Updating…' : updated}</span>}
         </>
       )}
     </>

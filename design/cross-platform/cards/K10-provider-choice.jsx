@@ -13,12 +13,15 @@ const WARNING_SHARE = 0.7;
 
 // K10 — the provider's meta is one fact, the most urgent, in its K4 colour: traffic ended; an expiry
 // under 4 days (danger) or under a week (warning-fg); the traffic, warning-fg at 70–100 %;
-// with no subscription data, the count. The rest lives in K11's summary.
-function providerFact({ count, used, limit, ended, expiresIn }) {
+// with no subscription data, the count. The rest lives in K11's summary. `expiresIn` counts days, or the hours or
+// minutes `expiresUnit` names in the last day. A no-break space keeps the number with its unit, so a place too narrow
+// for the line (`wraps`: Home's tile, K33) breaks it before the number. `fact` is a fact in another language's words.
+function providerFact({ count, used, limit, ended, expiresIn, expiresUnit = 'day', fact }) {
+  if (fact) return fact;
   if (ended) return { text: 'traffic ended', tone: 'danger' };
-  const expiry = `expires in ${expiresIn} ${expiresIn === 1 ? 'day' : 'days'}`;
-  if (expiresIn < DANGER_DAYS) return { text: expiry, tone: 'danger' };
-  if (expiresIn < SOON_DAYS) return { text: expiry, tone: 'warning' };
+  const expiry = `Expires in ${expiresIn}\u00a0${expiresUnit}${expiresIn === 1 ? '' : 's'}`;
+  if (expiresIn != null && (expiresUnit !== 'day' || expiresIn < DANGER_DAYS)) return { text: expiry, tone: 'danger', wraps: true };
+  if (expiresIn < SOON_DAYS) return { text: expiry, tone: 'warning', wraps: true };
   if (limit) return { text: `${used} of ${limit} GB`, tone: used / limit >= WARNING_SHARE ? 'warning' : 'muted' };
   return { text: count, tone: 'muted' };
 }
@@ -193,6 +196,8 @@ XP.specs.K10 = () => (
 );
 
 Object.assign(window, {
+  META_TONE,
+  providerFact,
   MetaLine,
   ProviderRow,
   FavouritesRow,

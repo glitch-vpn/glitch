@@ -44,6 +44,25 @@ const tabletCell = (label, node, width) => ({ label, cells: [<TabletCell width={
 
 const SPECIMEN_ROW = { flag: 'nl', protocol: { transport: 'vless', network: 'xhttp' } };
 
+const EndingTiles = () => (
+  <div style={{ display: 'flex', gap: 12 }}>
+    {TV_ENDING_TILES.slice(1, 5).map((tile) => <TvTile key={tile.id} tile={tile} />)}
+  </div>
+);
+
+// The tile grows with the text both ways, so the words break where they do at the ordinary size.
+function LargeEndingTiles({ size = 1.5 }) {
+  return (
+    <TvDensity.Provider value={{ ...tabletGeometry(), textSize: size }}>
+      <div data-platform="phone" style={{ position: 'relative', width: 680, height: 114, background: 'var(--bg)', borderRadius: 8, overflow: 'hidden' }}>
+        <LargeText size={size}>
+          <div style={{ padding: 8 }}><EndingTiles /></div>
+        </LargeText>
+      </div>
+    </TvDensity.Provider>
+  );
+}
+
 XP.specs.K36 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -63,6 +82,8 @@ XP.specs.K36 = () => (
               <TvTile tile={TV_TILES[2]} look="open" selected />
             </div>
           ), 680),
+          tabletCell('tiles · near the end, in Russian', <EndingTiles />, 680),
+          { label: 'tiles · text × 1.5', cells: [<LargeEndingTiles />] },
           tabletCell('row · rest and favourite', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 2" ping={94} favourite />),
           tabletCell('row · rest', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 3" ping={112} />),
           tabletCell('row · hover', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 3" ping={112} state="hover" />),

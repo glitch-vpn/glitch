@@ -27,6 +27,18 @@ const TV_MANY_TILES = [
   { id: 'Northern Lights Secure Network', name: 'Northern Lights Secure Network', used: 8.1, limit: 50, ping: 148 },
 ];
 
+// The shelf in Russian with three subscriptions near their end (#1237): the longest count beside a ping and an ordinary
+// one, and one whose servers were never measured.
+const ruEnd = (count, tone = 'danger') => ({ text: `Истекает через ${count}`, tone, wraps: true });
+const TV_ENDING_TILES = [
+  { ...TV_TILES[0], name: 'Авто', count: 'Все провайдеры' },
+  { ...TV_TILES[2], fact: { text: '12.5 из 20 ГБ', tone: 'muted' } },
+  { id: 'SecureNet VPN', name: 'SecureNet VPN', fact: ruEnd('22\u00a0минуты'), ping: 112 },
+  { id: 'StreamGuard VPN', name: 'StreamGuard VPN', fact: ruEnd('3\u00a0дня'), ping: 131 },
+  { id: 'Mug VPN', name: 'Mug VPN', fact: ruEnd('5\u00a0дней', 'warning'), waiting: true },
+  { ...TV_TILES[5], name: 'Мои серверы', count: '5 серверов' },
+];
+
 const TV_COUNTRIES = [
   { code: 'nl', name: 'Netherlands', count: 38, rows: [
     { name: 'Amsterdam 1', ping: 87, protocol: { transport: 'vless', network: 'xhttp' } },
@@ -208,6 +220,7 @@ const TV_ALL_PACKAGES = [
 Object.assign(window, {
   TV_TILES,
   TV_MANY_TILES,
+  TV_ENDING_TILES,
   TV_SPEEDY_SUBSCRIPTION,
   TV_OWN_SERVERS,
   TV_LONG_OWN,
