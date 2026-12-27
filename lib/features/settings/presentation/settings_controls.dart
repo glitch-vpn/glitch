@@ -396,6 +396,7 @@ class _ThemePickerState extends ConsumerState<ThemePicker>
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final translations = context.t;
+    shown(widget.selected);
 
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,

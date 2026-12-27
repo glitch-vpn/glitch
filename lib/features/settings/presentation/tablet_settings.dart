@@ -127,6 +127,7 @@ class TabletSettingsDetail extends ConsumerWidget {
                   ? RoutingSettingsBody(onOpenMode: openMode)
                   : GlitchFadeOverMore(
                     ground: context.tokens.colors.bg,
+                    clearsFocus: true,
                     child: GlitchRevealKeyboardFocus(
                       child: SingleChildScrollView(
                         // Each section is its own scroll, from its start.

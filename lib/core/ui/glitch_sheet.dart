@@ -475,12 +475,17 @@ class GlitchFadeOverMore extends StatefulWidget {
     required this.child,
     this.shown = true,
     this.ground,
+    this.clearsFocus = false,
     super.key,
   });
 
   final Widget child;
   final bool shown;
   final Color? ground;
+
+  /// A control the keyboard reaches is scrolled clear of the fade, past the
+  /// padding that would otherwise be all the fade covers.
+  final bool clearsFocus;
 
   @override
   State<GlitchFadeOverMore> createState() => _GlitchFadeOverMoreState();
@@ -494,6 +499,44 @@ class _GlitchFadeOverMoreState extends State<GlitchFadeOverMore> {
   /// notifications arrive in one layout, and the last one is true.
   bool _latestMoreBelow = false;
   bool _syncScheduled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.clearsFocus) FocusManager.instance.addListener(_clearFocus);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_clearFocus);
+    super.dispose();
+  }
+
+  void _clearFocus() {
+    // After the traversal's own scroll to the control.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !GlitchFocusVisibility.instance.visible) return;
+      final focused = FocusManager.instance.primaryFocus?.context;
+      if (focused == null ||
+          focused.findAncestorStateOfType<_GlitchFadeOverMoreState>() != this) {
+        return;
+      }
+      final control = focused.findRenderObject()!;
+      final metrics = context.tokens.metrics;
+      final covered =
+          GlitchSheet.fadeHeight * metrics.scale +
+          GlitchFocusRing.reach(metrics);
+      final bounds = control.paintBounds;
+      control.showOnScreen(
+        rect: Rect.fromLTRB(
+          bounds.left,
+          bounds.top,
+          bounds.right,
+          bounds.bottom + covered,
+        ),
+      );
+    });
+  }
 
   bool _track(ScrollMetrics metrics) {
     _latestMoreBelow = metrics.extentAfter > 1;
