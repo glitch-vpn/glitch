@@ -414,11 +414,7 @@ class _Translations$subscription$es extends Translations$subscription$en {
 	@override String get updateFailed => 'No se pudo actualizar, se reintentará';
 	@override String get updateRejected => 'El proveedor rechazó la actualización';
 	@override String get ended => 'Esta suscripción ha finalizado';
-	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
-		one: 'vence en ${n} día',
-		other: 'vence en ${n} días',
-	);
-	@override String expiresOn({required Object date}) => 'vence el ${date}';
+	@override late final _Translations$subscription$expiresIn$es expiresIn = _Translations$subscription$expiresIn$es._(_root);
 	@override String refill({required Object date}) => 'recarga ${date}';
 	@override String resetsOn({required Object date}) => 'se restablece: ${date}';
 	@override String updatedAt({required Object date}) => 'Actualizado el ${date}';
@@ -1216,6 +1212,27 @@ class _Translations$editConfig$discard$es extends Translations$editConfig$discar
 	@override String get title => '¿Descartar los cambios?';
 	@override String get body => 'El servidor conserva su configuración.';
 	@override String get verb => 'Descartar';
+}
+
+// Path: subscription.expiresIn
+class _Translations$subscription$expiresIn$es extends Translations$subscription$expiresIn$en {
+	_Translations$subscription$expiresIn$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String days({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'Vence en ${n} día',
+		other: 'Vence en ${n} días',
+	);
+	@override String hours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'Vence en ${n} hora',
+		other: 'Vence en ${n} horas',
+	);
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'Vence en ${n} minuto',
+		other: 'Vence en ${n} minutos',
+	);
 }
 
 // Path: subscription.noServers
@@ -2956,8 +2973,9 @@ extension on TranslationsEs {
 			'subscription.updateFailed' => 'No se pudo actualizar, se reintentará',
 			'subscription.updateRejected' => 'El proveedor rechazó la actualización',
 			'subscription.ended' => 'Esta suscripción ha finalizado',
-			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'vence en ${n} día', other: 'vence en ${n} días', ), 
-			'subscription.expiresOn' => ({required Object date}) => 'vence el ${date}',
+			'subscription.expiresIn.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Vence en ${n} día', other: 'Vence en ${n} días', ), 
+			'subscription.expiresIn.hours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Vence en ${n} hora', other: 'Vence en ${n} horas', ), 
+			'subscription.expiresIn.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Vence en ${n} minuto', other: 'Vence en ${n} minutos', ), 
 			'subscription.refill' => ({required Object date}) => 'recarga ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'se restablece: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Actualizado el ${date}',
@@ -3244,9 +3262,9 @@ extension on TranslationsEs {
 			'settings.routing.outOfForce.providerAuto' => 'Auto de este proveedor',
 			'settings.routing.priority' => 'Prioridad',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Regla eliminada', other: '${n} reglas eliminadas', ), 
-			'settings.routing.splitTunneling' => 'Túnel dividido',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.splitTunneling' => 'Túnel dividido',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} app', other: '${n} apps', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Paso ${step} de ${steps}',
 			'settings.routing.wizard.domain' => 'Dominio',

@@ -420,14 +420,7 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	@override String get updateFailed => 'Не удалось обновить, повторим попытку';
 	@override String get updateRejected => 'Провайдер отклонил обновление';
 	@override String get ended => 'Срок действия подписки истёк';
-	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
-		zero: 'осталось ${n} дней',
-		one: 'остался ${n} день',
-		few: 'осталось ${n} дня',
-		many: 'осталось ${n} дней',
-		other: 'осталось ${n} дня',
-	);
-	@override String expiresOn({required Object date}) => 'истекает ${date}';
+	@override late final _Translations$subscription$expiresIn$ru expiresIn = _Translations$subscription$expiresIn$ru._(_root);
 	@override String refill({required Object date}) => 'сброс ${date}';
 	@override String resetsOn({required Object date}) => 'лимит обновится: ${date}';
 	@override String updatedAt({required Object date}) => 'Обновлено ${date}';
@@ -1259,6 +1252,33 @@ class _Translations$editConfig$discard$ru extends Translations$editConfig$discar
 	@override String get title => 'Отбросить изменения?';
 	@override String get body => 'Сервер сохранит прежний конфиг.';
 	@override String get verb => 'Отбросить';
+}
+
+// Path: subscription.expiresIn
+class _Translations$subscription$expiresIn$ru extends Translations$subscription$expiresIn$en {
+	_Translations$subscription$expiresIn$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String days({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: 'Истекает через ${n} день',
+		few: 'Истекает через ${n} дня',
+		many: 'Истекает через ${n} дней',
+		other: 'Истекает через ${n} дня',
+	);
+	@override String hours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: 'Истекает через ${n} час',
+		few: 'Истекает через ${n} часа',
+		many: 'Истекает через ${n} часов',
+		other: 'Истекает через ${n} часа',
+	);
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: 'Истекает через ${n} минуту',
+		few: 'Истекает через ${n} минуты',
+		many: 'Истекает через ${n} минут',
+		other: 'Истекает через ${n} минуты',
+	);
 }
 
 // Path: subscription.noServers
@@ -3019,8 +3039,9 @@ extension on TranslationsRu {
 			'subscription.updateFailed' => 'Не удалось обновить, повторим попытку',
 			'subscription.updateRejected' => 'Провайдер отклонил обновление',
 			'subscription.ended' => 'Срок действия подписки истёк',
-			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'осталось ${n} дней', one: 'остался ${n} день', few: 'осталось ${n} дня', many: 'осталось ${n} дней', other: 'осталось ${n} дня', ), 
-			'subscription.expiresOn' => ({required Object date}) => 'истекает ${date}',
+			'subscription.expiresIn.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Истекает через ${n} день', few: 'Истекает через ${n} дня', many: 'Истекает через ${n} дней', other: 'Истекает через ${n} дня', ), 
+			'subscription.expiresIn.hours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Истекает через ${n} час', few: 'Истекает через ${n} часа', many: 'Истекает через ${n} часов', other: 'Истекает через ${n} часа', ), 
+			'subscription.expiresIn.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Истекает через ${n} минуту', few: 'Истекает через ${n} минуты', many: 'Истекает через ${n} минут', other: 'Истекает через ${n} минуты', ), 
 			'subscription.refill' => ({required Object date}) => 'сброс ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'лимит обновится: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Обновлено ${date}',
@@ -3307,9 +3328,9 @@ extension on TranslationsRu {
 			'settings.routing.outOfForce.providerAuto' => 'Авто этого провайдера',
 			'settings.routing.priority' => 'Приоритет',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Удалено ${n} правил', one: 'Удалено ${n} правило', few: 'Удалено ${n} правила', many: 'Удалено ${n} правил', other: 'Удалено ${n} правила', ), 
-			'settings.routing.splitTunneling' => 'Раздельное туннелирование',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.splitTunneling' => 'Раздельное туннелирование',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} приложений', one: '${n} приложение', few: '${n} приложения', many: '${n} приложений', other: '${n} приложения', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Шаг ${step} из ${steps}',
 			'settings.routing.wizard.domain' => 'Домен',

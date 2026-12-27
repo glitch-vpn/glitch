@@ -5,6 +5,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -180,6 +181,7 @@ void main() {
             mode: shell.value,
             variant: variant.value,
             overrides: [
+              clockProvider.overrideWithValue(() => _now),
               ...homeOverrides(
                 vpn: FakeVpnService(),
                 groups: subject == 'providers' ? _providerGroups : _groups,

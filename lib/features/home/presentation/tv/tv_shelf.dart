@@ -20,15 +20,22 @@ import 'tv_long_ok_menu.dart';
 /// The shelf's geometry in logical pixels, worked out once for both the shelf
 /// and the code that moves the focus along it.
 class TvShelfMetrics {
-  const TvShelfMetrics({required this.scale, required this.width});
+  const TvShelfMetrics({
+    required this.scale,
+    required this.width,
+    required this.textSize,
+  });
 
   final double scale;
+
+  /// [TvLayout.tileTextSizeOf] the window, which a tile grows with.
+  final double textSize;
 
   /// The main column's width, which the shelf's offset is held against.
   final double width;
 
-  double get tile => TvLayout.tileWidth * scale;
-  double get height => TvLayout.tileHeight * scale;
+  double get tile => TvLayout.tileSize(textSize).width * scale;
+  double get height => TvLayout.tileSize(textSize).height * scale;
   double get gap => TvLayout.tileGap * scale;
   double get step => tile + gap;
 
@@ -42,7 +49,7 @@ class TvShelfMetrics {
     final end = math.max(0.0, length(tiles) - width);
     final keyline = (width - tile - TvLayout.focusRoom * scale).clamp(
       0.0,
-      TvLayout.shelfKeyline * scale,
+      TvLayout.shelfKeylineTiles * step,
     );
     return math.min(end, math.max(0.0, index * step - keyline));
   }
@@ -101,7 +108,11 @@ class TvShelf extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
-    final metrics = TvShelfMetrics(scale: scale, width: width);
+    final metrics = TvShelfMetrics(
+      scale: scale,
+      width: width,
+      textSize: TvLayout.tileTextSizeOf(context),
+    );
     final room = TvLayout.focusRoom * scale;
 
     final focused = hub.current;
@@ -221,6 +232,8 @@ class _TileState extends State<_Tile> {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final focused = widget.hub.isCurrent(widget.spot);
+    final size =
+        TvLayout.tileSize(TvLayout.tileTextSizeOf(context)) * metrics.scale;
 
     Widget buildCard(
       BuildContext context,
@@ -237,8 +250,8 @@ class _TileState extends State<_Tile> {
           radius: TvLayout.rowRadius * metrics.scale,
           onKeyEvent: onKeyEvent,
           child: Container(
-            width: TvLayout.tileWidth * metrics.scale,
-            height: TvLayout.tileHeight * metrics.scale,
+            width: size.width,
+            height: size.height,
             decoration: BoxDecoration(
               color:
                   focused || widget.lifted
@@ -312,6 +325,9 @@ class _AddTile extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final focused = hub.isCurrent(_spot);
+    final side =
+        TvLayout.tileSize(TvLayout.tileTextSizeOf(context)).height *
+        metrics.scale;
 
     return Semantics(
       button: true,
@@ -331,8 +347,8 @@ class _AddTile extends StatelessWidget {
             return onKeyEvent(_spot, event);
           },
           child: Container(
-            width: TvLayout.tileHeight * metrics.scale,
-            height: TvLayout.tileHeight * metrics.scale,
+            width: side,
+            height: side,
             decoration: BoxDecoration(
               color: focused ? colors.surface2 : colors.surface,
               borderRadius: BorderRadius.circular(

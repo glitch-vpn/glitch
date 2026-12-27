@@ -14,6 +14,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/subscription_tones.dart';
 import '../../../core/ui/tv_running_text.dart';
 import '../../../data/data_providers.dart';
@@ -59,6 +60,9 @@ class ShelfTile {
   final bool chosen;
 
   final bool nameFromData;
+
+  /// Whether a meta too wide for its line takes a second one: a count to a
+  /// subscription's end, and Auto's caption.
   final bool wrapMeta;
 
   /// What a long OK, or on a touch screen a long press, on the tile offers;
@@ -66,22 +70,17 @@ class ShelfTile {
   final List<GlitchMenuItem>? menuItems;
 }
 
-/// What a tile shows inside its box: the name with the glyph before it and the
-/// check after it, over the meta line and the best ping. The television's tile
-/// and the tablet's are the same content in boxes of their own: [touch] is the
-/// tablet's padding all round and its meta line centred on the ping, where the
-/// television's keeps its padding tighter above and below and sits the meta on
-/// the ping's baseline.
+/// What a tile shows inside its box, the television's and the tablet's alike:
+/// the name with the glyph before it and the check after it, over the meta line
+/// and the best ping.
 class ShelfTileContent extends StatelessWidget {
   const ShelfTileContent({
     required this.tile,
-    this.touch = false,
     this.nameRuns = false,
     super.key,
   });
 
   final ShelfTile tile;
-  final bool touch;
 
   /// Whether a name the box cuts slides to show its end, as the focused tile's
   /// does on the television.
@@ -94,13 +93,10 @@ class ShelfTileContent extends StatelessWidget {
     final metrics = tokens.metrics;
 
     return Padding(
-      padding:
-          touch
-              ? EdgeInsets.all(metrics.spacingSm)
-              : EdgeInsets.symmetric(
-                horizontal: metrics.spacingSm,
-                vertical: metrics.spacingXs,
-              ),
+      padding: EdgeInsets.symmetric(
+        horizontal: TvLayout.tileInsetX * metrics.scale,
+        vertical: TvLayout.tileInsetY * metrics.scale,
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -128,27 +124,67 @@ class ShelfTileContent extends StatelessWidget {
                 ),
             ],
           ),
-          Row(
-            crossAxisAlignment:
-                touch ? CrossAxisAlignment.center : CrossAxisAlignment.end,
-            spacing: metrics.spacingXs,
-            children: [
-              Expanded(
-                child: Text(
-                  tile.meta,
-                  maxLines: tile.wrapMeta ? 2 : 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.bodyS.copyWith(
-                    color: tile.metaColor,
-                  ),
-                ),
-              ),
-              if (tile.pingMilliseconds != null)
-                PingBadge(milliseconds: tile.pingMilliseconds),
-            ],
-          ),
+          _TileFact(tile: tile),
         ],
       ),
+    );
+  }
+}
+
+/// A tile's meta with its best ping at the end of its line. A meta that
+/// [ShelfTile.wrapMeta] takes one line while the whole of it fits beside the
+/// ping, else two, broken at its last ordinary space: the first has the tile's
+/// whole width and the second stands beside the ping.
+class _TileFact extends StatelessWidget {
+  const _TileFact({required this.tile});
+
+  final ShelfTile tile;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final gap = tokens.metrics.spacingXs;
+    final style = tokens.typography.bodyS.copyWith(color: tile.metaColor);
+    final ping = tile.pingMilliseconds;
+
+    Widget words(String text) =>
+        Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    Widget besidePing(String text) => Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: gap,
+      children: [
+        Expanded(child: words(text)),
+        if (ping != null) PingBadge(milliseconds: ping),
+      ],
+    );
+
+    final breakAt = tile.meta.lastIndexOf(' ');
+    if (!tile.wrapMeta || breakAt < 0) return besidePing(tile.meta);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final pingRoom =
+            ping == null
+                ? 0.0
+                : gap +
+                    measureLineWidth(
+                      context,
+                      '$ping${context.t.ping.unit}',
+                      tokens.typography.codeS,
+                    );
+        if (measureLineWidth(context, tile.meta, style) <=
+            constraints.maxWidth - pingRoom) {
+          return besidePing(tile.meta);
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            words(tile.meta.substring(0, breakAt)),
+            besidePing(tile.meta.substring(breakAt + 1)),
+          ],
+        );
+      },
     );
   }
 }
@@ -394,6 +430,7 @@ ShelfTile _groupTile(
     ServerGroupKind.favourites => (
       text: translations.serverSelection.serverCount(n: group.members.length),
       tone: DeadlineTone.calm,
+      countsDown: false,
     ),
     ServerGroupKind.subscription || ServerGroupKind.user => providerFactText(
       translations,
@@ -420,6 +457,7 @@ ShelfTile _groupTile(
         group.kind != ServerGroupKind.favourites &&
         (provider == null || !providerHasDefaultManualName(provider)),
     meta: fact.text,
+    wrapMeta: fact.countsDown,
     metaColor: deadlineToneColor(colors, fact.tone),
     pingMilliseconds: pingMilliseconds,
     chosen: chosen,

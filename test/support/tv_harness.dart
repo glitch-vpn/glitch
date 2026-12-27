@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/tv_more_below.dart';
 import 'dart:async';
 
@@ -221,6 +222,9 @@ Future<FakeVpnService> pumpHomeOver(
   AppPreferences? preferences,
   Override? geoFileWaits,
   DeviceNetwork network = const UnknownDeviceNetwork(),
+
+  /// The app's clock, [tvMoment] when left out.
+  DateTime Function()? clock,
 }) async {
   final service = vpn ?? FakeVpnService();
   final shown = groups ?? homeGroups();
@@ -258,6 +262,7 @@ Future<FakeVpnService> pumpHomeOver(
         geoFileWaits: geoFileWaits,
       ),
       statusBarMomentProvider.overrideWithValue(tvMoment),
+      clockProvider.overrideWithValue(clock ?? () => tvMoment),
       if (selection != null)
         homeControllerProvider.overrideWith(
           () => SelectedHomeController(selection),

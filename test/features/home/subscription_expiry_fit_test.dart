@@ -32,7 +32,11 @@ const _deadlines = <SubscriptionDeadline>[
     kind: DeadlineKind.refill,
     tone: DeadlineTone.calm,
   ),
-  DeadlineInDays(days: 88, tone: DeadlineTone.warning),
+  DeadlineCountdown(
+    unit: CountdownUnit.minutes,
+    count: 22,
+    tone: DeadlineTone.danger,
+  ),
 ];
 
 SubscriptionStatus _status(SubscriptionDeadline deadline) => SubscriptionStatus(

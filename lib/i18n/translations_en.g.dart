@@ -736,14 +736,7 @@ class Translations$subscription$en {
 	/// en: 'This subscription has ended'
 	String get ended => 'This subscription has ended';
 
-	/// en: '(one) {expires in $n day} (other) {expires in $n days}'
-	String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'expires in ${n} day',
-		other: 'expires in ${n} days',
-	);
-
-	/// en: 'expires on $date'
-	String expiresOn({required Object date}) => 'expires on ${date}';
+	late final Translations$subscription$expiresIn$en expiresIn = Translations$subscription$expiresIn$en.internal(_root);
 
 	/// en: 'refill $date'
 	String refill({required Object date}) => 'refill ${date}';
@@ -2184,6 +2177,33 @@ class Translations$editConfig$discard$en {
 
 	/// en: 'Discard'
 	String get verb => 'Discard';
+}
+
+// Path: subscription.expiresIn
+class Translations$subscription$expiresIn$en {
+	Translations$subscription$expiresIn$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '(one) {Expires in $n day} (other) {Expires in $n days}'
+	String days({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Expires in ${n} day',
+		other: 'Expires in ${n} days',
+	);
+
+	/// en: '(one) {Expires in $n hour} (other) {Expires in $n hours}'
+	String hours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Expires in ${n} hour',
+		other: 'Expires in ${n} hours',
+	);
+
+	/// en: '(one) {Expires in $n minute} (other) {Expires in $n minutes}'
+	String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Expires in ${n} minute',
+		other: 'Expires in ${n} minutes',
+	);
 }
 
 // Path: subscription.noServers
@@ -4859,8 +4879,9 @@ extension on Translations {
 			'subscription.updateFailed' => 'Update failed, will retry',
 			'subscription.updateRejected' => 'The provider rejected the update',
 			'subscription.ended' => 'This subscription has ended',
-			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'expires in ${n} day', other: 'expires in ${n} days', ), 
-			'subscription.expiresOn' => ({required Object date}) => 'expires on ${date}',
+			'subscription.expiresIn.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Expires in ${n} day', other: 'Expires in ${n} days', ), 
+			'subscription.expiresIn.hours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Expires in ${n} hour', other: 'Expires in ${n} hours', ), 
+			'subscription.expiresIn.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Expires in ${n} minute', other: 'Expires in ${n} minutes', ), 
 			'subscription.refill' => ({required Object date}) => 'refill ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'resets on: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Updated at ${date}',
@@ -5147,9 +5168,9 @@ extension on Translations {
 			'settings.routing.outOfForce.providerAuto' => 'This provider\'s Auto',
 			'settings.routing.priority' => 'Priority',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Rule removed', other: '${n} rules removed', ), 
-			'settings.routing.splitTunneling' => 'Split tunneling',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.splitTunneling' => 'Split tunneling',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} app', other: '${n} apps', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Step ${step} of ${steps}',
 			'settings.routing.wizard.domain' => 'Domain',
