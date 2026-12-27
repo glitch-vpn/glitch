@@ -102,6 +102,8 @@ Future<void> _openCentre(
     ref.listenManual(noticesSeenProvider, (_, _) {}),
     ref.listenManual(noticeMomentProvider, (_, _) {}),
   ];
+  // The last opening's filter lives until its drawer has gone.
+  ref.read(noticeFilterProvider.notifier).to(null);
   open.opened();
 
   await showGlitchDrawer<void>(

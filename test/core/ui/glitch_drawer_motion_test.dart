@@ -8,12 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/container_regions.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
-import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/external_input_hold.dart';
 import 'package:glitch/core/ui/glitch_container_motion.dart';
 import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
 
+import '../../support/drawer_motion.dart';
 import '../../support/pump_screen.dart';
 
 // F14's drawer: a spring from the edge and a faster one back, the dimming on
@@ -27,29 +27,6 @@ ContainerRegionsState _regions(WidgetTester tester) =>
     tester.state(find.byType(ContainerRegions));
 
 double _pageAside(WidgetTester tester) => _regions(tester).drawerProgress.value;
-
-Finder _drawer(String title) =>
-    find.ancestor(of: find.text(title), matching: find.byType(GlitchDrawer));
-
-/// How far the drawer has come, 0 to 1.
-double _come(WidgetTester tester, String title) {
-  final panel = tester.getRect(_drawer(title));
-  final window = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-  return (window - panel.left) / panel.width;
-}
-
-/// The strength of each dimming that is up, the lowest first.
-List<double> _dimmings(WidgetTester tester) => [
-  for (final element
-      in find
-          .byWidgetPredicate(
-            (widget) =>
-                widget is ColoredBox &&
-                widget.color == _home(tester).tokens.colors.overlay,
-          )
-          .evaluate())
-    element.findAncestorWidgetOfExactType<FadeTransition>()!.opacity.value,
-];
 
 Future<void> _pump(WidgetTester tester, {bool reducedMotion = false}) =>
     pumpScreen(
@@ -98,20 +75,20 @@ void main() {
   ) async {
     await _pump(tester);
     await _open(tester, 'Servers');
-    expect(_come(tester, 'Servers'), 0);
+    expect(drawerCome(tester, 'Servers'), 0);
 
     await _wait(tester, 50);
-    expect(_come(tester, 'Servers'), closeTo(0.191, 0.002));
-    expect(_dimmings(tester).single, closeTo(0.156, 0.002));
+    expect(drawerCome(tester, 'Servers'), closeTo(0.191, 0.002));
+    expect(drawerDimmings(tester).single, closeTo(0.156, 0.002));
 
     await _wait(tester, 195);
-    expect(_come(tester, 'Servers'), closeTo(0.902, 0.002));
-    expect(_dimmings(tester).single, closeTo(0.856, 0.002));
+    expect(drawerCome(tester, 'Servers'), closeTo(0.902, 0.002));
+    expect(drawerDimmings(tester).single, closeTo(0.856, 0.002));
     expect(_pageAside(tester), closeTo(0.902, 0.002));
 
     await tester.pumpAndSettle();
-    expect(_come(tester, 'Servers'), 1);
-    expect(_dimmings(tester).single, 1);
+    expect(drawerCome(tester, 'Servers'), 1);
+    expect(drawerDimmings(tester).single, 1);
     expect(_pageAside(tester), 1);
   });
 
@@ -124,12 +101,12 @@ void main() {
     await _close(tester);
 
     await _wait(tester, 50);
-    expect(_come(tester, 'Servers'), closeTo(0.669, 0.002));
-    expect(_dimmings(tester).single, closeTo(0.772, 0.002));
+    expect(drawerCome(tester, 'Servers'), closeTo(0.669, 0.002));
+    expect(drawerDimmings(tester).single, closeTo(0.772, 0.002));
 
     await _wait(tester, 130);
-    expect(_come(tester, 'Servers'), closeTo(0, 0.005));
-    expect(_dimmings(tester).single, closeTo(0.166, 0.002));
+    expect(drawerCome(tester, 'Servers'), closeTo(0, 0.005));
+    expect(drawerDimmings(tester).single, closeTo(0.166, 0.002));
 
     await tester.pumpAndSettle();
     expect(find.byType(GlitchDrawer), findsNothing);
@@ -142,18 +119,18 @@ void main() {
     await _pump(tester);
     await _open(tester, 'Servers');
     await _wait(tester, 100);
-    final here = _come(tester, 'Servers');
-    final dimming = _dimmings(tester).single;
+    final here = drawerCome(tester, 'Servers');
+    final dimming = drawerDimmings(tester).single;
 
     await _close(tester);
-    expect(_come(tester, 'Servers'), closeTo(here, 0.001));
-    expect(_dimmings(tester).single, closeTo(dimming, 0.001));
+    expect(drawerCome(tester, 'Servers'), closeTo(here, 0.001));
+    expect(drawerDimmings(tester).single, closeTo(dimming, 0.001));
 
     // It was on its way in, so it slows before it goes back.
     await _wait(tester, 10);
-    expect(_come(tester, 'Servers'), greaterThan(here));
+    expect(drawerCome(tester, 'Servers'), greaterThan(here));
     await _wait(tester, 100);
-    expect(_come(tester, 'Servers'), lessThan(here));
+    expect(drawerCome(tester, 'Servers'), lessThan(here));
     await tester.pumpAndSettle();
     expect(find.byType(GlitchDrawer), findsNothing);
   });
@@ -166,20 +143,20 @@ void main() {
     await tester.pumpAndSettle();
     await _close(tester);
     await _wait(tester, 60);
-    final here = _come(tester, 'Servers');
-    final dimming = _dimmings(tester).single;
+    final here = drawerCome(tester, 'Servers');
+    final dimming = drawerDimmings(tester).single;
 
     await _open(tester, 'Notifications');
 
     expect(find.byType(GlitchDrawer), findsOneWidget);
-    expect(_come(tester, 'Notifications'), closeTo(here, 0.001));
-    expect(_dimmings(tester).single, closeTo(dimming, 0.001));
+    expect(drawerCome(tester, 'Notifications'), closeTo(here, 0.001));
+    expect(drawerDimmings(tester).single, closeTo(dimming, 0.001));
     expect(_pageAside(tester), closeTo(here, 0.001));
     await _wait(tester, 10);
-    expect(_come(tester, 'Notifications'), lessThan(here));
+    expect(drawerCome(tester, 'Notifications'), lessThan(here));
 
     await tester.pumpAndSettle();
-    expect(_come(tester, 'Notifications'), 1);
+    expect(drawerCome(tester, 'Notifications'), 1);
     expect(_pageAside(tester), 1);
   });
 
@@ -199,8 +176,8 @@ void main() {
       await _open(tester, 'Notifications');
 
       for (var frame = 0; frame < 30; frame++) {
-        expect(_come(tester, 'Servers'), 1);
-        expect(_dimmings(tester), [1, 0]);
+        expect(drawerCome(tester, 'Servers'), 1);
+        expect(drawerDimmings(tester), [1, 0]);
         expect(_pageAside(tester), 1);
         expect(closed, isTrue);
         expect(gone, isFalse);
@@ -209,7 +186,7 @@ void main() {
 
       await tester.pumpAndSettle();
       expect(find.byType(GlitchDrawer), findsOneWidget);
-      expect(_dimmings(tester), [1]);
+      expect(drawerDimmings(tester), [1]);
       expect(_pageAside(tester), 1);
       expect(gone, isTrue);
 
@@ -229,10 +206,10 @@ void main() {
       await _close(tester);
 
       await _wait(tester, 100);
-      expect(_come(tester, 'Servers'), closeTo(0.29, 0.01));
-      expect(_come(tester, 'Notifications'), lessThan(0.29));
-      expect(_dimmings(tester).last, 0);
-      expect(_pageAside(tester), closeTo(_come(tester, 'Servers'), 0.001));
+      expect(drawerCome(tester, 'Servers'), closeTo(0.29, 0.01));
+      expect(drawerCome(tester, 'Notifications'), lessThan(0.29));
+      expect(drawerDimmings(tester).last, 0);
+      expect(_pageAside(tester), closeTo(drawerCome(tester, 'Servers'), 0.001));
 
       await tester.pumpAndSettle();
       expect(find.byType(GlitchDrawer), findsNothing);
@@ -246,7 +223,8 @@ void main() {
       await tester.pumpAndSettle();
       await _open(tester, 'Notifications');
       await _wait(tester, 100);
-      final over = ModalRoute.of(tester.element(_drawer('Notifications')))!;
+      final over =
+          ModalRoute.of(tester.element(drawerTitled('Notifications')))!;
       Navigator.of(_home(tester)).removeRoute(over);
 
       await tester.pumpAndSettle();
@@ -262,19 +240,19 @@ void main() {
       await tester.pumpAndSettle();
       await _open(tester, 'Notifications');
       await _wait(tester, 100);
-      final second = _come(tester, 'Notifications');
+      final second = drawerCome(tester, 'Notifications');
       await _open(tester, 'Add');
 
       expect(find.byType(GlitchDrawer), findsNWidgets(3));
       await _wait(tester, 100);
-      expect(_come(tester, 'Servers'), 1);
-      expect(_come(tester, 'Notifications'), greaterThan(second));
-      expect(_dimmings(tester), [1, 0, 0]);
+      expect(drawerCome(tester, 'Servers'), 1);
+      expect(drawerCome(tester, 'Notifications'), greaterThan(second));
+      expect(drawerDimmings(tester), [1, 0, 0]);
 
       await tester.pumpAndSettle();
       expect(find.byType(GlitchDrawer), findsOneWidget);
-      expect(_come(tester, 'Add'), 1);
-      expect(_dimmings(tester), [1]);
+      expect(drawerCome(tester, 'Add'), 1);
+      expect(drawerDimmings(tester), [1]);
       expect(_pageAside(tester), 1);
     });
 
@@ -287,14 +265,14 @@ void main() {
       await _wait(tester, 100);
       await _close(tester);
       await _wait(tester, 50);
-      final here = _come(tester, 'Servers');
-      final dimming = _dimmings(tester).first;
+      final here = drawerCome(tester, 'Servers');
+      final dimming = drawerDimmings(tester).first;
 
       await _open(tester, 'Add');
 
       expect(find.byType(GlitchDrawer), findsOneWidget);
-      expect(_come(tester, 'Add'), closeTo(here, 0.001));
-      expect(_dimmings(tester).single, closeTo(dimming, 0.001));
+      expect(drawerCome(tester, 'Add'), closeTo(here, 0.001));
+      expect(drawerDimmings(tester).single, closeTo(dimming, 0.001));
       await tester.pumpAndSettle();
       expect(_pageAside(tester), 1);
     });
@@ -317,8 +295,8 @@ void main() {
       await _open(tester, 'Notifications');
       await tester.pumpAndSettle();
 
-      expect(_drawer('Notifications'), findsNothing);
-      expect(_come(tester, 'Servers'), 1);
+      expect(drawerTitled('Notifications'), findsNothing);
+      expect(drawerCome(tester, 'Servers'), 1);
       expect(_pageAside(tester), 1);
     });
   });
@@ -332,7 +310,7 @@ void main() {
             .widget<FadeTransition>(
               find
                   .ancestor(
-                    of: _drawer('Servers'),
+                    of: drawerTitled('Servers'),
                     matching: find.byType(FadeTransition),
                   )
                   .first,
@@ -340,16 +318,16 @@ void main() {
             .opacity
             .value;
 
-    expect(_come(tester, 'Servers'), 1);
+    expect(drawerCome(tester, 'Servers'), 1);
     expect(_pageAside(tester), 1);
     await _wait(tester, 75);
     expect(faded(), closeTo(Curves.ease.transform(0.5), 0.001));
-    expect(_dimmings(tester).single, faded());
+    expect(drawerDimmings(tester).single, faded());
     await _wait(tester, 75);
     expect(faded(), 1);
 
     await _close(tester);
-    expect(_come(tester, 'Servers'), 1);
+    expect(drawerCome(tester, 'Servers'), 1);
     expect(_pageAside(tester), 0);
     await _wait(tester, 75);
     expect(faded(), closeTo(1 - Curves.ease.transform(0.5), 0.001));
