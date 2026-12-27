@@ -152,6 +152,13 @@ void main() {
 
     expect(ground.color, colors.surface);
     expect(ground.color, isNot(colors.bg));
+    final line = tester.widget<DecoratedBox>(
+      find.descendant(of: head, matching: find.byType(DecoratedBox)).first,
+    );
+    expect(
+      (line.decoration as BoxDecoration).border,
+      Border(bottom: BorderSide(color: colors.border)),
+    );
     expect(tester.getSize(head), const Size(360, 72));
   });
 

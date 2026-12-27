@@ -168,6 +168,9 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
 
   void search(String query) => setState(() {
     searchQuery = query;
+    // The list starts over, for what is found and for all of it again.
+    _tappedCountry = null;
+    countryInView.value = null;
     releaseHeldOrder();
   });
 
@@ -177,32 +180,51 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     if (_tappedCountry != null || layout == null || !listScroll.hasClients) {
       return;
     }
-    String? inView;
-    for (final country in layout.countries) {
-      if (country.code.isEmpty) continue;
-      if (listLeadingExtent + layout.offsetOfCountry(country.code) <=
-          listScroll.offset + _subpixel) {
-        inView = country.code;
+    countryInView.value = layout.countryAt(
+      listScroll.offset - listLeadingExtent + _subpixel,
+    );
+  }
+
+  /// Follows a list that changed by itself. The country a tap chose keeps the
+  /// mark while the list still stands where that tap brings it.
+  void followChangedList() {
+    final layout = model?.layout;
+    final tapped = _tappedCountry;
+    if (tapped != null && layout != null && listScroll.hasClients) {
+      final gone = !layout.countries.any((country) => country.code == tapped);
+      final onItsWay = listScroll.position.isScrollingNotifier.value;
+      if (gone ||
+          (!onItsWay &&
+              (_offsetOfCountry(tapped, layout) - listScroll.offset).abs() >
+                  _subpixel)) {
+        _tappedCountry = null;
       }
     }
-    countryInView.value = inView;
+    followList();
   }
+
+  /// Where the list stands with [code]'s head at its top, or as near as the
+  /// list's end lets it.
+  double _offsetOfCountry(String code, CountryListLayout layout) =>
+      (listLeadingExtent + layout.offsetOfCountry(code)).clamp(
+        0.0,
+        listScroll.position.maxScrollExtent,
+      );
 
   void scrollToCountry(String code) {
     final layout = model?.layout;
     if (layout == null || !listScroll.hasClients) return;
-    final position = listScroll.position;
     _tappedCountry = code;
     final reduced = MediaQuery.disableAnimationsOf(context);
     unawaited(
-      listScroll.animateTo(
-        (listLeadingExtent + layout.offsetOfCountry(code)).clamp(
-          0.0,
-          position.maxScrollExtent,
-        ),
-        duration: reduced ? Duration.zero : TvLayout.focusScroll,
-        curve: TvLayout.focusScrollCurve,
-      ),
+      listScroll
+          .animateTo(
+            _offsetOfCountry(code, layout),
+            duration: reduced ? Duration.zero : TvLayout.focusScroll,
+            curve: TvLayout.focusScrollCurve,
+          )
+          // The list may have changed on the way.
+          .then((_) => mounted ? followChangedList() : null),
     );
     countryInView.value = code;
   }
@@ -414,6 +436,11 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     Locale locale,
   ) {
     if (built.openId != model?.openId) _tappedCountry = null;
+    if (!identical(built.layout, model?.layout)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) followChangedList();
+      });
+    }
     // The field goes with the servers it searches, and comes back empty.
     if (built.openId != model?.openId || built.openServers.isEmpty) {
       searchQuery = '';

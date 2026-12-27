@@ -54,7 +54,8 @@ class GlitchShell extends StatelessWidget {
   final Widget? play;
 
   /// The phone shell's body takes the window's whole width, not the sheet's
-  /// column: a tablet held upright draws Home with Play across its width (LB1).
+  /// column: Home with Play draws across it (LB1), and on a phone keeps what it
+  /// holds to the column itself.
   final bool fullWidthBody;
 
   /// The simple desktop's Home draws a list that fills its place, with no

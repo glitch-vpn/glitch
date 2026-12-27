@@ -2,10 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -16,6 +20,7 @@ import 'package:glitch/features/home/presentation/play_status_head.dart';
 import 'package:glitch/features/home/presentation/provider_servers.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
 import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
@@ -67,6 +72,12 @@ Future<void> _scrollTo(WidgetTester tester, double offset) async {
   await pumpFrames(tester);
 }
 
+/// Draws the one frame a change of the window brings.
+Future<void> _resizeInOneFrame(WidgetTester tester, Size size) async {
+  tester.view.physicalSize = size * tester.view.devicePixelRatio;
+  await tester.pump();
+}
+
 Future<void> _resize(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size * tester.view.devicePixelRatio;
   await pumpFrames(tester);
@@ -94,6 +105,57 @@ String _firstServer(WidgetTester tester, double under) {
 }
 
 double _foot(WidgetTester tester) => tester.getBottomLeft(_strip).dy + 4;
+
+double _topOf(WidgetTester tester, String server) =>
+    tester.getTopLeft(find.text(server)).dy;
+
+/// Example VPN's servers, 60 of them by fives, in the order of [ids]: the ping
+/// ranks them, and each keeps its country.
+ProviderWithServers _provider(
+  List<int> ids, {
+  int id = 2,
+  String name = 'Example VPN',
+  int first = 0,
+}) => ProviderWithServers(
+  provider: subscriptionProvider(id, name, lastUsedAt: DateTime(2026, 7, 19)),
+  servers: [
+    for (final (rank, server) in ids.indexed)
+      savedServer(
+        first + server,
+        '$name $server',
+        providerId: id,
+        countryCode: _countries[(server - 1) ~/ 10],
+      ).copyWith(
+        rawLink: xrayCarriedLink('vless', 'node-$id-$server'),
+        lastPingMs: Value(40 + rank),
+      ),
+  ],
+);
+
+const _countries = ['nl', 'de', 'fi', 'pl', 'se', 'fr'];
+final _sixty = [for (var id = 1; id <= 60; id++) id];
+
+/// Pumps Example VPN's servers and answers how to change them.
+Future<Future<void> Function(List<int> ids)> _pumpChanging(
+  WidgetTester tester,
+  Size size,
+) async {
+  useSystemBars(tester, _bars);
+  final groups = StreamController<List<ProviderWithServers>>();
+  addTearDown(groups.close);
+  groups.add([_provider(_sixty)]);
+  await pumpPlayHome(
+    tester,
+    size: size,
+    groups: [_provider(_sixty)],
+    groupsStream: groups.stream,
+    selection: const SelectedServer(1),
+  );
+  return (ids) async {
+    groups.add([_provider(ids)]);
+    await pumpFrames(tester);
+  };
+}
 
 void main() {
   setUpAll(() async {
@@ -318,4 +380,353 @@ void main() {
       reason: 'a scroll rebuilds nothing of the head',
     );
   });
+
+  group('a window that shrinks at once lays out in its first frame', () {
+    for (final (name, keyboard) in [('', 0.0), (', the keyboard up', 200.0)]) {
+      testWidgets('360 x 320$name', (tester) async {
+        await _pump(tester, _roomForFour);
+        await _scrollTo(tester, 100);
+
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+        await _resizeInOneFrame(tester, const Size(360, 320));
+
+        expect(tester.takeException(), isNull);
+        expect(_shown(tester).state, isFalse);
+      });
+    }
+  });
+
+  testWidgets('the first frame of another room has the rows in place', (
+    tester,
+  ) async {
+    await _pump(tester, _roomForFour);
+    await _scrollTo(tester, 420);
+    final first = _firstServer(tester, _foot(tester));
+    final under = _topOf(tester, first) - _foot(tester);
+
+    await _resizeInOneFrame(tester, _roomForThree);
+
+    expect(_shown(tester), (state: false, block: true, strip: true));
+    expect(_topOf(tester, first) - _foot(tester), closeTo(under, 0.01));
+  });
+
+  testWidgets('the first frame of another text has the row in place', (
+    tester,
+  ) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(tester, _roomForFour);
+    await _scrollTo(tester, 420);
+    final first = _firstServer(tester, _foot(tester));
+
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    await tester.pump();
+
+    expect(_firstServer(tester, _foot(tester)), first);
+  });
+
+  testWidgets('Auto stays gone where it was just gone', (tester) async {
+    await _pump(tester, _roomForFour);
+    await _scrollTo(tester, 60);
+
+    await _resizeInOneFrame(tester, _roomForThree);
+
+    expect(_list(tester).pixels, 132);
+  });
+
+  testWidgets('the first frame of another provider is its top', (tester) async {
+    useSystemBars(tester, _bars);
+    await pumpPlayHome(
+      tester,
+      size: _roomForThree,
+      groups: [
+        _provider(_sixty),
+        _provider(_sixty, id: 3, name: 'SecureNet VPN', first: 100),
+      ],
+      selection: const SelectedServer(1),
+    );
+    await _scrollTo(tester, 2000);
+    final offsets = <double>[];
+    final container = ProviderScope.containerOf(tester.element(_block));
+
+    container
+        .read(openProviderTileProvider.notifier)
+        .open(const ProviderGroupKey(3));
+    for (var frame = 0; frame < 8; frame++) {
+      // Asked for before the page's own, so it reads what the frame drew.
+      tester.binding.addPostFrameCallback((_) {
+        final head = find.descendant(
+          of: _block,
+          matching: find.textContaining('SecureNet VPN'),
+        );
+        if (head.evaluate().isNotEmpty) offsets.add(_list(tester).pixels);
+      });
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+
+    expect(offsets, isNotEmpty);
+    expect(offsets, everyElement(72));
+    expect(tester.widget<CountryStrip>(_strip).inView.value, isNull);
+  });
+
+  for (final size in [_roomForFour, _roomForThree, _roomForTwo]) {
+    testWidgets('new servers leave the first in sight where it was, $size', (
+      tester,
+    ) async {
+      final change = await _pumpChanging(tester, size);
+      await _scrollTo(tester, 1500);
+      final foot = size == _roomForTwo ? _header : _foot(tester);
+      final first = _firstOf(tester, foot);
+      final top = _topOf(tester, first);
+      final number = int.parse(first.split(' ').last);
+
+      // One before it goes, and it is the same length for one after.
+      await change([
+        for (final id in _sixty)
+          if (id != 1) id,
+        1,
+      ]);
+      expect(_topOf(tester, first), closeTo(top, 0.01));
+
+      // A ping ranks its country the other way.
+      await change(_sixty.reversed.toList());
+      expect(_topOf(tester, first), closeTo(top, 0.01));
+
+      await change(_sixty);
+      expect(_topOf(tester, first), closeTo(top, 0.01));
+      final next = 'Example VPN ${number + 1}';
+      final nextTop = _topOf(tester, next);
+      await change([
+        for (final id in _sixty)
+          if (id != number) id,
+      ]);
+      expect(find.text(first), findsNothing);
+      expect(_topOf(tester, next), closeTo(nextTop, 0.01));
+    });
+  }
+
+  group('the country lit is the one in sight', () {
+    String? lit(WidgetTester tester) =>
+        tester.widget<CountryStrip>(_strip).inView.value;
+
+    testWidgets('after a search is cleared', (tester) async {
+      await _pump(tester, _roomForFour);
+      await tester.tap(find.text('Germany'));
+      await pumpFrames(tester, frames: 12);
+      expect(lit(tester), 'de');
+
+      await tester.enterText(find.byType(EditableText), 'Amst');
+      await pumpFrames(tester);
+      await tester.enterText(find.byType(EditableText), '');
+      await pumpFrames(tester);
+
+      expect(lit(tester), isNull);
+      expect(_firstServer(tester, _foot(tester)), 'Amsterdam 1');
+    });
+
+    testWidgets('when the country pressed is gone', (tester) async {
+      final change = await _pumpChanging(tester, _roomForFour);
+      await tester.tap(find.text('Germany'));
+      await pumpFrames(tester, frames: 12);
+      expect(lit(tester), 'de');
+
+      await change([
+        for (final id in _sixty)
+          if (id < 11 || id > 20) id,
+      ]);
+
+      final first = _firstOf(tester, _foot(tester));
+      final number = int.parse(first.split(' ').last);
+      expect(lit(tester), _countries[(number - 1) ~/ 10]);
+    });
+
+    testWidgets('but a country pressed near the end stays lit', (tester) async {
+      final change = await _pumpChanging(tester, _roomForFour);
+      await change(_sixty.take(52).toList());
+      tester.widget<CountryStrip>(_strip).onTap('fr');
+      await pumpFrames(tester, frames: 12);
+      expect(_list(tester).pixels, _list(tester).maxScrollExtent);
+      expect(lit(tester), 'fr');
+
+      await change([
+        for (final id in _sixty.take(52))
+          if (id != 2) id,
+      ]);
+      expect(lit(tester), 'fr');
+    });
+  });
+
+  testWidgets('a failed update leaves the rows under the finger', (
+    tester,
+  ) async {
+    addTearDown(CountingRefresh.reset);
+    CountingRefresh.fetchFails = true;
+    useSystemBars(tester, _bars);
+    await pumpPlayHome(
+      tester,
+      size: _roomForFour,
+      groups: homeGroups(long: true),
+      selection: null,
+      extraOverrides: [
+        homeControllerProvider.overrideWith(
+          () => CountingRefresh(selection: const SelectedServer(11)),
+        ),
+      ],
+    );
+    await _scrollTo(tester, 420);
+    final block = tester.getSize(_block).height;
+    final top = _topOf(tester, 'Helsinki 1');
+
+    await tester.tap(
+      find.bySemanticsLabel(AppLocale.en.translations.serverSelection.update),
+    );
+    await pumpFrames(tester);
+
+    expect(tester.getSize(_block).height, greaterThan(block));
+    expect(_topOf(tester, 'Helsinki 1'), closeTo(top, 0.01));
+  });
+
+  testWidgets('the field typed into stays in sight where nothing stays', (
+    tester,
+  ) async {
+    await _pump(tester, _roomForThree);
+    await _scrollTo(tester, 420);
+    final field = find.byType(EditableText);
+    await tester.showKeyboard(field);
+
+    await _resizeInOneFrame(tester, _roomForTwo);
+
+    void expectInSight() {
+      expect(tester.getTopLeft(field).dy, greaterThanOrEqualTo(_header));
+      expect(tester.getBottomLeft(field).dy, lessThan(_roomForTwo.height));
+    }
+
+    expectInSight();
+    await pumpFrames(tester);
+    expectInSight();
+    await tester.enterText(field, 'Amst');
+    await pumpFrames(tester);
+    expectInSight();
+  });
+
+  testWidgets('a pull to refresh comes out under what stays', (tester) async {
+    double edge() =>
+        tester
+            .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+            .edgeOffset;
+    await _pump(tester, _roomForFour);
+    expect(_header + edge(), _foot(tester));
+
+    await _resize(tester, _roomForThree);
+    expect(_header + edge(), _foot(tester));
+
+    await _resize(tester, _roomForTwo);
+    expect(edge(), 0);
+  });
+
+  group('one pixel decides', () {
+    // The heights of K42 with the bars, 48, over them.
+    for (final (name, groups, scale, both, provider) in [
+      ('with the countries', homeGroups(long: true), 1.0, 660 + 48, 524 + 48),
+      (
+        'in one country',
+        [_provider(_sixty.take(10).toList())],
+        1.0,
+        620 + 48,
+        484 + 48,
+      ),
+      (
+        'at another interface size',
+        homeGroups(long: true),
+        1.25,
+        825 + 48,
+        655 + 48,
+      ),
+      (
+        'under a name of two lines',
+        [_provider(_sixty, name: _longName)],
+        1.0,
+        // The second line of the name.
+        660 + 48 + 16,
+        524 + 48 + 16,
+      ),
+    ]) {
+      testWidgets(name, (tester) async {
+        final states = <(int, bool, bool)>[];
+        for (final height in [both, both - 1, provider, provider - 1]) {
+          useSystemBars(tester, _bars);
+          await pumpPlayHome(
+            tester,
+            size: Size(360 * scale, height.toDouble()),
+            scale: scale,
+            groups: groups,
+            selection: SelectedServer(groups.first.servers.first.id),
+          );
+          await _scrollTo(tester, 400);
+          final top = 24 + 56 * scale;
+          bool stays(Finder part) =>
+              part.evaluate().isNotEmpty && tester.getTopLeft(part).dy >= top;
+          states.add((height, stays(_state), stays(_block)));
+          await tester.pumpWidget(const SizedBox());
+        }
+
+        expect(states, [
+          (both, true, true),
+          (both - 1, false, true),
+          (provider, false, true),
+          (provider - 1, false, false),
+        ]);
+      });
+    }
+  });
+
+  testWidgets(
+    'a wide window has the band to both sides, the rows in a column',
+    (tester) async {
+      useSystemBars(tester, _bars);
+      await pumpPlayHome(
+        tester,
+        size: const Size(700, 460),
+        groups: homeGroups(long: true),
+      );
+
+      expect(tester.getRect(_state).left, 0);
+      expect(tester.getRect(_state).right, 700);
+      expect(tester.getTopLeft(_block).dx, 116);
+      expect(tester.getTopRight(_block).dx, 584);
+      expect(tester.getTopLeft(find.byType(ServerChoiceRow).first).dx, 116);
+    },
+  );
+
+  testWidgets('the focus brings back the Auto it lands on', (tester) async {
+    await _pump(tester, _roomForFour);
+    await _scrollTo(tester, 420);
+
+    Focus.of(
+      tester.element(
+        find.descendant(
+          of: find.byType(ProviderAutoRow),
+          matching: find.text('Auto'),
+        ),
+      ),
+    ).requestFocus();
+    await pumpFrames(tester);
+
+    expect(find.byType(ProviderAutoRow).hitTestable(), findsOneWidget);
+  });
+}
+
+const _longName = 'Northern Lights Secure Network of the Long Winter';
+
+/// The first of [_provider]'s servers with anything of its row under [foot].
+String _firstOf(WidgetTester tester, double foot) {
+  final rows = [
+    for (final element in find.byType(ServerChoiceRow).evaluate())
+      (row: element.widget, box: tester.getRect(find.byWidget(element.widget))),
+  ]..sort((a, b) => a.box.top.compareTo(b.box.top));
+  final first = rows.firstWhere((row) => row.box.bottom > foot + 0.01);
+  final name = find.descendant(
+    of: find.byWidget(first.row),
+    matching: find.textContaining('Example VPN '),
+  );
+  return tester.widget<Text>(name.first).data!;
 }

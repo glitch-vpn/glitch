@@ -4,16 +4,11 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
 
-import '../../../core/layout/tv_layout.dart';
-import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/choice_rows.dart';
 import 'country_server_list.dart';
-import 'country_strip.dart';
-import 'held_server_order.dart';
-import 'provider_servers.dart';
 
 /// What stays over the servers of Home with Play while they scroll on the
 /// phone (K42): the connection's state, and the provider's block, which is its
@@ -27,231 +22,424 @@ enum HeldHead {
   bool get holdsProvider => this != nothing;
 }
 
-/// The countries the strip over the open provider's servers names: none where
-/// one country would stand alone.
-List<CountryServers> stripCountries(CountryListLayout? layout) {
-  final named = [
-    for (final country in layout?.countries ?? const <CountryServers>[])
-      if (country.code.isNotEmpty) country,
-  ];
-  return named.length > 1 ? named : const [];
-}
+/// The page's room, of which [HeldPageHead] chooses what stays.
+@immutable
+class HeadRoom {
+  const HeadRoom({
+    required this.underBoth,
+    required this.underProvider,
+    required this.sizes,
+    required this.keyboard,
+  });
 
-/// Chooses what of the page's head stays over the servers, by the room left for
-/// them: the state and the provider's block over four servers or more, the
-/// block alone over three, and otherwise nothing.
-///
-/// At the top of the list every choice looks the same. Away from it the choice
-/// is made again only when the room, the text, the interface's size, the
-/// language or the open provider changes, and the list then keeps its place. A
-/// line that comes into the head by itself is counted once the list is back at
-/// its top.
-mixin HeldPageHead<T extends ConsumerStatefulWidget>
-    on ConsumerState<T>, HeldServerOrder<T>, ProviderServersState<T> {
-  /// Name the head's parts, whose heights the choice and the list's offsets are
-  /// counted from.
-  final stateKey = GlobalKey();
-  final providerKey = GlobalKey();
-  final autoKey = GlobalKey();
-  final stripKey = GlobalKey();
+  /// The room four servers need under the state and the provider's block, and
+  /// three under the block alone, with the countries and the bar.
+  final double underBoth;
+  final double underProvider;
 
-  HeldHead _heldHead = HeldHead.stateAndProvider;
-  HeldHead get heldHead => _heldHead;
+  /// What the rows are sized by: the text, the interface and the language.
+  final Object sizes;
 
-  /// Where a pull to refresh brings its indicator out: under what stays.
-  double _refreshEdge = 0;
-  double get refreshEdge => _refreshEdge;
+  /// What the keyboard takes of the page now. It is not less room.
+  final ValueGetter<double> keyboard;
 
-  Size? _page;
-  _HeadRoom? _room;
-  Object? _openId;
-  bool _settling = false;
-
-  /// The list as it was last settled, which a change of the room keeps the
-  /// place of: its scroll, its offset, what stood before its rows, and their
-  /// layout.
-  ScrollPosition? _position;
-  double _offset = 0;
-  double _leading = 0;
-  CountryListLayout? _layout;
-
-  @override
-  double get listLeadingExtent => _aboveProvider + _aboveRows;
-
-  /// What scrolls away before the provider's block is at the top.
-  double get _aboveProvider =>
-      (_heldHead.holdsState ? 0 : _heightOf(stateKey)) +
-      (_heldHead.holdsProvider ? 0 : _heightOf(providerKey));
-
-  double get _aboveRows =>
-      _heightOf(autoKey) + (_heldHead.holdsProvider ? 0 : _heightOf(stripKey));
-
-  @override
-  void initState() {
-    super.initState();
-    listScroll.addListener(_followOffset);
-  }
-
-  void _followOffset() {
-    if (listScroll.positions.length != 1) return;
-    _offset = listScroll.offset;
-    if (_offset <= 0) settleHead();
-  }
-
-  void pageLaidOut(Size page) {
-    _page = page;
-    settleHead();
-  }
-
-  /// Looks at the head again once the frame is laid out.
-  void settleHead() {
-    if (_settling) return;
-    _settling = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _settling = false;
-      if (mounted) _settle();
-    });
-  }
-
-  /// Searches the open provider, from the top of what is found.
-  void searchProvider(String query) {
-    if (listScroll.positions.length == 1 &&
-        listScroll.offset > _aboveProvider) {
-      listScroll.jumpTo(_aboveProvider);
-    }
-    search(query);
-  }
-
-  void _settle() {
-    final page = _page;
-    final model = this.model;
-    if (page == null ||
-        model == null ||
-        listScroll.positions.length != 1 ||
-        stateKey.currentContext == null) {
-      return;
-    }
-    final position = listScroll.position;
-    if (!position.hasContentDimensions) return;
-    final room = _HeadRoom(
-      page: Size(page.width, page.height + _keyboardOver(context)),
-      textScaler: MediaQuery.textScalerOf(context),
-      scale: context.tokens.metrics.scale,
-      locale: Localizations.localeOf(context),
-    );
-    final openedAnother = _openId != null && _openId != model.openId;
-    final roomChanged = !room.sameAs(_room);
-    if (openedAnother || roomChanged || position.pixels <= 0) {
-      final held = _heldIn(room.page.height, model.layout);
-      final edge =
-          held.holdsProvider
-              ? _heightOf(stateKey) + _heightOf(providerKey)
-              : 0.0;
-      if (held != _heldHead || edge != _refreshEdge) {
-        setState(() {
-          _heldHead = held;
-          _refreshEdge = edge;
-        });
-      }
-    }
-
-    final target =
-        openedAnother
-            ? math.min(position.pixels, _aboveProvider)
-            : roomChanged && identical(position, _position)
-            ? _keptOffset(model.layout)
-            : position.pixels;
-    if (target != position.pixels) {
-      listScroll.jumpTo(
-        target.clamp(position.minScrollExtent, position.maxScrollExtent),
-      );
-    }
-    _room = room;
-    _position = position;
-    _openId = model.openId;
-    _layout = model.layout;
-    _leading = listLeadingExtent;
-    _offset = position.pixels;
-    followList();
-  }
-
-  /// The offset that shows, under what stays now, the row that stood under what
-  /// stayed before.
-  double _keptOffset(CountryListLayout? layout) {
-    final before = _layout;
-    final leading = listLeadingExtent;
-    final covered = _offset - _leading;
-    if (covered <= 0 || before == null || layout == null) {
-      return math.min(_offset, leading);
-    }
-    return leading +
-        (searchQuery.trim().isEmpty
-            ? layout.offsetFrom(before, covered)
-            : covered * layout.rowExtent / before.rowExtent);
-  }
-
-  HeldHead _heldIn(double room, CountryListLayout? layout) {
-    final metrics = context.tokens.metrics;
-    final gap = TvLayout.rowGap * metrics.scale;
-    final row = serverRowExtent(context) + gap;
-    final heading =
-        layout != null && !layout.hasHead(layout.countries.first)
-            ? 0.0
-            : CountryHead.listHeightIn(context) + gap;
-    // The page runs under the bar, to the top of whose pill the servers count.
-    final bar = metrics.pillHeight + metrics.spacingXl;
-    final provider =
-        _heightOf(providerKey) +
-        // A search takes the strip away, and brings it back as it ends.
-        (stripCountries(layout).isEmpty
-            ? 0
-            : CountryStrip.barHeightIn(context));
-    double needed(int servers) => heading + servers * row - gap + bar;
-
-    if (room >= _heightOf(stateKey) + provider + needed(4)) {
-      return HeldHead.stateAndProvider;
-    }
-    return room >= provider + needed(3)
+  HeldHead heldOver(
+    double room, {
+    required double state,
+    required double block,
+  }) {
+    if (room >= state + block + underBoth) return HeldHead.stateAndProvider;
+    return room >= block + underProvider
         ? HeldHead.providerAlone
         : HeldHead.nothing;
   }
 }
 
-/// What the choice of [HeldHead] is made for.
-class _HeadRoom {
-  const _HeadRoom({
-    required this.page,
-    required this.textScaler,
-    required this.scale,
-    required this.locale,
+/// The parts of the head, in the order they are drawn over one another.
+enum HeadPart { state, block, strip, auto }
+
+/// The head of the phone's page as the first sliver of its scroll: the state,
+/// the provider's block, Auto and the countries, of which some stay over the
+/// servers.
+///
+/// It chooses what stays by the room left for the servers: the state and the
+/// block over four or more, the block alone over three, and otherwise nothing.
+/// At the top of the list every choice looks the same. Away from it the choice
+/// is made again only for another room, size or provider.
+///
+/// It also keeps the list's place, in the layout that would have moved it: the
+/// server first in sight stays through a change of the choice, of what stays
+/// and of the servers themselves.
+class HeldPageHead
+    extends SlottedMultiChildRenderObjectWidget<HeadPart, RenderBox> {
+  const HeldPageHead({
+    required this.state,
+    required this.block,
+    required this.auto,
+    required this.strip,
+    required this.room,
+    required this.provider,
+    required this.query,
+    required this.rows,
+    required this.foot,
+    required this.edge,
+    required this.onChanged,
+    super.key,
   });
 
-  /// The page as it is with no keyboard over it.
-  final Size page;
-  final TextScaler textScaler;
-  final double scale;
-  final Locale locale;
+  final Widget state;
+  final Widget block;
+  final Widget auto;
 
-  bool sameAs(_HeadRoom? other) =>
-      other != null &&
-      // The keyboard's inset, taken off and put back, leaves a rounding error.
-      (page.height - other.page.height).abs() < 1 &&
-      (page.width - other.page.width).abs() < 1 &&
-      textScaler == other.textScaler &&
-      scale == other.scale &&
-      locale == other.locale;
+  /// Null where there is one country to list, or a search.
+  final Widget? strip;
+  final HeadRoom room;
+
+  /// The open provider and the search in it: another one starts its list from
+  /// the top.
+  final Object provider;
+  final String query;
+
+  /// The servers listed under the head, or null where none are.
+  final CountryListLayout? rows;
+
+  /// What the page keeps clear under the servers.
+  final double foot;
+
+  /// The line along the foot of what stays, once a server has run under it.
+  final BorderSide edge;
+
+  /// Told during layout that the head or the servers under it have changed.
+  final VoidCallback onChanged;
+
+  @override
+  Iterable<HeadPart> get slots => HeadPart.values;
+
+  @override
+  Widget? childForSlot(HeadPart slot) => switch (slot) {
+    HeadPart.state => state,
+    HeadPart.block => block,
+    HeadPart.auto => auto,
+    HeadPart.strip => strip,
+  };
+
+  @override
+  RenderHeldPageHead createRenderObject(BuildContext context) =>
+      RenderHeldPageHead._(this);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    covariant RenderHeldPageHead renderObject,
+  ) => renderObject._head = this;
 }
 
-/// What the keyboard takes of the page's height. The scaffold hides its inset
-/// from the page, so it is read off the view.
-double _keyboardOver(BuildContext context) {
-  final view = View.of(context);
-  final bar = view.viewPadding.bottom;
-  return math.max(0, view.viewInsets.bottom - bar) / view.devicePixelRatio;
+/// The head as a layout left it.
+@immutable
+class _Laid {
+  const _Laid({
+    required this.held,
+    required this.leading,
+    required this.heldExtent,
+    required this.room,
+    required this.width,
+    required this.head,
+  });
+
+  final HeldHead held;
+  final double leading;
+  final double heldExtent;
+  final double room;
+  final double width;
+  final HeldPageHead head;
 }
 
-/// The height the widget keyed [key] has been laid out at, or 0 before it is.
-double _heightOf(GlobalKey key) {
-  final box = key.currentContext?.findRenderObject();
-  return box is RenderBox && box.hasSize ? box.size.height : 0;
+class RenderHeldPageHead extends RenderSliver
+    with
+        SlottedContainerRenderObjectMixin<HeadPart, RenderBox>,
+        RenderSliverHelpers {
+  RenderHeldPageHead._(this._widget);
+
+  HeldPageHead _widget;
+  set _head(HeldPageHead value) {
+    _widget = value;
+    markNeedsLayout();
+  }
+
+  _Laid? _laid;
+
+  /// The parts in sight.
+  List<HeadPart> _inSight = const [];
+
+  /// What scrolls away before the first server is under what stays.
+  double get leading => _laid?.leading ?? 0;
+
+  /// Where what stays ends while the list is at its top, or 0 where nothing
+  /// does.
+  double get restingFoot =>
+      _laid?.held.holdsProvider ?? false
+          ? _extentOf(HeadPart.strip) > 0
+              ? _total
+              : _extentOf(HeadPart.state) + _extentOf(HeadPart.block)
+          : 0;
+
+  double _extentOf(HeadPart part) => childForSlot(part)?.size.height ?? 0;
+
+  double get _total =>
+      HeadPart.values.fold(0, (sum, part) => sum + _extentOf(part));
+
+  bool _isHeld(HeadPart part) => switch (part) {
+    HeadPart.state => _laid!.held.holdsState,
+    HeadPart.block || HeadPart.strip => _laid!.held.holdsProvider,
+    HeadPart.auto => false,
+  };
+
+  /// Where [part] stands in the scroll.
+  double _start(HeadPart part) => switch (part) {
+    HeadPart.state => 0,
+    HeadPart.block => _extentOf(HeadPart.state),
+    HeadPart.auto => _extentOf(HeadPart.state) + _extentOf(HeadPart.block),
+    HeadPart.strip =>
+      _extentOf(HeadPart.state) +
+          _extentOf(HeadPart.block) +
+          _extentOf(HeadPart.auto),
+  };
+
+  /// Where [part] is drawn, under the page's top.
+  double _top(HeadPart part) {
+    final top = _start(part) - constraints.scrollOffset;
+    if (!_isHeld(part)) return top;
+    final state = _laid!.held.holdsState ? _extentOf(HeadPart.state) : 0.0;
+    return math.max(top, switch (part) {
+      HeadPart.state || HeadPart.auto => 0,
+      HeadPart.block => state,
+      HeadPart.strip => state + _extentOf(HeadPart.block),
+    });
+  }
+
+  /// Whether anything of [part] is in sight.
+  bool _shows(HeadPart part) {
+    if (_isHeld(part)) return true;
+    final foot =
+        part == HeadPart.auto && _isHeld(HeadPart.block)
+            ? _laid!.heldExtent - _extentOf(HeadPart.strip)
+            : 0;
+    return _top(part) + _extentOf(part) > foot;
+  }
+
+  bool isInSight(HeadPart part) => _inSight.contains(part);
+
+  @override
+  void setupParentData(RenderObject child) {
+    if (child.parentData is! SliverPhysicalParentData) {
+      child.parentData = SliverPhysicalParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    for (final child in children) {
+      child.layout(constraints.asBoxConstraints(), parentUsesSize: true);
+    }
+
+    final before = _laid;
+    final now = _choose(before);
+    _laid = now;
+    if (before == null ||
+        before.leading != now.leading ||
+        before.heldExtent != now.heldExtent ||
+        before.held != now.held ||
+        !identical(before.head.rows, now.head.rows)) {
+      now.head.onChanged();
+    }
+    if (before != null) {
+      final correction = _place(before, now) - constraints.scrollOffset;
+      if (correction.abs() > precisionErrorTolerance) {
+        geometry = SliverGeometry(scrollOffsetCorrection: correction);
+        return;
+      }
+    }
+
+    final inSight = [
+      for (final part in HeadPart.values)
+        if (childForSlot(part) != null && _shows(part)) part,
+    ];
+    if (!listEquals(inSight, _inSight)) markNeedsSemanticsUpdate();
+    _inSight = inSight;
+
+    final total = _total;
+    final left = math.max(0.0, total - constraints.scrollOffset);
+    final painted = math.min(
+      math.max(left, now.heldExtent),
+      constraints.remainingPaintExtent,
+    );
+    geometry = SliverGeometry(
+      scrollExtent: total,
+      paintExtent: painted,
+      layoutExtent: math.min(left, painted),
+      maxPaintExtent: total,
+      maxScrollObstructionExtent: now.heldExtent,
+      cacheExtent: calculateCacheOffset(constraints, from: 0, to: total),
+      hasVisualOverflow: true,
+    );
+  }
+
+  _Laid _choose(_Laid? before) {
+    final head = _widget;
+    final state = _extentOf(HeadPart.state);
+    final block = _extentOf(HeadPart.block);
+    final strip = _extentOf(HeadPart.strip);
+    final width = constraints.crossAxisExtent;
+    final room = constraints.viewportMainAxisExtent + head.room.keyboard();
+    final roomStays =
+        before != null &&
+        before.width == width &&
+        before.head.room.sizes == head.room.sizes &&
+        // The keyboard's inset, taken off and put back, leaves a rounding error.
+        (before.room - room).abs() < precisionErrorTolerance;
+    final held =
+        roomStays &&
+                before.head.provider == head.provider &&
+                constraints.scrollOffset > 0
+            ? before.held
+            : head.room.heldOver(room, state: state, block: block);
+    final heldExtent =
+        (held.holdsState ? state : 0.0) +
+        (held.holdsProvider ? block + strip : 0.0);
+
+    return _Laid(
+      held: held,
+      leading: _total - heldExtent,
+      heldExtent: heldExtent,
+      room: roomStays ? before.room : room,
+      width: width,
+      head: head,
+    );
+  }
+
+  /// The offset that keeps the list's place from [before] to [now].
+  double _place(_Laid before, _Laid now) {
+    final offset = constraints.scrollOffset;
+    if (offset <= 0) return offset;
+    if (before.head.provider != now.head.provider ||
+        before.head.query != now.head.query) {
+      return math.min(offset, _listTop(now));
+    }
+
+    // How far the servers have run under what stays, or are short of it.
+    final run = offset - before.leading;
+    final rows = now.head.rows;
+    final rowsBefore = before.head.rows;
+    final rowsChanged =
+        run >= 0 &&
+        rows != null &&
+        rowsBefore != null &&
+        !identical(rows, rowsBefore);
+    final kept = rowsChanged ? rows.offsetFrom(rowsBefore, run) : run;
+    final roomChanged =
+        before.room != now.room ||
+        before.width != now.width ||
+        before.head.room.sizes != now.head.room.sizes;
+    var place = now.leading + kept;
+    // In the same room a server stays where it is on the screen, and what
+    // stays grows over it.
+    if (!roomChanged && before.held == now.held) {
+      place += now.heldExtent - before.heldExtent;
+    }
+    if (roomChanged && !now.held.holdsProvider) {
+      place = math.min(place, _typingTop ?? double.infinity);
+    }
+    if ((place - offset).abs() <= precisionErrorTolerance) return offset;
+    final end =
+        rows == null
+            ? double.infinity
+            : _total +
+                rows.drawnExtent +
+                now.head.foot -
+                constraints.viewportMainAxisExtent;
+    return place.clamp(0.0, math.max(0.0, end));
+  }
+
+  /// The least offset with the servers at their start and the search in sight.
+  double _listTop(_Laid now) {
+    if (now.held.holdsState) return 0;
+    final block = _start(HeadPart.block);
+    return now.held.holdsProvider ? block : _typingTop ?? block;
+  }
+
+  /// The offset that has the field being typed into at the page's top, or null
+  /// while none in the block is.
+  double? get _typingTop {
+    final block = childForSlot(HeadPart.block)!;
+    final field = FocusManager.instance.primaryFocus?.context;
+    final focused = field?.findRenderObject();
+    if (focused is! RenderBox) return null;
+    for (RenderObject? node = focused; node != null; node = node.parent) {
+      if (node != block) continue;
+      final top = focused.localToGlobal(Offset.zero, ancestor: block).dy;
+      return _start(HeadPart.block) + math.max(0, top - _typingGap);
+    }
+    return null;
+  }
+
+  /// What a field being typed into keeps from the page's top.
+  static const _typingGap = 16.0;
+
+  @override
+  double childMainAxisPosition(RenderBox child) => _top(_partOf(child));
+
+  @override
+  double childScrollOffset(RenderObject child) =>
+      _start(_partOf(child as RenderBox));
+
+  HeadPart _partOf(RenderBox child) =>
+      HeadPart.values.firstWhere((part) => childForSlot(part) == child);
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) =>
+      applyPaintTransformForBoxChild(child, transform);
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (!geometry!.visible) return;
+    for (final part in _inSight.reversed) {
+      context.paintChild(childForSlot(part)!, offset + Offset(0, _top(part)));
+    }
+    final edge = _widget.edge;
+    final foot = _laid!.heldExtent;
+    if (foot == 0 || !_coversServers) return;
+    context.canvas.drawRect(
+      Rect.fromLTWH(
+        offset.dx,
+        offset.dy + foot - edge.width,
+        constraints.crossAxisExtent,
+        edge.width,
+      ),
+      edge.toPaint()..style = PaintingStyle.fill,
+    );
+  }
+
+  bool get _coversServers =>
+      constraints.scrollOffset - leading > precisionErrorTolerance;
+
+  @override
+  bool hitTestChildren(
+    SliverHitTestResult result, {
+    required double mainAxisPosition,
+    required double crossAxisPosition,
+  }) => _inSight.any(
+    (part) => hitTestBoxChild(
+      BoxHitTestResult.wrap(result),
+      childForSlot(part)!,
+      mainAxisPosition: mainAxisPosition,
+      crossAxisPosition: crossAxisPosition,
+    ),
+  );
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    for (final part in _inSight) {
+      visitor(childForSlot(part)!);
+    }
+  }
 }
