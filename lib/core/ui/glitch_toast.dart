@@ -23,9 +23,21 @@ import 'tv_focus.dart';
 /// F8 colour-codes a toast by its ring and its left edge, in four kinds and no
 /// others: a success is `accent-green`, news that asks for nothing
 /// `accent-blue`, something that needs attention `accent-yellow`, an error
-/// `danger`. A copy is no kind: the button that copied says so itself (F1
+/// `danger-fg`. A copy is no kind: the button that copied says so itself (F1
 /// «copied»).
-enum GlitchToastType { success, info, warning, error }
+enum GlitchToastType {
+  success,
+  info,
+  warning,
+  error;
+
+  Color _accent(GlitchColors colors) => switch (this) {
+    success => colors.accentGreenFg,
+    info => colors.accentBlueFg,
+    warning => colors.warningMark,
+    error => colors.dangerFg,
+  };
+}
 
 /// One transient message with an accent stripe eight pixels wide down its left
 /// edge and a bar along its bottom that drains as the toast times out.
@@ -249,12 +261,7 @@ class GlitchToast extends StatelessWidget {
     final desktopScope = metrics.isDesktopScope || remote;
     final remotePush = remote && pushed;
 
-    final accent = switch (type) {
-      GlitchToastType.success => colors.accentGreenFg,
-      GlitchToastType.info => colors.accentBlueFg,
-      GlitchToastType.warning => colors.warningMark,
-      GlitchToastType.error => colors.danger,
-    };
+    final accent = type._accent(colors);
 
     final actionButton = switch (actionLabel) {
       final label? => GlitchButton.secondary(
@@ -464,14 +471,11 @@ class GlitchToastBehind extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.tokens.colors;
-    final accent = switch (type) {
-      GlitchToastType.success => colors.accentGreenFg,
-      GlitchToastType.info => colors.accentBlueFg,
-      GlitchToastType.warning => colors.warningMark,
-      GlitchToastType.error => colors.danger,
-    };
-    return _ToastFrame(accent: accent, minWidth: 0, child: const SizedBox());
+    return _ToastFrame(
+      accent: type._accent(context.tokens.colors),
+      minWidth: 0,
+      child: const SizedBox(),
+    );
   }
 }
 

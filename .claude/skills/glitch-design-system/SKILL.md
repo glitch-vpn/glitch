@@ -162,8 +162,8 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
 - **Messages** (F5, F8) — a warning in the content is `accent-bg-yellow` with its ring and icon in
   `accent-yellow` and its words in `warning-fg`. A note in the content is plain body text in `muted-fg`, with no fill, ring or icon.
   A copy is confirmed by the button itself (F1 «copied», `check` in `accent-green`),
-  with no toast. Every other message is an F8 toast of one of three kinds: success `accent-green`,
-  warning `accent-yellow`, error `danger`.
+  with no toast. Every other message is an F8 toast of one of four kinds: info `accent-blue-fg` (news
+  that asks for nothing), success `accent-green`, warning `accent-yellow`, error `danger-fg`.
 - **Ping** (F5, K8) — `code-s`, the number in its level colour, `ms` in `muted-fg`: up to 150
   `accent-green`, up to 500 `accent-yellow`, above and `n/a` `danger`.
 - **Protocol** (K8) — `code-s`, protocol in its colour, one space, transport in `muted-fg`, the colour
