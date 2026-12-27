@@ -109,7 +109,7 @@ void main() {
   testWidgets('a file with no such list is said on the row', (tester) async {
     await openRouting(tester, adsHeld: true, heldCategory: 'google');
 
-    expect(find.text(labels.entryLeftOut.geoMissing), findsOneWidget);
+    expect(find.text(labels.invalid.geosite), findsOneWidget);
   });
 
   testWidgets('a DNS server takes hold also when its level closes before the '

@@ -329,7 +329,7 @@ void main() {
       expect(
         {
           for (final entry in (await read()).listed)
-            entry.value: entry.geoFileMissing,
+            entry.value: entry.geoTagMissing,
         },
         {'ru': true, 'tr': false},
       );

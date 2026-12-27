@@ -984,7 +984,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   goes with it; alone, the first is a site and the second is counted. So does `geosite:ru`, which a file of the user's own
   can have; the wizard itself writes only the names of `countrySiteRules`. The wizard says «Moves from …» when any rule of
   what is added is in another list, and an addition takes rules out of that one list alone, the one that would beat it
-  where several hold it. «IP only» means that no rule by name can match, «Geo file missing» that none by address can either. Provider groups are blocks of their own, read-only,
+  where several hold it. «IP only» means that no rule by name can match, «Country not found in the geoip file» that none by address can either. Provider groups are blocks of their own, read-only,
   with a switch; the toolbar's mode segments wrap under Add rule when both do not fit whole; Priority is `reorderGroups` with the default group first or last. The DNS server choice is
   the section's last list (`standard_dns_section.dart`), `setStandardDns` and the default group's resolvers
   for Custom. Country presets list the device's region first, then RU CN IR TR BY KZ UZ TM AE SA PK EG VN

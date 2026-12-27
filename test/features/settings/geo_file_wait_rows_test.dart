@@ -256,11 +256,21 @@ void main() {
     );
     await pumpBody(tester);
 
-    expect(find.text(labels.entryLeftOut.geoMissing), findsOneWidget);
+    expect(find.text(labels.invalid.geosite), findsOneWidget);
     expect(refresh, findsNothing);
 
     await pressAds(tester);
-    expect(find.text(labels.entryLeftOut.geoMissing), findsNothing);
+    expect(find.text(labels.invalid.geosite), findsNothing);
+  });
+
+  testWidgets('a country that its files do not hold says so', (tester) async {
+    await holdGeoFile(db, typedGeoipUrl, GeoTagKind.ip, ['other']);
+    await holdGeoFile(db, typedGeositeUrl, GeoTagKind.site, ['other']);
+    await pumpBody(tester);
+    await tester.tap(find.text('add Russia'));
+    await pumpFrames(tester);
+
+    expect(find.text(labels.invalid.geoip), findsOneWidget);
   });
 
   group('a press on what the session runs, taken back within the rest, costs '
