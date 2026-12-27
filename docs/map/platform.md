@@ -121,7 +121,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   failed call reads as not disabled); nothing else decides it. While
   the preferences load there is no choice, so the verdict decides, and a stored choice takes over when they
   arrive; `main` awaits the verdict, and the system setting's first answer (`firstAnswer` on
-  `SystemAnimationsDisabled`), before the first frame, so both are known by then.
+  `SystemAnimationsDisabled`), before the first frame, so both are known by then. On Windows
+  `WindowShell` supplies the runner's answer and changes to `MediaQuery.disableAnimations` for every
+  route, independently of the stored Reduce motion choice.
 - **`canOpenDocument` is on the `documents` channel** (`documentsChannel`, `lib/core/utils/platform_channels.dart`):
   whether an activity resolves `ACTION_OPEN_DOCUMENT` (`MATCH_DEFAULT_ONLY`; `QUERY_ALL_PACKAGES` makes the answer
   visible), a stub (`com.google.android.tv.frameworkpackagestubs`, which Android TV answers with) counting as none, so
