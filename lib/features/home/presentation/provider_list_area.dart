@@ -219,6 +219,7 @@ class _PlacedServerList extends StatelessWidget {
             (listed, viewport) =>
                 foot.extentAfter(listed, viewport: viewport, metrics: metrics),
         onChanged: handlers.onListChanged,
+        place: handlers.listPlace,
       ),
       trailing: [foot],
     );

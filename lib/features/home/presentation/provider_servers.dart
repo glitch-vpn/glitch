@@ -45,6 +45,7 @@ import 'open_provider_tile.dart';
 import 'play_status_head.dart' show PlayStatusHead;
 import 'pool_pane.dart';
 import 'pool_pane_head.dart';
+import 'provider_list_place.dart';
 import 'edit_config_panel.dart';
 import 'send_to_tv_from_options.dart';
 import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
@@ -61,12 +62,18 @@ import 'subscription_details_body.dart';
 ///
 /// A tap does what the focus does on the television: a tile opens its servers,
 /// a row chooses its server, a country scrolls the list. The search inside the
-/// open provider is kept here too, and a provider opened in its place starts a
-/// new one.
+/// open provider is kept in [listPlace], and a provider opened in its place
+/// starts a new one.
 mixin ProviderServersState<T extends ConsumerStatefulWidget>
     on ConsumerState<T>, HeldServerOrder<T> {
   final listScroll = ScrollController();
   final countryScroll = ScrollController();
+
+  /// What the page that takes this one's place as the window turns goes on from.
+  late final listPlace = ref.read(providerListPlaceProvider);
+
+  @override
+  ServerOrderHistory get orderHistory => listPlace.orderHistory;
 
   /// The country the list shows, which the countries column or strip marks.
   final countryInView = ValueNotifier<String?>(null);
@@ -79,10 +86,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   /// The server whose name is being typed in its row.
   int? renamingServerId;
 
-  /// The tile whose last Update failed; the warning stays under its head.
-  Object? failedUpdateId;
-
-  String searchQuery = '';
+  String get searchQuery => listPlace.search;
 
   /// What scrolls away before the list's first head is at the top: nothing where
   /// the list is the whole scroll.
@@ -167,12 +171,13 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
 
   void search(String query) => setState(() {
     final searchesAnew = query.trim() != searchQuery.trim();
-    searchQuery = query;
+    listPlace.search = query;
     // Blanks alone find nothing new.
     if (!searchesAnew) return;
     // The list starts over, for what is found and for all of it again.
     _tappedCountry = null;
     countryInView.value = null;
+    listPlace.startOver();
     rankAnew();
   });
 
@@ -298,8 +303,8 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
       provider.id,
       toastsFetchFailure: !saysWhy,
     );
-    if (!mounted) return;
-    setState(() => failedUpdateId = failed && !saysWhy ? listed : null);
+    listPlace.failedUpdateId = failed && !saysWhy ? listed : null;
+    if (mounted) setState(() {});
   }
 
   Future<void> pingAll(Object listed) => switch (listed) {
@@ -318,10 +323,11 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
         () => refreshEverySubscription(context, _controller),
     rename: rename,
     renamingServerId: renamingServerId,
-    failedUpdateId: failedUpdateId,
+    failedUpdateId: listPlace.failedUpdateId,
     scrollToCountry: scrollToCountry,
     onUserScroll: onUserScroll,
     onListChanged: _followOnceLaidOut,
+    listPlace: listPlace,
     letGoOfTappedCountry: letGoOfTappedCountry,
     listScroll: listScroll,
     countryScroll: countryScroll,
@@ -454,9 +460,10 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
       _followOnceLaidOut();
     }
     // The field goes with the servers it searches, and comes back empty.
-    if (built.openId != model?.openId || built.openServers.isEmpty) {
-      searchQuery = '';
-    }
+    final opensAnother = built.openId != listPlace.openId;
+    if (opensAnother || built.openServers.isEmpty) listPlace.search = '';
+    if (opensAnother) listPlace.startOver();
+    listPlace.openId = built.openId;
     _cachedModel = built;
     _cachedGroups = ordered;
     _cachedRanking = serverRanking;
@@ -555,6 +562,7 @@ class ProviderServersHandlers {
     required this.scrollToCountry,
     required this.onUserScroll,
     required this.onListChanged,
+    required this.listPlace,
     required this.letGoOfTappedCountry,
     required this.listScroll,
     required this.countryScroll,
@@ -578,6 +586,7 @@ class ProviderServersHandlers {
 
   /// Told during layout that the list, or the room it has, changed.
   final VoidCallback onListChanged;
+  final ProviderListPlace listPlace;
   final VoidCallback letGoOfTappedCountry;
   final ScrollController listScroll;
   final ScrollController countryScroll;
@@ -596,6 +605,7 @@ class ProviderServersHandlers {
         scrollToCountry: scrollToCountry,
         onUserScroll: onUserScroll,
         onListChanged: onListChanged,
+        listPlace: listPlace,
         letGoOfTappedCountry: letGoOfTappedCountry,
         listScroll: listScroll,
         countryScroll: countryScroll,
@@ -1089,6 +1099,7 @@ class ProviderTopBlock extends StatelessWidget {
   const ProviderTopBlock({
     required this.model,
     required this.handlers,
+    required this.query,
     required this.onSearch,
     required this.onPick,
     required this.pickOpen,
@@ -1098,6 +1109,9 @@ class ProviderTopBlock extends StatelessWidget {
 
   final ProviderServersModel model;
   final ProviderServersHandlers handlers;
+
+  /// The text of the search inside the open provider.
+  final String query;
   final ValueChanged<String> onSearch;
   final VoidCallback onPick;
   final bool pickOpen;
@@ -1125,6 +1139,7 @@ class ProviderTopBlock extends StatelessWidget {
           OpenTileSearchField(
             key: ValueKey(model.openId),
             model: model,
+            text: query,
             onChanged: onSearch,
           ),
       ],
@@ -1138,11 +1153,15 @@ class ProviderTopBlock extends StatelessWidget {
 class OpenTileSearchField extends StatelessWidget {
   const OpenTileSearchField({
     required this.model,
+    required this.text,
     required this.onChanged,
     super.key,
   });
 
   final ProviderServersModel model;
+
+  /// What a field drawn anew holds.
+  final String text;
   final ValueChanged<String> onChanged;
 
   @override
@@ -1159,6 +1178,7 @@ class OpenTileSearchField extends StatelessWidget {
               : search.inProvider(
                 provider: serverGroupTitle(translations, group),
               ),
+      initialText: text,
       onChanged: onChanged,
     );
   }

@@ -23,6 +23,7 @@ import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/server_choice.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/ping_all_button.dart';
+import 'package:glitch/features/home/presentation/provider_list_place.dart';
 import 'package:glitch/features/home/presentation/provider_servers.dart';
 import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch/features/home/presentation/servers_table.dart';
@@ -516,6 +517,7 @@ class _ProviderListState extends ConsumerState<_ProviderList> {
         scrollToCountry: (_) {},
         onUserScroll: (_) => false,
         onListChanged: () {},
+        listPlace: ProviderListPlace(),
         letGoOfTappedCountry: () {},
         listScroll: _list,
         countryScroll: _countries,

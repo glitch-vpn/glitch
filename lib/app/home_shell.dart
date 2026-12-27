@@ -43,6 +43,7 @@ import '../features/home/presentation/permission_flow.dart';
 import '../features/home/presentation/stopped_tunnel_notice.dart';
 import '../features/home/presentation/taken_tunnel_notice.dart';
 import '../features/home/presentation/play_home.dart';
+import '../features/home/presentation/provider_list_place.dart';
 import '../features/home/presentation/provider_servers.dart' show isNarrowPhone;
 import '../features/home/presentation/subscription_status_host.dart';
 import '../features/home/presentation/tablet/tablet_home.dart';
@@ -247,6 +248,11 @@ class HomeShell extends ConsumerWidget {
                   playLayout != null && destination == ShellDestination.home,
             )
             : null;
+
+    // Held over the pages of Home, of which a tablet's turn draws another.
+    if (destination == ShellDestination.home) {
+      ref.watch(providerListPlaceProvider);
+    }
 
     if (context.shellMode.isTelevision) {
       final unread = ref.watch(hasUnreadNoticeProvider);

@@ -110,6 +110,7 @@ class _PlayHomeState extends ConsumerState<PlayHome>
 
   void _searchAll(String query) {
     ref.read(everyServerSearchProvider.notifier).search(query);
+    listPlace.startOver();
     setState(rankAnew);
   }
 
@@ -192,6 +193,8 @@ class _PlayHomeState extends ConsumerState<PlayHome>
     }
 
     final model = buildModel(context, loaded);
+    // Auto's tile has no search here, and keeps the tablet's for its way back.
+    final query = model.openGroup == null ? '' : searchQuery;
     return switch (layout) {
       PlayHomeLayout.phone => FocusTraversalGroup(
         policy: OrderedTraversalPolicy(),
@@ -208,7 +211,7 @@ class _PlayHomeState extends ConsumerState<PlayHome>
             onHeadChanged: _followHead,
             onFocusedPart: _revealPart,
             onSearch: search,
-            query: searchQuery,
+            query: query,
             rankedByPing: rankedByPing,
             pickOpen: _pickOpen,
             onPick: () => unawaited(_pick()),
@@ -218,7 +221,7 @@ class _PlayHomeState extends ConsumerState<PlayHome>
       PlayHomeLayout.portrait => PlayHomePortrait(
         model: model,
         handlers: handlers,
-        query: searchQuery,
+        query: query,
         onSearch: search,
         rankedByPing: rankedByPing,
         pickOpen: _pickOpen,
@@ -472,6 +475,7 @@ class _PlayPage extends ConsumerWidget {
                 ),
             edge: BorderSide(color: tokens.colors.border, width: metrics.scale),
             onChanged: onHeadChanged,
+            place: handlers.listPlace,
             state: _ordered(
               HeadPart.state,
               RepaintBoundary(
@@ -510,6 +514,7 @@ class _PlayPage extends ConsumerWidget {
                     child: ProviderTopBlock(
                       model: model,
                       handlers: handlers,
+                      query: query,
                       onSearch: onSearch,
                       onPick: onPick,
                       pickOpen: pickOpen,
