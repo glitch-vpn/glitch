@@ -8,13 +8,24 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/country_flag.dart';
-import 'package:glitch/core/ui/glitch_search_field.dart';
+import 'package:glitch/core/ui/glitch_focus_group.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/presentation/ping_all_button.dart';
 import 'package:glitch/features/home/presentation/servers_table.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/advanced_home_harness.dart';
+import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
 import '../../support/lazy_list_rows.dart';
@@ -58,33 +69,32 @@ void main() {
       'the next one after it, and opens again from its first server', (
     tester,
   ) async {
-    final groups = await _pump(tester);
+    final store = await _pump(tester);
     final top = _top(tester);
     await _scrollTo(tester, _headTop(tester, 'Alpha') - top + 500);
 
     await tester.tap(find.text('Alpha'));
-    groups.add(_groups(folded: {_alpha}));
     await pumpFrames(tester);
+    expect(store.folds, [(_alpha, true)]);
     expect(_headTop(tester, 'Alpha'), top);
     expect(_headTop(tester, 'Beta'), top + _headHeight + _groupsGap);
 
     await tester.tap(find.text('Alpha'));
-    groups.add(_groups());
     await pumpFrames(tester);
+    expect(store.folds.last, (_alpha, false));
     expect(_headTop(tester, 'Alpha'), top);
     expect(_rowTop(tester, 'a00'), top + _headHeight);
   });
 
   testWidgets('the last provider folded where it holds leaves the table at its '
       'end, with no room under it', (tester) async {
-    final groups = await _pump(tester);
+    final store = await _pump(tester);
     final position = _position(tester);
     await _scrollTo(tester, position.maxScrollExtent);
     await tester.tap(find.text('Beta'));
-    groups.add(_groups(folded: {_beta}));
-    await tester.pump();
-    await tester.pump();
+    await pumpFrames(tester);
 
+    expect(store.folds, [(_beta, true)]);
     expect(position.pixels, position.maxScrollExtent);
     expect(position.pixels, greaterThan(0));
     expect(find.text('Beta').hitTestable(), findsOneWidget);
@@ -131,6 +141,11 @@ void main() {
     expect(_focusedIn(tester), 'a00');
     expect(_rowTop(tester, 'a00'), greaterThanOrEqualTo(top + _headHeight));
 
+    // Back over the same edge, onto the last control of the row.
+    await _press(tester, LogicalKeyboardKey.tab, shift: true);
+    expect(_focusedIn(tester), 'Alpha');
+    expect(_inside<MenuSlot>(), isTrue);
+
     // Up the servers from the middle of the group, each clear of the head.
     await _scrollTo(tester, _position(tester).pixels + 600);
     final first = [
@@ -172,38 +187,128 @@ void main() {
     expect(stops.length, greaterThan(2));
   });
 
-  testWidgets('a focused row keeps the focus while it is held, folded and let '
-      'go', (tester) async {
-    final groups = await _pump(tester);
+  testWidgets('Tab and Right bring back a row that is half pushed out', (
+    tester,
+  ) async {
+    await _pump(tester);
     final top = _top(tester);
-    final place = _headTop(tester, 'Alpha') - top;
-    await focusInside(tester, find.text('Alpha'), deepest: true);
-    final focused = FocusManager.instance.primaryFocus;
-    await _scrollTo(tester, place + 500);
-    groups.add(_groups(folded: {_alpha}));
-    await pumpFrames(tester);
-    expect(FocusManager.instance.primaryFocus, focused);
-    groups.add(_groups());
-    await pumpFrames(tester);
-    await _scrollTo(tester, _position(tester).maxScrollExtent);
-    expect(FocusManager.instance.primaryFocus, focused);
+    final pushed =
+        _headTop(tester, 'Alpha') - top + 40 * _rowHeight + _headHeight - 3;
+    for (final key in [LogicalKeyboardKey.tab, LogicalKeyboardKey.arrowRight]) {
+      await _scrollTo(tester, pushed - 200);
+      await focusInside(tester, find.text('Alpha'), deepest: true);
+      final fold = FocusManager.instance.primaryFocus;
+      await _scrollTo(tester, pushed);
+      expect(_headTop(tester, 'Alpha'), top + 3 - _headHeight);
+
+      await _press(tester, key);
+      expect(_focusedIn(tester), 'Alpha');
+      expect(FocusManager.instance.primaryFocus, isNot(fold));
+      expect(_headTop(tester, 'Alpha'), top, reason: '$key');
+    }
   });
 
+  testWidgets('what is left of a row that is pushed out still answers', (
+    tester,
+  ) async {
+    final store = await _pump(tester);
+    final top = _top(tester);
+    final place = _headTop(tester, 'Alpha') - top;
+    await _scrollTo(tester, place + 40 * _rowHeight + 10);
+    expect(_headTop(tester, 'Alpha'), top - 10);
+
+    Finder inAlpha(Finder control) =>
+        find.descendant(of: _rowOf('Alpha'), matching: control);
+    await tester.tap(inAlpha(find.text(_labels.serverSelection.auto.chip)));
+    await pumpFrames(tester);
+    expect(
+      advancedHomeContainer(tester).read(homeControllerProvider).selection,
+      const SelectedBalancer(ProviderGroupKey(_alpha)),
+    );
+
+    await tester.tap(inAlpha(find.byType(MenuSlot)));
+    await pumpFrames(tester);
+    expect(find.text(_labels.home.delete), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await pumpFrames(tester);
+
+    await tester.tap(find.text('Alpha'));
+    await pumpFrames(tester);
+    expect(store.folds, [(_alpha, true)]);
+  });
+
+  testWidgets(
+    'Enter folds a held row and opens it, and the focus stays on it',
+    (tester) async {
+      final store = await _pump(tester);
+      await _scrollTo(tester, _headTop(tester, 'Alpha') - _top(tester) + 500);
+      await focusInside(tester, find.text('Alpha'), deepest: true);
+      final focused = FocusManager.instance.primaryFocus;
+
+      await _press(tester, LogicalKeyboardKey.enter);
+      expect(store.folds, [(_alpha, true)]);
+      expect(FocusManager.instance.primaryFocus, focused);
+      expect(_headTop(tester, 'Alpha'), _top(tester));
+
+      await _press(tester, LogicalKeyboardKey.enter);
+      expect(store.folds.last, (_alpha, false));
+      expect(FocusManager.instance.primaryFocus, focused);
+
+      // Scrolled out of sight, the row still has the focus.
+      await _scrollTo(tester, _position(tester).maxScrollExtent);
+      expect(FocusManager.instance.primaryFocus, focused);
+    },
+  );
+
   testWidgets('Shift+Tab from the held first row of a search goes to the '
-      'search', (tester) async {
+      'control before the table', (tester) async {
     await _pump(tester);
-    await tester.enterText(find.byType(EditableText), 'a');
-    await tester.pump(const Duration(milliseconds: 50));
+    await _type(tester, 'a');
     await _scrollTo(tester, 400);
     expect(_headTop(tester, 'Alpha'), _top(tester));
     await focusInside(tester, find.text('Alpha'), deepest: true);
 
     await _press(tester, LogicalKeyboardKey.tab, shift: true);
     final context = FocusManager.instance.primaryFocus!.context!;
-    // The ping and the refresh of every provider stand between the two.
-    expect(context.findAncestorWidgetOfExactType<CustomScrollView>(), isNull);
-    expect(context.findAncestorWidgetOfExactType<ServersTable>(), isNotNull);
-    expect(find.byType(GlitchSearchField), findsOneWidget);
+    final before = context.findAncestorWidgetOfExactType<PingAllButton>();
+    expect(before?.everyProvider, isTrue);
+  });
+
+  testWidgets('fifty providers build and lay out the rows near the view', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      groups: [
+        for (var id = 10; id < 60; id++)
+          ProviderWithServers(
+            provider: subscriptionProvider(id, 'P$id'),
+            servers: [
+              for (var index = 0; index < 6; index++)
+                savedServer(id * 100 + index, 's$id$index', providerId: id),
+            ],
+          ),
+      ],
+    );
+    final heads = find.byWidgetPredicate(
+      (widget) =>
+          widget is Text && RegExp(r'^P\d\d$').hasMatch(widget.data ?? ''),
+      skipOffstage: false,
+    );
+    // A provider takes 240: the view, its cache and the held row.
+    final most = ((tester.getSize(_scrollView).height + 500) / 240).ceil() + 2;
+    final end = _position(tester).maxScrollExtent;
+    for (final part in [0.0, 0.3, 0.7, 1.0]) {
+      await _scrollTo(tester, end * part);
+      expect(heads.evaluate().length, inInclusiveRange(2, most));
+    }
+
+    await _scrollTo(tester, 5000);
+    final built = heads.evaluate().toSet();
+    final widgets = [for (final head in built) head.widget];
+    await _scrollTo(tester, 5001);
+    expect([for (final head in built) head.widget], widgets);
+    expect(heads.evaluate().toSet(), built);
   });
 
   testWidgets('a screen reader finds one row of a provider, and the servers '
@@ -253,21 +358,81 @@ List<ProviderWithServers> _groups({Set<int> folded = const {}}) => [
     ),
 ];
 
-Future<StreamController<List<ProviderWithServers>>> _pump(
-  WidgetTester tester,
-) async {
-  final groups = StreamController<List<ProviderWithServers>>();
-  addTearDown(groups.close);
-  groups.add(_groups());
+/// Takes each fold as the app's own store does, and gives it back to the table.
+class _FoldStore extends ConfigRepository {
+  _FoldStore(super.db, super.active, this._groups);
+
+  List<ProviderWithServers> _groups;
+  final folds = <(int, bool)>[];
+  final _changes = StreamController<List<ProviderWithServers>>();
+
+  Stream<List<ProviderWithServers>> get changes => _changes.stream;
+
+  void close() => unawaited(_changes.close());
+
+  void show() => _changes.add(_groups);
+
+  @override
+  Future<Result<void, RepositoryFailure>> setProviderFolded(
+    int providerId,
+    bool folded,
+  ) async {
+    folds.add((providerId, folded));
+    _groups = [
+      for (final group in _groups)
+        group.provider.id == providerId
+            ? ProviderWithServers(
+              provider: group.provider.copyWith(folded: folded),
+              servers: group.servers,
+            )
+            : group,
+    ];
+    show();
+    return const Ok(null);
+  }
+}
+
+Future<_FoldStore> _pump(
+  WidgetTester tester, {
+  Set<int> folded = const {},
+  List<ProviderWithServers>? groups,
+}) async {
+  final db = inMemoryStore();
+  final store = _FoldStore(
+    db,
+    ActiveConnection(FakeVpnService(), SettingsRepository(db)),
+    groups ?? _groups(folded: folded),
+  )..show();
+  addTearDown(store.close);
   await pumpAdvancedHome(
     tester,
-    db: inMemoryStore(),
+    db: db,
     groups: const [],
-    groupsStream: groups.stream,
+    groupsStream: store.changes,
+    extra: [configRepositoryProvider.overrideWithValue(store)],
   );
   await pumpFrames(tester);
-  return groups;
+  return store;
 }
+
+Future<void> _type(WidgetTester tester, String query) async {
+  await tester.enterText(find.byType(EditableText), query);
+  await pumpFrames(tester);
+}
+
+/// The line of the provider called [name].
+Finder _rowOf(String name) =>
+    find
+        .ancestor(of: find.text(name), matching: find.byType(GlitchFocusGroup))
+        .first;
+
+/// Whether the focus is in a [T].
+bool _inside<T extends Widget>() =>
+    FocusManager.instance.primaryFocus!.context!
+        .findAncestorWidgetOfExactType<T>() !=
+    null;
+
+final _labels = AppLocale.en.translations;
 
 Finder get _scrollView => find.descendant(
   of: find.byType(ServersTable),
