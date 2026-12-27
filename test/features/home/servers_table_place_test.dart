@@ -19,6 +19,7 @@ import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
 import '../../support/lazy_list_rows.dart';
+import '../../support/painted_top.dart';
 import '../../support/pump_screen.dart';
 
 // Where the Table's lines stand when servers and whole providers come, go and
@@ -126,6 +127,25 @@ double _focusedPlace(WidgetTester tester) =>
     FocusManager.instance.primaryFocus!.rect.center.dy - _viewTop(tester);
 
 void main() {
+  testWidgets('the lines go to their places as a ping of all ends', (
+    tester,
+  ) async {
+    final table = await _pump(tester, [_provider(1)]);
+    final second = find.text(_name(1, 2), skipOffstage: false);
+    final before = paintedTop(tester, second);
+
+    await table.change([
+      _provider(1, servers: [..._thirty.skip(1), 1]),
+    ]);
+    expect(paintedTop(tester, second), before);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(paintedTop(tester, second), lessThan(before));
+
+    await pumpFrames(tester, frames: 30);
+    expect(paintedTop(tester, second), lessThan(before - 10));
+  });
+
   setUpAll(loadAppFonts);
 
   final three = [_provider(2), _provider(3), _provider(4)];

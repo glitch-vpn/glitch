@@ -415,6 +415,7 @@ class _Places extends ConsumerWidget {
             SizedBox(
               height: 200,
               child: CountryServerList(
+                isChosen: (_) => false,
                 key: const ValueKey('country-heading'),
                 layout: CountryListLayout(
                   countries: [

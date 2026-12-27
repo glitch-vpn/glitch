@@ -17,6 +17,7 @@ import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import 'back_to_top.dart';
+import 'country_on_its_way.dart';
 import 'country_server_list.dart';
 import 'group_focus.dart';
 import 'held_server_order.dart';
@@ -276,16 +277,20 @@ class _ProviderTreeState extends State<_ProviderTree>
                         spacing: metrics.spacing2xs,
                         children: [
                           for (final country in named)
-                            CountryColumnItem(
+                            CountryOnItsWay(
                               key: ValueKey(country.code),
-                              country: country,
-                              height: metrics.control,
-                              inView:
-                                  (handlers.countryInView.value ??
-                                      named.first.code) ==
-                                  country.code,
-                              onTap:
-                                  () => handlers.scrollToCountry(country.code),
+                              countries: named,
+                              child: CountryColumnItem(
+                                country: country,
+                                height: metrics.control,
+                                inView:
+                                    (handlers.countryInView.value ??
+                                        named.first.code) ==
+                                    country.code,
+                                onTap:
+                                    () =>
+                                        handlers.scrollToCountry(country.code),
+                              ),
                             ),
                         ],
                       ),

@@ -567,8 +567,10 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   inside the title-safe area, which is no `MediaQuery` padding. `OverlayBackHost` closes the
   open menu on Back before Home's own `PopScope` hears of it, and the focus returns to the row (`_landing`, consumed by `_keepFocus`, which
   waits while a menu is open; the row stays lifted while its menu is open or the focus is about to return to it).
-  `TvLongOkMenu` is the one wiring of the long OK for a row and a tile: the controller, the check that the focus is still on the element, `TvLongPress.handle` and the open and close report. An element that leaves under its open menu reports the close from its `dispose`. The list holds its order
-  while a menu or the delete dialog is open (`_inHeldOrder`), so a ping landing then moves no row.
+  `TvLongOkMenu` is the one wiring of the long OK for a row and a tile: the controller, the check that the focus is still on the element, `TvLongPress.handle` and the open and close report. An element that leaves under its open menu reports the close from its `dispose`. The list ranks through
+  `HeldServerOrder` as every other does and holds its order while a menu or the delete dialog is open (`RowOrderHold`). When a new
+  order comes with the ring on a server, the ring goes with it and the list after it, by as little as shows it whole; with the ring
+  elsewhere the list goes with the country its column marks (`_followOrder`, before the layout, so the row with the ring is built).
   Rename types through `RemoteControls.type` and writes through the repository; Share is `pushTvShareServer`
   (`tv_share_server.dart`), `serverShareLinkOrNull` of `sharedLinkOf` in `GlitchQrCode`, with the rows of the phone's
   K29 (`ShareServerRows`, no Copy or Share), and no code, no line under it, where `serverShareLinkOrNull` says the link
@@ -591,7 +593,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   `providerMenu`'s Details and Delete: Rename is the user's own group's, Account and Support need the
   `subscription` the television does not pass (no browser), and an item with no callback is left out. The press is
   the page's one `TvLongPress` and `_menuChanged(spot, close)` serves rows and tiles alike, so `_openMenu`,
-  `_landing` and `_inHeldOrder` hold for both; the tile stays raised with no ring while its menu is open or the
+  `_landing` and `RowOrderHold` hold for both; the tile stays raised with no ring while its menu is open or the
   focus is about to return to it (`TvShelf.liftedId`). Delete is `deleteProvider`, which answers whether the
   provider went. The ring and the open tile return to Auto, or to Add when no servers remain.
   In every shell `deleteProvider` and `deleteServer` end the session first where it runs through what they delete,
@@ -1391,7 +1393,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   A list whose head is outside its scroll keeps its place by the same sliver with nothing drawn, `HeldPageHead.outside`: the
   desktop's List and its search, the tablet's lists (`ProviderListArea`, `EveryServerResults`) and K12's table. The server
   the keyboard's focus is on stays in place of the first one where the change would take it out of the window, at the list's top
-  too, so that no change leaves Tab and Enter working on one out of sight. A row behind the
+  too, so that no change leaves Tab and Enter working on one out of sight; one that a new order takes out of it is followed by as
+  little as shows it whole. A row behind the
   held head of its country or provider is not in sight there. The table's lines are placed by `ServersTableLayout`: a provider in
   sight that was folded or opened keeps its own row in place, at the top where it held, and otherwise the first server in sight
   stays, or its place in a new order. Another provider or search starts from the top, and a list at its top stays there. `listLeadingExtent` is what scrolls away
@@ -1620,7 +1623,19 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   open a drawer of their own. Save is off until the text changes. A save the repository accepts closes the container
   with no toast. A text it refuses stays open with the reason under the field. Closing with a change not saved asks
   whether to discard it. «Check ping» puts the loader in the row's ping slot and
-  the list keeps its order: every ping-ranked list of the bodies (a provider's servers, Favourites, the search across all) ranks through `HeldServerOrder.rankedByPing`, which holds what it drew when one server's ping starts until a whole group is measured or the search changes. The simple desktop's drawer draws the same bodies with the desktop's row:
+  the list keeps its order. **The servers move to their places** (K8) when a ping of all ends. `HeldServerOrder` is the one owner of
+  when an order is a new one: it keeps what each list was ranked by last, holds the order drawn while only servers checked one by one
+  have another ping, or while a finger is down on a row, a list scrolls, an options menu is open or a name is edited (`RowOrderHold`),
+  and otherwise begins its `RowOrderClock`: 300 ms from the frame that shows the order. A search ranks as for the first time
+  (`rankAnew`). Every list of servers is one `GlitchLazySliver`, the countries' too (`CountryServerSlivers`), and it and the countries'
+  tabs and column (`CountryOnItsWay`) find that clock above them (`RowOrderOwner`), so no list has to be told; one that does not say
+  which row is chosen (`isChosen`) fails an assertion. The rows are laid out at their new places in the first frame, so a scroll, the
+  focus and a screen reader have them, and `RenderPrefixExtentList` paints them on their way, which `rowOnItsWay` alone knows: no layout runs
+  in a frame of it, the rows that leave the window, which were built already, are kept until it ends, and those about the window are
+  built after it. Over 30 servers, or with Reduce motion (the system's or
+  `reduceMotionProvider`), nothing is painted on a way, but a press in the 300 ms chooses nothing all the same and ends them. The row
+  with the keyboard's focus stays in sight: `HeldPageHead` sees to it where a page has one (`RowPlaceKeeper`), the list itself in the
+  sheet, the drawer and the searches. Every ping-ranked list of the bodies (a provider's servers, Favourites, the search across all) ranks through `HeldServerOrder.rankedByPing`, which holds the order it drew over one server's ping until a whole group is measured or the search changes. The simple desktop's drawer draws the same bodies with the desktop's row:
   `ServerChoiceTile` hands `ServerChoiceRow` the shell's `desktop`, which ends the row in `ServerRowActions`
   (`core/ui/server_row_actions.dart`, also the K12 table's actions cell, there dense), the star and ⋮ shown
   while the row is lit, a favourite's star at rest, the options by the ⋮ or a right click; Auto's empty

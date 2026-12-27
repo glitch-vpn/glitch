@@ -131,7 +131,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
   final _unmarkedIds = <int>{};
   List<GroupMember>? _favouriteRows;
 
-  /// [rankedMembers] kept until the members, the query or the held order change.
+  /// [rankedMembers] kept until the members, the query or [serverRanking] change.
   final _keptRanked = <GroupKey, _KeptRanked>{};
 
   /// Every server and the groups that show for the query, kept until the
@@ -159,7 +159,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
   void _search(String query) => setState(() {
     _query = query;
     _foldedResults = const {};
-    releaseHeldOrder();
+    rankAnew();
   });
 
   void _toggleResult(GroupKey key) => setState(() {
@@ -267,19 +267,18 @@ class _ServersTableState extends ConsumerState<ServersTable>
 
   /// A folded group's rows are not drawn, so they are not ranked.
   List<GroupMember> _rankedOf(GroupKey key, List<GroupMember> members) {
-    final held = heldServerOrder;
     final cached = _keptRanked[key];
     if (cached != null &&
         identical(cached.members, members) &&
         cached.query == _query &&
-        identical(cached.held, held)) {
+        cached.ranking == serverRanking) {
       return cached.ranked;
     }
     final ranked = rankedMembers(key, members, _query);
     _keptRanked[key] = _KeptRanked(
       members: members,
       query: _query,
-      held: held,
+      ranking: serverRanking,
       ranked: ranked,
     );
     return ranked;
@@ -315,11 +314,11 @@ class _ServersTableState extends ConsumerState<ServersTable>
       _foldedResults,
       metrics.scale,
       metrics.density,
-      heldServerOrder,
       _favouriteRows,
       noticed?.key,
       killSwitchHolds,
       ...groups,
+      serverRanking,
     ];
     final kept = _keptLines;
     final previous = _lineStamp;
@@ -420,6 +419,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
           _BodyLine(
             ValueKey((group.key, member.server.id)),
             rowExtent + (last ? metrics.spacingXs : 0),
+            server: member.server,
+            group: group.key,
             (context) {
               final row = groupRow(
                 group.key,
@@ -495,6 +496,13 @@ class _ServersTableState extends ConsumerState<ServersTable>
     }
     return true;
   }
+
+  bool? _isChosen(_BodyLine line) => switch (line) {
+    _BodyLine(:final server?, :final group?) => ref
+        .read(homeControllerProvider)
+        .choosesServerIn(group, server.id),
+    _ => null,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -638,8 +646,9 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                 wrapsBeforeRows: false,
                                 heads: _layout?.heads ?? const [],
                                 headRowsGap: metrics.spacingXs,
-                                heldBackground: tokens.colors.bg,
+                                ground: tokens.colors.bg,
                                 itemKey: (index) => lines[index].key,
+                                isChosen: (index) => _isChosen(lines[index]),
                                 itemBuilder:
                                     (context, index) =>
                                         lines[index].build(context),
@@ -1597,23 +1606,27 @@ class _TableLine extends StatelessWidget {
 }
 
 class _BodyLine {
-  const _BodyLine(this.key, this.extent, this.build);
+  const _BodyLine(this.key, this.extent, this.build, {this.server, this.group});
 
   final LocalKey key;
   final double extent;
   final Widget Function(BuildContext context) build;
+
+  /// The server of a row, and the group it is listed in.
+  final SavedServer? server;
+  final GroupKey? group;
 }
 
 class _KeptRanked {
   const _KeptRanked({
     required this.members,
     required this.query,
-    required this.held,
+    required this.ranking,
     required this.ranked,
   });
 
   final List<GroupMember> members;
   final String query;
-  final Map<Object?, List<int>>? held;
+  final int ranking;
   final List<GroupMember> ranked;
 }

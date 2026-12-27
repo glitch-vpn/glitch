@@ -19,6 +19,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/home_notifier.dart';
 import 'country_server_list.dart';
 import 'held_server_order.dart';
 import 'open_provider_tile.dart';
@@ -91,7 +92,7 @@ class _ProviderPickBodyState extends ConsumerState<ProviderPickBody>
             onChanged:
                 (query) => setState(() {
                   _query = query;
-                  releaseHeldOrder();
+                  rankAnew();
                 }),
           ),
         ),
@@ -143,7 +144,7 @@ class _ProviderPickBodyState extends ConsumerState<ProviderPickBody>
 
 /// The servers of every provider that match the query, by ping, each country
 /// under its head and each row naming its provider where the protocol stands.
-class _Results extends StatelessWidget {
+class _Results extends ConsumerWidget {
   const _Results({
     required this.groups,
     required this.query,
@@ -157,7 +158,7 @@ class _Results extends StatelessWidget {
   final ValueChanged<ServerGroup> onPicked;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final translations = context.t;
     final (:ranked, :groupOf) = serversMatchingEverywhere(
@@ -192,6 +193,14 @@ class _Results extends StatelessWidget {
       itemKey:
           (index) => switch (lines[index]) {
             _ServerLine(:final server) => ValueKey(server.id),
+            _CountryLine(:final country) => ValueKey(country.code),
+          },
+      ground: tokens.colors.surface,
+      isChosen:
+          (index) => switch (lines[index]) {
+            _ServerLine(:final server) => ref
+                .read(homeControllerProvider)
+                .choosesServerIn(groupOf[server.id]!.key, server.id),
             _CountryLine() => null,
           },
       itemBuilder: (context, index) {

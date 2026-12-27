@@ -17,6 +17,7 @@ import 'selectable_button_semantics.dart';
 import 'keyboard_focus.dart';
 import 'measure_line_width.dart';
 import 'overlay_back.dart';
+import 'row_order_hold.dart';
 
 /// One entry of an F18 menu.
 class GlitchMenuItem {
@@ -577,6 +578,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
   void dispose() {
     widget.controller?._anchor = null;
     _back.release();
+    RowOrderHold.instance.release(this);
     _reveal.dispose();
     _controller.dispose();
     _menuScope.dispose();
@@ -599,6 +601,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     if (!mounted) return;
     _portal.hide();
     setState(() {});
+    RowOrderHold.instance.release(this);
     widget.onOpenChanged?.call(false);
   }
 
@@ -635,6 +638,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
       _controller.value = 1;
     }
     setState(() {});
+    RowOrderHold.instance.hold(this);
     widget.onOpenChanged?.call(true);
     _holdFocus();
   }

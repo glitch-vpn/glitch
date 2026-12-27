@@ -336,8 +336,13 @@ void main() {
           await pumpFrames(tester);
           expect(_focused(), server);
           final box = tester.getRect(_row(server));
-          expect(box.top, closeTo(top, 0.01));
           expect(box.bottom, lessThanOrEqualTo(view.bottom));
+          if (order[rowsAbove + 2] == rowsAbove + 3) {
+            expect(box.top, closeTo(top, 0.01));
+          } else {
+            // The list goes after it by as little as shows it whole.
+            expect(view.bottom - box.bottom, lessThan(2 * rowExtent));
+          }
         }
       });
     }

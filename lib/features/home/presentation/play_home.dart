@@ -28,6 +28,7 @@ import '../../../core/ui/text_row_extent.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/every_server_search.dart';
 import '../application/empty_subscription.dart';
+import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import 'add_config_panel.dart';
 import 'back_to_top.dart';
@@ -109,7 +110,7 @@ class _PlayHomeState extends ConsumerState<PlayHome>
 
   void _searchAll(String query) {
     ref.read(everyServerSearchProvider.notifier).search(query);
-    setState(releaseHeldOrder);
+    setState(rankAnew);
   }
 
   Future<void> _pick() async {
@@ -578,6 +579,10 @@ class _PlayPage extends ConsumerWidget {
                     rowBuilder:
                         (context, server) =>
                             serverRows.row(context, ref, server),
+                    isChosen:
+                        (server) => ref
+                            .read(homeControllerProvider)
+                            .choosesServerIn(group!.key, server.id),
                     padding: EdgeInsets.symmetric(
                       horizontal: _PageSides.of(
                         context,

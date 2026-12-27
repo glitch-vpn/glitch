@@ -170,6 +170,10 @@ class CountryListLayout implements ListedRows {
     required double viewport,
     required bool headsHold,
   }) {
+    // The heads change places too, and the list stands where it was scrolled.
+    if (!keepsOrderOf(before) && totalExtent == before.totalExtent) {
+      return offset;
+    }
     double under(double top, double head) => headsHold ? top - head : top;
     final places = {
       for (final (server, top, head) in _placed) server.id: under(top, head),
@@ -194,14 +198,16 @@ class CountryListLayout implements ListedRows {
   /// The server to show where [serverId] stood: itself, or the one at its place
   /// in the whole list where that has a new order.
   int _inPlaceOf(int serverId, CountryListLayout before) {
-    if (keepsOrder(before._bestOfCountries, _bestOfCountries) &&
-        keepsOrder(before._idsByCountryCode, _idsByCountryCode)) {
-      return serverId;
-    }
+    if (keepsOrderOf(before)) return serverId;
     final index = before.servers.indexWhere((server) => server.id == serverId);
     final now = servers;
     return now[math.min(index, now.length - 1)].id;
   }
+
+  @override
+  bool keepsOrderOf(CountryListLayout before) =>
+      keepsOrder(before._bestOfCountries, _bestOfCountries) &&
+      keepsOrder(before._idsByCountryCode, _idsByCountryCode);
 
   /// The server each country has its rank by. A country whose best one came or
   /// went takes another rank with no server in a new order.
@@ -325,6 +331,7 @@ class CountryServerList extends StatelessWidget {
     required this.layout,
     required this.controller,
     required this.rowBuilder,
+    required this.isChosen,
     this.room,
     this.place,
     this.trailing = const [],
@@ -356,6 +363,9 @@ class CountryServerList extends StatelessWidget {
 
   final Widget Function(BuildContext context, SavedServer server) rowBuilder;
 
+  /// Whether the list shows a server as the one chosen in it.
+  final bool Function(SavedServer server) isChosen;
+
   @override
   Widget build(BuildContext context) => CustomScrollView(
     controller: controller,
@@ -368,6 +378,7 @@ class CountryServerList extends StatelessWidget {
       CountryServerSlivers(
         layout: layout,
         rowBuilder: rowBuilder,
+        isChosen: isChosen,
         padding: EdgeInsets.all(room ?? TvLayout.focusRoom * layout.scale),
         keysReachEveryRow: keysReachEveryRow,
       ),
@@ -382,6 +393,7 @@ class CountryServerSlivers extends StatelessWidget {
   const CountryServerSlivers({
     required this.layout,
     required this.rowBuilder,
+    required this.isChosen,
     required this.padding,
     this.pinnedHeads = true,
     this.keysReachEveryRow = false,
@@ -401,6 +413,9 @@ class CountryServerSlivers extends StatelessWidget {
   final bool keysReachEveryRow;
 
   final Widget Function(BuildContext context, SavedServer server) rowBuilder;
+
+  /// Whether the list shows a server as the one chosen in it.
+  final bool Function(SavedServer server) isChosen;
 
   @override
   Widget build(BuildContext context) {
@@ -434,8 +449,13 @@ class CountryServerSlivers extends StatelessWidget {
           final (:country, :server) = lines[index];
           return server == null ? ValueKey(country.code) : ValueKey(server.id);
         },
+        isChosen:
+            (index) => switch (lines[index].server) {
+              final server? => isChosen(server),
+              null => null,
+            },
         heads: pinnedHeads ? heads : const [],
-        heldBackground: context.tokens.colors.bg,
+        ground: context.tokens.colors.bg,
         takesKeys: keysReachEveryRow,
         itemBuilder: (context, index) {
           final (:country, :server) = lines[index];

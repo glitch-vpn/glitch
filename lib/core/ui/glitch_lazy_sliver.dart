@@ -14,6 +14,8 @@ import 'package:flutter/services.dart';
 import 'glitch_lazy_row_reveal.dart';
 import 'keyboard_focus.dart';
 import 'glitch_prefix_extent_list.dart';
+import 'row_order_hold.dart';
+import 'row_order_move.dart';
 import 'sliver_held_heads.dart';
 
 /// The row at [index] heads the rows after it, up to [end], the index past the
@@ -37,8 +39,9 @@ class GlitchLazySliver extends StatefulWidget {
     this.wrapsBeforeRows = true,
     this.heads = const [],
     this.headRowsGap = 0,
-    this.heldBackground,
+    this.ground,
     this.takesKeys = true,
+    this.isChosen,
     super.key,
   }) : assert(
          itemExtent == null || itemExtentAt == null,
@@ -46,8 +49,15 @@ class GlitchLazySliver extends StatefulWidget {
        ),
        assert(
          heads.length == 0 ||
-             itemExtentAt != null && gap == 0 && heldBackground != null,
+             itemExtentAt != null && gap == 0 && ground != null,
          'Heads hold in a list that knows where every row stands',
+       ),
+       assert(
+         isChosen == null ||
+             itemKey != null &&
+                 ground != null &&
+                 (itemExtentAt != null || itemExtent != null),
+         'A row moves in a list that knows its key and where it stands',
        );
 
   final int itemCount;
@@ -80,18 +90,26 @@ class GlitchLazySliver extends StatefulWidget {
   /// held head and the row that pushes it out.
   final double headRowsGap;
 
-  /// What a held head stands on.
-  final Color? heldBackground;
+  /// What a held head stands on, and a row on its way to another place.
+  final Color? ground;
 
   /// Tab and the arrows reach every row, built or not. Off for a list whose page
   /// moves the focus itself.
   final bool takesKeys;
 
+  /// Whether the row at an index is the chosen one, or null for one that is not
+  /// ranked, a head or Auto. A list below a [RowOrderOwner] has it: its rows go
+  /// to their places in a new order ([RowOrderMove]), the chosen one over the
+  /// others, and a finger on them or a scroll keeps them where they are
+  /// ([RowOrderHold]).
+  final bool? Function(int index)? isChosen;
+
   @override
   State<GlitchLazySliver> createState() => _GlitchLazySliverState();
 }
 
-class _GlitchLazySliverState extends State<GlitchLazySliver> {
+class _GlitchLazySliverState extends State<GlitchLazySliver>
+    with SingleTickerProviderStateMixin {
   /// How many rows with no focus stop one move passes over before it gives up.
   static const _emptyRowsSkipped = 8;
 
@@ -109,6 +127,15 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
 
   /// Where each of [GlitchLazySliver.heads] stood at the last build, by its key.
   Map<LocalKey, HeldHeadPlace> _headPlaces = const {};
+
+  /// The rows' way to a new order, in a list below a [RowOrderOwner].
+  RowOrderMove? _move;
+
+  /// The heads that were in sight before the change, by their place in
+  /// [GlitchLazySliver.heads] now. They stay built until it ends.
+  Set<int> _leavingHeads = const {};
+
+  ScrollPosition? _followed;
 
   /// The key of the row that holds the focus.
   Key? _focusedRow;
@@ -130,7 +157,197 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final clock = RowOrderOwner.clockOver(context);
+    assert(
+      clock == null || widget.isChosen != null,
+      'A list of ranked rows says which is the chosen one',
+    );
+    if (clock != _move?.clock) {
+      _move?.clock.removeListener(_onClock);
+      _move = clock == null ? null : RowOrderMove(clock);
+      clock?.addListener(_onClock);
+    }
+    if (clock == null) return;
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position == _followed) return;
+    _followed?.isScrollingNotifier.removeListener(_onScrolling);
+    _followed = position?..isScrollingNotifier.addListener(_onScrolling);
+    if (_followed != null) _onScrolling();
+  }
+
+  void _onScrolling() {
+    if (_followed!.isScrollingNotifier.value) {
+      if (_move!.runs) _move!.clock.settle();
+      RowOrderHold.instance.hold(this);
+    } else {
+      RowOrderHold.instance.release(this);
+    }
+  }
+
+  void _onClock() {
+    if (_move!.clock.runs || _leavingHeads.isEmpty) return;
+    setState(() => _leavingHeads = const {});
+  }
+
+  @override
+  void didUpdateWidget(GlitchLazySliver oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_move case final move?) _followOrder(oldWidget, move);
+  }
+
+  /// Starts the rows' way where [before] had them in another order and the owner
+  /// says it is a new one. Rows that came or went, or the same ones in the order
+  /// of a search or an update, stand in their places at once.
+  void _followOrder(GlitchLazySliver before, RowOrderMove move) {
+    final isNew = move.takeTurn();
+    if (!isNew && !move.runs) return;
+    final count = widget.itemCount;
+    final countBefore = before.itemCount;
+    final keys = [for (var index = 0; index < count; index++) _keyOf(index)];
+    final keysBefore = [
+      for (var index = 0; index < countBefore; index++) before.itemKey!(index),
+    ];
+    if (listEquals(keys, keysBefore)) return;
+    if (!isNew) return move.forgetPlaces();
+
+    final indexBefore = {
+      for (final (index, key) in keysBefore.indexed) key: index,
+    };
+    final render = context.findRenderObject();
+    final offsets = _offsets;
+    if (offsets == null || render is! RenderSliver || render.geometry == null) {
+      return move.start();
+    }
+
+    final constraints = render.constraints;
+    final step = widget.gap == 0 ? 1 : 2;
+    final origin =
+        RenderPrefixExtentList.startInView(constraints) +
+        constraints.scrollOffset;
+
+    /// Where in the view the row with [key] stood, and its height.
+    ({double top, double extent}) placeBefore(LocalKey? key) {
+      final child = indexBefore[key]! * step;
+      return (
+        top:
+            origin +
+            (_headPlaces[key]?.topAt(constraints.scrollOffset) ??
+                offsets[child] - constraints.scrollOffset),
+        extent: offsets[child + 1] - offsets[child],
+      );
+    }
+
+    final focused = _focusedAmong(indexBefore);
+    final focusedIndex = focused == null ? -1 : keys.indexOf(focused);
+    if (focusedIndex >= 0) {
+      _keepInSight(focusedIndex, before: placeBefore(focused), render: render);
+    }
+
+    final chosen = <int>[];
+    var ranked = 0;
+    for (var index = 0; index < count; index++) {
+      final isChosen = widget.isChosen!(index);
+      if (isChosen == null) continue;
+      ranked++;
+      if (isChosen) chosen.add(index);
+    }
+    _leavingHeads = const {};
+    if (!move.clock.moves ||
+        ranked > RowOrderMove.mostRows ||
+        count != countBefore ||
+        !keys.every(indexBefore.containsKey)) {
+      return move.start();
+    }
+
+    final from = <int, double>{};
+    for (final (index, key) in keys.indexed) {
+      final (:top, :extent) = placeBefore(key);
+      // One on its way goes on from where it is.
+      from[index * step] =
+          move.topBefore(indexBefore[key]! * step, top, extent) ?? top;
+    }
+    final viewport = constraints.viewportMainAxisExtent;
+    _leavingHeads = {
+      for (final (place, head) in widget.heads.indexed)
+        if (from[head.index]! < viewport &&
+            from[head.index]! + placeBefore(keys[head.index]).extent > 0)
+          place,
+    };
+    move.start(
+      from: from,
+      viewport: viewport,
+      gap: widget.gap,
+      foremost: [
+        for (final index in chosen) index * step,
+        if (focusedIndex >= 0) focusedIndex * step,
+      ],
+    );
+  }
+
+  /// Scrolls after the row with the keyboard's focus, now at [index], by as
+  /// little as shows it whole where the new order takes it out of sight. It is
+  /// done before the list is laid out, so the row is built where it goes and
+  /// keeps the focus. A page that keeps the list's place does this itself.
+  void _keepInSight(
+    int index, {
+    required ({double top, double extent}) before,
+    required RenderSliver render,
+  }) {
+    final position = _position();
+    final viewport = RenderAbstractViewport.maybeOf(render);
+    if (!widget.takesKeys ||
+        !GlitchFocusVisibility.instance.visible ||
+        position == null ||
+        viewport == null ||
+        _hasPlaceKeeper(viewport)) {
+      return;
+    }
+    final height = render.constraints.viewportMainAxisExtent;
+    if (before.top + before.extent <= 0 || before.top >= height) return;
+
+    var start = render.constraints.precedingScrollExtent;
+    for (var row = 0; row < index; row++) {
+      start += _extentAt(row)! + widget.gap;
+    }
+    final top = start - position.pixels;
+    final shown = top.clamp(0.0, math.max(0.0, height - _extentAt(index)!));
+    if (shown == top) return;
+    position.correctPixels(
+      (start - shown).clamp(position.minScrollExtent, position.maxScrollExtent),
+    );
+  }
+
+  static bool _hasPlaceKeeper(RenderObject viewport) {
+    var found = false;
+    viewport.visitChildren((sliver) => found |= sliver is RowPlaceKeeper);
+    return found;
+  }
+
+  LocalKey? _keyOf(int index) => widget.itemKey!(index);
+
+  /// The one of [rows] that holds the focus.
+  LocalKey? _focusedAmong(Map<LocalKey?, int> rows) {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused == null || !focused.mounted) return null;
+    LocalKey? row;
+    focused.visitAncestorElements((element) {
+      if (element == context) return false;
+      final key = element.widget.key;
+      if (key is LocalKey && rows.containsKey(key)) row = key;
+      return true;
+    });
+    return row;
+  }
+
+  @override
   void dispose() {
+    if (_move case final move?) {
+      _followed?.isScrollingNotifier.removeListener(_onScrolling);
+      RowOrderHold.instance.release(this);
+      move.clock.removeListener(_onClock);
+    }
     if (widget.takesKeys) {
       HardwareKeyboard.instance.removeHandler(_onHardwareKey);
       GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
@@ -607,9 +824,9 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   /// Whether the next stop in reading order is still one of these rows. Tab
   /// inside a row, from its name to its star, must not scroll.
   bool _readingStaysInList(FocusNode current, {required bool forward}) {
-    // By position a held head stands among the rows behind it, so there only
-    // the row's own controls are read.
-    if (widget.heads.isNotEmpty) {
+    // By position a held head stands among the rows behind it, and the way back
+    // to the top among a server's controls, so there only the row's own are read.
+    if (widget.heads.isNotEmpty || widget.isChosen != null) {
       final stops = _stopsBeside(current);
       return current != (forward ? stops.last : stops.first);
     }
@@ -746,7 +963,9 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
         itemBuilder: _item,
       );
     }
-    if (widget.gap == 0 && widget.itemExtent != null) {
+    if (widget.gap == 0 &&
+        widget.itemExtent != null &&
+        widget.isChosen == null) {
       return SliverFixedExtentList.builder(
         itemCount: widget.itemCount,
         itemExtent: widget.itemExtent!,
@@ -769,6 +988,8 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     _offsets = offsets;
     final list = SliverPrefixExtentList(
       offsets: offsets,
+      orderMove: _move,
+      ground: widget.ground,
       delegate: SliverChildBuilderDelegate(
         (context, childIndex) {
           if (separated && childIndex.isOdd) return SizedBox(height: gap);
@@ -813,7 +1034,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
         return built = SliverHeldHeads(
           list: list,
           places: [for (final head in needed) places[head]],
-          background: widget.heldBackground!,
+          background: widget.ground!,
           heads: [
             for (final head in needed)
               headAt[head] ??= _heldHead(head, keys[head]),
@@ -864,6 +1085,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     final focused = keys.indexWhere((key) => key == _focusedRow);
     return {
       ...near,
+      ..._leavingHeads,
       if (holding >= 0) holding,
       if (focused >= 0) focused,
     }.sorted((one, other) => one.compareTo(other));

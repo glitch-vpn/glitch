@@ -14,6 +14,7 @@ import '../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/home_notifier.dart';
 import 'back_to_top.dart';
 import 'country_server_list.dart';
 import 'held_page_head.dart';
@@ -118,6 +119,10 @@ class ProviderListArea extends ConsumerWidget {
           query: query.trim(),
           handlers: handlers,
           rowBuilder: (context, server) => rows.row(context, ref, server),
+          isChosen:
+              (server) => ref
+                  .read(homeControllerProvider)
+                  .choosesServerIn(group.key, server.id),
           bottomRoom: bottomRoom,
           backToTopBottom: backToTopBottom,
         ),
@@ -154,6 +159,10 @@ class ProviderListArea extends ConsumerWidget {
                   handlers: handlers,
                   rowBuilder:
                       (context, server) => rows.row(context, ref, server),
+                  isChosen:
+                      (server) => ref
+                          .read(homeControllerProvider)
+                          .choosesServerIn(group.key, server.id),
                   bottomRoom: bottomRoom,
                   backToTopBottom: backToTopBottom,
                 ),
@@ -174,6 +183,7 @@ class _PlacedServerList extends StatelessWidget {
     required this.provider,
     required this.handlers,
     required this.rowBuilder,
+    required this.isChosen,
     required this.bottomRoom,
     required this.backToTopBottom,
     this.query = '',
@@ -184,6 +194,7 @@ class _PlacedServerList extends StatelessWidget {
   final String query;
   final ProviderServersHandlers handlers;
   final Widget Function(BuildContext context, SavedServer server) rowBuilder;
+  final bool Function(SavedServer server) isChosen;
   final double bottomRoom;
   final double backToTopBottom;
 
@@ -196,6 +207,7 @@ class _PlacedServerList extends StatelessWidget {
       layout: layout,
       controller: handlers.listScroll,
       rowBuilder: rowBuilder,
+      isChosen: isChosen,
       room: 0,
       physics: const AlwaysScrollableScrollPhysics(),
       keysReachEveryRow: true,
@@ -320,6 +332,10 @@ class EveryServerResults extends ConsumerWidget {
           rowBuilder:
               (context, server) =>
                   rowsOf[groupOf[server.id]!.key]!.row(context, ref, server),
+          isChosen:
+              (server) => ref
+                  .read(homeControllerProvider)
+                  .choosesServerIn(groupOf[server.id]!.key, server.id),
           bottomRoom: bottomRoom,
           backToTopBottom: backToTopBottom,
         ),

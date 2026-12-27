@@ -175,6 +175,9 @@ areas:
       - test/features/home/play_home_scroll_test.dart
       - test/features/home/play_home_held_head_test.dart
       - test/features/home/server_list_place_test.dart
+      - test/features/home/servers_move_test.dart
+      - test/features/home/servers_move_panel_test.dart
+      - test/support/painted_top.dart
       - test/support/play_home_harness.dart
       - test/golden/play_home_golden_test.dart
       - test/golden/goldens/play_home_*
@@ -208,8 +211,11 @@ areas:
       - lib/core/ui/table_column_layout.dart
       - lib/core/ui/glitch_table_head.dart
       - lib/core/ui/resizable_table.dart
+      - lib/core/ui/row_order_hold.dart
+      - lib/core/ui/row_order_move.dart
       - lib/core/ui/sliver_held_heads.dart
       - test/core/ui/resizable_table_test.dart
+      - test/core/ui/row_order_move_test.dart
       - test/features/home/scanner_preview_test.dart
       - test/features/home/qr_camera_test.dart
       - test/features/home/qr_scan_flow_test.dart

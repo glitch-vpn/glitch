@@ -15,6 +15,7 @@ import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/selectable_button_semantics.dart';
 import '../../../core/ui/text_row_extent.dart';
+import 'country_on_its_way.dart';
 import 'country_server_list.dart';
 import 'shelf_tiles.dart' show ShelfFade;
 
@@ -150,13 +151,16 @@ class _CountryStripState extends ConsumerState<CountryStrip> {
                       (context, _) => SizedBox(width: metrics.spacingXs),
                   itemBuilder: (context, index) {
                     final country = widget.countries[index];
-                    return _CountryTab(
+                    return CountryOnItsWay(
                       key: _keys.putIfAbsent(country.code, GlobalKey.new),
-                      country: country,
-                      inView:
-                          (widget.inView.value ?? widget.firstCode) ==
-                          country.code,
-                      onTap: () => widget.onTap(country.code),
+                      countries: widget.countries,
+                      child: _CountryTab(
+                        country: country,
+                        inView:
+                            (widget.inView.value ?? widget.firstCode) ==
+                            country.code,
+                        onTap: () => widget.onTap(country.code),
+                      ),
                     );
                   },
                 ),
@@ -174,7 +178,6 @@ class _CountryTab extends StatelessWidget {
     required this.country,
     required this.inView,
     required this.onTap,
-    super.key,
   });
 
   final CountryServers country;

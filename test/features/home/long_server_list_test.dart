@@ -31,6 +31,7 @@ import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
 import '../../support/lazy_list_rows.dart';
 import '../../support/panel_host.dart';
+import '../../support/painted_top.dart';
 import '../../support/pump_screen.dart';
 
 const _count = 4000;
@@ -716,6 +717,7 @@ void main() {
     final tile = find.widgetWithText(ServerChoiceTile, 'Alpha');
     final state = tester.state(tile);
 
+    final beforeAlpha = paintedTop(tester, find.text('Alpha'));
     groups.add([
       ProviderWithServers(
         provider: manualProvider,
@@ -723,6 +725,8 @@ void main() {
       ),
     ]);
     await tester.pump();
+    // It is on its way there from where it was.
+    expect(paintedTop(tester, find.text('Alpha')), beforeAlpha);
 
     expect(
       tester.getTopLeft(find.text('Beta')).dy,
