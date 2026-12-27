@@ -13,6 +13,7 @@ import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/glitch_surface.dart';
 import 'package:glitch/core/ui/play_button.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/features/home/presentation/country_strip.dart';
 import 'package:glitch/features/home/presentation/provider_servers.dart';
 import 'package:glitch/features/home/presentation/servers_table.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -281,6 +282,33 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(state.countryInView.value, 'nl');
+  });
+
+  testWidgets('with Reduce motion the strip of countries is at the first at '
+      'once', (tester) async {
+    await pumpPlayHome(
+      tester,
+      groups: longListGroups(),
+      size: playPhoneNarrow,
+      reduceMotion: true,
+    );
+    final list = longListPosition(tester);
+    final strip =
+        tester
+            .state<ScrollableState>(
+              find.descendant(
+                of: find.byType(CountryStrip),
+                matching: find.byType(Scrollable),
+              ),
+            )
+            .position;
+    list.jumpTo(list.maxScrollExtent);
+    await tester.pump();
+    await tester.pump();
+    expect(strip.pixels, greaterThan(0));
+    await tester.tap(_circle);
+    await tester.pump();
+    expect(strip.pixels, 0);
   });
 
   testWidgets('pressed by the pointer, it takes the focus of a server down the '
