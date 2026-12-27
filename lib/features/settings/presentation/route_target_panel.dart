@@ -64,6 +64,20 @@ class RouteToFlow {
   bool get _holdsChoice =>
       _mode.value != _initialMode || !identical(_hops.value, _initialHops);
 
+  /// The server that stands in the chain's place [hop]; null for an empty place
+  /// and for a plain server.
+  SelectedServer? _serverAt(int? hop) {
+    final serverId = hop == null ? null : _hops.value[hop]?.serverId;
+    return serverId == null ? null : SelectedServer(serverId);
+  }
+
+  /// The servers of the chain's places other than [hop]; none for a plain server.
+  Set<int> _serversInOtherPlaces(int? hop) => {
+    if (hop != null)
+      for (final (index, other) in _hops.value.indexed)
+        if (other?.serverId case final serverId? when index != hop) serverId,
+  };
+
   void dispose() {
     _mode.dispose();
     _hops.dispose();
@@ -110,9 +124,10 @@ class RouteToFlow {
           holdsChoice: holds,
           slivers: [
             ProviderPickBody(
-              current: null,
+              current: _serverAt(hop),
               allowsAllProviders: false,
               allowsProviderAuto: hop == null,
+              serversInOtherPlaces: _serversInOtherPlaces(hop),
               onPicked: (selection) {
                 if (selection is SelectedServer) {
                   _picked(selection, hop, hops, step, onChosen, panelContext);
@@ -144,8 +159,9 @@ class RouteToFlow {
           slivers: [
             ServerPickBody(
               providerId: providerId,
-              current: null,
+              current: _serverAt(hop),
               allowsProviderAuto: hop == null,
+              serversInOtherPlaces: _serversInOtherPlaces(hop),
               onPicked:
                   (selection) => _picked(
                     selection,
@@ -163,7 +179,7 @@ class RouteToFlow {
 }
 
 /// A pick of the server step: the whole target for «Server», one hop of the
-/// chain otherwise. A server already in the chain is not taken twice.
+/// chain otherwise. The server that stands in the hop already stays as it is.
 void _picked(
   ServerSelection selection,
   int? hop,
@@ -186,11 +202,14 @@ void _picked(
             choose(RouteTarget.server(serverId: serverId, name: name));
             return;
           }
-          if (hops.value.any((other) => other?.serverId == serverId)) return;
-          hops.value = [
-            for (final (index, other) in hops.value.indexed)
-              index == hop ? RouteHop(serverId: serverId, label: name) : other,
-          ];
+          if (hops.value[hop]?.serverId != serverId) {
+            hops.value = [
+              for (final (index, other) in hops.value.indexed)
+                index == hop
+                    ? RouteHop(serverId: serverId, label: name)
+                    : other,
+            ];
+          }
           step.value = const _Home();
           return;
         }

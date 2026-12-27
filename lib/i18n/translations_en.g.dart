@@ -4161,6 +4161,9 @@ class Translations$settings$routing$route$en {
 	/// en: 'Add server'
 	String get addServer => 'Add server';
 
+	/// en: 'Already in the chain'
+	String get inChain => 'Already in the chain';
+
 	/// en: 'Traffic goes through each server in order and exits at the last'
 	String get exitNote => 'Traffic goes through each server in order and exits at the last';
 
@@ -5146,6 +5149,7 @@ extension on Translations {
 			'settings.routing.route.chooseServer' => 'Choose a server',
 			'settings.routing.route.choose' => 'Choose',
 			'settings.routing.route.addServer' => 'Add server',
+			'settings.routing.route.inChain' => 'Already in the chain',
 			'settings.routing.route.exitNote' => 'Traffic goes through each server in order and exits at the last',
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
 			'settings.routing.route.missing.server' => 'Server not found, traffic blocked',
@@ -5170,9 +5174,9 @@ extension on Translations {
 			'settings.routing.outOfForce.chosenServers' => 'Not in force for the chosen servers',
 			'settings.routing.outOfForce.providerAuto' => 'This provider\'s Auto',
 			'settings.routing.priority' => 'Priority',
-			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Rule removed', other: '${n} rules removed', ), 
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Rule removed', other: '${n} rules removed', ), 
 			'settings.routing.splitTunneling' => 'Split tunneling',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} app', other: '${n} apps', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Step ${step} of ${steps}',

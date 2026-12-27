@@ -29,6 +29,7 @@ class ProviderPickBody extends ConsumerStatefulWidget {
     required this.onOpen,
     this.allowsAllProviders = true,
     this.allowsProviderAuto = true,
+    this.serversInOtherPlaces = const {},
     super.key,
   });
 
@@ -41,6 +42,10 @@ class ProviderPickBody extends ConsumerStatefulWidget {
   /// Whether a provider's row may be picked as a whole, which a chain's hop
   /// may not.
   final bool allowsProviderAuto;
+
+  /// The servers that stand in the other places of the chain being put
+  /// together: each is listed and cannot be picked.
+  final Set<int> serversInOtherPlaces;
   final ValueChanged<ServerSelection> onPicked;
   final ValueChanged<ConfigProvider> onOpen;
 
@@ -93,6 +98,8 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
                           matches[index],
                           current,
                           widget.onPicked,
+                          t,
+                          serversInOtherPlaces: widget.serversInOtherPlaces,
                         ),
                   )
                   : SliverToBoxAdapter(
@@ -142,12 +149,15 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
   }
 }
 
-/// One server of a pick, as the home's list draws it.
+/// One server of a pick, as the home's list draws it. A server in one of
+/// [serversInOtherPlaces] of a chain cannot be picked, and its row says so.
 Widget serverPickRow(
   SavedServer server,
   ServerSelection? current,
   ValueChanged<ServerSelection> onPicked,
-) => ServerChoiceRow(
+  Translations t, {
+  required Set<int> serversInOtherPlaces,
+}) => ServerChoiceRow(
   key: ValueKey(server.id),
   name: serverDisplayName(server),
   protocol: server.protocol,
@@ -157,6 +167,10 @@ Widget serverPickRow(
   serverId: server.id,
   pingMilliseconds: server.lastPingMs,
   selected: current is SelectedServer && current.serverId == server.id,
+  unavailable:
+      serversInOtherPlaces.contains(server.id)
+          ? t.settings.routing.route.inChain
+          : null,
   onTap: () => onPicked(SelectedServer(server.id)),
 );
 
@@ -168,10 +182,14 @@ class ServerPickBody extends ConsumerStatefulWidget {
     required this.current,
     required this.onPicked,
     this.allowsProviderAuto = true,
+    this.serversInOtherPlaces = const {},
     super.key,
   });
 
   final bool allowsProviderAuto;
+
+  /// As [ProviderPickBody.serversInOtherPlaces].
+  final Set<int> serversInOtherPlaces;
 
   final int providerId;
   final ServerSelection? current;
@@ -247,6 +265,8 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
                         visible[index],
                         current,
                         widget.onPicked,
+                        t,
+                        serversInOtherPlaces: widget.serversInOtherPlaces,
                       ),
                 ),
               ),

@@ -1619,7 +1619,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   (`core/ui/server_row_actions.dart`, also the K12 table's actions cell, there dense), the star and ⋮ shown
   while the row is lit, a favourite's star at rest, the options by the ⋮ or a right click; Auto's empty
   trailing slot takes the same width (`AutoChoiceRow.trailingWidth`). A choice that is not Home's (Route to)
-  passes no star and no options.
+  passes no star and no options. In a chain's list the server of another place is dimmed under «Already in the chain»
+  (`ServerChoiceRow.unavailable`) and takes no press; the place's own server is the selected row.
   A subscription is refreshed by the reset beside it: in K11's summary and in the header of its K12 group
   (`refreshProvider`; an own group has none), and a fetch that fails says «1 subscription couldn't be
   updated». `EveryProviderActions` is the pair over every provider —

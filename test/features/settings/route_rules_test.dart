@@ -5,6 +5,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/glitch_metrics.dart';
+import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -23,6 +25,8 @@ void main() {
   final labels = AppLocale.en.translations.settings.routing;
   final common = AppLocale.en.translations.common;
   late RecordingRuleRepository repository;
+
+  Finder done() => find.widgetWithText(GlitchButton, common.done);
 
   Future<void> pump(WidgetTester tester, ShellMode mode) async {
     repository = await pumpRouteFixturePage(tester, mode);
@@ -205,7 +209,6 @@ void main() {
           await tester.tap(find.text(labels.route.chain));
           await pumpFrames(tester, frames: 12);
 
-          Finder done() => find.widgetWithText(GlitchButton, common.done);
           expect(tester.widget<GlitchButton>(done()).onPressed, isNull);
           expect(find.text(labels.route.exitNote), findsOneWidget);
 
@@ -231,6 +234,141 @@ void main() {
         final target = repository.addedTargets.single!;
         expect(target.kind, RuleTargetKind.chain);
         expect([for (final hop in target.hops) hop.serverId], [101, 102]);
+      });
+
+      group('a chain’s place', () {
+        Finder rowOf(String name) => find.ancestor(
+          of: find.text(name),
+          matching: find.byType(ServerChoiceRow),
+        );
+
+        /// Opens the list of providers for the place at [slot]. The phone's
+        /// card is its own target, the desktop's button is its «Change».
+        Future<void> openPlace(
+          WidgetTester tester,
+          int slot, {
+          String? server,
+        }) async {
+          await tester.tap(
+            mode.isDesktopScope
+                ? find.widgetWithText(GlitchButton, 'Change').at(slot)
+                : find.text(server ?? labels.route.chooseServer).last,
+          );
+          await pumpFrames(tester, frames: 12);
+        }
+
+        Future<void> openServers(WidgetTester tester) async {
+          await tester.tap(find.text('Example VPN').last);
+          await pumpFrames(tester, frames: 12);
+        }
+
+        /// A chain of Amsterdam and a place still empty.
+        Future<void> startChain(WidgetTester tester) async {
+          await openForm(tester);
+          await tester.tap(find.text(labels.route.chooseServer));
+          await pumpFrames(tester, frames: 12);
+          await tester.tap(find.text(labels.route.chain));
+          await pumpFrames(tester, frames: 12);
+          await openPlace(tester, 0);
+          await openServers(tester);
+          expect(find.text(labels.route.inChain), findsNothing);
+          await tester.tap(rowOf('Amsterdam'));
+          await pumpFrames(tester, frames: 12);
+          expect(done(), findsOneWidget);
+        }
+
+        void expectTaken(WidgetTester tester) {
+          expect(
+            find.descendant(
+              of: rowOf('Amsterdam'),
+              matching: find.text(labels.route.inChain),
+            ),
+            findsOneWidget,
+          );
+          expect(find.text(labels.route.inChain), findsOneWidget);
+          expect(
+            tester
+                .widget<Opacity>(
+                  find
+                      .descendant(
+                        of: rowOf('Amsterdam'),
+                        matching: find.byType(Opacity),
+                      )
+                      .first,
+                )
+                .opacity,
+            GlitchMetrics.disabledOpacity,
+          );
+        }
+
+        testWidgets('dims a server of another place and says why', (
+          tester,
+        ) async {
+          final semantics = tester.ensureSemantics();
+          await startChain(tester);
+          await openPlace(tester, 1);
+          await openServers(tester);
+
+          expectTaken(tester);
+          final row = tester.getSemantics(
+            find.bySemanticsLabel(RegExp('^Amsterdam')).last,
+          );
+          expect(row.label, contains(labels.route.inChain));
+          expect(
+            row,
+            isSemantics(
+              isButton: true,
+              hasEnabledState: true,
+              isEnabled: false,
+              hasTapAction: false,
+            ),
+          );
+
+          await tester.tap(rowOf('Amsterdam'));
+          await pumpFrames(tester, frames: 12);
+          expect(rowOf('Amsterdam'), findsOneWidget);
+          expect(done(), findsNothing);
+
+          await tester.tap(rowOf('Frankfurt'));
+          await pumpFrames(tester, frames: 12);
+          expect(tester.widget<GlitchButton>(done()).onPressed, isNotNull);
+          semantics.dispose();
+        });
+
+        testWidgets('dims it in the search across providers', (tester) async {
+          await startChain(tester);
+          await openPlace(tester, 1);
+          await tester.enterText(find.byType(EditableText).last, 'Amsterdam');
+          await pumpFrames(tester, frames: 12);
+
+          expectTaken(tester);
+          await tester.tap(rowOf('Amsterdam'));
+          await pumpFrames(tester, frames: 12);
+          expect(done(), findsNothing);
+        });
+
+        testWidgets('shows its own server as chosen, and a press keeps it', (
+          tester,
+        ) async {
+          await startChain(tester);
+          await openPlace(tester, 0, server: 'Amsterdam');
+          await openServers(tester);
+
+          expect(find.text(labels.route.inChain), findsNothing);
+          expect(
+            tester.widget<ServerChoiceRow>(rowOf('Amsterdam')).selected,
+            isTrue,
+          );
+          expect(
+            tester.widget<ServerChoiceRow>(rowOf('Frankfurt')).selected,
+            isFalse,
+          );
+
+          await tester.tap(rowOf('Amsterdam'));
+          await pumpFrames(tester, frames: 12);
+          expect(done(), findsOneWidget);
+          expect(find.text('Amsterdam'), findsAtLeastNWidgets(1));
+        });
       });
 
       testWidgets('back from Route to keeps the draft', (tester) async {

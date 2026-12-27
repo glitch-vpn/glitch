@@ -2411,6 +2411,7 @@ class _Translations$settings$routing$route$tr extends Translations$settings$rout
 	@override String get chooseServer => 'Sunucu seç';
 	@override String get choose => 'Seç';
 	@override String get addServer => 'Sunucu ekle';
+	@override String get inChain => 'Zaten zincirde';
 	@override String get exitNote => 'Trafik sunucuların içinden sırayla geçer ve sonuncudan çıkar';
 	@override String group({required Object provider}) => '${provider} Otomatik';
 	@override late final _Translations$settings$routing$route$missing$tr missing = _Translations$settings$routing$route$missing$tr._(_root);
@@ -3217,6 +3218,7 @@ extension on TranslationsTr {
 			'settings.routing.route.chooseServer' => 'Sunucu seç',
 			'settings.routing.route.choose' => 'Seç',
 			'settings.routing.route.addServer' => 'Sunucu ekle',
+			'settings.routing.route.inChain' => 'Zaten zincirde',
 			'settings.routing.route.exitNote' => 'Trafik sunucuların içinden sırayla geçer ve sonuncudan çıkar',
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Otomatik',
 			'settings.routing.route.missing.server' => 'Sunucu bulunamadı, trafik engellendi',
@@ -3241,9 +3243,9 @@ extension on TranslationsTr {
 			'settings.routing.outOfForce.chosenServers' => 'Seçilen sunucularda geçerli değil',
 			'settings.routing.outOfForce.providerAuto' => 'Bu sağlayıcının Otomatik\'i',
 			'settings.routing.priority' => 'Öncelik',
-			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural kaldırıldı', ), 
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural kaldırıldı', ), 
 			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} uygulama', other: '${n} uygulama', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Adım ${step} / ${steps}',

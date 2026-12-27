@@ -677,6 +677,7 @@
         "chooseServer": "Sunucu seç",
         "choose": "Seç",
         "addServer": "Sunucu ekle",
+        "inChain": "Zaten zincirde",
         "exitNote": "Trafik sunucuların içinden sırayla geçer ve sonuncudan çıkar",
         "group": "$provider Otomatik",
         "missing": {
