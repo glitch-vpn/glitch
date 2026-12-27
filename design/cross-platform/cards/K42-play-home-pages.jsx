@@ -39,7 +39,7 @@ function PlayList({ width, selected, connected, switching = null, rows = {}, bus
 }
 
 // What stays over the servers while they scroll, from the free height (K42 «What stays while the servers scroll»): `both` the
-// state and the provider's block, `provider` the block alone, `none`. The block is the open provider's head, its search and
+// state and the provider's block, `provider` the block alone. The block is the open provider's head, its search and
 // the countries; Auto is a row of the list and goes up with it. The block's plate is bg with the top bar's line under it, drawn
 // once servers run beneath. `underHeader`: the state has gone up, and the top bar's own line is over the block.
 function StuckProviderBlock({ width, inView = 'Germany', underHeader = false }) {
@@ -90,8 +90,8 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
               </div>
             ) : scrolled ? (
               <>
-                {sticks !== 'none' && <StuckProviderBlock width={factsWidth} underHeader={sticks === 'provider'} />}
-                <div style={{ padding: `${sticks === 'none' ? 8 : 0}px var(--spacing-md) 0`, boxShadow: sticks === 'none' ? 'inset 0 1px 0 0 var(--border)' : undefined, '--control': `${40 + rowGrowth}px` }}>
+                <StuckProviderBlock width={factsWidth} underHeader={sticks === 'provider'} />
+                <div style={{ padding: '0 var(--spacing-md)', '--control': `${40 + rowGrowth}px` }}>
                   <TvServerList countries={TV_COUNTRIES.slice(1)} selected={selected} connected={connected} />
                 </div>
               </>

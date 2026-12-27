@@ -17,6 +17,7 @@ import '../support/focus_ring.dart';
 import '../support/golden_frames.dart';
 import '../support/play_home_harness.dart';
 import '../support/pump_screen.dart';
+import '../support/small_phone.dart';
 import '../support/tv_harness.dart' show homeGroups;
 
 // Flow L's pages as K42 draws them: the phone, the desktop's Standard window
@@ -36,6 +37,31 @@ void _frames(
   pump: pump,
   variants: goldenVariants,
 );
+
+/// Android's bars with gesture navigation, as the frames of what stays draw them.
+const _gestureBars = FakeViewPadding(top: 24, bottom: 24);
+const _playPhone640 = Size(360, 640);
+
+/// The long list between the system's bars, scrolled to Germany where
+/// [scrolled].
+Future<void> _pumpBetweenBars(
+  WidgetTester tester,
+  ThemeVariant variant,
+  Size size, {
+  bool scrolled = true,
+}) async {
+  useSystemBars(tester, _gestureBars);
+  await pumpPlayHome(
+    tester,
+    variant: variant,
+    size: size,
+    connected: true,
+    groups: homeGroups(long: true),
+  );
+  if (!scrolled) return;
+  await tester.tap(find.text('Germany'));
+  await pumpFrames(tester, frames: 12);
+}
 
 /// A tap on the head's name, which carries the arrow after it.
 Future<void> _openProviderSheet(WidgetTester tester) async {
@@ -185,6 +211,36 @@ void main() {
       size: playPhoneNarrow,
       connected: true,
     );
+  });
+
+  // Design golden: LM54 goldens/play_home_lm54
+  _frames('lm54', 'scrolled, room for four servers', (tester, variant) async {
+    await _pumpBetweenBars(tester, variant, playPhone360);
+  });
+
+  // Design golden: LM55 goldens/play_home_lm55
+  _frames('lm55', 'a short phone at rest', (tester, variant) async {
+    await _pumpBetweenBars(tester, variant, _playPhone640, scrolled: false);
+  });
+
+  // Design golden: LM56 goldens/play_home_lm56
+  _frames('lm56', 'scrolled, room for three servers', (tester, variant) async {
+    await _pumpBetweenBars(tester, variant, _playPhone640);
+  });
+
+  // Design golden: LM59 goldens/play_home_lm59
+  _frames('lm59', 'scrolled at text size 1.5', (tester, variant) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pumpBetweenBars(tester, variant, playPhone360);
+  });
+
+  // Design golden: LM60 goldens/play_home_lm60
+  _frames('lm60', 'a search with the keyboard up', (tester, variant) async {
+    useSystemBars(tester, _gestureBars);
+    await pumpPlayHome(tester, variant: variant, size: _playPhone640);
+    await _search(tester, 'Amst');
+    await raiseKeyboard(tester);
   });
 
   // Design golden: LS1 goldens/play_home_ls1

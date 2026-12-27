@@ -79,15 +79,27 @@ class PlayHomePortrait extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: metrics.listGap,
               children: [
-                ProviderTopBlock(
-                  model: model,
-                  handlers: handlers,
-                  searching: searching,
-                  onSearch: onSearch,
-                  onPick: onPick,
-                  pickOpen: pickOpen,
-                  actions: PaneActions.labelled,
-                  autoTrailingWidth: ServerChoiceRow.touchActionsWidth(metrics),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: metrics.spacingSm,
+                  children: [
+                    ProviderTopBlock(
+                      model: model,
+                      handlers: handlers,
+                      onSearch: onSearch,
+                      onPick: onPick,
+                      pickOpen: pickOpen,
+                      actions: PaneActions.labelled,
+                    ),
+                    if (!searching && providerOffersAuto(model))
+                      ProviderAutoRow(
+                        model: model,
+                        handlers: handlers,
+                        trailingWidth: ServerChoiceRow.touchActionsWidth(
+                          metrics,
+                        ),
+                      ),
+                  ],
                 ),
                 Expanded(
                   child: ProviderListArea(
