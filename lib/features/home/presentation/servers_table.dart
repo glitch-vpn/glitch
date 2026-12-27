@@ -159,19 +159,23 @@ class _ServersTableState extends ConsumerState<ServersTable>
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
-  void _toggleResult(GroupKey key) => setState(
-    () =>
-        _foldedResults =
-            _foldedResults.contains(key)
-                ? _foldedResults.difference({key})
-                : {..._foldedResults, key},
-  );
+  void _toggleResult(GroupKey key) => setState(() {
+    final opens = _foldedResults.contains(key);
+    if (key == GroupKey.favourites && !opens) _releaseUnmarked();
+    _foldedResults =
+        opens ? _foldedResults.difference({key}) : {..._foldedResults, key};
+  });
+
+  /// A star cleared in Favourites keeps its row until the group is folded.
+  void _releaseUnmarked() {
+    _unmarkedIds.clear();
+    _favouriteRows = null;
+  }
 
   /// With no members left the head is inert and cannot be unfolded, so a fold
   /// is not taken then.
   void _toggleBuiltIn(ServerGroup group) => setState(() {
-    _unmarkedIds.clear();
-    _favouriteRows = null;
+    _releaseUnmarked();
     _favouritesFolded = !_favouritesFolded && group.members.isNotEmpty;
   });
 

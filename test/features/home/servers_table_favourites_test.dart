@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/glitch_loader.dart';
@@ -445,6 +446,28 @@ void main() {
       await tester.tap(find.text(_labels.serverSelection.favourites));
       await pumpFrames(tester);
       expect(_line('Beta'), findsNWidgets(2));
+    });
+
+    testWidgets('folded among the results, it lets go of a line unmarked '
+        'there', (tester) async {
+      final store = await _store(favourites: ['Beta', 'Gamma']);
+      final live = await _pumpLive(tester, store);
+      final favourites = find.text(_labels.serverSelection.favourites);
+      await tester.enterText(find.byType(EditableText), 'a');
+      await pumpFrames(tester);
+
+      await tester.tap(favouriteStarIn(_line('Beta').first));
+      await pumpFrames(tester);
+      await live.push(tester);
+      expect(_line('Beta'), findsNWidgets(2));
+
+      await tester.tap(favourites);
+      await pumpFrames(tester);
+      expect(_line('Beta'), findsOneWidget);
+      await tester.tap(favourites);
+      await pumpFrames(tester);
+      expect(_line('Gamma'), findsNWidgets(2));
+      expect(_line('Beta'), findsOneWidget);
     });
 
     testWidgets(
