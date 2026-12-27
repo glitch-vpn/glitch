@@ -440,7 +440,7 @@ void main() {
         groupsStream: live.stream.stream,
       );
       await live.push(tester);
-      await tester.tap(find.byType(GlitchOptionsMenu).at(1));
+      await rightClickOn(tester, find.text('Alpha'));
       await pumpFrames(tester);
       await tester.tap(find.text(_labels.home.delete));
       await pumpFrames(tester);

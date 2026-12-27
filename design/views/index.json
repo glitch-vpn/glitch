@@ -4208,6 +4208,20 @@
         "light": "test/golden/goldens/proxy_session_sp5_light.png"
       }
     },
+    "SP52": {
+      "status": "built test/golden/goldens/long_table_pushed_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/long_table_pushed_dark.png",
+        "light": "test/golden/goldens/long_table_pushed_light.png"
+      }
+    },
+    "SP53": {
+      "status": "built test/golden/goldens/long_table_folded_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/long_table_folded_dark.png",
+        "light": "test/golden/goldens/long_table_folded_light.png"
+      }
+    },
     "SP6": {
       "status": "built test/golden/goldens/proxy_session_sp6_dark.png",
       "images": {

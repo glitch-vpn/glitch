@@ -5,6 +5,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -13,6 +14,11 @@ import 'package:flutter/services.dart';
 import 'glitch_lazy_row_reveal.dart';
 import 'keyboard_focus.dart';
 import 'glitch_prefix_extent_list.dart';
+import 'sliver_held_heads.dart';
+
+/// The row at [index] heads the rows after it, up to [end], the index past the
+/// last of them. A head with none has its own next index for an end.
+typedef LazyRowHead = ({int index, int end});
 
 /// A sliver list whose rows build as they scroll into view.
 ///
@@ -29,10 +35,18 @@ class GlitchLazySliver extends StatefulWidget {
     this.itemExtentAt,
     this.itemKey,
     this.wrapsBeforeRows = true,
+    this.heads = const [],
+    this.headRowsGap = 0,
+    this.heldBackground,
     super.key,
   }) : assert(
          itemExtent == null || itemExtentAt == null,
          'Give one extent for every row, or an extent per row',
+       ),
+       assert(
+         heads.length == 0 ||
+             itemExtentAt != null && gap == 0 && heldBackground != null,
+         'Heads hold in a list that knows where every row stands',
        );
 
   final int itemCount;
@@ -55,6 +69,19 @@ class GlitchLazySliver extends StatefulWidget {
   /// that stop belongs to an order that continues outside the list.
   final bool wrapsBeforeRows;
 
+  /// The rows that head others, in order. Each holds at the top of the view
+  /// while its rows scroll under it, and one whose rows leave the list while it
+  /// holds stays where it was. They are built whether in view or not. The
+  /// scroll view opens with a [SliverHeldHeadRoom] for them.
+  final List<LazyRowHead> heads;
+
+  /// The room at the end of a head's last row, which stays clear between the
+  /// held head and the row that pushes it out.
+  final double headRowsGap;
+
+  /// What a held head stands on.
+  final Color? heldBackground;
+
   @override
   State<GlitchLazySliver> createState() => _GlitchLazySliverState();
 }
@@ -74,6 +101,9 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
 
   /// Where each child starts, for rows that differ in extent.
   Float64List? _offsets;
+
+  /// Where each of [GlitchLazySliver.heads] stood at the last build, by its key.
+  Map<LocalKey, HeldHeadPlace> _headPlaces = const {};
 
   /// A pointer took the focus while a reveal was in flight. The reveal and
   /// the key's trailing refocus both leave that focus where the pointer put it.
@@ -137,11 +167,16 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     _pointerTookFocus = false;
     _keysTaken++;
     _reveal.cancel();
-    // Left and Right move the focus within a row, or out of it, and are
-    // traversal's.
-    if (sideways) return false;
-
     final index = _indexOf(focusContext);
+    if (sideways) {
+      // Left and Right move the focus within a row, or out of it, and are
+      // traversal's, which picks by position: beside a held head's controls
+      // stand those of the rows behind it.
+      return index != null &&
+          _isHeld(index) &&
+          _goBeside(focus, forward: key == LogicalKeyboardKey.arrowRight);
+    }
+
     if (index == null) {
       if (!tab) return false;
       // A stop beside the list in another group, the details column after
@@ -154,7 +189,9 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     if (tab && _readingStaysInList(focus, forward: forward)) return false;
 
     final target = _rowAt(index + (forward ? 1 : -1));
-    if (target == null) return false;
+    if (target == null) {
+      return backward && _isHeld(index) && _leaveBefore(focus);
+    }
     _goTo(
       target,
       backward: backward,
@@ -163,6 +200,52 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
       origin: focus,
     );
     return true;
+  }
+
+  /// Whether the row at [index] is a head that stands at the top of the view,
+  /// off its own place.
+  bool _isHeld(int index) {
+    if (widget.heads.isEmpty) return false;
+    final render = context.findRenderObject();
+    if (render is! RenderSliver || !render.attached) return false;
+    return _headPlaces[widget.itemKey?.call(index)]?.heldAt(
+          render.constraints.scrollOffset,
+        ) ??
+        false;
+  }
+
+  /// Left and Right along the controls of the row that holds [focus].
+  bool _goBeside(FocusNode focus, {required bool forward}) {
+    final stops = _stopsBeside(focus);
+    final next = stops.indexOf(focus) + (forward ? 1 : -1);
+    if (next >= 0 && next < stops.length) {
+      _focusAfterTraversal(stops[next], origin: focus);
+    } else {
+      _focusAfterTraversal(focus, origin: focus);
+    }
+    return true;
+  }
+
+  /// Back from the list's first row, held, to the stop before the list. By
+  /// position the rows behind it would come first.
+  bool _leaveBefore(FocusNode focus) {
+    final before = _sorted(
+      focus,
+    ).lastWhereOrNull((node) => _rowOfNode(node) == null && _sideOf(node) < 0);
+    if (before == null) return false;
+    _focusAfterTraversal(before, origin: focus);
+    return true;
+  }
+
+  /// Traversal of the key in flight runs after its handler, and what it picked
+  /// gives way to [node].
+  void _focusAfterTraversal(FocusNode node, {required FocusNode origin}) {
+    final key = _keysTaken;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || key != _keysTaken || !_moveContinues(origin)) return;
+      node.requestFocus();
+    });
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   /// A key on a stop before or after the rows. Traversal that would land on
@@ -502,6 +585,12 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   /// Whether the next stop in reading order is still one of these rows. Tab
   /// inside a row, from its name to its star, must not scroll.
   bool _readingStaysInList(FocusNode current, {required bool forward}) {
+    // By position a held head stands among the rows behind it, so there only
+    // the row's own controls are read.
+    if (widget.heads.isNotEmpty) {
+      final stops = _stopsBeside(current);
+      return current != (forward ? stops.last : stops.first);
+    }
     final scope = current.nearestScope;
     if (scope == null) return false;
     final sorted = _readingOrder.ordered(scope.traversalDescendants, current);
@@ -512,6 +601,10 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     final nodeContext = sorted[next].context;
     return nodeContext != null && _indexOf(nodeContext) != null;
   }
+
+  /// The stops of the row that holds [focus], in reading order.
+  List<FocusNode> _stopsBeside(FocusNode focus) =>
+      _focusablesIn(_slots[_rowOfNode(focus)]!);
 
   /// The nearest row slot belongs to another list: this key is not ours.
   bool _inAnotherList(BuildContext focusContext) {
@@ -572,6 +665,23 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   }
 
   Widget _item(BuildContext context, int index) {
+    if (_isHead(index)) {
+      // The head stands over this room.
+      return SizedBox(key: _keyAt(index, null));
+    }
+    return _row(context, index);
+  }
+
+  bool _isHead(int index) {
+    final heads = widget.heads;
+    final place = lowerBound(heads, (
+      index: index,
+      end: 0,
+    ), compare: (head, other) => head.index.compareTo(other.index));
+    return place < heads.length && heads[place].index == index;
+  }
+
+  Widget _row(BuildContext context, int index) {
     final child = widget.itemBuilder(context, index);
     return _LazySlot(
       key: _keyAt(index, child.key),
@@ -627,7 +737,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
       offsets[childIndex + 1] = offsets[childIndex] + extent;
     }
     _offsets = offsets;
-    return SliverPrefixExtentList(
+    final list = SliverPrefixExtentList(
       offsets: offsets,
       delegate: SliverChildBuilderDelegate(
         (context, childIndex) {
@@ -643,6 +753,73 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
         },
       ),
     );
+    if (widget.heads.isEmpty) return list;
+
+    final places = [
+      for (final (:index, :end) in widget.heads)
+        HeldHeadPlace(
+          start: offsets[index],
+          extent: offsets[index + 1] - offsets[index],
+          rowsEnd:
+              end > index + 1
+                  ? offsets[end] - widget.headRowsGap
+                  : offsets[index + 1],
+        ),
+    ];
+    _keepHeldHeadInPlace({
+      for (final (place, head) in widget.heads.indexed)
+        _keyAt(head.index, null): places[place],
+    }, total: offsets.last);
+
+    return SliverHeldHeads(
+      list: list,
+      places: places,
+      background: widget.heldBackground!,
+      heads: [
+        for (final (:index, end: _) in widget.heads)
+          RepaintBoundary(
+            key: _keyAt(index, null),
+            child: IndexedSemantics(
+              index: index,
+              child: Builder(builder: (context) => _row(context, index)),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// A held head whose rows have gone, folded away, has the list scrolled to
+  /// its own place, so it stands where it was pressed and what follows comes up
+  /// under it. The list is still to be laid out, and is laid out there.
+  void _keepHeldHeadInPlace(
+    Map<LocalKey, HeldHeadPlace> places, {
+    required double total,
+  }) {
+    final before = _headPlaces;
+    _headPlaces = places;
+    final position = _position();
+    final render = context.findRenderObject();
+    if (position == null ||
+        render is! RenderSliver ||
+        render.geometry == null ||
+        !position.hasContentDimensions) {
+      return;
+    }
+    final preceding = render.constraints.precedingScrollExtent;
+    for (final MapEntry(:key, value: was) in before.entries) {
+      if (!was.heldAt(position.pixels - preceding)) continue;
+      final now = places[key];
+      if (now == null || now.rowsEnd > now.start + now.extent) return;
+      final end =
+          position.maxScrollExtent + total - render.geometry!.scrollExtent;
+      position.correctPixels(
+        math.min(
+          preceding + now.start,
+          math.max(position.minScrollExtent, end),
+        ),
+      );
+      return;
+    }
   }
 }
 
@@ -753,8 +930,14 @@ FocusNode? _lastFocusable(BuildContext root) =>
     _edgeFocusable(root, first: false);
 
 FocusNode? _edgeFocusable(BuildContext root, {required bool first}) {
+  final inside = _focusablesIn(root);
+  return first ? inside.firstOrNull : inside.lastOrNull;
+}
+
+/// The focus stops under [root], in reading order.
+List<FocusNode> _focusablesIn(BuildContext root) {
   final scope = Focus.maybeOf(root, scopeOk: true)?.nearestScope;
-  if (scope == null) return null;
+  if (scope == null) return const [];
   final inside =
       scope.traversalDescendants.where((node) {
         final nodeContext = node.context;
@@ -765,9 +948,8 @@ FocusNode? _edgeFocusable(BuildContext root, {required bool first}) {
         }
         return _contains(root, nodeContext);
       }).toList();
-  if (inside.isEmpty) return null;
-  final sorted = _readingOrder.ordered(inside, inside.first);
-  return first ? sorted.first : sorted.last;
+  if (inside.isEmpty) return const [];
+  return _readingOrder.ordered(inside, inside.first);
 }
 
 bool _contains(BuildContext ancestor, BuildContext descendant) {
