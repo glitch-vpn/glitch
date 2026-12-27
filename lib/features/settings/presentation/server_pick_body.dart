@@ -11,6 +11,7 @@ import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_search_field.dart';
+import '../../../core/ui/row_order_move.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/server_group.dart';
@@ -18,6 +19,7 @@ import '../../../data/repositories/server_selection.dart';
 import '../../../data/server_choice.dart';
 import '../../../data/server_display_name.dart';
 import '../../../i18n/translations.g.dart';
+import '../../home/presentation/held_page_head.dart' show keepsOrder;
 
 /// K10 as the home draws it, without what the home does with a pick: the search
 /// across every server, Auto across providers, then the providers. A pick only
@@ -53,9 +55,9 @@ class ProviderPickBody extends ConsumerStatefulWidget {
   ConsumerState<ProviderPickBody> createState() => ProviderPickBodyState();
 }
 
-class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
+class ProviderPickBodyState extends ConsumerState<ProviderPickBody>
+    with _RankedServers {
   String _query = '';
-  final _ranked = _RankedServers();
 
   @override
   Widget build(BuildContext context) {
@@ -66,15 +68,12 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
       return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
     }
 
-    _ranked.sync(
-      providers,
-      () => [for (final entry in providers) ...entry.servers],
-    );
+    _sync(providers, () => [for (final entry in providers) ...entry.servers]);
     final current = widget.current;
     final words = queryWords(_query);
     final searching = words.isNotEmpty;
     final matches =
-        searching ? _ranked.matching(_query, words) : const <SavedServer>[];
+        searching ? _matching(_query, words) : const <SavedServer>[];
 
     return SliverMainAxisGroup(
       slivers: [
@@ -93,6 +92,11 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
                     gap: tokens.metrics.listGap,
                     itemExtent: serverRowExtent(context),
                     itemKey: (index) => ValueKey(matches[index].id),
+                    ground: tokens.colors.surface,
+                    isChosen:
+                        (index) =>
+                            current is SelectedServer &&
+                            current.serverId == matches[index].id,
                     itemBuilder:
                         (context, index) => serverPickRow(
                           matches[index],
@@ -107,11 +111,10 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: tokens.metrics.listGap,
                       children: [
-                        if (widget.allowsAllProviders &&
-                            _ranked.sorted.length > 1)
+                        if (widget.allowsAllProviders && _sorted.length > 1)
                           AutoChoiceRow(
                             title: t.serverSelection.auto.title,
-                            pingMilliseconds: _ranked.bestPing,
+                            pingMilliseconds: _bestPing,
                             leadWidth: ChoiceRow.trailingSlot,
                             selected: current is SelectedAllProviders,
                             onTap:
@@ -199,9 +202,9 @@ class ServerPickBody extends ConsumerStatefulWidget {
   ConsumerState<ServerPickBody> createState() => ServerPickBodyState();
 }
 
-class ServerPickBodyState extends ConsumerState<ServerPickBody> {
+class ServerPickBodyState extends ConsumerState<ServerPickBody>
+    with _RankedServers {
   String _query = '';
-  final _ranked = _RankedServers();
 
   @override
   Widget build(BuildContext context) {
@@ -216,12 +219,12 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
       return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
     }
 
-    _ranked.sync(entry.servers, () => entry.servers);
+    _sync(entry.servers, () => entry.servers);
     final name = providerDisplayName(t, entry.provider);
     final current = widget.current;
     final words = queryWords(_query);
     final searching = words.isNotEmpty;
-    final visible = _ranked.matching(_query, words);
+    final visible = _matching(_query, words);
     final showAuto =
         widget.allowsProviderAuto && !searching && entry.servers.length > 1;
 
@@ -241,7 +244,7 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
                 SliverToBoxAdapter(
                   child: AutoChoiceRow(
                     title: t.serverSelection.auto.title,
-                    pingMilliseconds: _ranked.bestPing,
+                    pingMilliseconds: _bestPing,
                     selected:
                         current is SelectedBalancer &&
                         current.group == ProviderGroupKey(entry.provider.id),
@@ -260,6 +263,11 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
                   gap: tokens.metrics.listGap,
                   itemExtent: serverRowExtent(context),
                   itemKey: (index) => ValueKey(visible[index].id),
+                  ground: tokens.colors.surface,
+                  isChosen:
+                      (index) =>
+                          current is SelectedServer &&
+                          current.serverId == visible[index].id,
                   itemBuilder:
                       (context, index) => serverPickRow(
                         visible[index],
@@ -280,29 +288,47 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
 
 /// A pick list's servers in ping order, and the ones a query keeps. Each is
 /// worked out once, until the servers or the query change.
-class _RankedServers {
-  Object? _source;
-  List<SavedServer> sorted = const [];
-  int? bestPing;
-  String? _query;
-  List<SavedServer> _matches = const [];
+mixin _RankedServers<T extends ConsumerStatefulWidget> on ConsumerState<T>
+    implements RowOrderOwner {
+  @override
+  final rowOrderClock = RowOrderClock();
 
-  void sync(Object source, List<SavedServer> Function() servers) {
-    if (identical(source, _source)) return;
-    _source = source;
-    sorted = serversByPing(servers());
-    bestPing = bestPingOf(sorted);
-    _query = null;
+  @override
+  void dispose() {
+    rowOrderClock.dispose();
+    super.dispose();
   }
 
-  List<SavedServer> matching(String query, List<String> words) {
-    if (query != _query) {
-      _query = query;
+  Object? _source;
+  List<SavedServer> _sorted = const [];
+  int? _bestPing;
+  String? _matchedQuery;
+  List<SavedServer> _matches = const [];
+
+  void _sync(Object source, List<SavedServer> Function() servers) {
+    if (identical(source, _source)) return;
+    _source = source;
+    final ranked = serversByPing(servers());
+    if (_sorted.isNotEmpty &&
+        !keepsOrder(
+          [for (final server in _sorted) server.id],
+          [for (final server in ranked) server.id],
+        )) {
+      rowOrderClock.begin(moves: false);
+    }
+    _sorted = ranked;
+    _bestPing = bestPingOf(ranked);
+    _matchedQuery = null;
+  }
+
+  List<SavedServer> _matching(String query, List<String> words) {
+    if (query != _matchedQuery) {
+      _matchedQuery = query;
       _matches =
           words.isEmpty
-              ? sorted
+              ? _sorted
               : [
-                for (final server in sorted)
+                for (final server in _sorted)
                   if (serverMatchesQuery(server, words)) server,
               ];
     }

@@ -19,6 +19,8 @@ import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/country_server_list.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/home_harness.dart';
+import '../../support/lazy_list_rows.dart';
 import '../../support/painted_top.dart';
 import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
@@ -63,12 +65,14 @@ Future<Future<void> Function(List<int>)> _pump(
 }) async {
   final groups = StreamController<List<ProviderWithServers>>();
   addTearDown(groups.close);
-  groups.add([_provider(_ranked)]);
+  final initial = [_provider(_ranked)];
+  groups.add(initial);
   await pumpPlayHome(
     tester,
     mode: mode,
     reduceMotion: reduceMotion,
-    groups: [_provider(_ranked)],
+    groups: initial,
+    db: await storeForServerPicks(initial),
     groupsStream: groups.stream,
     selection: const SelectedBalancer(ProviderGroupKey(2)),
   );
@@ -104,6 +108,19 @@ void main() {
     ShellMode.tablet,
     ShellMode.desktopSimple,
   ]) {
+    for (final key in serverActivationKeys) {
+      testWidgets(
+        '${key.debugName} picks only the moving focused server, $mode',
+        (tester) async {
+          final change = await _pump(tester, mode);
+          await focusInside(tester, find.text('Node 1'), deepest: true);
+          await pumpFrames(tester);
+          await change([2, 3, 1, ..._ranked.skip(3)]);
+          await expectMovingServerPick(tester, key, 1);
+        },
+      );
+    }
+
     testWidgets('the servers go to their places with their countries, $mode', (
       tester,
     ) async {

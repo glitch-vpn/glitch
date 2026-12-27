@@ -8,9 +8,8 @@ import 'dart:math' as math;
 /// one that is [still] each kept its place.
 typedef RowRun = ({int first, int end, bool still});
 
-/// A row on its way: its top in the view, and by [over] which of those it meets
-/// it goes over. One that [leaves] the view goes under all.
-typedef RowOnItsWay = ({int index, double top, double over, bool leaves});
+/// A row that [leaves] the view stays under all the others.
+typedef RowOnItsWay = ({int index, double top, bool leaves});
 
 /// The runs of a list whose rows were [before] and are [now] the same ones in
 /// another order.
@@ -82,11 +81,10 @@ List<RowOnItsWay> rowsOnTheirWay({
       inRun.add((
         index: index,
         top: arrives ? place - way * (1 - share) : old,
-        over: way.abs(),
         leaves: !arrives,
       ));
     }
-    if (!run.still) {
+    if (!run.still && inRun.isNotEmpty && step > 0) {
       _closeUp(
         inRun,
         start: math.max(0, listFrom + offsets[run.first] + shift) - step,
@@ -108,22 +106,62 @@ void _closeUp(
   required double step,
 }) {
   final most = _mostApart * step;
-  final inside = [
+  if (end - start <= most) return;
+  final moving = [
     for (final (place, row) in rows.indexed)
-      if (row.top > start && row.top < end) place,
+      if (!row.leaves) place,
   ]..sort((one, other) => rows[one].top.compareTo(rows[other].top));
+  final stops =
+      {
+          for (final row in rows)
+            if (row.leaves && row.top > start && row.top < end) row.top,
+          end,
+        }.toList()
+        ..sort();
+  // Reserve enough moving rows to fill each span between fixed ones.
+  final needed = <int>[];
+  var last = start;
+  for (final stop in stops) {
+    needed.add(((stop - last) / most).ceil() - 1);
+    last = stop;
+  }
+  var remaining = needed.fold(0, (sum, count) => sum + count);
+  var first = 0;
+  for (final (index, stop) in stops.indexed) {
+    remaining -= needed[index];
+    var next = first;
+    while (next < moving.length && rows[moving[next]].top < stop) {
+      next++;
+    }
+    final least = math.min(first + needed[index], moving.length);
+    next = next.clamp(least, math.max(least, moving.length - remaining));
+    _space(rows, moving.sublist(first, next), start, stop, most);
+    first = next;
+    start = stop;
+  }
+}
+
+void _space(
+  List<RowOnItsWay> rows,
+  List<int> inside,
+  double start,
+  double end,
+  double most,
+) {
+  if (inside.isEmpty || end - start <= most) return;
   final apart = <double>[];
   var last = start;
   for (final place in inside) {
-    apart.add(rows[place].top - last);
-    last = rows[place].top;
+    final top = rows[place].top.clamp(start, end);
+    apart.add(top - last);
+    last = top;
   }
   apart.add(end - last);
-  if (end - start <= step || apart.reduce(math.max) <= most) return;
+  if (apart.reduce(math.max) <= most) return;
 
   final widestFirst = [...apart]..sort((one, other) => other.compareTo(one));
-  final distinct = widestFirst.where((gap) => gap > _together).length;
-  final fills = distinct * most > end - start;
+  final fills =
+      widestFirst.where((gap) => gap > _together).length * most > end - start;
   var room = end - start;
   var rest = room;
   var factor = 1.0;
@@ -135,16 +173,21 @@ void _closeUp(
     rest -= gap;
   }
 
+  final together = {
+    if (!fills)
+      for (var index = 1; index < inside.length; index++)
+        if (rows[inside[index]].top - rows[inside[index - 1]].top <= _together)
+          index,
+  };
   var top = start;
   for (final (order, place) in inside.indexed) {
     final gap = apart[order];
     top +=
         fills
             ? math.min(factor * gap, most)
-            : gap > _together
-            ? (end - start) / distinct
-            : 0;
-    final (:index, top: _, :over, :leaves) = rows[place];
-    rows[place] = (index: index, top: top, over: over, leaves: leaves);
+            : together.contains(order)
+            ? 0
+            : (end - start) / (apart.length - together.length);
+    rows[place] = (index: rows[place].index, top: top, leaves: false);
   }
 }

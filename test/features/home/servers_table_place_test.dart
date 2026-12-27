@@ -66,7 +66,7 @@ Future<_Table> _pump(
   final changes = StreamController<List<ProviderWithServers>>();
   addTearDown(changes.close);
   changes.add(groups);
-  final db = inMemoryStore();
+  final db = await storeForServerPicks(groups);
   final service = FakeVpnService();
   final store = ConfigRepository(
     db,
@@ -127,6 +127,38 @@ double _focusedPlace(WidgetTester tester) =>
     FocusManager.instance.primaryFocus!.rect.center.dy - _viewTop(tester);
 
 void main() {
+  final short = [
+    for (final id in [2, 3, 4]) _provider(id, servers: [0, 1, 2]),
+  ];
+  final reversed = [
+    for (final id in [2, 3, 4]) _provider(id, servers: [2, 1, 0]),
+  ];
+
+  testWidgets('a search can remove two headings during a reorder', (
+    tester,
+  ) async {
+    final table = await _pump(tester, short);
+    await table.change(reversed);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.enterText(find.byType(EditableText).first, 's2-');
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Provider 3'), findsNothing);
+    expect(find.text('s2-2'), findsOneWidget);
+  });
+
+  for (final key in serverActivationKeys) {
+    testWidgets(
+      '${key.debugName} chooses the focused server as it moves to the end of a group',
+      (tester) async {
+        final table = await _pump(tester, short);
+        await focusInside(tester, find.text('s3-0'), deepest: true);
+        await table.change(reversed);
+        await expectMovingServerPick(tester, key, 300);
+      },
+    );
+  }
+
   testWidgets('the lines go to their places as a ping of all ends', (
     tester,
   ) async {
