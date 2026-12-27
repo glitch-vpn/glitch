@@ -3,8 +3,10 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -274,6 +276,47 @@ void main() {
     expect(before?.everyProvider, isTrue);
   });
 
+  testWidgets('a provider folded among the results folds there only, and the '
+      'end of the search gives back what was stored', (tester) async {
+    final store = await _pump(tester, folded: {_beta});
+    await _type(tester, 'a');
+    await _scrollTo(tester, 400);
+
+    await tester.tap(find.text('Alpha'));
+    await pumpFrames(tester);
+    expect(_headTop(tester, 'Alpha'), _top(tester));
+    expect(_headTop(tester, 'Beta'), _top(tester) + _headHeight + _groupsGap);
+    expect(find.text('ba00'), findsOneWidget);
+    await tester.tap(find.text('Beta'));
+    await pumpFrames(tester);
+    expect(find.text('ba00'), findsNothing);
+
+    await tester.tap(find.text('Alpha'));
+    await pumpFrames(tester);
+    expect(find.text('a00'), findsOneWidget);
+
+    await _type(tester, '');
+    expect(store.folds, isEmpty);
+    expect(find.text('a00'), findsOneWidget);
+    await _scrollTo(tester, _position(tester).maxScrollExtent);
+    expect(find.text('Beta'), findsOneWidget);
+    expect(find.text('ba39'), findsNothing);
+  });
+
+  testWidgets('another query starts at its first result', (tester) async {
+    await _pump(tester);
+    await _scrollTo(tester, 1500);
+    await _type(tester, 'a1');
+    expect(_position(tester).pixels, 0);
+    expect(find.text('a10').hitTestable(), findsOneWidget);
+
+    await tester.tap(find.text('Alpha'));
+    await pumpFrames(tester);
+    expect(find.text('a10'), findsNothing);
+    await _type(tester, 'a10');
+    expect(find.text('a10').hitTestable(), findsNWidgets(2));
+  });
+
   testWidgets('fifty providers build and lay out the rows near the view', (
     tester,
   ) async {
@@ -309,6 +352,37 @@ void main() {
     await _scrollTo(tester, 5001);
     expect([for (final head in built) head.widget], widgets);
     expect(heads.evaluate().toSet(), built);
+  });
+
+  testWidgets('a screen reader hears a provider folded or open, and Automatic '
+      'on', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+    SemanticsNode node(String label) =>
+        find.semantics
+            .byPredicate((node) => node.label.contains(label))
+            .evaluate()
+            .first;
+    expect(node('Alpha').flagsCollection.isExpanded, Tristate.isTrue);
+    await tester.tap(find.text('Alpha'));
+    await pumpFrames(tester);
+    expect(node('Alpha').flagsCollection.isExpanded, Tristate.isFalse);
+
+    final chip = _labels.serverSelection.auto.chip;
+    Iterable<Tristate> chips() => [
+      for (final node
+          in find.semantics
+              .byPredicate((node) => node.label == chip)
+              .evaluate())
+        node.flagsCollection.isSelected,
+    ];
+    expect(chips(), everyElement(Tristate.isFalse));
+    await tester.tap(
+      find.descendant(of: _rowOf('Alpha'), matching: find.text(chip)),
+    );
+    await pumpFrames(tester);
+    expect(chips().where((state) => state == Tristate.isTrue), hasLength(1));
+    semantics.dispose();
   });
 
   testWidgets('a screen reader finds one row of a provider, and the servers '
