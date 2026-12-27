@@ -68,14 +68,23 @@ Status: approved 2026-12-07 B-0675
   the groups that are open. Auto and the heads do not count.
 - The window stands: the list is as long as it was, so its scroll does not change and the same provider stays in sight (#1277).
 - No server goes farther than one window and its own row. One from farther off starts that far from its new place, outside the
-  window, and comes in over that edge; one that goes farther leaves the same way. One that passes from above the window to below it is
-  not drawn. So at most two windows of rows are drawn.
+  window, and comes in over that edge. One that passes from above the window to below it is not drawn. So at most two windows of rows are drawn.
+- The window never stands empty (a proposal, #1285). The longest stretch of it with no row is, at any moment of the way and in any order, at
+  most one server's step (its row and the gap after it) longer than at rest: a test holds that at every 16 ms. Two rules keep it:
+  - A row whose new place is outside the window stands where it was, a plate under all the others, the chosen one too, until they cover it, and is gone at 300 ms.
+    Every other row goes straight from its old place to its new one.
+  - By their tops at that moment, two rows next to each other are never more than 1.5 steps apart: 96 on the phone, 84 in the desktop's List, 48 in
+    the Table. Where any two would be, the distances over 1.5 are cut to it, and all the others grow by one factor, none past 1.5, so that their sum stays. They are counted
+    from one step over the window's top to its foot, or from one step over the run's top to its end where those are in sight. If all at 1.5 do not fill it, all are equal. Rows with the same top keep
+    the same top.
+  - A run is the rows between two places nobody passes, and each run is done apart, so what nobody passes stays put: Auto, the Table's group heads, a
+    country that keeps its place.
 - Where two cross, each is a plate over its whole step of the list — `bg` on a page, `surface` in the sheet and the drawer —, and the faster goes over the slower. The chosen server
-  keeps its `surface3` and goes over them; the one in focus goes over all.
+  keeps its `surface3` and goes over them, unless it leaves the window; the one in focus goes over all.
 - A server that does not answer shows n/a in its place when the result lands, and at the end sinks with the others to the end of its
   country, of its group in the Table, or of the list where there are no countries (K11). Those that do not answer keep their order among themselves.
 - Countries change their order by the same movement, each head with its servers; so do their tabs on the phone and their rows in the
-  column. What is held at the top stays, and the rows pass behind it.
+  column, each straight to its place. What is held at the top stays, and the rows pass behind it.
 - For the same 300 ms from the change, moving or at once, a press on a row chooses nothing: it puts every row in its place, as a
   touch stops a list that still scrolls, and the next press chooses. So nobody who aimed at one server is connected to
   another. A press that began before the change keeps the server it began on: a finger that is down, or a list that still scrolls,
@@ -90,7 +99,10 @@ Status: approved 2026-12-07 B-0675
   server; rows one after another — somebody waits for the last; fading out and in — nobody sees which went where; the drawer's spring —
   the same start, but rows still creep at 500 ms; a press that takes the row passing under the finger — a row crosses the window in
   some ten frames, and nobody aims at one; countries that stay while their servers move — the fastest server would not be under the
-  first head.
+  first head; every row straight to its place and no more — where one country gave its place to another, half to five sixths of the phone's window was
+  black for up to five frames, and it read as cleared; the leaving rows standing and no more — rows that change places inside the window still leave up to three and a
+  half of them empty; each row under as many as have passed it — a row hops up to five of its heights between two frames; other curves for other
+  rows — holes of three rows and more, and somebody waits; neighbours up to two steps apart — holes of a row and a half.
 
 ## Protocol
 
