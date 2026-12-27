@@ -3,11 +3,13 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart' show Tooltip;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/bottom_bar.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/glitch_surface.dart';
 import 'package:glitch/core/ui/play_button.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -18,6 +20,7 @@ import 'package:glitch/i18n/translations.g.dart';
 import '../../support/advanced_home_harness.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
+import '../../support/lazy_list_rows.dart';
 import '../../support/long_list_groups.dart';
 import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
@@ -85,10 +88,8 @@ void main() {
       final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
       expect(screen.height - 32 - 56 - circle.bottom, gap);
       expect(find.byType(GlitchBottomBar), findsOneWidget);
-      expect(
-        circle.inflate(4).overlaps(tester.getRect(find.byType(PlayButton))),
-        isFalse,
-      );
+      final play = tester.getRect(find.byType(PlayButton));
+      expect(circle.inflate(gap - 1).overlaps(play), isFalse);
       expect(
         tester.getRect(find.text('London 25')).bottom,
         lessThan(circle.top - 8),
@@ -122,21 +123,144 @@ void main() {
     expect(_button, findsNothing);
   });
 
-  testWidgets('the wheel stops the list on its way', (tester) async {
+  testWidgets('the wheel over the button stops the list on its way', (
+    tester,
+  ) async {
     await _desktop(tester);
     final list = longListPosition(tester);
     await scrollLongList(tester, list, list.maxScrollExtent);
+    final mouse = TestPointer(1, PointerDeviceKind.mouse)
+      ..hover(tester.getCenter(_circle));
+
+    // At rest it moves the list, as anywhere on it.
+    await tester.sendEventToBinding(mouse.scroll(const Offset(0, -40)));
+    await tester.pump();
+    expect(list.pixels, list.maxScrollExtent - 40);
+
     await tester.tap(_circle);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
-    final mouse = TestPointer(1, PointerDeviceKind.mouse)
-      ..hover(tester.getCenter(_circle) - const Offset(0, 120));
     await tester.sendEventToBinding(mouse.scroll(const Offset(0, 40)));
     final stopped = list.pixels;
     expect(stopped, greaterThan(0));
     await tester.pump(const Duration(milliseconds: 400));
     expect(list.pixels, stopped);
   });
+
+  testWidgets('a finger on the button stops the list on its way and moves it', (
+    tester,
+  ) async {
+    await _phone(tester);
+    final list = longListPosition(tester);
+    await scrollLongList(tester, list, list.maxScrollExtent);
+    await tester.tap(_circle);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    final finger = await tester.startGesture(tester.getCenter(_circle));
+    await tester.pump();
+    final held = list.pixels;
+    expect(held, greaterThan(0));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(list.pixels, held);
+
+    await finger.moveBy(const Offset(0, -30));
+    await finger.moveBy(const Offset(0, -100));
+    await tester.pump();
+    expect(list.pixels, greaterThan(held + 90));
+    await finger.up();
+    await pumpFrames(tester);
+    expect(list.pixels, greaterThan(held + 90));
+
+    await tester.tap(_circle);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(list.pixels, 0);
+  });
+
+  testWidgets('over the keyboard and in a short window it is whole, or it is '
+      'not there', (tester) async {
+    for (final (size, keyboard, there) in const [
+      (Size(360, 780), 300.0, true),
+      (Size(360, 780), 480.0, true),
+      (Size(360, 780), 620.0, false),
+      (Size(780, 360), 0.0, true),
+      (Size(780, 360), 200.0, false),
+      (Size(360, 280), 0.0, false),
+      (Size(800, 1280), 500.0, true),
+    ]) {
+      final reason = '$size, keyboard $keyboard';
+      await pumpPlayHome(tester, groups: longListGroups(), size: size);
+      tester.view.viewInsets = FakeViewPadding(
+        bottom: keyboard * tester.view.devicePixelRatio,
+      );
+      addTearDown(tester.view.resetViewInsets);
+      await pumpFrames(tester);
+      final list = longListPosition(tester);
+      await scrollLongList(tester, list, list.maxScrollExtent / 2);
+      expect(list.pixels, greaterThan(list.viewportDimension), reason: reason);
+
+      expect(
+        _button.hitTestable(),
+        there ? findsOneWidget : findsNothing,
+        reason: reason,
+      );
+      if (there) {
+        final circle = tester.getRect(_circle);
+        final foot = keyboard == 0 ? size.height - 88 : size.height - keyboard;
+        expect(foot - circle.bottom, size.width == 800 ? 24 : 16);
+        // Six lines of a toast, 16 under the window's top.
+        expect(circle.top, greaterThan(162), reason: reason);
+      } else {
+        expect(_button, findsNothing, reason: reason);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('it is one button as it comes and goes, and one going away takes '
+      'no press', (tester) async {
+    await _desktop(tester);
+    final list = longListPosition(tester);
+    final edge = list.viewportDimension;
+    await scrollLongList(tester, list, edge + 1);
+    for (final offset in [edge, edge + 1, edge, edge + 1, edge]) {
+      list.jumpTo(offset);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(_button, findsOneWidget);
+      final shown = offset > edge;
+      expect(
+        _button.hitTestable(),
+        shown ? findsOneWidget : findsNothing,
+        reason: '$offset',
+      );
+      expect(_takesFocus(), shown);
+    }
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(_button, findsNothing);
+  });
+
+  for (final (servers, there) in [(36, false), (37, true)]) {
+    testWidgets(
+      '$servers servers in the Table ${there ? 'show it' : 'end '
+              'without it, though the room for it would let them scroll that '
+              'far'}',
+      (tester) async {
+        await _table(tester, servers: servers);
+        final list = longListPosition(tester);
+        await scrollLongList(tester, list, list.maxScrollExtent);
+        expect(list.pixels > list.viewportDimension, there);
+        expect(_button, there ? findsOneWidget : findsNothing);
+        if (!there) {
+          // Within the room of the button.
+          expect(
+            list.maxScrollExtent + 56,
+            greaterThan(list.viewportDimension),
+          );
+        }
+      },
+    );
+  }
 
   testWidgets('the mark of the country goes to the first with the list', (
     tester,
@@ -159,9 +283,45 @@ void main() {
     expect(state.countryInView.value, 'nl');
   });
 
+  testWidgets('pressed by the pointer, it takes the focus of a server down the '
+      'list to the first line, and gives the list none it did not have', (
+    tester,
+  ) async {
+    await _table(tester);
+    final list = longListPosition(tester);
+    await scrollLongList(tester, list, list.maxScrollExtent);
+    await focusInside(tester, find.byType(CountryFlag).last, deepest: true);
+    await tester.tap(_circle);
+    await _settle(tester);
+    expect(list.pixels, 0);
+    expect(_focusedLine(tester), _auto);
+
+    await tester.showKeyboard(find.byType(EditableText));
+    await scrollLongList(tester, list, list.maxScrollExtent);
+    await tester.tap(_circle);
+    await _settle(tester);
+    expect(list.pixels, 0);
+    expect(FocusManager.instance.primaryFocus, isA<FocusScopeNode>());
+  });
+
+  testWidgets('it does not take the focus back from where the person has moved '
+      'it', (tester) async {
+    await _table(tester);
+    final list = longListPosition(tester);
+    await scrollLongList(tester, list, list.maxScrollExtent);
+    await focusInside(tester, _circle);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.showKeyboard(find.byType(EditableText));
+    final caret = FocusManager.instance.primaryFocus;
+    await _settle(tester);
+    expect(list.pixels, 0);
+    expect(FocusManager.instance.primaryFocus, caret);
+  });
+
   for (final (name, pump, first) in [
     ('the desktop List', _desktop, 'Amsterdam 1'),
-    ('the Table', _table, AppLocale.en.translations.serverSelection.auto.title),
+    ('the Table', _table, _auto),
   ]) {
     testWidgets('the keyboard reaches it before the servers in $name, and it '
         'leaves the focus on the first line', (tester) async {
@@ -178,15 +338,10 @@ void main() {
       expect(_focusWithin(_button), isTrue);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      for (var frame = 0; frame < 12; frame++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
+      await _settle(tester);
       expect(list.pixels, 0);
       expect(_button, findsNothing);
-      final focused = FocusManager.instance.primaryFocus!;
-      final line = tester.getRect(find.text(first).last);
-      expect(focused.rect.top, lessThanOrEqualTo(line.top));
-      expect(focused.rect.bottom, greaterThanOrEqualTo(line.bottom));
+      expect(_focusedLine(tester), first);
     });
   }
 
@@ -235,7 +390,7 @@ Future<void> _desktop(WidgetTester tester, {bool reduceMotion = false}) =>
       reduceMotion: reduceMotion,
     );
 
-Future<void> _table(WidgetTester tester) async {
+Future<void> _table(WidgetTester tester, {int servers = 120}) async {
   await pumpAdvancedHome(
     tester,
     db: inMemoryStore(),
@@ -243,7 +398,7 @@ Future<void> _table(WidgetTester tester) async {
       ProviderWithServers(
         provider: manualProvider,
         servers: [
-          for (var index = 1; index <= 120; index++)
+          for (var index = 1; index <= servers; index++)
             savedServer(index, 't${index.toString().padLeft(3, '0')}'),
         ],
       ),
@@ -251,6 +406,36 @@ Future<void> _table(WidgetTester tester) async {
   );
   await pumpFrames(tester);
   expect(find.byType(ServersTable), findsOneWidget);
+}
+
+final _auto = AppLocale.en.translations.serverSelection.auto.title;
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var frame = 0; frame < 16; frame++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+/// Whether the keyboard can stop on the button.
+bool _takesFocus() => FocusManager.instance.rootScope.traversalDescendants.any(
+  (node) =>
+      node.context?.findAncestorWidgetOfExactType<Tooltip>()?.message ==
+      'Back to top',
+);
+
+/// The name of the line that holds the focus itself, not a control in it.
+String? _focusedLine(WidgetTester tester) {
+  final focused = FocusManager.instance.primaryFocus!.context!;
+  final surface = focused.findAncestorWidgetOfExactType<GlitchSurface>()!;
+  return tester
+      .widgetList<Text>(
+        find.descendant(
+          of: find.byWidget(surface),
+          matching: find.byType(Text),
+        ),
+      )
+      .firstOrNull
+      ?.data;
 }
 
 bool _focusWithin(Finder finder) {

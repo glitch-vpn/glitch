@@ -1342,6 +1342,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   from the pill's width (`GlitchBottomBar.geometryOf`: the language; the labels are measured at the unscaled type, so the system
   font scale does not move it), taken at the widest tab so it does not change between tabs. A page leaves room for the floating
   button through `BottomBarPlayScope.clearanceOf(context)` (`play_bar.dart`); none reads `GlitchBottomBar.clearance` directly.
+  A control that floats over the pill takes the pill's top from `BottomBarPlayScope.pillTopOf(context)`, none while the keyboard has the bar away.
   Where no phone shell stands above a page the scope is missing and nothing floats.
 - **The phone's page** (`PlayHome`, layout `phone`) is one scroll: the status with the chosen server, a band on `surface`; the
   provider's head (its name with an arrow opens `showProviderPick`, K10's rows over a search across every server) with the search
@@ -1362,7 +1363,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 - **Back to top** (`BackToTop`, `back_to_top.dart`; K42) stands over the foot of every long list of servers on Home: the phone's
   page, `ProviderListArea` and `EveryServerResults` (the upright tablet, the tablet's own shell, the desktop's Standard window) and K12's
   table; the television has Back for it. It wraps the scroll view and reads its place from the scroll's own notifications, so what
-  stands or holds above a list does not concern it; the caller says how far over the foot it stands. The list ends in a
+  stands or holds above a list does not concern it; the caller says how far over the foot it stands. It is not there where
+  the list is too short to hold the whole of it, or where a toast of six lines would reach it (`GlitchToast.lowestFoot`). It hands the wheel and
+  a drag over it to the list, whose scroll view is under it and not above. The list ends in a
   `BackToTopRoom`, which takes the room for its last row only where the list is long enough to show the button. The keyboard
   takes the parts in `ServerListFocusOrder`, the button before the rows, under an `OrderedTraversalPolicy` the page sets.
 - **The tablet held upright** (`PlayHomePortrait`, LB1): the status and, in the tablet's 24 side insets at touch density, the

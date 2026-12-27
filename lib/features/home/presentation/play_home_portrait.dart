@@ -115,7 +115,7 @@ class PlayHomePortrait extends ConsumerWidget {
                           TabletLayout.countriesRegular * metrics.scale,
                       bottomRoom: BottomBarPlayScope.clearanceOf(context),
                       backToTopBottom: BackToTop.overBottomBar(
-                        metrics,
+                        context,
                         gap: metrics.spacingLg,
                       ),
                       found: found,
