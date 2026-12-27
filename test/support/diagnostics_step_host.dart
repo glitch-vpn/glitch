@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/net/check_addresses.dart';
@@ -94,6 +95,7 @@ List<Override> diagnosticsOverrides({
   required FakeCheckSettings settings,
   required List<ProviderWithServers> groups,
 }) => [
+  clockProvider.overrideWithValue(() => diagnosticsNow),
   settingsRepositoryProvider.overrideWithValue(settings),
   preferencesProvider.overrideWith((ref) => settings.preferencesStream()),
   configGroupsProvider.overrideWith((ref) => Stream.value(groups)),
@@ -131,7 +133,6 @@ Future<void> pumpDiagnosticsStep(
     builder:
         (context) => diagnosticsProviderContent(
           context,
-          now: diagnosticsNow,
           footer: DiagnosticsRunFooter(onRun: onRun),
         ),
   );

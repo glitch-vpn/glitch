@@ -21,7 +21,6 @@ import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch/features/home/application/subscription_status.dart';
 import 'package:glitch/features/home/presentation/advanced_home.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -262,7 +261,6 @@ void main() {
               ),
               subscriptions: _subscriptions,
             ),
-            statusBarMomentProvider.overrideWithValue(_moment),
             clockProvider.overrideWithValue(() => _moment),
             if (connected)
               homeControllerProvider.overrideWith(
@@ -371,7 +369,6 @@ void main() {
                   ),
               },
             ),
-            statusBarMomentProvider.overrideWithValue(_moment),
             clockProvider.overrideWithValue(() => _moment),
             ...switch (name) {
               'favourites_auto' => [

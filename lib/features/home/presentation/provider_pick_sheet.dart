@@ -118,9 +118,11 @@ class _ProviderPickBodyState extends ConsumerState<ProviderPickBody>
                         for (final tile in tiles)
                           RadioChoiceRow(
                             name: tile.name,
-                            subtitle: ChoiceCaption(
-                              text: tile.meta,
-                              color: tile.metaColor,
+                            subtitle: Consumer(
+                              builder:
+                                  (context, ref, _) => ProviderFactCaption(
+                                    fact: tile.watchFact(ref),
+                                  ),
                             ),
                             picked: tile.id == openId,
                             onPicked: () {

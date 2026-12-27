@@ -208,7 +208,6 @@ void main() {
                           slivers: [
                             ServerChoiceBody(
                               group: ProviderGroupKey(manualProvider.id),
-                              now: _now,
                               onShare: (_) {},
                               onSendToTv: (_) {},
                               onPicked: () {},
@@ -222,7 +221,6 @@ void main() {
                           slivers: [
                             ServerChoiceBody(
                               group: ProviderGroupKey(_example.id),
-                              now: _now,
                               onShare: (_) {},
                               onSendToTv: (_) {},
                               onPicked: () {},
@@ -234,7 +232,6 @@ void main() {
                           actions: providerChoiceActions(panelContext),
                           slivers: [
                             ProviderChoiceBody(
-                              now: _now,
                               onOpen: (_) {},
                               onDetails: (_) {},
                               onShare: (_) {},

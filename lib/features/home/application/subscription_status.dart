@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/format/deadline.dart';
@@ -10,6 +11,7 @@ import '../../../core/time/clock.dart';
 import '../../../core/ui/subscription_status_bar.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/live_session.dart';
@@ -19,27 +21,48 @@ import '../../../data/server_choice.dart';
 
 part 'subscription_status.g.dart';
 
-/// What K4 draws of one subscription, its deadline in the form of [slot].
+/// What K4 draws of one subscription, with its [deadline].
 SubscriptionStatus statusOf(
   SubscriptionWithProvider subscription,
   Translations$subscription$en labels,
-  DateTime now,
+  SubscriptionDeadline? deadline,
+) => SubscriptionStatus(
+  providerName: displayedText(subscription.providerName),
+  usage: usageOf(subscription),
+  deadline: deadline,
+  stateLine: subscription.state.line(labels),
+);
+
+/// The deadline K4 draws of [subscription] at [now], in the form of [slot]; null
+/// where its state is said in place of the figures.
+SubscriptionDeadline? deadlineOf(
+  SubscriptionWithProvider subscription,
   DeadlineSlot slot,
+  DateTime now,
 ) {
-  final usage = usageOf(subscription);
+  if (subscription.state != SubscriptionState.ok) return null;
   final resolve = slot == DeadlineSlot.bar ? barDeadline : noteDeadline;
-  return SubscriptionStatus(
-    providerName: displayedText(subscription.providerName),
-    usage: usage,
-    deadline: resolve(
-      expiresAt: subscription.expiresAt,
-      resetsAt: subscription.refillAt,
-      now: now,
-      usage: usage,
-    ),
-    stateLine: subscription.state.line(labels),
+  return resolve(
+    expiresAt: subscription.expiresAt,
+    resetsAt: subscription.refillAt,
+    now: now,
+    usage: usageOf(subscription),
   );
 }
+
+/// [said] of a subscription's deadline in [slot], watched as the time goes.
+T watchDeadline<T>(
+  WidgetRef ref,
+  SubscriptionWithProvider subscription,
+  DeadlineSlot slot,
+  T Function(SubscriptionDeadline? deadline) said,
+) => watchDated(
+  ref,
+  subscription.state == SubscriptionState.ok
+      ? [subscription.expiresAt, subscription.refillAt]
+      : const [],
+  (now) => said(deadlineOf(subscription, slot, now)),
+);
 
 /// The subscription K4's bar speaks for: the one of the selection's provider,
 /// which under Auto across every provider is the provider of the node a live
@@ -73,7 +96,3 @@ SubscriptionWithProvider? statusBarSubscription(
 
   return subscriptions[providerId];
 }
-
-/// The moment the bar's dates are counted from.
-@riverpod
-DateTime statusBarMoment(Ref ref) => ref.watch(currentMomentProvider);

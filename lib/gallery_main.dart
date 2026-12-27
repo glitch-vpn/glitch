@@ -226,12 +226,14 @@ class _Components extends StatelessWidget {
               children: [
                 ProviderChoiceRow(
                   name: 'Example VPN',
-                  fact: context.t.serverSelection.meta.traffic(
-                    used: '17',
-                    limit: '20',
-                    unit: context.t.notification.units.gigabytes,
+                  fact: ChoiceCaption(
+                    text: context.t.serverSelection.meta.traffic(
+                      used: '17',
+                      limit: '20',
+                      unit: context.t.notification.units.gigabytes,
+                    ),
+                    color: tokens.colors.warningFg,
                   ),
-                  factColor: tokens.colors.warningFg,
                   pingMilliseconds: 87,
                   menuItems: galleryGroupMenu(context),
                   selected: true,
@@ -239,7 +241,9 @@ class _Components extends StatelessWidget {
                 ),
                 ProviderChoiceRow(
                   name: context.t.serverSelection.myOwnServers,
-                  fact: context.t.serverSelection.serverCount(n: 30),
+                  fact: ChoiceCaption(
+                    text: context.t.serverSelection.serverCount(n: 30),
+                  ),
                   pingMilliseconds: null,
                   menuItems: galleryGroupMenu(context),
                   onOpen: () {},

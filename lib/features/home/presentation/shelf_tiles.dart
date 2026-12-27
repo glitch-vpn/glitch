@@ -11,6 +11,7 @@ import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_motion.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/time/clock.dart';
 import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glyph_slot.dart';
@@ -36,21 +37,24 @@ class ShelfTile {
   const ShelfTile({
     required this.id,
     required this.name,
-    required this.meta,
-    required this.metaColor,
+    required this.factAt,
+    this.factTurnsAt,
     this.icon,
     this.pingMilliseconds,
     this.chosen = false,
     this.nameFromData = true,
-    this.wrapMeta = false,
     this.menuItems,
   });
 
   /// `'auto'` or a group's key.
   final Object id;
   final String name;
-  final String meta;
-  final Color metaColor;
+
+  /// The one fact under the name at a moment, which [watchFact] keeps true.
+  final ProviderFactWords Function(DateTime now) factAt;
+
+  /// The moment [factAt] is said of; null for a fact no time changes.
+  final DateTime? factTurnsAt;
 
   /// The glyph before the name; Auto and Favourites have one.
   final IconData? icon;
@@ -61,13 +65,12 @@ class ShelfTile {
 
   final bool nameFromData;
 
-  /// Whether a meta too wide for its line takes a second one: a count to a
-  /// subscription's end, and Auto's caption.
-  final bool wrapMeta;
-
   /// What a long OK, or on a touch screen a long press, on the tile offers;
   /// null for a tile with no options.
   final List<GlitchMenuItem>? menuItems;
+
+  ProviderFactWords watchFact(WidgetRef ref) =>
+      watchDated(ref, [factTurnsAt], factAt);
 }
 
 /// What a tile shows inside its box, the television's and the tablet's alike:
@@ -131,57 +134,60 @@ class ShelfTileContent extends StatelessWidget {
   }
 }
 
-/// A tile's meta with its best ping at the end of its line. A meta that
-/// [ShelfTile.wrapMeta] takes one line while the whole of it fits beside the
-/// ping, else two, broken at its last ordinary space: the first has the tile's
-/// whole width and the second stands beside the ping.
-class _TileFact extends StatelessWidget {
+/// A tile's fact with its best ping at the end of its line. A fact that wraps
+/// takes one line while the whole of it fits beside the ping, else two, broken
+/// at its last ordinary space: the first has the tile's whole width and the
+/// second stands beside the ping.
+class _TileFact extends ConsumerWidget {
   const _TileFact({required this.tile});
 
   final ShelfTile tile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final gap = tokens.metrics.spacingXs;
-    final style = tokens.typography.bodyS.copyWith(color: tile.metaColor);
+    final metrics = tokens.metrics;
+    final fact = tile.watchFact(ref);
+    final style = tokens.typography.bodyS.copyWith(
+      color: deadlineToneColor(tokens.colors, fact.tone),
+    );
     final ping = tile.pingMilliseconds;
 
     Widget words(String text) =>
         Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
     Widget besidePing(String text) => Row(
       crossAxisAlignment: CrossAxisAlignment.end,
-      spacing: gap,
+      spacing: metrics.spacingXs,
       children: [
         Expanded(child: words(text)),
         if (ping != null) PingBadge(milliseconds: ping),
       ],
     );
 
-    final breakAt = tile.meta.lastIndexOf(' ');
-    if (!tile.wrapMeta || breakAt < 0) return besidePing(tile.meta);
+    final breakAt = fact.text.lastIndexOf(' ');
+    if (!fact.wraps || breakAt < 0) return besidePing(fact.text);
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final pingRoom =
+        final room =
             ping == null
-                ? 0.0
-                : gap +
+                ? constraints.maxWidth
+                : constraints.maxWidth -
+                    metrics.spacingXs -
                     measureLineWidth(
                       context,
                       '$ping${context.t.ping.unit}',
                       tokens.typography.codeS,
                     );
-        if (measureLineWidth(context, tile.meta, style) <=
-            constraints.maxWidth - pingRoom) {
-          return besidePing(tile.meta);
+        if (measureLineWidth(context, fact.text, style) <= room) {
+          return besidePing(fact.text);
         }
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            words(tile.meta.substring(0, breakAt)),
-            besidePing(tile.meta.substring(breakAt + 1)),
+            words(fact.text.substring(0, breakAt)),
+            besidePing(fact.text.substring(breakAt + 1)),
           ],
         );
       },
@@ -290,7 +296,6 @@ List<ShelfTile> shelfTiles(
   required List<ServerGroup> groups,
   required Map<int, SubscriptionWithProvider> subscriptions,
   required HomeState home,
-  required DateTime now,
   required Map<Object, int?> pings,
   required List<GlitchMenuItem>? Function(ServerGroup group, String name)
   menuOf,
@@ -308,11 +313,14 @@ List<ShelfTile> shelfTiles(
       ShelfTile(
         id: autoTileId,
         nameFromData: false,
-        wrapMeta: true,
         icon: tokens.icons.vpnLock,
         name: translations.serverSelection.auto.title,
-        meta: translations.serverSelection.auto.allProviders,
-        metaColor: tokens.colors.mutedFg,
+        factAt:
+            (_) => (
+              text: translations.serverSelection.auto.allProviders,
+              tone: DeadlineTone.calm,
+              wraps: true,
+            ),
         pingMilliseconds: pings[autoTileId],
         chosen: home.selectedAllProviders,
       ),
@@ -321,7 +329,6 @@ List<ShelfTile> shelfTiles(
         context,
         group,
         group.provider == null ? null : subscriptions[group.provider!.id],
-        now,
         pingMilliseconds: pings[group.key],
         chosen: group.key == chosenGroup,
         saysWhyEmpty: !onlyEmpty,
@@ -400,13 +407,12 @@ ShelfTile _withChosen(ShelfTile tile, bool chosen, VoidCallback mark) {
   return ShelfTile(
     id: tile.id,
     name: tile.name,
-    meta: tile.meta,
-    metaColor: tile.metaColor,
+    factAt: tile.factAt,
+    factTurnsAt: tile.factTurnsAt,
     icon: tile.icon,
     pingMilliseconds: tile.pingMilliseconds,
     chosen: chosen,
     nameFromData: tile.nameFromData,
-    wrapMeta: tile.wrapMeta,
     menuItems: tile.menuItems,
   );
 }
@@ -414,8 +420,7 @@ ShelfTile _withChosen(ShelfTile tile, bool chosen, VoidCallback mark) {
 ShelfTile _groupTile(
   BuildContext context,
   ServerGroup group,
-  SubscriptionWithProvider? subscription,
-  DateTime now, {
+  SubscriptionWithProvider? subscription, {
   required bool chosen,
   required int? pingMilliseconds,
   required bool saysWhyEmpty,
@@ -424,13 +429,12 @@ ShelfTile _groupTile(
 }) {
   final translations = context.t;
   final tokens = context.tokens;
-  final colors = tokens.colors;
   final provider = group.provider;
-  final fact = switch (group.kind) {
+  ProviderFactWords factAt(DateTime now) => switch (group.kind) {
     ServerGroupKind.favourites => (
       text: translations.serverSelection.serverCount(n: group.members.length),
       tone: DeadlineTone.calm,
-      countsDown: false,
+      wraps: false,
     ),
     ServerGroupKind.subscription || ServerGroupKind.user => providerFactText(
       translations,
@@ -456,9 +460,8 @@ ShelfTile _groupTile(
     nameFromData:
         group.kind != ServerGroupKind.favourites &&
         (provider == null || !providerHasDefaultManualName(provider)),
-    meta: fact.text,
-    wrapMeta: fact.countsDown,
-    metaColor: deadlineToneColor(colors, fact.tone),
+    factAt: factAt,
+    factTurnsAt: subscription?.expiresAt,
     pingMilliseconds: pingMilliseconds,
     chosen: chosen,
     menuItems:

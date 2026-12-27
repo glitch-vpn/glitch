@@ -53,7 +53,6 @@ Future<void> _pumpProviders(
     root: CustomScrollView(
       slivers: [
         ProviderChoiceBody(
-          now: _now,
           onOpen: onOpen ?? (_) {},
           onDetails: (_) {},
           onShare: (_) {},

@@ -15,7 +15,6 @@ import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/send_to_tv_flow.dart';
-import 'package:glitch/features/home/application/subscription_status.dart';
 import 'package:glitch/features/home/presentation/play_home.dart';
 import 'package:glitch/features/home/presentation/provider_pick_sheet.dart';
 import 'package:glitch/features/home/presentation/send_to_tv_step.dart';
@@ -98,7 +97,6 @@ void main() {
               name: _alpha,
               child: _sliver(
                 ProviderChoiceBody(
-                  now: _now,
                   onOpen: (_) {},
                   onDetails: (_) {},
                   onShare: (_) {},
@@ -120,7 +118,6 @@ void main() {
               child: _sliver(
                 ServerChoiceBody(
                   group: const ProviderGroupKey(_subscriptionId),
-                  now: _now,
                   onShare: (_) {},
                   onSendToTv: (_) {},
                   onPicked: () {},
@@ -284,7 +281,6 @@ Future<void> _measure(
       homeControllerProvider.overrideWith(
         () => SelectedHomeController(const SelectedServer(2)),
       ),
-      statusBarMomentProvider.overrideWithValue(_now),
       clockProvider.overrideWithValue(() => _now),
     ],
   );

@@ -66,7 +66,6 @@ Widget _providers({
   ValueChanged<ChosenGroup>? onOpen,
   VoidCallback? onPicked,
 }) => ProviderChoiceBody(
-  now: DateTime(2026, 8, 26),
   onOpen: onOpen ?? (_) {},
   onDetails: (_) {},
   onShare: (_) {},
@@ -76,7 +75,6 @@ Widget _providers({
 
 Widget _group(GroupKey group, {VoidCallback? onPicked}) => ServerChoiceBody(
   group: group,
-  now: DateTime(2026, 8, 26),
   onShare: (_) {},
   onEditConfig: (_) {},
   onSendToTv: (_) {},
