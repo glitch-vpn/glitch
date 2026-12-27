@@ -77,6 +77,7 @@ class _HomeStyleRowState extends ConsumerState<HomeStyleRow>
   @override
   Widget build(BuildContext context) {
     final style = ref.watch(homeStyleProvider);
+    shown(style);
     final mode = context.shellMode;
     final repository = ref.read(settingsRepositoryProvider);
 
@@ -120,6 +121,7 @@ class _ConnectButtonRowState extends ConsumerState<ConnectButtonRow>
   @override
   Widget build(BuildContext context) {
     final look = ref.watch(connectLookChoiceProvider);
+    shown(look);
     final repository = ref.read(settingsRepositoryProvider);
 
     return GlitchSettingsRow(

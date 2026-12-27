@@ -278,4 +278,52 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
   });
+
+  group('a switch from the keyboard that fails', () {
+    Future<Completer<LauncherIdentity>> switching(WidgetTester tester) async {
+      final switched = Completer<LauncherIdentity>();
+      await pumpControl(
+        tester,
+        read: () async => LauncherIdentity.glitch,
+        select: (identity) => switched.future,
+      );
+      Focus.of(tester.element(find.text(labels.weather))).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(labels.confirm.action));
+      await tester.pumpAndSettle();
+      return switched;
+    }
+
+    bool focusedOn(WidgetTester tester, String label) =>
+        Focus.of(tester.element(find.text(label))).hasPrimaryFocus;
+
+    testWidgets('leaves the focus on Refresh', (tester) async {
+      final switched = await switching(tester);
+
+      switched.completeError(PlatformException(code: 'launcher_unavailable'));
+      await tester.pumpAndSettle();
+
+      expect(focusedOn(tester, t.common.refresh), isTrue);
+    });
+
+    testWidgets('leaves the focus where the person has moved it', (
+      tester,
+    ) async {
+      final switched = await switching(tester);
+      final elsewhere = FocusNode();
+      addTearDown(elsewhere.dispose);
+      FocusManager.instance.rootScope.requestFocus(elsewhere);
+      elsewhere.attach(tester.element(find.text(labels.title)));
+      await tester.pump();
+      elsewhere.requestFocus();
+      await tester.pump();
+
+      switched.completeError(PlatformException(code: 'launcher_unavailable'));
+      await tester.pumpAndSettle();
+
+      expect(focusedOn(tester, t.common.refresh), isFalse);
+    });
+  });
 }

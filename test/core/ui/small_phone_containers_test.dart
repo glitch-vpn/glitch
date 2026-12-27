@@ -177,6 +177,7 @@ Future<void> _pumpMimic(
   WidgetTester tester,
   AppLocale locale, {
   bool readable = true,
+  double scale = 1,
 }) async {
   useSmallPhone(tester);
   await pumpScreen(
@@ -185,10 +186,11 @@ Future<void> _pumpMimic(
       child: SafeArea(
         child: SingleChildScrollView(
           // The phone page's own inset.
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: 16 * scale),
           child: GlitchSettingsGroup(
             children: [
               SettingsMimic(
+                key: ValueKey(scale),
                 readIdentity:
                     () async =>
                         readable
@@ -202,6 +204,7 @@ Future<void> _pumpMimic(
       ),
     ),
     size: smallPhoneSize,
+    scale: scale,
     locale: locale,
     // The row reads the app in use before it rings a tile.
     tickersEnabled: true,
@@ -443,9 +446,11 @@ void main() {
     testWidgets('a failed read of the disguise fits its page, $name', (
       tester,
     ) async {
-      await _pumpMimic(tester, locale, readable: false);
-      expectNothingCut(tester, find.byType(GlitchButton));
-      expect(tester.takeException(), isNull);
+      for (final scale in [1.0, 1.5]) {
+        await _pumpMimic(tester, locale, readable: false, scale: scale);
+        expectNothingCut(tester, find.byType(GlitchButton));
+        expect(tester.takeException(), isNull);
+      }
     });
 
     testWidgets('Mimic keeps its apps and the question in reach, $name', (

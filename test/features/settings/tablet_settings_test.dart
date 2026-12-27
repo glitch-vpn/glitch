@@ -5,6 +5,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/shell/tablet_shell.dart';
@@ -13,6 +14,7 @@ import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/core/launcher_identity.dart';
 import 'package:glitch/core/ui/glitch_sheet.dart';
+import 'package:glitch/core/ui/thumbnails/thumbnail_tile.dart';
 import 'package:glitch/features/settings/application/settings_section.dart';
 import 'package:glitch/features/settings/presentation/settings_blocks.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
@@ -214,4 +216,36 @@ void main() {
 
     expect(tester.widgetList(foot()).length, lessThan(faded));
   });
+
+  testWidgets(
+    'a tile the keyboard reaches at the end stands clear of the fade',
+    (tester) async {
+      await pumpSettings(
+        tester,
+        detail: TabletSettingsDetail(
+          readLauncherIdentity: () async => LauncherIdentity.glitch,
+          selectLauncherIdentity: (identity) async => identity,
+        ),
+      );
+      await pumpFrames(tester);
+      final tile = find.widgetWithText(
+        ThumbnailTile,
+        _labels.settings.mimic.glitch,
+      );
+
+      for (var press = 0; press < 40; press++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await pumpFrames(tester, frames: 12);
+        final focused = FocusManager.instance.primaryFocus!.context!;
+        if (focused.findAncestorWidgetOfExactType<ThumbnailTile>() ==
+            tester.widget(tile)) {
+          break;
+        }
+      }
+      await pumpFrames(tester, frames: 12);
+
+      final position = Scrollable.of(tester.element(tile)).position;
+      expect(position.pixels, position.maxScrollExtent);
+    },
+  );
 }
