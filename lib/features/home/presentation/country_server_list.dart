@@ -381,21 +381,20 @@ class CountryServerList extends StatelessWidget {
   final Widget Function(BuildContext context, SavedServer server) rowBuilder;
 
   @override
-  Widget build(BuildContext context) => StillAtListEnds(
-    child: CustomScrollView(
-      controller: controller,
-      physics: physics,
-      slivers: [
-        if (place case final place?) place,
-        CountryServerSlivers(
-          layout: layout,
-          rowBuilder: rowBuilder,
-          padding: EdgeInsets.all(room ?? TvLayout.focusRoom * layout.scale),
-          keysReachEveryRow: keysReachEveryRow,
-        ),
-        ...trailing,
-      ],
-    ),
+  Widget build(BuildContext context) => CustomScrollView(
+    controller: controller,
+    scrollBehavior: stillAtListEnds(context),
+    physics: physics,
+    slivers: [
+      if (place case final place?) place,
+      CountryServerSlivers(
+        layout: layout,
+        rowBuilder: rowBuilder,
+        padding: EdgeInsets.all(room ?? TvLayout.focusRoom * layout.scale),
+        keysReachEveryRow: keysReachEveryRow,
+      ),
+      ...trailing,
+    ],
   );
 }
 

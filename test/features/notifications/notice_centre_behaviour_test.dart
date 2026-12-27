@@ -310,6 +310,29 @@ void main() {
       );
     });
 
+    for (final (name, scrolled, offset) in [
+      ('end', -20000.0, const Offset(0, -60)),
+      ('start', 0.0, const Offset(0, 60)),
+    ]) {
+      testWidgets('and as it is flung from its very $name', (tester) async {
+        await _pumpShellWithBell(tester, items: long);
+        await _openFromBell(tester);
+        final list = find.byType(NoticeList);
+        await tester.drag(list, Offset(0, scrolled));
+        await tester.pumpAndSettle();
+        await expectHeldWhileFlung(
+          tester,
+          at: tester.getCenter(list),
+          offset: offset,
+          held:
+              () => [
+                for (final head in find.byType(GlitchSectionTitle).evaluate())
+                  tester.getTopLeft(find.byWidget(head.widget)).dy,
+              ],
+        );
+      });
+    }
+
     testWidgets('pulses a dot once, not again when scrolling builds its card '
         'anew', (tester) async {
       await _pumpShellWithBell(tester, items: long);

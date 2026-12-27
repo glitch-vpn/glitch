@@ -1391,7 +1391,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   sight that was folded or opened keeps its own row in place, at the top where it held, and otherwise the first server in sight
   stays, or its place in a new order. Another provider or search starts from the top, and a list at its top stays there. `listLeadingExtent` is what scrolls away
   before a country's heading is under what stays, so a tap and the strip's mark agree.
-  A list with heads that hold is wrapped in `StillAtListEnds`: Android's stretch at a list's end would move them with the rows.
+  A list with heads that hold scrolls by `stillAtListEnds`, with no indicator: Android's stretch at a list's end would move them
+  with the rows, and one refused by its notification still stretches as a finger is lifted at speed.
   The traffic leaves the status line under 340.
 - **Back to top** (`BackToTop`, `back_to_top.dart`; K42) stands over the foot of every long list of servers on Home: the phone's
   page, `ProviderListArea` and `EveryServerResults` (the upright tablet, the tablet's own shell, the desktop's Standard window) and K12's

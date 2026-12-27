@@ -252,6 +252,19 @@ void main() {
             held: headTop,
           );
         });
+
+        testWidgets('and as it is flung from its very end', (tester) async {
+          await pump(tester);
+          await _scrollTo(tester, _list(tester).maxScrollExtent);
+          await expectHeldWhileFlung(
+            tester,
+            at: tester.getCenter(
+              find.byType(ServerChoiceRow).hitTestable().last,
+            ),
+            offset: const Offset(0, -60),
+            held: () => tester.getTopLeft(find.byType(CountryHead).first).dy,
+          );
+        });
       }
 
       testWidgets('the focus stays on its server', (tester) async {

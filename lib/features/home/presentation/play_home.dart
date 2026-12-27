@@ -454,6 +454,7 @@ class _PlayPage extends ConsumerWidget {
       onNotification: handlers.onUserScroll,
       child: CustomScrollView(
         controller: handlers.listScroll,
+        scrollBehavior: stillAtListEnds(context),
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           HeldPageHead(
@@ -613,7 +614,7 @@ class _PlayPage extends ConsumerWidget {
                     : () => handlers.update(model.openId),
             child: list!,
           ),
-      child: StillAtListEnds(child: list),
+      child: list,
     );
     return LayoutBuilder(
       builder:

@@ -365,6 +365,24 @@ void main() {
       }
       expect(_list(tester).pixels, _list(tester).maxScrollExtent);
     });
+
+    for (final (name, atEnd, offset) in [
+      ('end', true, const Offset(0, -60)),
+      ('start', false, const Offset(0, 60)),
+    ]) {
+      testWidgets('nor as it is flung from its very $name, $size', (
+        tester,
+      ) async {
+        await _pump(tester, size);
+        await _scrollTo(tester, atEnd ? _list(tester).maxScrollExtent : 0);
+        await expectHeldWhileFlung(
+          tester,
+          at: Offset(size.width / 2, _foot(tester) + 100),
+          offset: offset,
+          held: () => tops(tester),
+        );
+      });
+    }
   }
 
   testWidgets('another provider opens at its top', (tester) async {
