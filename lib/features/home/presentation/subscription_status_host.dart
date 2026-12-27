@@ -165,7 +165,6 @@ class _SubscriptionStatusHostState
             ref,
             subscription,
             widget.mode.isDesktopScope ? DeadlineSlot.bar : DeadlineSlot.note,
-            (deadline) => deadline,
           ),
     );
     if (!widget.mode.isDesktopScope) {

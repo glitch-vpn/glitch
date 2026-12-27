@@ -103,7 +103,7 @@ SubscriptionDeadline? expiryDeadline({
   final left = expiresAt.difference(now);
   if (left >= _countedWithin) {
     return DeadlineOnDate(
-      dateLabel: formatDate(expiresAt.toLocal()),
+      dateLabel: formatDate(inDeviceZone(expiresAt)),
       kind: DeadlineKind.expiry,
       tone: DeadlineTone.calm,
     );
@@ -138,9 +138,9 @@ SubscriptionDeadline? barDeadline({
   required SubscriptionUsage usage,
 }) => _statusDeadline(
   expiresAt: expiresAt,
-  refill: switch (resetsAt?.toLocal()) {
+  refill: switch (resetsAt) {
     final refill? when usage.metered => DeadlineOnDate(
-      dateLabel: formatTimestamp(refill),
+      dateLabel: formatTimestamp(inDeviceZone(refill)),
       kind: DeadlineKind.refill,
       tone: _refillTone(usage),
     ),
@@ -158,10 +158,10 @@ SubscriptionDeadline? noteDeadline({
   required SubscriptionUsage usage,
 }) => _statusDeadline(
   expiresAt: expiresAt,
-  refill: switch (resetsAt?.toLocal()) {
+  refill: switch (resetsAt) {
     final refill? when usage.metered => _shortDate(
       refill,
-      now.toLocal(),
+      now,
       _refillTone(usage),
     ),
     _ => null,
@@ -200,9 +200,8 @@ SubscriptionDeadline? summaryRefill({
   required DateTime now,
   required SubscriptionUsage usage,
 }) {
-  final refill = resetsAt?.toLocal();
-  if (!usage.exhausted || refill == null) return null;
-  return _shortDate(refill, now.toLocal(), _refillTone(usage));
+  if (!usage.exhausted || resetsAt == null) return null;
+  return _shortDate(resetsAt, now, _refillTone(usage));
 }
 
 /// K10's provider meta: the one most urgent fact about a provider.
@@ -252,10 +251,12 @@ ProviderFact providerFact({
 
 /// A refill as `HH:MM` today, `DD.MM` this year, `MM.YYYY` beyond.
 SubscriptionDeadline _shortDate(
-  DateTime at,
-  DateTime localNow,
+  DateTime moment,
+  DateTime now,
   DeadlineTone tone,
 ) {
+  final at = inDeviceZone(moment);
+  final localNow = now.toLocal();
   if (at.year == localNow.year &&
       at.month == localNow.month &&
       at.day == localNow.day) {

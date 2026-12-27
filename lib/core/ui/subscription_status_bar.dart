@@ -44,6 +44,21 @@ class SubscriptionStatus {
       stateLine != null ||
       usageToneOf(usage) != UsageTone.calm ||
       (deadline?.tone ?? DeadlineTone.calm) != DeadlineTone.calm;
+
+  Object get _drawn => (
+    providerName,
+    usage.used,
+    usage.total,
+    deadline,
+    stateLine,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is SubscriptionStatus && other._drawn == _drawn;
+
+  @override
+  int get hashCode => _drawn.hashCode;
 }
 
 /// K4's subscription status in the one form the shell draws: the desktop's

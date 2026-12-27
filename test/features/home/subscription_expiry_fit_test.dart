@@ -92,7 +92,7 @@ void main() {
             SizedBox(
               width: AdvancedHome.detailsWidth * scale,
               child: SubscriptionsFooter(
-                statuses: statuses,
+                rows: SubscriptionsFooterRows.of(statuses),
                 onManageAll: () {},
               ),
             ),
@@ -173,17 +173,18 @@ void main() {
               AdvancedHome.connectSlotWidth * 1.5 +
               2 * const GlitchMetrics(scale: 1.5).spacingMd,
           child: SubscriptionsFooter(
-            statuses:
-                [
-                  for (final deadline in _deadlines) ...[
-                    _status(deadline),
-                    SubscriptionStatus(
-                      providerName: _longName,
-                      usage: const SubscriptionUsage(used: 0, total: null),
-                      deadline: deadline,
-                    ),
-                  ],
-                ].reversed.take(3).toList(),
+            rows: SubscriptionsFooterRows.of(
+              [
+                for (final deadline in _deadlines) ...[
+                  _status(deadline),
+                  SubscriptionStatus(
+                    providerName: _longName,
+                    usage: const SubscriptionUsage(used: 0, total: null),
+                    deadline: deadline,
+                  ),
+                ],
+              ].reversed.take(3).toList(),
+            ),
             onManageAll: () {},
           ),
         ),

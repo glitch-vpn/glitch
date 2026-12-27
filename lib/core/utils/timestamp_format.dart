@@ -10,6 +10,12 @@
 String formatTimestamp(DateTime value) =>
     '${formatDate(value)} ${formatTime(value)}';
 
+/// [moment] with the day and hour of the zone the device is in now. A local
+/// [DateTime] works its fields out once, and one kept over a change of zone
+/// goes on telling the zone before.
+DateTime inDeviceZone(DateTime moment) =>
+    DateTime.fromMicrosecondsSinceEpoch(moment.microsecondsSinceEpoch);
+
 /// `dd.MM.yyyy`, for the dates the design draws without a time — a
 /// subscription's expiry and its last update.
 String formatDate(DateTime value) =>
