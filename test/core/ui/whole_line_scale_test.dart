@@ -390,7 +390,7 @@ class _Places extends ConsumerWidget {
                 providerName: 'Example',
                 usage: SubscriptionUsage(used: 10 * gb, total: 20 * gb),
                 deadline: DeadlineOnDate(
-                  dateLabel: '24.08',
+                  dateLabel: '24.08.2026',
                   kind: DeadlineKind.expiry,
                   tone: DeadlineTone.calm,
                 ),
