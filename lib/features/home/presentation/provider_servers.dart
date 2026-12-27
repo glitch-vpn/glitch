@@ -84,9 +84,8 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
 
   String searchQuery = '';
 
-  /// What stands in the scroll before the list's first head: nothing where the
-  /// list is the whole scroll, the page's top block where the list is its
-  /// foot.
+  /// What scrolls away before the list's first head is at the top: nothing where
+  /// the list is the whole scroll.
   double get listLeadingExtent => 0;
 
   /// The scroll that lands a head a pixel short still names its country.
@@ -152,7 +151,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   @override
   void initState() {
     super.initState();
-    listScroll.addListener(_followList);
+    listScroll.addListener(followList);
   }
 
   @override
@@ -173,7 +172,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   });
 
   /// The country whose head is at the top of the list names the country in view.
-  void _followList() {
+  void followList() {
     final layout = model?.layout;
     if (_tappedCountry != null || layout == null || !listScroll.hasClients) {
       return;
@@ -212,7 +211,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   bool onUserScroll(UserScrollNotification notification) {
     if (notification.direction == ScrollDirection.idle) return false;
     _tappedCountry = null;
-    _followList();
+    followList();
     return false;
   }
 
@@ -414,6 +413,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     TextScaler textScaler,
     Locale locale,
   ) {
+    if (built.openId != model?.openId) _tappedCountry = null;
     // The field goes with the servers it searches, and comes back empty.
     if (built.openId != model?.openId || built.openServers.isEmpty) {
       searchQuery = '';
@@ -1038,33 +1038,26 @@ watchShelf(
   return (subscriptions: subscriptions, tiles: tiles, openId: openId);
 }
 
-/// What stands over the servers of a Home with Play that scrolls or stands on a
-/// page of its own: the open provider's head, the failed update's warning, the
-/// search inside the provider and Auto. [actions] and [autoTrailingWidth] are
+/// The provider's block of a Home with Play: the open provider's head, the
+/// failed update's warning and the search inside the provider. [actions] is
 /// where the layouts differ.
 class ProviderTopBlock extends StatelessWidget {
   const ProviderTopBlock({
     required this.model,
     required this.handlers,
-    required this.searching,
     required this.onSearch,
     required this.onPick,
     required this.pickOpen,
     this.actions = PaneActions.icons,
-    this.autoTrailingWidth,
     super.key,
   });
 
   final ProviderServersModel model;
   final ProviderServersHandlers handlers;
-
-  /// The search inside the provider holds text, so Auto gives way to results.
-  final bool searching;
   final ValueChanged<String> onSearch;
   final VoidCallback onPick;
   final bool pickOpen;
   final PaneActions actions;
-  final double? autoTrailingWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -1089,12 +1082,6 @@ class ProviderTopBlock extends StatelessWidget {
             key: ValueKey(model.openId),
             model: model,
             onChanged: onSearch,
-          ),
-        if (!searching && providerOffersAuto(model))
-          ProviderAutoRow(
-            model: model,
-            handlers: handlers,
-            trailingWidth: autoTrailingWidth,
           ),
       ],
     );

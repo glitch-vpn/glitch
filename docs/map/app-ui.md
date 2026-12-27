@@ -765,8 +765,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   that a statistics tick rebuilds unchanged is not shaped again.
 - Short screens: a header over a scroll is a `PinnedEdgesLayout`. Where the pinned header would leave the body under
   `PinnedEdgesLayout.minimumBody` (144), it tells the body to scroll the header instead: a sheet keeps the handle alone
-  and brings the field with the caret up to it, the List home, at an enlarged text size only, scrolls its status with
-  the servers. A part that is only measured takes no focus and still follows its providers, since its
+  and brings the field with the caret up to it. A part that is only measured takes no focus and still follows its providers, since its
   height decides when it is pinned again. The body keeps the
   header's place in its scroll while it is pinned, or a field would lose its focus, and the keyboard with it, as the
   keyboard rises. `GlitchPanelContent.footerWhenShort` lets the footer go down with the body (K7's Add).
@@ -1344,12 +1343,18 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   font scale does not move it), taken at the widest tab so it does not change between tabs. A page leaves room for the floating
   button through `BottomBarPlayScope.clearanceOf(context)` (`play_bar.dart`); none reads `GlitchBottomBar.clearance` directly.
   Where no phone shell stands above a page the scope is missing and nothing floats.
-- **The phone's page** (`PlayHome`, layout `phone`): the status and the chosen server stand above one scroll holding the provider's
-  head (its name with an arrow opens `showProviderPick`, K10's rows over a search across every server), the search inside the
-  provider, Auto, the countries strip (`CountryStrip`, pinned, with a 16 fade under it while it holds) and the servers. The rows show
+- **The phone's page** (`PlayHome`, layout `phone`) is one scroll: the status with the chosen server, a band on `surface`; the
+  provider's head (its name with an arrow opens `showProviderPick`, K10's rows over a search across every server) with the search
+  inside the provider; Auto; the countries strip (`CountryStrip`); and the servers. The rows show
   the ping and the star, with no pulse (`ProviderServerRows.pingButton` false); the one-server ping is behind the long press.
-  While the link is down and the tunnel reconnects (`linkLostProvider`) no row reads «Connected» (LM24). The scroll's top block is measured (`listLeadingExtent`) so a country tap and the strip's
-  mark agree with the list's offsets. The pinned extent and the strip use the same text-scaled tab height.
+  While the link is down and the tunnel reconnects (`linkLostProvider`) no row reads «Connected» (LM24).
+- **What stays over the phone's servers** is `HeldPageHead`'s choice (`held_page_head.dart`), counted from the parts as laid out:
+  the status and the provider's block over four servers, the block alone over three, or nothing. Each part is a `HeldSliver`, whose place in
+  the scroll is the same held or not: a change of the choice moves no row and the search keeps its caret. The choice is made at
+  the list's top, and away from it only for another room, text, interface size, language or provider; the room is the page's with the
+  keyboard's inset added back, read off the view, since the scaffold hides it. `listLeadingExtent` is what scrolls away
+  before a country's heading is under what stays, so a tap and the strip's mark agree. A part that comes into the page goes
+  through these slivers: one pinned outside the scroll would move the rows when it leaves.
   The traffic leaves the status line under 340.
 - **The tablet held upright** (`PlayHomePortrait`, LB1): the status and, in the tablet's 24 side insets at touch density, the
   provider's head with the sheet, every fact and Update and Ping all as labelled buttons (`PaneActions.labelled`), the search

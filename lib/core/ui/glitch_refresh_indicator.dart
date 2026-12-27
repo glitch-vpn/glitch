@@ -11,11 +11,16 @@ class GlitchRefreshIndicator extends StatelessWidget {
   const GlitchRefreshIndicator({
     required this.onRefresh,
     required this.child,
+    this.edge = 0,
     super.key,
   });
 
   final Future<void> Function() onRefresh;
   final Widget child;
+
+  /// How far under the scrollable's top the indicator comes out: under what
+  /// stays there.
+  final double edge;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +29,7 @@ class GlitchRefreshIndicator extends StatelessWidget {
     return RefreshIndicator(
       color: colors.fg,
       backgroundColor: colors.surface2,
+      edgeOffset: edge,
       onRefresh: onRefresh,
       child: child,
     );

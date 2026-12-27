@@ -30,7 +30,7 @@ Status: approved 2026-12-01 B-0605
 - Under the header, 12 above and 12 below, margins of 16: the K9 status line (body-s; Error in danger-fg; when connected, the session's time in code-s and in green, and on the right the traffic ↓ ↑ in code-s strong-muted) and, under it, the chosen server — a flag of 24 × 16 and the name in headline, one line with an ellipsis (F7). Under 340 the traffic leaves the status line — it would run into the margin; it is there in Info (LM25).
 - Unlike K9, the name stands in every state, rest included: there is no button for choosing a server, and Play has to say what it will connect to. Under Auto, until the core names the node, a vpn_lock of 16 stands where the flag would, and the pool reads «Balancing across 30 servers».
 - Where the status, the time and the traffic do not fit one line — a large text size — the traffic leaves first, at any width; then what does not fit goes onto a further line, at the left edge, 4 under, whole, as K27's time does. A status longer than the line wraps. Approved 2026-12-22, #909 (LM31). Rejected: an ellipsis on the status or the address — each is the one fact the line is for; a smaller size — it undoes the size the person chose.
-- Proposal #1241: on the phone and the tablet in portrait the block is a band under the header: `surface`, the page's whole width, 72 high at
+- Approved 2026-12-27 (#1241): on the phone and the tablet in portrait the block is a band under the header: `surface`, the page's whole width, 72 high at
   the ordinary text size, with a 1 `border` line under it; the header keeps its own line, so the band reads as a row apart from the header's buttons
   too (LM1, LM3, LB1). On `bg` it read as the first line of the provider's block, which stands on `bg` right under it. The band adds no
   height. It has no hue: the state's colour is on Play and on the word. The desktop's block has Play at its left and stays on the page.
@@ -78,10 +78,10 @@ Status: approved 2026-12-01 B-0605
 
 ## What stays while the servers scroll
 
-- Proposal #1240, the person's rule (27 Dec 2026): what stays follows the room left for servers. Three cases, from the free height — the window without the
+- Approved 2026-12-27 (#1240), the person's rule: what stays follows the room left for servers. Three cases, from the free height — the window without the
   system's bars — at the ordinary text and interface size, for a provider with a strip of countries:
-  from 660, the state and the provider's block (LM7, LM54); from 524 to 659, the provider's block alone (LM56); under 524, nothing (LM58).
-  A phone of 360 × 780 is the first with either system bar, 360 × 640 the second, any phone on its side and 320 × 568 the third.
+  from 660, the state and the provider's block (LM7, LM54); from 524 to 659, the provider's block alone (LM56); under 524, nothing.
+  A phone of 360 × 780 is the first with either system bar, 360 × 640 the second, 320 × 568 and a short half of a split screen the third.
 - Each number is what has to fit: the header 56, what stays, a country's heading 32, the servers — four rows, 248, or three, 184 — and 88 from the
   foot of the page to the top of the bottom bar. The state is 72, the provider's block 164: 56 + 72 + 164 + 32 + 248 + 88 = 660 and 56 + 164 + 32 + 184 + 88 = 524.
 - The servers are counted under what would really stay: four under both, or else three under the block alone. Counted under both blocks
@@ -95,11 +95,11 @@ Status: approved 2026-12-01 B-0605
   passes under and goes at the list's top. Where nothing stays, the header's own line is the edge. Rejected: the fade of 16 the strip had — under a block of
   164 it reads as a row half drawn, and it takes 16 of the room the count has just given to servers.
 - At the top of the list the three cases are one picture (LM55 is LM14's page on a shorter phone): only a scroll tells them apart. The case is chosen anew when the room
-  changes — a turn, a split screen, the text, the interface size or the language — and when another provider opens. A line that comes into a block by itself (a cause,
+  changes — a split screen, the text, the interface size or the language — and when another provider opens. A line that comes into a block by itself (a cause,
   the kill switch, an update that failed) changes the count only once the list is at its top, so nothing leaves or arrives under a finger.
 - The keyboard does not count (LM60): the case stays as it was without it, so the field being typed into never leaves by itself. The bar is away while it is up. Where nothing
   stays, the page scrolls the field into view, as it does any field.
-- With the state gone up (LM56, LM58) Play keeps its colour and sign in the bar, and the selected server's row says «Connected».
+- With the state gone up (LM56) Play keeps its colour and sign in the bar, and the selected server's row says «Connected».
 - A tap on a country brings its heading under what stays, not under the header.
 - The tablet in portrait keeps everything, as before (LB1): the state, the head, the search and Auto stand, and the two columns scroll. That takes 684 of free height for four
   servers; a lower window — half of a split screen, a large text — takes the phone's page, with the strip and these three cases.

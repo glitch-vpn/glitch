@@ -396,7 +396,7 @@ XP.specs.K42 = () => (
         { label: 'error', cells: [<PhoneCell><PlayStatusHead state="error" /></PhoneCell>] },
       ]}
     />
-    <span style={SPEC_HEAD}>The state apart from the provider under it (#1241) — A the band, proposed; B a card</span>
+    <span style={SPEC_HEAD}>The state apart from the provider under it (#1241) — A the band, taken; B a card</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       {[['A · band', 'band'], ['B · card', 'card']].map(([caption, look]) => (
         <Specimen key={look} caption={caption}>
