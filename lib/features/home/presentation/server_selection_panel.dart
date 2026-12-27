@@ -271,7 +271,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
     final hasServers = !stored.hasError && loaded != null && anyServers(loaded);
     if (!hasServers && _query.isNotEmpty) {
       _query = '';
-      releaseHeldOrder();
+      rankAnew();
     }
 
     if (stored case AsyncValue(:final error?)) {
@@ -285,22 +285,18 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
       for (final group in loaded)
         if (group.provider != null) group,
     ];
-    final words = queryWords(_query);
-    final found = <({ServerGroup group, SavedServer server})>[
-      if (words.isNotEmpty)
-        for (final group in providerGroups)
-          for (final server in rankedByPing(group.key, [
-            for (final server in group.servers)
-              if (serverMatchesQuery(server, words)) server,
-          ]))
-            (group: group, server: server),
-    ];
+    final searching = queryWords(_query).isNotEmpty;
+    final (ranked: found, :groupOf) =
+        searching
+            ? serversMatchingEverywhere(loaded, _query, rankedByPing)
+            : (
+              ranked: const <SavedServer>[],
+              groupOf: const <int, ServerGroup>{},
+            );
     // The provider rows, their pings and what Auto leaves out are discarded
     // while a search is showing, so a keystroke does not build them.
     final providers =
-        words.isEmpty
-            ? _providerList(context, ref, loaded, providerGroups)
-            : null;
+        searching ? null : _providerList(context, ref, loaded, providerGroups);
 
     return SliverMainAxisGroup(
       slivers: [
@@ -312,23 +308,32 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
               onChanged:
                   (query) => setState(() {
                     _query = query;
-                    releaseHeldOrder();
+                    rankAnew();
                   }),
             ),
           ),
         SliverPadding(
           padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
           sliver:
-              words.isNotEmpty && found.isEmpty
+              searching && found.isEmpty
                   ? const SliverToBoxAdapter(child: NoSearchMatches())
                   : providers ??
                       GlitchLazySliver(
                         itemCount: found.length,
                         gap: tokens.metrics.listGap,
                         itemExtent: serverRowExtent(context),
-                        itemKey: (index) => ValueKey(found[index].server.id),
+                        itemKey: (index) => ValueKey(found[index].id),
+                        ground: tokens.colors.surface,
+                        isChosen:
+                            (index) => ref
+                                .read(homeControllerProvider)
+                                .choosesServerIn(
+                                  groupOf[found[index].id]!.key,
+                                  found[index].id,
+                                ),
                         itemBuilder: (context, index) {
-                          final (:group, :server) = found[index];
+                          final server = found[index];
+                          final group = groupOf[server.id]!;
                           return ServerChoiceTile(
                             key: ValueKey(server.id),
                             server: server,
@@ -682,7 +687,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
               onChanged:
                   (query) => setState(() {
                     _query = query;
-                    releaseHeldOrder();
+                    rankAnew();
                   }),
             ),
           ),
@@ -731,6 +736,14 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                           gap: tokens.metrics.listGap,
                           itemExtent: serverRowExtent(context),
                           itemKey: (index) => ValueKey(ranked[index].server.id),
+                          ground: tokens.colors.surface,
+                          isChosen:
+                              (index) => ref
+                                  .read(homeControllerProvider)
+                                  .choosesServerIn(
+                                    group.key,
+                                    ranked[index].server.id,
+                                  ),
                           itemBuilder: (context, index) {
                             final member = ranked[index];
                             return ServerChoiceTile(

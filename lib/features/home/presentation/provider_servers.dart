@@ -133,11 +133,11 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
 
   /// The model last built, and what it was built from. A ping updates
   /// [HomeState] many times before the groups change; the sort and the
-  /// country layout stay until the groups, the held order, the theme, the
+  /// country layout stay until the groups, their ranking, the theme, the
   /// interface scale, the text scale or the language change.
   ProviderServersModel? _cachedModel;
   List<ServerGroup>? _cachedGroups;
-  Map<Object?, List<int>>? _cachedHeld;
+  int? _cachedRanking;
   Map<int, SubscriptionWithProvider>? _cachedSubscriptions;
   ServerSelection? _cachedSelection;
   Object? _cachedStored;
@@ -173,7 +173,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     // The list starts over, for what is found and for all of it again.
     _tappedCountry = null;
     countryInView.value = null;
-    releaseHeldOrder();
+    rankAnew();
   });
 
   /// The country whose head is at the top of the list names the country in view.
@@ -361,7 +361,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     final sameFacts =
         cached != null &&
         identical(ordered, _cachedGroups) &&
-        identical(heldServerOrder, _cachedHeld) &&
+        serverRanking == _cachedRanking &&
         identical(subscriptions, _cachedSubscriptions) &&
         cached.tiles.every((tile) => tile.pingMilliseconds == pings[tile.id]) &&
         tokens.variant == _cachedVariant &&
@@ -459,7 +459,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     }
     _cachedModel = built;
     _cachedGroups = ordered;
-    _cachedHeld = heldServerOrder;
+    _cachedRanking = serverRanking;
     _cachedSubscriptions = subscriptions;
     _cachedSelection = selection;
     _cachedStored = stored;

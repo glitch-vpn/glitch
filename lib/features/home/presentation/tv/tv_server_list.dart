@@ -26,6 +26,7 @@ import '../../../../i18n/translations.g.dart';
 import '../server_actions.dart';
 import 'tv_focus_hub.dart';
 import 'tv_long_ok_menu.dart';
+import '../country_on_its_way.dart';
 import '../country_server_list.dart';
 
 /// What the list's rows and column do with the remote, handed in by the page
@@ -573,15 +574,18 @@ class TvCountryColumn extends StatelessWidget {
                   spacing: TvLayout.countryGap * scale,
                   children: [
                     for (final country in named)
-                      _CountryItem(
+                      CountryOnItsWay(
                         key: ValueKey(country.code),
-                        country: country,
-                        inView: inView,
-                        firstCode: firstCode,
-                        folded: folded,
-                        hub: hub,
-                        onKeyEvent: onKeyEvent,
-                        onEnter: onEnter,
+                        countries: countries,
+                        child: _CountryItem(
+                          country: country,
+                          inView: inView,
+                          firstCode: firstCode,
+                          folded: folded,
+                          hub: hub,
+                          onKeyEvent: onKeyEvent,
+                          onEnter: onEnter,
+                        ),
                       ),
                   ],
                 ),
@@ -603,7 +607,6 @@ class _CountryItem extends StatefulWidget {
     required this.hub,
     required this.onKeyEvent,
     required this.onEnter,
-    super.key,
   });
 
   final CountryServers country;

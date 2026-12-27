@@ -128,6 +128,9 @@ class ServersTableLayout implements ListedRows {
     );
   }
 
+  @override
+  bool keepsOrderOf(ServersTableLayout before) => keepsOrder(before.keys, keys);
+
   /// The line to show where the line at [lineBefore] stood: itself, at [line]
   /// now, or the one at its place in its provider where that has a new order.
   int _inPlaceOf(int lineBefore, ServersTableLayout before, int line) {

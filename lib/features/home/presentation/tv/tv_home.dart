@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,6 +20,7 @@ import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
 import '../../../../data/repositories/server_selection.dart';
 import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/ui/row_order_hold.dart';
 import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
@@ -48,6 +50,7 @@ import '../../application/home_notifier.dart';
 import '../connect_press.dart';
 import '../../application/link_lost.dart';
 import '../../application/live_node.dart';
+import '../held_page_head.dart';
 import '../held_server_order.dart';
 import '../ping_all_button.dart';
 import '../pool_pane.dart';
@@ -143,7 +146,7 @@ class _Model {
   ];
 }
 
-class _TvHomeState extends ConsumerState<TvHome> {
+class _TvHomeState extends ConsumerState<TvHome> with HeldServerOrder<TvHome> {
   final _hub = TvFocusHub();
   final _shelfGroups = ShelfGroups();
 
@@ -188,11 +191,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   /// What [_placeOf] said of the focus at the last rebuild.
   Object? _focusPlace;
-
-  /// The order each list was last drawn in at rest. While the focus is in a
-  /// list its rows keep that order, whatever a ping that lands says: a row does
-  /// not move under the D-pad.
-  final _heldOrder = <Object, List<int>>{};
 
   /// The tile whose last Update failed; the warning stays under its head.
   Object? _failedUpdateId;
@@ -274,29 +272,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
     return model;
   }
 
-  /// [fresh] in the order the list held when the focus entered it, which an
-  /// open options menu (a server's or a tile's) or a delete dialog (a server's
-  /// or a provider's) keeps too: the focus is then off the rows, and a row that
-  /// moved would take its menu with it.
-  List<SavedServer> _inHeldOrder(Object listId, List<SavedServer> fresh) {
-    final held = _heldOrder[listId];
-    final inPane = _hub.current?.inPane == true;
-    if (held == null || !(inPane || _openMenu != null || _deleting)) {
-      _heldOrder[listId] = [for (final server in fresh) server.id];
-      return fresh;
-    }
-    final place = {for (final (index, id) in held.indexed) id: index};
-    final ranked = [
-      for (final (index, server) in fresh.indexed) (index, server),
-    ]..sort((a, b) {
-      final byHeld = (place[a.$2.id] ?? held.length + a.$1).compareTo(
-        place[b.$2.id] ?? held.length + b.$1,
-      );
-      return byHeld != 0 ? byHeld : a.$1.compareTo(b.$1);
-    });
-    return [for (final (_, server) in ranked) server];
-  }
-
   /// Opens the group the first run ended on, once (TV177).
   void _openArrival(List<ServerGroup> groups) {
     final arrived =
@@ -336,7 +311,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
         final group = model.groups[key];
         model.group = group;
         if (group == null) return;
-        final servers = _inHeldOrder(id, serversByPing(group.servers));
+        final servers = rankedByPing(id, group.servers);
         // A group across providers is one flat list: no country to jump to.
         final layout = CountryListLayout(
           countries:
@@ -900,8 +875,56 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// Brings a row the focus has reached wholly into view, clear of the country
   /// head that holds at the top and of the fade at the bottom.
   void _revealServer(int serverId) {
+    if (_offsetShowing(serverId) case final offset?) {
+      _scrollTo(_listScroll, offset);
+    }
+  }
+
+  /// In a new order of the servers that were listed the list goes with the ring,
+  /// by as little as shows its server whole; with the ring elsewhere it goes with
+  /// the country the column marks. The list is laid out where it goes, so the row
+  /// with the ring is built there and keeps it.
+  void _followOrder({
+    required Object? listedBefore,
+    CountryListLayout? before,
+  }) {
+    final layout = _model!.layout;
+    if (before == null ||
+        layout == null ||
+        listedBefore != _model!.listId ||
+        !_listScroll.hasClients ||
+        keepsOrder(_idsOf(before), _idsOf(layout))) {
+      return;
+    }
+    final spot = _hub.current;
+    final position = _listScroll.position;
+    final offset =
+        spot != null && spot.onServerRow
+            ? _offsetShowing(spot.key! as int)
+            : switch (_countryInView.value) {
+              final code? =>
+                layout.offsetOfCountry(code) +
+                    math.max(0, position.pixels - before.offsetOfCountry(code)),
+              null => null,
+            };
+    if (offset != null) {
+      position.correctPixels(offset.clamp(0, position.maxScrollExtent));
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_countryInView.value case final code?) _revealCountry(code);
+    });
+  }
+
+  static List<int> _idsOf(CountryListLayout layout) => [
+    for (final server in layout.servers) server.id,
+  ];
+
+  /// The least scroll that shows the row of [serverId] whole, or null where it
+  /// is.
+  double? _offsetShowing(int serverId) {
     final layout = _model?.layout;
-    if (layout == null || !_listScroll.hasClients) return;
+    if (layout == null || !_listScroll.hasClients) return null;
     final scale = layout.scale;
     final room = TvLayout.focusRoom * scale;
     final position = _listScroll.position;
@@ -911,12 +934,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
     // The scroll view reaches the ring's room below the area's foot, where
     // the fade ends.
     final keepBelow = TvLayout.lazyClearBelow * scale;
-    if (top - keepAbove < position.pixels) {
-      _scrollTo(_listScroll, top - keepAbove);
-    } else if (bottom + keepBelow >
-        position.pixels + position.viewportDimension) {
-      _scrollTo(_listScroll, bottom + keepBelow - position.viewportDimension);
-    }
+    if (top - keepAbove < position.pixels) return top - keepAbove;
+    final end = position.pixels + position.viewportDimension;
+    return bottom + keepBelow > end
+        ? bottom + keepBelow - position.viewportDimension
+        : null;
   }
 
   /// Brings a country of the column wholly into view.
@@ -1076,11 +1098,13 @@ class _TvHomeState extends ConsumerState<TvHome> {
     }
     _landing = TvSpot(TvZone.server, server.id);
     _deleting = true;
+    RowOrderHold.instance.hold(this);
     final bool deleted;
     try {
       deleted = await deleteServer(context, ref, server, undoable: false);
     } finally {
       _deleting = false;
+      RowOrderHold.instance.release(this);
     }
     if (!mounted) return;
     if (deleted) {
@@ -1110,11 +1134,13 @@ class _TvHomeState extends ConsumerState<TvHome> {
   }) async {
     _landing = from;
     _deleting = true;
+    RowOrderHold.instance.hold(this);
     final bool deleted;
     try {
       deleted = await deleteProvider(context, ref, provider, name);
     } finally {
       _deleting = false;
+      RowOrderHold.instance.release(this);
     }
     if (!mounted) return;
     if (deleted) {
@@ -1221,7 +1247,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
       }
       if (_landing == const TvSpot(TvZone.addConfig)) _landing = _entry;
     }
+    final listedBefore = _model?.listId;
+    final layoutBefore = _model?.layout;
     _model = _build(context, groups.value ?? const []);
+    _followOrder(listedBefore: listedBefore, before: layoutBefore);
     if (_openId != null) {
       _holdIndex = _model!.tiles.indexWhere((tile) => tile.id == _openTileId);
     }
@@ -1710,6 +1739,12 @@ class _ListArea extends ConsumerWidget {
         layout: model.layout!,
         controller: state._listScroll,
         rowBuilder: row,
+        isChosen:
+            (server) =>
+                group != null &&
+                state.ref
+                    .read(homeControllerProvider)
+                    .choosesServerIn(group.key, server.id),
       ),
     };
 

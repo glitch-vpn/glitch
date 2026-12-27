@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../layout/shell_mode.dart';
+import 'glitch_prefix_extent_list.dart';
 
 /// Where a head stands in its list: from [start], [extent] tall. It holds at
 /// the top of the view until the last of its rows, which ends at [rowsEnd],
@@ -190,13 +191,25 @@ class _RenderHeldHeads extends RenderSliver
   @override
   void paint(PaintingContext context, Offset offset) {
     if (!geometry!.visible) return;
-    // A head in its own place goes under the rows, whose focus ring may stand
-    // out over it. The held one covers them.
-    for (final head in _heads) {
-      if (head == _held || !_between(head, 0, geometry!.paintExtent)) continue;
-      context.paintChild(head, offset + Offset(0, _topOf(head)));
+    final list = _list;
+    if (list is RenderPrefixExtentList && list.isOnTheWay) {
+      // Each head goes among its rows.
+      list.headsOnTheWay = {
+        for (final (index, head) in _heads.indexed)
+          if (head != _held) list.indexStartingAt(_places[index].start): head,
+      };
+      context.paintChild(list, offset);
+    } else {
+      // A head in its own place goes under the rows, whose focus ring may stand
+      // out over it. The held one covers them.
+      for (final head in _heads) {
+        if (head == _held || !_between(head, 0, geometry!.paintExtent)) {
+          continue;
+        }
+        context.paintChild(head, offset + Offset(0, _topOf(head)));
+      }
+      context.paintChild(list, offset);
     }
-    context.paintChild(_list, offset);
     if (_held case final held?) {
       final place = offset + Offset(0, _topOf(held));
       context.canvas.drawRect(place & held.size, Paint()..color = _background);

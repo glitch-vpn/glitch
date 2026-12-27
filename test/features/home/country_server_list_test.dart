@@ -44,6 +44,7 @@ void main() {
             layout: layout,
             padding: EdgeInsets.zero,
             keysReachEveryRow: true,
+            isChosen: (_) => false,
             rowBuilder:
                 (context, server) => Focus(
                   child: SizedBox(height: 56, child: Text(server.name)),

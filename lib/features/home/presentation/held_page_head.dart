@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/ui/keyboard_focus.dart';
+import '../../../core/ui/row_order_move.dart';
 
 /// Where a line of a list stands: from [top], [height] tall, with [covered] of
 /// the view's top taken over it by the head of its group.
@@ -34,6 +35,10 @@ abstract interface class ListedRows {
     required double viewport,
     required bool headsHold,
   });
+
+  /// Whether the lines that are in [before] too stand in the order they have
+  /// there.
+  bool keepsOrderOf(covariant ListedRows before);
 
   /// Where the line whose widget has [key] stands, or null where none has.
   ListedPlace? placeOf(Key key, {required bool headsHold});
@@ -244,7 +249,8 @@ class _Laid {
 class RenderHeldPageHead extends RenderSliver
     with
         SlottedContainerRenderObjectMixin<HeadPart, RenderBox>,
-        RenderSliverHelpers {
+        RenderSliverHelpers
+    implements RowPlaceKeeper {
   RenderHeldPageHead._(this._widget);
 
   HeldPageHead _widget;
@@ -460,9 +466,10 @@ class RenderHeldPageHead extends RenderSliver
     return place.clamp(0.0, _endOf(now));
   }
 
-  /// [place], or the offset that leaves the line with the keyboard's focus where
-  /// it was, where less of it would be in sight at [place]: Tab and Enter work on
-  /// it wherever it is.
+  /// [place], or where less of the line with the keyboard's focus would be in
+  /// sight there, the offset that leaves the line where it was: Tab and Enter
+  /// work on it wherever it is. A line that a new order takes away is followed
+  /// by as little as shows it whole.
   double _keepFocusInSight(_Laid before, _Laid now, double place) {
     final rowsBefore = before.head.rows;
     final rows = now.head.rows;
@@ -500,11 +507,11 @@ class RenderHeldPageHead extends RenderSliver
     }
     final first = now.heldExtent + line.covered;
     final last = math.max(first, foot(now) - line.height);
-    final double top = topAt(
-      before,
-      lineBefore,
-      constraints.scrollOffset,
-    ).clamp(first, last);
+    final wanted =
+        rows.keepsOrderOf(rowsBefore)
+            ? topAt(before, lineBefore, constraints.scrollOffset)
+            : topAt(now, line, place);
+    final double top = wanted.clamp(first, last);
     return topAt(now, line, top).clamp(0.0, _endOf(now));
   }
 

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_field.dart';
+import 'row_order_hold.dart';
 
 /// Renaming happens where the name already is, so the field takes the place of
 /// the label and is F2's rename.
@@ -46,6 +47,7 @@ class _InlineNameFieldState extends State<InlineNameField> {
   @override
   void initState() {
     super.initState();
+    RowOrderHold.instance.hold(this);
     // Autofocus yields to the row or menu that already holds the scope's focus.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _closed) return;
@@ -71,6 +73,7 @@ class _InlineNameFieldState extends State<InlineNameField> {
 
   @override
   void dispose() {
+    RowOrderHold.instance.release(this);
     _focus.removeListener(_onFocusChanged);
     _focus.dispose();
     _controller.dispose();

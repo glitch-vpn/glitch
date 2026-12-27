@@ -9,6 +9,7 @@ import '../../../../core/layout/tablet_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/country_flag.dart';
 import '../../../../core/ui/glitch_surface.dart';
+import '../country_on_its_way.dart';
 import '../country_server_list.dart';
 
 /// The countries column: a flag and a name, a tap on one scrolls the list to it. The country in view is `surface3`.
@@ -54,12 +55,15 @@ class TabletCountryColumn extends StatelessWidget {
                 children: [
                   for (final country in countries)
                     if (country.code.isNotEmpty)
-                      CountryColumnItem(
+                      CountryOnItsWay(
                         key: ValueKey(country.code),
-                        country: country,
-                        height: tablet.countryRow,
-                        inView: (inView.value ?? firstCode) == country.code,
-                        onTap: () => onTap(country.code),
+                        countries: countries,
+                        child: CountryColumnItem(
+                          country: country,
+                          height: tablet.countryRow,
+                          inView: (inView.value ?? firstCode) == country.code,
+                          onTap: () => onTap(country.code),
+                        ),
                       ),
                   SizedBox(height: bottomRoom),
                 ],
