@@ -133,15 +133,15 @@ void main() {
 
     showNoticeToast(
       context,
-      type: GlitchToastType.warning,
-      title: 'New version',
-      text: 'Glitch 1.4.0 is available',
-      icon: context.tokens.icons.download,
+      type: GlitchToastType.error,
+      title: 'VPN Cloud',
+      text: "Couldn't update the subscription",
+      icon: context.tokens.icons.noticeRefused,
       openCentre: () {},
     );
     await tester.pump();
 
-    expect(find.byIcon(context.tokens.icons.download), findsOneWidget);
+    expect(find.byIcon(context.tokens.icons.noticeRefused), findsOneWidget);
   });
 
   testWidgets('on the desktop it stands at the right under the header', (

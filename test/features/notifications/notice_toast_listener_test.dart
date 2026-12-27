@@ -80,6 +80,15 @@ void main() {
     arrivedAt: DateTime(2026, 8, 1),
   );
 
+  final securityVersion = NoticeItem(
+    id: 5,
+    kind: NoticeKind.newVersion,
+    security: true,
+    version: '1.4.1',
+    text: 'Glitch 1.4.1 fixes a security issue',
+    arrivedAt: DateTime(2026, 8, 1),
+  );
+
   for (final (name, arrivals, frame) in [
     (
       'an announcement',
@@ -92,6 +101,12 @@ void main() {
       GlitchToastType.info,
     ),
     ('a refused update', [refused], GlitchToastType.error),
+    ('several refused updates', [refused, refused], GlitchToastType.info),
+    (
+      'a refused update beside a security version',
+      [refused, securityVersion],
+      GlitchToastType.error,
+    ),
     (
       'an announcement with a refused update',
       [_announcement(1, 'Alpha', 'One'), refused],
