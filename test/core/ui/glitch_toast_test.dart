@@ -861,7 +861,7 @@ void main() {
       GlitchToastType.success: colors.accentGreenFg,
       GlitchToastType.info: colors.accentBlueFg,
       GlitchToastType.warning: colors.warningMark,
-      GlitchToastType.error: colors.danger,
+      GlitchToastType.error: colors.dangerFg,
     };
 
     for (final entry in accents.entries) {
