@@ -38,6 +38,7 @@ class GlitchLazySliver extends StatefulWidget {
     this.heads = const [],
     this.headRowsGap = 0,
     this.heldBackground,
+    this.takesKeys = true,
     super.key,
   }) : assert(
          itemExtent == null || itemExtentAt == null,
@@ -82,6 +83,10 @@ class GlitchLazySliver extends StatefulWidget {
   /// What a held head stands on.
   final Color? heldBackground;
 
+  /// Tab and the arrows reach every row, built or not. Off for a list whose page
+  /// moves the focus itself.
+  final bool takesKeys;
+
   @override
   State<GlitchLazySliver> createState() => _GlitchLazySliverState();
 }
@@ -119,15 +124,18 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   @override
   void initState() {
     super.initState();
+    if (!widget.takesKeys) return;
     HardwareKeyboard.instance.addHandler(_onHardwareKey);
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
   }
 
   @override
   void dispose() {
-    HardwareKeyboard.instance.removeHandler(_onHardwareKey);
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
-    _reveal.cancel();
+    if (widget.takesKeys) {
+      HardwareKeyboard.instance.removeHandler(_onHardwareKey);
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+      _reveal.cancel();
+    }
     super.dispose();
   }
 
@@ -701,6 +709,9 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
 
   Widget _row(BuildContext context, int index) {
     final child = widget.itemBuilder(context, index);
+    if (!widget.takesKeys) {
+      return KeyedSubtree(key: _keyAt(index, child.key), child: child);
+    }
     return _LazySlot(
       key: _keyAt(index, child.key),
       index: index,
@@ -788,8 +799,8 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     final keys = [for (final head in widget.heads) _keyAt(head.index, null)];
     _headPlaces = Map.fromIterables(keys, places);
 
-    // The same widget for the same heads, so a scroll builds only when one
-    // comes or goes.
+    // The same widget for the same head, so a scroll builds only one that comes.
+    final headAt = <int, Widget>{};
     var shown = const <int>[];
     SliverHeldHeads? built;
     return SliverLayoutBuilder(
@@ -805,21 +816,22 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
           background: widget.heldBackground!,
           heads: [
             for (final head in needed)
-              RepaintBoundary(
-                key: keys[head],
-                child: IndexedSemantics(
-                  index: widget.heads[head].index,
-                  child: Builder(
-                    builder:
-                        (context) => _row(context, widget.heads[head].index),
-                  ),
-                ),
-              ),
+              headAt[head] ??= _heldHead(head, keys[head]),
           ],
         );
       },
     );
   }
+
+  Widget _heldHead(int head, LocalKey key) => RepaintBoundary(
+    key: key,
+    child: IndexedSemantics(
+      index: widget.heads[head].index,
+      child: Builder(
+        builder: (context) => _row(context, widget.heads[head].index),
+      ),
+    ),
+  );
 
   /// Which of [GlitchLazySliver.heads] to build, in order: those within the
   /// cached stretch, the one that holds over it, and the one with the focus,
