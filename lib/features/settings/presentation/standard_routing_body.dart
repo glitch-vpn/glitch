@@ -252,7 +252,7 @@ class _AdsPresetRow extends ConsumerWidget {
     final Widget? status = switch (wait) {
       final wait? => GeoFileWaitLine(wait: wait),
       null when projection.adsMissingInGeoFile => StandardStatusText(
-        context.t.settings.routing.entryLeftOut.geoMissing,
+        context.t.settings.routing.invalid.geosite,
       ),
       null => null,
     };
@@ -341,7 +341,7 @@ class _EntryRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final wait =
-        entry.kind == StandardEntryKind.country && !entry.geoFileMissing
+        entry.kind == StandardEntryKind.country && !entry.geoTagMissing
             ? watchGeoFileWait(ref, entry.ruleIds)
             : null;
 
@@ -359,8 +359,8 @@ class _EntryRow extends ConsumerWidget {
     final leftOut = _appRuleLeftOut(ref, t, entry);
 
     final Widget? status = switch (entry) {
-      StandardEntry(geoFileMissing: true) => StandardStatusText(
-        t.settings.routing.entryLeftOut.geoMissing,
+      StandardEntry(geoTagMissing: true) => StandardStatusText(
+        t.settings.routing.invalid.geoip,
       ),
       _ when leftOut != null => StandardStatusText(leftOut),
       _ when wait != null => GeoFileWaitLine(wait: wait),
@@ -381,7 +381,7 @@ class _EntryRow extends ConsumerWidget {
       tall: status != null,
       wraps: wait is GeoFileFailed,
       lead: Opacity(
-        opacity: entry.geoFileMissing ? 0.4 : 1,
+        opacity: entry.geoTagMissing ? 0.4 : 1,
         child: EntryMark(
           kind: entry.kind,
           code: entry.kind == StandardEntryKind.country ? entry.value : null,
@@ -399,7 +399,7 @@ class _EntryRow extends ConsumerWidget {
         StandardValueLine(
           value: name,
           tag: entryKindLabel(t, entry.kind),
-          dimmed: entry.geoFileMissing,
+          dimmed: entry.geoTagMissing,
         ),
         if (status != null) status,
       ],

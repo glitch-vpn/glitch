@@ -42,7 +42,7 @@ class StandardEntry {
     required this.outcome,
     required this.rules,
     this.ipOnly = false,
-    this.geoFileMissing = false,
+    this.geoTagMissing = false,
   });
 
   final StandardEntryKind kind;
@@ -59,7 +59,7 @@ class StandardEntry {
 
   /// A country the geo file has no addresses for and whose rules by name do
   /// not run either: the entry is left out of the connection.
-  final bool geoFileMissing;
+  final bool geoTagMissing;
 
   String get key => '${kind.name}:$value';
 
@@ -319,7 +319,7 @@ class StandardProjection {
               value: value.toLowerCase(),
               outcome: rule.outcome,
               rules: [rule, ...siteRules],
-              geoFileMissing:
+              geoTagMissing:
                   rule.geoTagPresent == false && _noneCanMatch(siteRules),
               ipOnly: _noneCanMatch(siteRules),
             ),

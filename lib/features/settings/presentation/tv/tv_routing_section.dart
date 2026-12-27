@@ -96,7 +96,7 @@ class _Routing extends ConsumerWidget {
           detail: switch (adsWait) {
             final wait? => GeoFileWaitLine(wait: wait),
             null when projection.adsMissingInGeoFile => StandardStatusText(
-              t.entryLeftOut.geoMissing,
+              t.invalid.geosite,
             ),
             null => null,
           },
