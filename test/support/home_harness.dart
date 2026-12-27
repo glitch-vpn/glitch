@@ -107,6 +107,13 @@ List<Override> homeOverrides({
   tableColumnWidthsProvider(
     StoredTable.servers,
   ).overrideWith((ref) => Stream.value(columnWidths)),
+  // Read once, for the same reason: a change on screen is the table's own to
+  // draw, and the next tree reads what it stored.
+  favouritesFoldedProvider.overrideWith(
+    (ref) => Stream.fromFuture(
+      ref.watch(settingsRepositoryProvider).readFavouritesFolded(),
+    ),
+  ),
   tableColumnWidthsProvider(
     StoredTable.inspector,
   ).overrideWith((ref) => Stream.value(const TableColumnWidths())),

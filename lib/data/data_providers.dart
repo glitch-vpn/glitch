@@ -912,6 +912,10 @@ bool? firstRunDone(Ref ref) =>
     ref.watch(preferencesProvider).value?.firstRunDone;
 
 @Riverpod(keepAlive: true)
+Stream<bool> favouritesFolded(Ref ref) =>
+    ref.watch(settingsRepositoryProvider).watchFavouritesFolded();
+
+@Riverpod(keepAlive: true)
 Stream<TableColumnWidths> tableColumnWidths(Ref ref, StoredTable table) =>
     ref.watch(settingsRepositoryProvider).watchTableColumnWidths(table);
 

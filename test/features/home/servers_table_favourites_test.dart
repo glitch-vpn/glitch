@@ -443,9 +443,48 @@ void main() {
       await live.push(tester);
       expect(find.text(_labels.serverSelection.favourites), findsOneWidget);
       expect(_line('Beta'), findsOneWidget);
+      final settings = await store.db.select(store.db.appSettings).getSingle();
+      expect(settings.favouritesFolded, isTrue);
       await tester.tap(find.text(_labels.serverSelection.favourites));
       await pumpFrames(tester);
       expect(_line('Beta'), findsNWidgets(2));
+    });
+
+    testWidgets(
+      'folded, is folded after a restart, and open once opened again',
+      (tester) async {
+        final store = await _store(favourites: ['Beta']);
+        final favourites = find.text(_labels.serverSelection.favourites);
+        Future<void> restart() async {
+          await tester.pumpWidget(const SizedBox());
+          await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+        }
+
+        await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+        await tester.tap(favourites);
+        await pumpFrames(tester);
+        await restart();
+        expect(_line('Beta'), findsOneWidget);
+
+        await tester.tap(favourites);
+        await pumpFrames(tester);
+        await restart();
+        expect(_line('Beta'), findsNWidgets(2));
+      },
+    );
+
+    testWidgets('a fold among the results is not stored', (tester) async {
+      final store = await _store(favourites: ['Beta']);
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+      await tester.enterText(find.byType(EditableText), 'Beta');
+      await pumpFrames(tester);
+
+      await tester.tap(find.text(_labels.serverSelection.favourites));
+      await pumpFrames(tester);
+      expect(_line('Beta'), findsOneWidget);
+
+      final settings = await store.db.select(store.db.appSettings).getSingle();
+      expect(settings.favouritesFolded, isFalse);
     });
 
     testWidgets('folded among the results, it lets go of a line unmarked '

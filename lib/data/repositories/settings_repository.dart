@@ -190,6 +190,19 @@ class SettingsRepository {
   Future<AppPreferences> read() =>
       guardedRead(() async => _preferences(await _row().getSingle()));
 
+  Stream<bool> watchFavouritesFolded() =>
+      _row()
+          .watchSingle()
+          .map((row) => row.favouritesFolded)
+          .distinct()
+          .reportingReadFailures();
+
+  Future<bool> readFavouritesFolded() =>
+      guardedRead(() async => (await _row().getSingle()).favouritesFolded);
+
+  Future<Result<void, RepositoryFailure>> setFavouritesFolded(bool folded) =>
+      _write(AppSettingsCompanion(favouritesFolded: Value(folded)));
+
   Stream<TableColumnWidths> watchTableColumnWidths(StoredTable table) =>
       _row()
           .watchSingle()

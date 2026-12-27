@@ -1735,7 +1735,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   chooses by `selectGroupAuto(group.key)`, a line by `selectServer(id, pickedFrom: pickedFromOf(group.key))`, and a line is selected
   only in the list it was picked from (`HomeState.choosesServerIn`). A server unmarked in a group of references keeps its line with
   the outline star until the group is folded, Home is left or the server is deleted
-  (`_unmarkedIds`, `membersKeepingUnmarked`). Favourites' fold lives in memory.
+  (`_unmarkedIds`, `membersKeepingUnmarked`). Favourites has no row, so its fold is
+  `app_settings.favourites_folded`; a fold among a search's results stores nothing.
   K10 and K12 return focus to Auto when the focused group disappears. If Auto has no row, only
   the desktop shells focus search. After a successful Undo, My servers stays until
   `configGroupsProvider` shows the restored server (`ServerUndo.untilListed`). A failed restore releases

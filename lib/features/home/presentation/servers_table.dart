@@ -113,8 +113,9 @@ class _ServersTableState extends ConsumerState<ServersTable>
   int? _renamingProviderId;
   int? _renamingServerId;
 
-  /// Favourites is folded in memory only: it has no row of its own to store it.
-  bool _favouritesFolded = false;
+  /// Favourites' fold as last set here, drawn ahead of the store's answer;
+  /// null while the stored one stands.
+  bool? _favouritesFoldSet;
 
   /// The groups folded among the results of [_query]. A search opens every
   /// group, and a fold there is the search's own: nothing is stored.
@@ -172,11 +173,17 @@ class _ServersTableState extends ConsumerState<ServersTable>
     _favouriteRows = null;
   }
 
-  /// With no members left the head is inert and cannot be unfolded, so a fold
-  /// is not taken then.
-  void _toggleBuiltIn(ServerGroup group) => setState(() {
+  Future<void> _storeFavouritesFold(bool folded) async {
+    _favouritesFoldSet = folded;
+    final report = repositoryFailureReporter(context);
+    report(
+      await ref.read(settingsRepositoryProvider).setFavouritesFolded(folded),
+    );
+  }
+
+  void _toggleBuiltIn({required bool folded}) => setState(() {
     _releaseUnmarked();
-    _favouritesFolded = !_favouritesFolded && group.members.isNotEmpty;
+    unawaited(_storeFavouritesFold(!folded));
   });
 
   Future<void> _toggle(ConfigProvider provider) async {
@@ -271,6 +278,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
     /// The subscription whose reason stands whole under the lines.
     required ServerGroup? noticed,
     required bool killSwitchHolds,
+    required bool favouritesFolded,
   }) {
     final showAuto = !searching && servers.length > 1;
     final stamp = <Object?>[
@@ -280,7 +288,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
       _query,
       _renamingServerId,
       _renamingProviderId,
-      _favouritesFolded,
+      favouritesFolded,
       _foldedResults,
       metrics.scale,
       metrics.density,
@@ -324,7 +332,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
       final folded =
           searching
               ? _foldedResults.contains(group.key)
-              : group.provider?.folded ?? _favouritesFolded;
+              : group.provider?.folded ??
+                  (favouritesFolded && members.isNotEmpty);
       final ranked =
           folded ? const <GroupMember>[] : _rankedOf(group.key, members);
       final provider = group.provider;
@@ -355,7 +364,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                   () => switch (provider) {
                     _ when searching => _toggleResult(group.key),
                     final provider? => _toggle(provider),
-                    null => _toggleBuiltIn(group),
+                    null => _toggleBuiltIn(folded: folded),
                   },
               onPickBalancer: () => _pick(SelectedBalancer(group.key)),
               onStartRenameProvider: switch (provider) {
@@ -468,7 +477,10 @@ class _ServersTableState extends ConsumerState<ServersTable>
       return Center(child: StoreFailureCard(error: error));
     }
     final groups = stored.value;
-    if (groups == null) return const Center(child: GlitchLoader());
+    final storedFold = ref.watch(favouritesFoldedProvider);
+    if (groups == null || storedFold.isLoading && !storedFold.hasValue) {
+      return const Center(child: GlitchLoader());
+    }
     final keys = groups.map((group) => group.key);
     lostGroup(keys);
     _dropStaleGroups(keys);
@@ -480,12 +492,14 @@ class _ServersTableState extends ConsumerState<ServersTable>
     );
     final words = queryWords(_query);
     final searching = words.isNotEmpty;
-    if (groupIn(groups, GroupKey.favourites)?.members.isNotEmpty != true) {
-      _favouritesFolded = false;
-    } else if (_keptGroups != null &&
+    // The first star adds a folded head, so the lines under it move by one
+    // place only.
+    if (groupIn(groups, GroupKey.favourites)?.members.isNotEmpty == true &&
+        _keptGroups != null &&
         groupIn(_keptGroups!, GroupKey.favourites) == null) {
-      _favouritesFolded = true;
+      unawaited(_storeFavouritesFold(true));
     }
+    final favouritesFolded = _favouritesFoldSet ?? storedFold.value ?? false;
     _keepShown(groups, words);
     final servers = _servers;
     final serverCount = servers.length;
@@ -509,6 +523,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                       ],
               noticed: noticed,
               killSwitchHolds: ref.watch(windowsKillSwitchHoldsProvider),
+              favouritesFolded: favouritesFolded,
             );
 
     final backToTopBottom = BackToTop.overPanel(metrics);

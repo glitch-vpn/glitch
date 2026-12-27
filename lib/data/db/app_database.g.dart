@@ -2086,6 +2086,21 @@ class $AppSettingsTable extends AppSettings
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _favouritesFoldedMeta = const VerificationMeta(
+    'favouritesFolded',
+  );
+  @override
+  late final GeneratedColumn<bool> favouritesFolded = GeneratedColumn<bool>(
+    'favourites_folded',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("favourites_folded" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _hotspotEnabledMeta = const VerificationMeta(
     'hotspotEnabled',
   );
@@ -2332,6 +2347,7 @@ class $AppSettingsTable extends AppSettings
     desktopAdvanced,
     serversTableColumnWidths,
     inspectorColumnWidths,
+    favouritesFolded,
     hotspotEnabled,
     hotspotBlockWhileVpnOff,
     hotspotName,
@@ -2633,6 +2649,15 @@ class $AppSettingsTable extends AppSettings
         inspectorColumnWidths.isAcceptableOrUnknown(
           data['inspector_column_widths']!,
           _inspectorColumnWidthsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('favourites_folded')) {
+      context.handle(
+        _favouritesFoldedMeta,
+        favouritesFolded.isAcceptableOrUnknown(
+          data['favourites_folded']!,
+          _favouritesFoldedMeta,
         ),
       );
     }
@@ -2975,6 +3000,11 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}inspector_column_widths'],
       ),
+      favouritesFolded:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}favourites_folded'],
+          )!,
       hotspotEnabled:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
@@ -3214,6 +3244,10 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// The same for the Routing Inspector's table; null keeps every default.
   final String? inspectorColumnWidths;
 
+  /// The fold of the advanced servers table's Favourites, which has no row of
+  /// its own as a provider's group does.
+  final bool favouritesFolded;
+
   /// The Windows hotspot's switch in Settings › Connection.
   final bool hotspotEnabled;
 
@@ -3308,6 +3342,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.desktopAdvanced,
     this.serversTableColumnWidths,
     this.inspectorColumnWidths,
+    required this.favouritesFolded,
     required this.hotspotEnabled,
     required this.hotspotBlockWhileVpnOff,
     this.hotspotName,
@@ -3456,6 +3491,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     if (!nullToAbsent || inspectorColumnWidths != null) {
       map['inspector_column_widths'] = Variable<String>(inspectorColumnWidths);
     }
+    map['favourites_folded'] = Variable<bool>(favouritesFolded);
     map['hotspot_enabled'] = Variable<bool>(hotspotEnabled);
     map['hotspot_block_while_vpn_off'] = Variable<bool>(
       hotspotBlockWhileVpnOff,
@@ -3599,6 +3635,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           inspectorColumnWidths == null && nullToAbsent
               ? const Value.absent()
               : Value(inspectorColumnWidths),
+      favouritesFolded: Value(favouritesFolded),
       hotspotEnabled: Value(hotspotEnabled),
       hotspotBlockWhileVpnOff: Value(hotspotBlockWhileVpnOff),
       hotspotName:
@@ -3716,6 +3753,7 @@ class Settings extends DataClass implements Insertable<Settings> {
       inspectorColumnWidths: serializer.fromJson<String?>(
         json['inspectorColumnWidths'],
       ),
+      favouritesFolded: serializer.fromJson<bool>(json['favouritesFolded']),
       hotspotEnabled: serializer.fromJson<bool>(json['hotspotEnabled']),
       hotspotBlockWhileVpnOff: serializer.fromJson<bool>(
         json['hotspotBlockWhileVpnOff'],
@@ -3826,6 +3864,7 @@ class Settings extends DataClass implements Insertable<Settings> {
       'inspectorColumnWidths': serializer.toJson<String?>(
         inspectorColumnWidths,
       ),
+      'favouritesFolded': serializer.toJson<bool>(favouritesFolded),
       'hotspotEnabled': serializer.toJson<bool>(hotspotEnabled),
       'hotspotBlockWhileVpnOff': serializer.toJson<bool>(
         hotspotBlockWhileVpnOff,
@@ -3900,6 +3939,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     bool? desktopAdvanced,
     Value<String?> serversTableColumnWidths = const Value.absent(),
     Value<String?> inspectorColumnWidths = const Value.absent(),
+    bool? favouritesFolded,
     bool? hotspotEnabled,
     bool? hotspotBlockWhileVpnOff,
     Value<String?> hotspotName = const Value.absent(),
@@ -3992,6 +4032,7 @@ class Settings extends DataClass implements Insertable<Settings> {
         inspectorColumnWidths.present
             ? inspectorColumnWidths.value
             : this.inspectorColumnWidths,
+    favouritesFolded: favouritesFolded ?? this.favouritesFolded,
     hotspotEnabled: hotspotEnabled ?? this.hotspotEnabled,
     hotspotBlockWhileVpnOff:
         hotspotBlockWhileVpnOff ?? this.hotspotBlockWhileVpnOff,
@@ -4149,6 +4190,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.inspectorColumnWidths.present
               ? data.inspectorColumnWidths.value
               : this.inspectorColumnWidths,
+      favouritesFolded:
+          data.favouritesFolded.present
+              ? data.favouritesFolded.value
+              : this.favouritesFolded,
       hotspotEnabled:
           data.hotspotEnabled.present
               ? data.hotspotEnabled.value
@@ -4256,6 +4301,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('desktopAdvanced: $desktopAdvanced, ')
           ..write('serversTableColumnWidths: $serversTableColumnWidths, ')
           ..write('inspectorColumnWidths: $inspectorColumnWidths, ')
+          ..write('favouritesFolded: $favouritesFolded, ')
           ..write('hotspotEnabled: $hotspotEnabled, ')
           ..write('hotspotBlockWhileVpnOff: $hotspotBlockWhileVpnOff, ')
           ..write('hotspotName: $hotspotName, ')
@@ -4324,6 +4370,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     desktopAdvanced,
     serversTableColumnWidths,
     inspectorColumnWidths,
+    favouritesFolded,
     hotspotEnabled,
     hotspotBlockWhileVpnOff,
     hotspotName,
@@ -4388,6 +4435,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.desktopAdvanced == this.desktopAdvanced &&
           other.serversTableColumnWidths == this.serversTableColumnWidths &&
           other.inspectorColumnWidths == this.inspectorColumnWidths &&
+          other.favouritesFolded == this.favouritesFolded &&
           other.hotspotEnabled == this.hotspotEnabled &&
           other.hotspotBlockWhileVpnOff == this.hotspotBlockWhileVpnOff &&
           other.hotspotName == this.hotspotName &&
@@ -4451,6 +4499,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<bool> desktopAdvanced;
   final Value<String?> serversTableColumnWidths;
   final Value<String?> inspectorColumnWidths;
+  final Value<bool> favouritesFolded;
   final Value<bool> hotspotEnabled;
   final Value<bool> hotspotBlockWhileVpnOff;
   final Value<String?> hotspotName;
@@ -4510,6 +4559,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.desktopAdvanced = const Value.absent(),
     this.serversTableColumnWidths = const Value.absent(),
     this.inspectorColumnWidths = const Value.absent(),
+    this.favouritesFolded = const Value.absent(),
     this.hotspotEnabled = const Value.absent(),
     this.hotspotBlockWhileVpnOff = const Value.absent(),
     this.hotspotName = const Value.absent(),
@@ -4570,6 +4620,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.desktopAdvanced = const Value.absent(),
     this.serversTableColumnWidths = const Value.absent(),
     this.inspectorColumnWidths = const Value.absent(),
+    this.favouritesFolded = const Value.absent(),
     this.hotspotEnabled = const Value.absent(),
     this.hotspotBlockWhileVpnOff = const Value.absent(),
     this.hotspotName = const Value.absent(),
@@ -4630,6 +4681,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<bool>? desktopAdvanced,
     Expression<String>? serversTableColumnWidths,
     Expression<String>? inspectorColumnWidths,
+    Expression<bool>? favouritesFolded,
     Expression<bool>? hotspotEnabled,
     Expression<bool>? hotspotBlockWhileVpnOff,
     Expression<String>? hotspotName,
@@ -4702,6 +4754,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         'servers_table_column_widths': serversTableColumnWidths,
       if (inspectorColumnWidths != null)
         'inspector_column_widths': inspectorColumnWidths,
+      if (favouritesFolded != null) 'favourites_folded': favouritesFolded,
       if (hotspotEnabled != null) 'hotspot_enabled': hotspotEnabled,
       if (hotspotBlockWhileVpnOff != null)
         'hotspot_block_while_vpn_off': hotspotBlockWhileVpnOff,
@@ -4770,6 +4823,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<bool>? desktopAdvanced,
     Value<String?>? serversTableColumnWidths,
     Value<String?>? inspectorColumnWidths,
+    Value<bool>? favouritesFolded,
     Value<bool>? hotspotEnabled,
     Value<bool>? hotspotBlockWhileVpnOff,
     Value<String?>? hotspotName,
@@ -4837,6 +4891,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           serversTableColumnWidths ?? this.serversTableColumnWidths,
       inspectorColumnWidths:
           inspectorColumnWidths ?? this.inspectorColumnWidths,
+      favouritesFolded: favouritesFolded ?? this.favouritesFolded,
       hotspotEnabled: hotspotEnabled ?? this.hotspotEnabled,
       hotspotBlockWhileVpnOff:
           hotspotBlockWhileVpnOff ?? this.hotspotBlockWhileVpnOff,
@@ -5026,6 +5081,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         inspectorColumnWidths.value,
       );
     }
+    if (favouritesFolded.present) {
+      map['favourites_folded'] = Variable<bool>(favouritesFolded.value);
+    }
     if (hotspotEnabled.present) {
       map['hotspot_enabled'] = Variable<bool>(hotspotEnabled.value);
     }
@@ -5134,6 +5192,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('desktopAdvanced: $desktopAdvanced, ')
           ..write('serversTableColumnWidths: $serversTableColumnWidths, ')
           ..write('inspectorColumnWidths: $inspectorColumnWidths, ')
+          ..write('favouritesFolded: $favouritesFolded, ')
           ..write('hotspotEnabled: $hotspotEnabled, ')
           ..write('hotspotBlockWhileVpnOff: $hotspotBlockWhileVpnOff, ')
           ..write('hotspotName: $hotspotName, ')
@@ -13694,6 +13753,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> desktopAdvanced,
       Value<String?> serversTableColumnWidths,
       Value<String?> inspectorColumnWidths,
+      Value<bool> favouritesFolded,
       Value<bool> hotspotEnabled,
       Value<bool> hotspotBlockWhileVpnOff,
       Value<String?> hotspotName,
@@ -13755,6 +13815,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> desktopAdvanced,
       Value<String?> serversTableColumnWidths,
       Value<String?> inspectorColumnWidths,
+      Value<bool> favouritesFolded,
       Value<bool> hotspotEnabled,
       Value<bool> hotspotBlockWhileVpnOff,
       Value<String?> hotspotName,
@@ -14077,6 +14138,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get inspectorColumnWidths => $composableBuilder(
     column: $table.inspectorColumnWidths,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get favouritesFolded => $composableBuilder(
+    column: $table.favouritesFolded,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14471,6 +14537,11 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get favouritesFolded => $composableBuilder(
+    column: $table.favouritesFolded,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get hotspotEnabled => $composableBuilder(
     column: $table.hotspotEnabled,
     builder: (column) => ColumnOrderings(column),
@@ -14850,6 +14921,11 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get favouritesFolded => $composableBuilder(
+    column: $table.favouritesFolded,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get hotspotEnabled => $composableBuilder(
     column: $table.hotspotEnabled,
     builder: (column) => column,
@@ -15121,6 +15197,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> desktopAdvanced = const Value.absent(),
                 Value<String?> serversTableColumnWidths = const Value.absent(),
                 Value<String?> inspectorColumnWidths = const Value.absent(),
+                Value<bool> favouritesFolded = const Value.absent(),
                 Value<bool> hotspotEnabled = const Value.absent(),
                 Value<bool> hotspotBlockWhileVpnOff = const Value.absent(),
                 Value<String?> hotspotName = const Value.absent(),
@@ -15182,6 +15259,7 @@ class $$AppSettingsTableTableManager
                 desktopAdvanced: desktopAdvanced,
                 serversTableColumnWidths: serversTableColumnWidths,
                 inspectorColumnWidths: inspectorColumnWidths,
+                favouritesFolded: favouritesFolded,
                 hotspotEnabled: hotspotEnabled,
                 hotspotBlockWhileVpnOff: hotspotBlockWhileVpnOff,
                 hotspotName: hotspotName,
@@ -15244,6 +15322,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> desktopAdvanced = const Value.absent(),
                 Value<String?> serversTableColumnWidths = const Value.absent(),
                 Value<String?> inspectorColumnWidths = const Value.absent(),
+                Value<bool> favouritesFolded = const Value.absent(),
                 Value<bool> hotspotEnabled = const Value.absent(),
                 Value<bool> hotspotBlockWhileVpnOff = const Value.absent(),
                 Value<String?> hotspotName = const Value.absent(),
@@ -15305,6 +15384,7 @@ class $$AppSettingsTableTableManager
                 desktopAdvanced: desktopAdvanced,
                 serversTableColumnWidths: serversTableColumnWidths,
                 inspectorColumnWidths: inspectorColumnWidths,
+                favouritesFolded: favouritesFolded,
                 hotspotEnabled: hotspotEnabled,
                 hotspotBlockWhileVpnOff: hotspotBlockWhileVpnOff,
                 hotspotName: hotspotName,

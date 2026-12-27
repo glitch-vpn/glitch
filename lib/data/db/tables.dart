@@ -333,6 +333,11 @@ class AppSettings extends Table {
   /// The same for the Routing Inspector's table; null keeps every default.
   TextColumn get inspectorColumnWidths => text().nullable()();
 
+  /// The fold of the advanced servers table's Favourites, which has no row of
+  /// its own as a provider's group does.
+  BoolColumn get favouritesFolded =>
+      boolean().withDefault(const Constant(false))();
+
   /// The Windows hotspot's switch in Settings › Connection.
   BoolColumn get hotspotEnabled =>
       boolean().withDefault(const Constant(false))();
