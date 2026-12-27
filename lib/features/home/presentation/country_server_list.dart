@@ -116,6 +116,28 @@ class CountryListLayout {
     return null;
   }
 
+  /// Where [offset] of [before] stands here: [before] holds the same servers
+  /// at another size of text, and the row at the offset is the same.
+  double offsetFrom(CountryListLayout before, double offset) {
+    var start = 0.0;
+    for (final country in before.countries) {
+      final within = offset - start;
+      final extent = before._groupExtent(country);
+      if (within >= extent) {
+        start += extent;
+        continue;
+      }
+      final head = before._headBlock(country);
+      if (within < head) {
+        return offsetOfCountry(country.code) + within / head * _headExtent;
+      }
+      final rows = (within - head) / before._rowExtent;
+      return offsetOfServer(country.servers[rows.floor()].id) +
+          (rows - rows.floor()) * _rowExtent;
+    }
+    return totalExtent + offset - start;
+  }
+
   double _headBlock(CountryServers country) =>
       hasHead(country) ? _headExtent : 0;
 
@@ -239,8 +261,6 @@ class CountryServerList extends StatelessWidget {
     required this.controller,
     required this.rowBuilder,
     this.room,
-    this.sideInset = 0,
-    this.pinnedHeads = true,
     this.leading = const [],
     this.trailing = const [],
     this.physics,
@@ -259,18 +279,52 @@ class CountryServerList extends StatelessWidget {
   /// a focus ring: the tablet has no ring and asks for none.
   final double? room;
 
-  /// What the rows keep from the sides, where the list is a page's foot and the
-  /// countries strip above them runs to the screen's edge.
-  final double sideInset;
-
-  /// The head of the country in view holds at the top. A list under a pinned
-  /// strip of its own lets them go with the rows.
-  final bool pinnedHeads;
-
   /// What stands in the same scroll before the first head and after the last
-  /// row: the phone's page is one scroll from its provider's head to its foot.
+  /// row.
   final List<Widget> leading;
   final List<Widget> trailing;
+
+  /// See [CountryServerSlivers.keysReachEveryRow].
+  final bool keysReachEveryRow;
+
+  final Widget Function(BuildContext context, SavedServer server) rowBuilder;
+
+  @override
+  Widget build(BuildContext context) => CustomScrollView(
+    controller: controller,
+    physics: physics,
+    slivers: [
+      ...leading,
+      CountryServerSlivers(
+        key: _countriesKey,
+        layout: layout,
+        rowBuilder: rowBuilder,
+        padding: EdgeInsets.all(room ?? TvLayout.focusRoom * layout.scale),
+        keysReachEveryRow: keysReachEveryRow,
+      ),
+      ...trailing,
+    ],
+  );
+}
+
+/// The countries of a [CountryServerList] for a scroll that holds more than
+/// them: the phone's page is one scroll from its head to its foot.
+class CountryServerSlivers extends StatelessWidget {
+  const CountryServerSlivers({
+    required this.layout,
+    required this.rowBuilder,
+    required this.padding,
+    this.pinnedHeads = true,
+    this.keysReachEveryRow = false,
+    super.key,
+  });
+
+  final CountryListLayout layout;
+  final EdgeInsets padding;
+
+  /// The head of the country in view holds at the top. A list under a strip of
+  /// its own lets them go with the rows.
+  final bool pinnedHeads;
 
   /// Tab and the arrows scroll to a row that is not built and take the focus
   /// there, as in every long list of servers ([GlitchLazySliver]). The
@@ -303,52 +357,37 @@ class CountryServerList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final room = this.room ?? TvLayout.focusRoom * layout.scale;
     // The list's last row carries no gap below it: it ends on the area's foot,
     // as the pages draw it.
     final lastIndex = layout.countries.length - 1;
 
-    return CustomScrollView(
-      controller: controller,
-      physics: physics,
-      slivers: [
-        ...leading,
-        SliverPadding(
-          key: _countriesKey,
-          padding: EdgeInsets.fromLTRB(
-            room + sideInset,
-            room,
-            room + sideInset,
-            room,
-          ),
-          sliver: SliverMainAxisGroup(
-            slivers: [
-              for (final (groupIndex, country) in layout.countries.indexed)
-                SliverMainAxisGroup(
-                  slivers: [
-                    if (layout.hasHead(country))
-                      SliverPersistentHeader(
-                        pinned: pinnedHeads,
-                        delegate: _HeadDelegate(
-                          extent: layout.headExtent,
-                          country: country,
-                        ),
-                      ),
-                    _rows(country, last: groupIndex == lastIndex),
-                    if (groupIndex == lastIndex)
-                      SliverToBoxAdapter(
-                        child: SizedBox(
-                          height: layout.rowHeight,
-                          child: rowBuilder(context, country.servers.last),
-                        ),
-                      ),
-                  ],
-                ),
-            ],
-          ),
-        ),
-        ...trailing,
-      ],
+    return SliverPadding(
+      padding: padding,
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          for (final (groupIndex, country) in layout.countries.indexed)
+            SliverMainAxisGroup(
+              slivers: [
+                if (layout.hasHead(country))
+                  SliverPersistentHeader(
+                    pinned: pinnedHeads,
+                    delegate: _HeadDelegate(
+                      extent: layout.headExtent,
+                      country: country,
+                    ),
+                  ),
+                _rows(country, last: groupIndex == lastIndex),
+                if (groupIndex == lastIndex)
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: layout.rowHeight,
+                      child: rowBuilder(context, country.servers.last),
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

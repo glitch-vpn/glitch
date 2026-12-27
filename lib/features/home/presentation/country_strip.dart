@@ -43,6 +43,11 @@ class CountryStrip extends StatefulWidget {
     );
   }
 
+  /// The strip with the room over and under its tabs, where it stands between
+  /// the search and the servers.
+  static double barHeightIn(BuildContext context) =>
+      heightIn(context) + 2 * context.tokens.metrics.spacing2xs;
+
   final List<CountryServers> countries;
 
   /// The country the list shows, or null while none is chosen, when
