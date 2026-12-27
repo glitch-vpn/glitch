@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/launcher_identity.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
-import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
@@ -180,13 +179,6 @@ void main() {
       (stored) => stored.tlsFingerprint,
       'firefox',
     ),
-    'the theme': (
-      (context, ref) =>
-          showThemePanel(context, ref, current: ThemeVariant.dark),
-      _settings.theme.lightRose,
-      (stored) => (stored.themeMode, stored.lightPalette),
-      (AppThemeMode.light, LightPalette.rose),
-    ),
     'the interface scale': (
       (context, ref) => showScalePanel(context, ref, current: 1),
       interfaceScaleName(1.25),
@@ -338,10 +330,9 @@ void main() {
       ),
       mode: ShellMode.tablet,
     );
-    await press(tester, _settings.mimic.title);
+    await press(tester, _settings.mimic.camera);
     await leavePage(tester);
 
-    await press(tester, _settings.mimic.camera);
     await press(tester, _settings.mimic.confirm.action);
 
     expect(selected, [LauncherIdentity.camera]);

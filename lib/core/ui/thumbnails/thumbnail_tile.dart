@@ -203,7 +203,12 @@ class ThumbnailTiles extends StatelessWidget {
           );
         }
         if (!fills) {
-          return Wrap(spacing: gap, runSpacing: gap, children: children);
+          // Narrowed as far as the tiles' own inset to keep three in a line.
+          final between = ((constraints.maxWidth - 3 * tileWidth) / 2).clamp(
+            metrics.spacingXs,
+            gap,
+          );
+          return Wrap(spacing: between, runSpacing: gap, children: children);
         }
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,

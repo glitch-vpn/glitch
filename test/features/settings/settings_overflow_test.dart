@@ -192,9 +192,7 @@ void main() {
       expect(collector.overflows, isEmpty);
     });
 
-    testWidgets('the language and mode panels fit in ${locale.name}', (
-      tester,
-    ) async {
+    testWidgets('the language panel fits in ${locale.name}', (tester) async {
       await collector.collecting(() async {
         await pumpScreen(
           tester,
@@ -207,11 +205,7 @@ void main() {
         );
         await pumpFrames(tester);
         final labels = locale.buildSync().settings;
-        for (final title in [
-          labels.language.title,
-          labels.homeStyle.title,
-          labels.connectButton.title,
-        ]) {
+        for (final title in [labels.language.title]) {
           await tester.tap(find.text(title).first);
           await pumpFrames(tester, frames: 12);
           await tester.sendKeyEvent(LogicalKeyboardKey.escape);

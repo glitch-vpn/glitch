@@ -26,10 +26,17 @@ void main() {
     required Future<LauncherIdentity> Function(LauncherIdentity) select,
     bool settle = true,
     ConnectionMode? runningMode,
+    double? width,
   }) => pumpScreen(
     tester,
-    GlitchSettingsGroup(
-      children: [SettingsMimic(readIdentity: read, selectIdentity: select)],
+    Align(
+      alignment: Alignment.topCenter,
+      child: SizedBox(
+        width: width,
+        child: GlitchSettingsGroup(
+          children: [SettingsMimic(readIdentity: read, selectIdentity: select)],
+        ),
+      ),
     ),
     // The tests drive asynchronous selection and the control's focus animation.
     tickersEnabled: true,
@@ -42,12 +49,42 @@ void main() {
 
   final labels = t.settings.mimic;
 
-  Future<void> openSheet(WidgetTester tester) async {
-    await tester.tap(find.text(labels.title));
-    await tester.pumpAndSettle();
-  }
+  testWidgets('the line and the three tiles stand on the row, in use ringed', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpControl(
+      tester,
+      read: () async => LauncherIdentity.weather,
+      select: (identity) async => identity,
+    );
 
-  testWidgets('the row names the app in use and waits for the first read', (
+    expect(find.text(labels.description), findsOneWidget);
+    expectSelectableButton(tester, labels.glitch, selected: false);
+    expectSelectableButton(tester, labels.weather, selected: true);
+    expectSelectableButton(tester, labels.camera, selected: false);
+    semantics.dispose();
+  });
+
+  testWidgets('three tiles share a line in the row of a phone of 360', (
+    tester,
+  ) async {
+    await pumpControl(
+      tester,
+      read: () async => LauncherIdentity.glitch,
+      select: (identity) async => identity,
+      // The block of the phone's page at 360.
+      width: 328,
+    );
+
+    final tops = {
+      for (final name in [labels.glitch, labels.weather, labels.camera])
+        tester.getTopLeft(find.text(name)).dy,
+    };
+    expect(tops, hasLength(1));
+  });
+
+  testWidgets('a tile does nothing while the app in use is being read', (
     tester,
   ) async {
     final loaded = Completer<LauncherIdentity>();
@@ -57,37 +94,17 @@ void main() {
       select: (identity) async => identity,
       settle: false,
     );
-    await tester.tap(find.text(labels.title));
+    await tester.tap(find.text(labels.weather));
+    await tester.pump();
+    expect(find.text(labels.confirm.action), findsNothing);
+    loaded.complete(LauncherIdentity.glitch);
     await tester.pumpAndSettle();
-    expect(find.text(labels.description), findsNothing, reason: 'no sheet yet');
-
-    loaded.complete(LauncherIdentity.weather);
-    await tester.pumpAndSettle();
-    expect(find.text(labels.weather), findsOneWidget);
-    expect(find.text(labels.camera), findsNothing);
   });
 
-  testWidgets('the sheet holds the line and the three tiles, in use ringed', (
+  testWidgets('waits for Android and ignores the tiles during a switch', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    await pumpControl(
-      tester,
-      read: () async => LauncherIdentity.weather,
-      select: (identity) async => identity,
-    );
-    await openSheet(tester);
-
-    expect(find.text(labels.description), findsOneWidget);
-    expectSelectableButton(tester, labels.glitch, selected: false);
-    expectSelectableButton(tester, labels.weather, selected: true);
-    expectSelectableButton(tester, labels.camera, selected: false);
-    semantics.dispose();
-  });
-
-  testWidgets('waits for Android and ignores the row during a switch', (
-    tester,
-  ) async {
     final switched = Completer<LauncherIdentity>();
     var changes = 0;
     await pumpControl(
@@ -98,21 +115,20 @@ void main() {
         return switched.future;
       },
     );
-    await openSheet(tester);
     await tester.tap(find.text(labels.camera));
     await tester.pumpAndSettle();
     await tester.tap(find.text(labels.confirm.action));
     await tester.pumpAndSettle();
 
-    expect(find.text(labels.description), findsNothing, reason: 'sheet closed');
     expect(changes, 1);
-    await tester.tap(find.text(labels.title));
+    await tester.tap(find.text(labels.weather));
     await tester.pumpAndSettle();
-    expect(find.text(labels.description), findsNothing);
+    expect(find.text(labels.confirm.action), findsNothing);
 
     switched.complete(LauncherIdentity.camera);
     await tester.pumpAndSettle();
-    expect(find.text(labels.camera), findsOneWidget);
+    expectSelectableButton(tester, labels.camera, selected: true);
+    semantics.dispose();
   });
 
   testWidgets(
@@ -130,54 +146,45 @@ void main() {
           );
         },
       );
-      await openSheet(tester);
       await tester.tap(find.text(labels.weather));
       await tester.pumpAndSettle();
       await tester.tap(find.text(labels.confirm.action));
       await tester.pumpAndSettle();
       expect(find.text(t.connectionInfo.state.error), findsOneWidget);
+      expect(find.text(labels.description), findsNothing);
       expect(find.textContaining('native details'), findsNothing);
       await tester.tap(find.text(t.common.refresh));
       await tester.pumpAndSettle();
       expect(find.text(t.connectionInfo.state.error), findsNothing);
-      expect(find.text(labels.weather), findsOneWidget);
+      expect(find.text(labels.description), findsOneWidget);
     },
   );
 
-  testWidgets(
-    'a tile asks first, and Cancel leaves the sheet on the app in use',
-    (tester) async {
-      var changes = 0;
-      await pumpControl(
-        tester,
-        read: () async => LauncherIdentity.glitch,
-        select: (identity) async {
-          changes++;
-          return identity;
-        },
-      );
-      await openSheet(tester);
+  testWidgets('a tile asks first, and Cancel changes nothing', (tester) async {
+    var changes = 0;
+    await pumpControl(
+      tester,
+      read: () async => LauncherIdentity.glitch,
+      select: (identity) async {
+        changes++;
+        return identity;
+      },
+    );
 
-      await tester.tap(find.text(labels.weather));
-      await tester.pumpAndSettle();
-      expect(
-        find.text(labels.confirm.title(identity: 'Fast Weather')),
-        findsOneWidget,
-      );
-      expect(find.text(labels.confirm.body), findsOneWidget);
-      expect(changes, 0);
+    await tester.tap(find.text(labels.weather));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(labels.confirm.title(identity: 'Fast Weather')),
+      findsOneWidget,
+    );
+    expect(find.text(labels.confirm.body), findsOneWidget);
+    expect(changes, 0);
 
-      await tester.tap(find.text(t.common.cancel));
-      await tester.pumpAndSettle();
-      expect(changes, 0);
-      expect(find.text(labels.confirm.action), findsNothing);
-      expect(
-        find.text(labels.description),
-        findsOneWidget,
-        reason: 'sheet open',
-      );
-    },
-  );
+    await tester.tap(find.text(t.common.cancel));
+    await tester.pumpAndSettle();
+    expect(changes, 0);
+    expect(find.text(labels.confirm.action), findsNothing);
+  });
 
   testWidgets('the question names the proxy that stays on', (tester) async {
     await pumpControl(
@@ -186,7 +193,6 @@ void main() {
       select: (identity) async => identity,
       runningMode: ConnectionMode.proxy,
     );
-    await openSheet(tester);
     await tester.tap(find.text(labels.weather));
     await tester.pumpAndSettle();
 
@@ -194,21 +200,17 @@ void main() {
     expect(find.text(labels.confirm.body), findsNothing);
   });
 
-  testWidgets('the active tile asks nothing and closes the sheet', (
-    tester,
-  ) async {
+  testWidgets('the tile in use asks nothing', (tester) async {
     await pumpControl(
       tester,
       read: () async => LauncherIdentity.glitch,
       select: (identity) async => identity,
     );
-    await openSheet(tester);
 
     await tester.tap(find.text(labels.glitch).last);
     await tester.pumpAndSettle();
 
     expect(find.text(labels.confirm.action), findsNothing);
-    expect(find.text(labels.description), findsNothing);
   });
 
   testWidgets('failed initial read can be retried', (tester) async {
@@ -226,7 +228,7 @@ void main() {
     await tester.tap(find.text(t.common.refresh));
     await tester.pumpAndSettle();
     expect(find.text(t.connectionInfo.state.error), findsNothing);
-    expect(find.text(labels.camera), findsOneWidget);
+    expect(find.text(labels.description), findsOneWidget);
   });
 
   testWidgets('disposing during a native read ignores its late reply', (
