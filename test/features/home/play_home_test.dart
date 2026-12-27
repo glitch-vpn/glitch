@@ -142,6 +142,19 @@ void main() {
     );
   });
 
+  testWidgets('the status is a band on a ground of its own', (tester) async {
+    await pumpPlayHome(tester, size: playPhone360);
+    final head = find.byType(PlayStatusHead);
+    final colors = tester.element(head).tokens.colors;
+    final ground = tester.widget<Material>(
+      find.descendant(of: head, matching: find.byType(Material)).first,
+    );
+
+    expect(ground.color, colors.surface);
+    expect(ground.color, isNot(colors.bg));
+    expect(tester.getSize(head), const Size(360, 72));
+  });
+
   testWidgets('the status names the choice in every state', (tester) async {
     await pumpPlayHome(tester);
     expect(find.text(labels.home.status.notConnected), findsOne);
