@@ -123,6 +123,7 @@ XP.specs.K33 = () => (
         rows={[
           { label: 'hero · connected', cells: [<TvZoom><div style={{ height: TV_BOX.height, display: 'flex' }}><TvHero state="connected" /></div></TvZoom>] },
           tvMainCell('shelf · focus Example VPN', <TvShelf focus="Example VPN" />),
+          tvMainCell('shelf · near the end, in Russian', <TvShelf tiles={TV_ENDING_TILES} start={3} />),
           tvMainCell('shelf · 10 subs, at the start', <TvShelf tiles={TV_MANY_TILES} />),
           tvMainCell('shelf · 10 subs, focus in middle', <TvShelf tiles={TV_MANY_TILES} focus="Mug VPN" />),
           tvMainCell('shelf · 10 subs, focus at end', <TvShelf tiles={TV_MANY_TILES} focus="Northern Lights Secure Network" open="Northern Lights Secure Network" />),

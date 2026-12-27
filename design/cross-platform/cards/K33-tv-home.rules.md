@@ -19,7 +19,7 @@
 - The shelf is providers as a channel app's categories: Auto across every provider, Favourites, providers by
   last use, «+» at the end (Add configuration, K34). Tile 172 × 72, a card: surface fill, radius 12, padding
   12 on the sides and 8 top and bottom; the name in row-title (built-in names Auto, Favourites and My own
-  servers do not run), under it K10's meta in K4's colour (Auto's caption may wrap to a second line) and the
+  servers do not run), under it K10's meta in K4's colour (one line or two: Near a subscription's end) and the
   best ping at the right. The shelf runs off the screen into a fade: a clipped tile shows there is more; a
   thumb under the shelf (see Many subscriptions).
 - The tile the D-pad stands on opens its servers below at once, no OK: the shelf is the list's tabs. ←→ along
@@ -35,6 +35,28 @@
   tile (the person's decision, 2026-11-17: highlighting what the person did not choose is bad UX; flow S,
   step 22). Group visibility follows K10. The open list keeps an unstarred row in reach of the remote until
   another tile opens. If the open or focused group disappears, Auto takes its place and the focus.
+
+## Near a subscription's end (proposal #1237: TV208, TB57, TB8)
+
+- The tile says the end in the words every other place uses, «Expires in 22 minutes», «Истекает через 22 минуты», in the
+  traffic's place and in K10's colour. In Russian that is 148 wide; a tile with a ping holds 102 on the TV and 82 on the
+  tablet, so the tile takes two lines.
+- One line while the whole of it fits beside the ping, or in the tile where there is no ping. Otherwise two: the break
+  is at the line's last ordinary space, before the number, which a no-break space holds to its unit («Истекает через»,
+  «22 минуты»; in German «ab» is held too). The first line has the tile's whole width, the second stands beside the ping,
+  on its line. Auto's caption goes by the same rule; any other meta keeps one line and an ellipsis.
+- The box is 72 with or without the second line: 8, the name 20, 4, two lines of 16, 8. A count that begins, or passes
+  from days to hours, moves nothing on the shelf. The tablet's tile takes the TV's 8 above and below; its 12 left 48
+  for the 52.
+- At a larger text size every tile grows both ways, the insets as they are: the TV's 24 + 148 × the size wide, the
+  tablet's 24 + 128 ×, both 20 + 52 × high. The words break where they do at the ordinary size.
+- In the open tile's head the count stands in the date's place, in the tile's colour, on one line; on the TV it leaves
+  no room for the time of the update, which goes whole.
+- Rejected: a tile as wide as its line — 218 in place of the tablet's 152, and the row moves by itself when
+  the count begins and at each change of unit, under a finger or the D-pad; the ping gone while the tile counts — the
+  number the provider is chosen by goes from the one tile, and on the tablet the longest lines still take two; shorter
+  words on the tile alone — the end was to read the same everywhere; the ping up on the name's line — it takes 46 of the
+  name. All three to play with: `design/explorations/1237-tile-deadline.html`.
 
 ## Many subscriptions (TV34, TV35)
 

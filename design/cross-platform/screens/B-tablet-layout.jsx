@@ -1,4 +1,4 @@
-// Area: tablet | TB1–TB17, TB20–TB33, TB37–TB39, TB41–TB43 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
+// Area: tablet | TB1–TB17, TB20–TB33, TB37–TB39, TB41–TB43, TB57 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
 // list and its detail with the drawer for every sheet, the portrait home in the phone's shell and the small landscape.
 // Built from K36 and Home's TV parts (K33) at touch density. As on the TV, the choice in force is Example VPN's Auto;
 // connected, the tunnel runs through its node Amsterdam 1.
@@ -111,6 +111,14 @@ const TABLET_SWIPE = 2.6 * (152 + 12);
 
 XP.screens.TB8 = () => (
   <TabletHome state="connected" tiles={TV_MANY_TILES} scroll={TABLET_SWIPE} swiping>
+    <TabletHomeList connected="Amsterdam 1" />
+  </TabletHome>
+);
+
+// TB57 three subscriptions near their end, in Russian, whose words are the longest of the six languages: a count that does
+// not fit beside the ping takes two lines, and no tile changes its size.
+XP.screens.TB57 = () => (
+  <TabletHome state="connected" tiles={TV_ENDING_TILES}>
     <TabletHomeList connected="Amsterdam 1" />
   </TabletHome>
 );

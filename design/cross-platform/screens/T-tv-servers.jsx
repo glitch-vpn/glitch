@@ -1,4 +1,4 @@
-// Area: tv | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75, TV81–TV83 · Android TV, choosing a provider and a server on Home,
+// Area: tv | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75, TV81–TV83, TV208 · Android TV, choosing a provider and a server on Home,
 // a server's or a provider's options and delete, a subscription's details (K33). The choice in force is Example VPN's
 // Auto and the tunnel runs through its node Amsterdam 1, as on TV4.
 
@@ -222,6 +222,18 @@ XP.screens.TV81 = () => (
           <TvServerRow key={server.name} {...server} name={index === 0 ? 'Amsterdam 1' : server.name} connected={index === 0} />
         ))}
       </div>
+    </TvPoolPane>
+  </TvHome>
+);
+
+// TV208 the shelf in Russian with subscriptions near their end, the D-pad on the one with 22 minutes left: the count
+// breaks before its number beside the ping, the tile keeps its size, and the head says the same words.
+const TV_ENDING = TV_ENDING_TILES[2];
+
+XP.screens.TV208 = () => (
+  <TvHome state="connected" tiles={TV_ENDING_TILES} tileFocus={TV_ENDING.id} open={TV_ENDING.id}>
+    <TvPoolPane name={TV_ENDING.name} facts={<SubscriptionFacts used={2.3} limit={30} ending={TV_ENDING.fact} updated={null} />} countries={NORTHERN_COUNTRIES} more={NORTHERN_MORE} inView="Finland" auto={{ selected: false, ping: TV_ENDING.ping }}>
+      <TvServerList countries={NORTHERN_COUNTRIES} />
     </TvPoolPane>
   </TvHome>
 );

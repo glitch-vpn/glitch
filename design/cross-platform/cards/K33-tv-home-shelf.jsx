@@ -5,14 +5,23 @@
 // The providers as tiles on one shelf under the navigation, as a channel app's categories: Auto across all
 // providers first, then Favourites, then the providers by last use, then Add. A tile is a card — a surface fill, no
 // ring, radius 12 — of 172 × 72 with 12 horizontal and 8 vertical padding: the name in row-title (Auto's vpn_lock,
-// Favourites' star before it), the K10 meta under it in its K4 colour (Auto's scope caption wraps to two lines),
-// and the best ping at the right. Only data-derived names run under the D-pad. The tile the D-pad is on opens its
+// Favourites' star before it), the K10 meta under it in its K4 colour and the best ping at the right end of its line
+// (TileFact, which says when the meta takes two lines). Only data-derived names run under the D-pad. The tile the D-pad is on opens its
 // servers under the shelf at once, with no OK: the shelf is the list's tabs.
 // States: rest surface; focused surface2 and the ring, grown to the stage's tile scale (1.04, K32); open (its servers are below and the D-pad has gone down
 // into them) surface3; the provider of the choice in force carries the check 16 at the name's end. At touch
 // density (K36) a tile is 152 wide, with the kit's hover surface2 and pressed surface3 and no ring; open is the tile
 // tapped last, and the pointer leaves it as it is, as a selected row.
+// The box holds the name and two lines of meta, 4 apart, and grows with the system's text size both ways (`textSize`), so
+// a tile that starts to count a subscription's end moves nothing on the shelf.
 const TILE = { width: 172, height: 72, gap: 12 };
+const TILE_PAD = { x: 12, y: 8 };
+
+function tileBox(d) {
+  const size = d.textSize ?? 1;
+  const grown = (side, pad) => pad + (side - pad) * size;
+  return { width: grown(d.tile, 2 * TILE_PAD.x), height: grown(TILE.height, 2 * TILE_PAD.y + 4) };
+}
 
 const TILE_LOOK = {
   rest: { background: 'var(--surface)' },
@@ -25,17 +34,15 @@ const TILE_LOOK = {
 
 // `look` 'menu' is the tile whose options a long OK has opened: lit, with no ring, the ring gone into the menu. `run`
 // and `mark` are the long name's marquee under the D-pad, as the row's (K32).
-function TvTile({ tile, look = 'rest', selected = false, run = null, mark = false, density, tileWidth }) {
+function TvTile({ tile, look = 'rest', selected = false, run = null, mark = false, density }) {
   const d = useDensity(density);
-  const auto = tile.id === 'auto';
   const nameRuns = run != null && !tile.appNamed;
   return (
     <div
       style={{
-        width: tileWidth ?? d.tile,
-        height: TILE.height,
+        ...tileBox(d),
         boxSizing: 'border-box',
-        padding: d.touch ? 12 : 'var(--spacing-xs) var(--spacing-sm)',
+        padding: `${TILE_PAD.y}px ${TILE_PAD.x}px`,
         borderRadius: 12,
         display: 'flex',
         flexDirection: 'column',
@@ -49,13 +56,41 @@ function TvTile({ tile, look = 'rest', selected = false, run = null, mark = fals
         {nameRuns ? <TvMarquee text={tile.name} run={run} mark={mark} style={{ flex: 1 }} /> : <span style={{ ...ROW_TEXT, flex: 1 }}>{tile.name}</span>}
         {selected && <Icon name="check" size={16} color="var(--accent-green-fg)" />}
       </span>
-      <span style={{ display: 'flex', alignItems: d.touch ? 'center' : 'flex-end', gap: 8, minWidth: 0 }}>
-        <span style={{ flex: 1, minWidth: 0, display: 'flex' }}>
-          <MetaLine {...tile} style={!d.touch && auto ? { whiteSpace: 'normal' } : undefined} />
+      <TileFact tile={tile} />
+    </div>
+  );
+}
+
+// The meta and the ping. A count to a subscription's end and Auto's caption take one line while they fit beside the
+// ping, else two, broken before the last word (a number and its unit are one word): the first line has the tile's whole
+// width, the second stands beside the ping. Any other fact keeps one line and an ellipsis.
+function TileFact({ tile }) {
+  const fact = providerFact(tile);
+  const wraps = fact.wraps || tile.id === 'auto';
+  const breakAt = fact.text.lastIndexOf(' ');
+  const line = React.useRef(null);
+  const [broken, setBroken] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const measure = () => {
+      if (!line.current) return;
+      const room = line.current.parentElement.getBoundingClientRect().width;
+      setBroken(wraps && breakAt > 0 && line.current.getBoundingClientRect().width > room + 0.5);
+    };
+    measure();
+    if (document.fonts) document.fonts.ready.then(measure);
+  }, [fact.text, wraps]);
+  const text = { ...ROW_META, color: META_TONE[fact.tone] };
+  return (
+    <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <span style={{ ...text, display: broken ? 'block' : 'none' }}>{fact.text.slice(0, breakAt)}</span>
+      <span style={{ display: 'flex', alignItems: 'flex-end', gap: 8, minWidth: 0 }}>
+        <span style={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex' }}>
+          <span ref={line} aria-hidden="true" style={{ ...text, position: 'absolute', overflow: 'visible', visibility: 'hidden' }}>{fact.text}</span>
+          <span style={text}>{broken ? fact.text.slice(breakAt + 1) : fact.text}</span>
         </span>
         {!tile.waiting && <Ping ms={tile.ping} />}
       </span>
-    </div>
+    </span>
   );
 }
 
@@ -102,7 +137,7 @@ function shelfOffset(tiles, focusIndex, tile = TILE.width, main = TV_MAIN, add =
 // left edge on the tile, over the head and the list; it stands outside the row's clip, which would cut it.
 function TvShelf({ tiles = TV_TILES, focus = null, open = 'Example VPN', selected = 'Example VPN', start = 0, add = true, scroll = null, swiping = false, press = null, menuAt = null, menu = null, density, focusedRun = null }) {
   const d = useDensity(density);
-  const tileWidth = d.tile;
+  const { width: tileWidth } = tileBox(d);
   const total = shelfLength(tiles, tileWidth, add);
   const focusIndex = focus === 'add' ? tiles.length : tiles.findIndex((t) => t.id === focus);
   const offset = scroll ?? shelfOffset(tiles, focusIndex >= 0 ? focusIndex : start, tileWidth, d.main, add);
@@ -118,7 +153,7 @@ function TvShelf({ tiles = TV_TILES, focus = null, open = 'Example VPN', selecte
       <div style={{ position: 'relative', margin: -FOCUS_ROOM, marginRight: -d.bleed, padding: FOCUS_ROOM, overflow: 'hidden' }}>
         <div style={{ display: 'flex', gap: TILE.gap, transform: `translateX(${-offset}px)` }}>
           {tiles.map((t) => (
-            <TvTile key={t.id} tile={t} selected={selected === t.id} look={look(t.id)} density={d.name} tileWidth={tileWidth} run={focus === t.id ? focusedRun : null} />
+            <TvTile key={t.id} tile={t} selected={selected === t.id} look={look(t.id)} density={d.name} run={focus === t.id ? focusedRun : null} />
           ))}
           {add && <TvAddTile focused={focus === 'add'} />}
         </div>
