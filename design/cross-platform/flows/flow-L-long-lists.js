@@ -18,7 +18,7 @@ const LONG_LIST_FRAMES = {
   SP52: 'The next provider\'s header pushes the held one out',
   SP53: 'Folded from the held header: StreamGuard VPN stays on its line under the pointer, and PrivacyLink comes up under it',
 };
-const LONG_LIST_STATUS = { LS32: 'proposal #1236', SP52: 'approved 2026-12-27 #1235', SP53: 'approved 2026-12-27 #1235' };
+const LONG_LIST_STATUS = { LS32: 'approved 2026-12-27 #1236', SP52: 'approved 2026-12-27 #1235', SP53: 'approved 2026-12-27 #1235' };
 const longListRow = (name, w, h, r, ids) => ({
   name,
   size: `${w} × ${h}`,
