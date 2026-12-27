@@ -281,6 +281,7 @@ class _PhonePage extends StatelessWidget {
 
     Widget stack({required bool floats}) => BottomBarPlayScope(
       floats: floats,
+      barShown: barShown,
       child: Stack(
         children: [
           Positioned.fill(
