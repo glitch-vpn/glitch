@@ -1,4 +1,4 @@
-// Area: servers | LM1–LM11, LM14, LM15, LM20–LM27, LM29–LM31, LM36–LM39, LS1–LS4, LS8–LS14, LS17–LS19, LB1–LB3 · Home with Play (flow L, approved 2026-12-01
+// Area: servers | LM1–LM11, LM14, LM15, LM20–LM27, LM29–LM31, LM36–LM39, LM54–LM60, LS1–LS4, LS8–LS14, LS17–LS19, LB1–LB3 · Home with Play (flow L, approved 2026-12-01
 // B-0605): the phone in each state of Play, the provider chosen in its head through a sheet, the search, the list scrolled
 // and a row's long press, a narrow screen, the Settings row, Reduce motion; the desktop's Standard window with the
 // providers' tree, its search and its Settings row; the tablet in portrait. Built from K42 and the TV Home's servers part (K33).
@@ -46,6 +46,19 @@ XP.screens.LM31 = () => (
     <PlayHomePhone width={320} state="connected" connected="Amsterdam 1" narrow mode="proxy" wraps />
   </SmallPhone>
 );
+
+// What stays over the servers while they scroll, by the height left between the system's bars (K42): on 360 × 780 the state and
+// the provider's block (LM54), on 360 × 640 the block alone (LM55, LM56), on its side nothing (LM57, LM58); a larger text gives
+// the sticking up sooner (LM59), and the keyboard does not count (LM60).
+Object.assign(XP.screens, {
+  LM54: () => <AndroidPhone><PlayHomePhone width={360} state="connected" connected="Amsterdam 1" scrolled /></AndroidPhone>,
+  LM55: () => <AndroidPhone><PlayHomePhone width={360} state="connected" connected="Amsterdam 1" /></AndroidPhone>,
+  LM56: () => <AndroidPhone><PlayHomePhone width={360} state="connected" connected="Amsterdam 1" scrolled sticks="provider" /></AndroidPhone>,
+  LM57: () => <AndroidPhone><PlayHomePhone width={780} state="connected" connected="Amsterdam 1" /></AndroidPhone>,
+  LM58: () => <AndroidPhone><PlayHomePhone width={780} state="connected" connected="Amsterdam 1" scrolled sticks="none" /></AndroidPhone>,
+  LM59: () => <AndroidPhone textSize={1.5}><PlayHomePhone width={360} state="connected" connected="Amsterdam 1" scrolled sticks="provider" factsWidth={320} rowGrowth={18} /></AndroidPhone>,
+  LM60: () => <AndroidPhone keyboard><PlayHomePhone width={360} search="results" keyboard /></AndroidPhone>,
+});
 
 XP.screens.LS1 = () => <PlayHomeDesktop state="disconnected" />;
 XP.screens.LS2 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" hover="Amsterdam 3" />;

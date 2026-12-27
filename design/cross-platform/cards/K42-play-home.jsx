@@ -48,8 +48,8 @@ function PlayBar({ active = 'home', play = 'disconnected', disabled = false, nar
 // chosen server — the flag 24 × 16 and the name in headline, one line with an ellipsis (F7). Unlike K9 the name stands in
 // every state, idle too: the select-server button that named the choice is gone, and Play needs to say what it connects.
 // Under Auto, before the core names the node, the flag's slot holds vpn_lock 16 and the line is the pool («Balancing across
-// 30 servers»). The block is the page's own, on bg, with no card: one cue — the list's selected row — already marks
-// the choice. `layout` desktop puts Play at the left of the two lines (the desktop has no bottom bar) and leaves the timer
+// 30 servers»). On a phone and a tablet the block is a band on surface under the header, a line of its own
+// under it (`look` band, #1241); `card` is the look weighed against it and `plain` the desktop's, on the page. `layout` desktop puts Play at the left of the two lines (the desktop has no bottom bar) and leaves the timer
 // to the K4 bar, as K9 does there. Reconnecting — the link dropped and the core is bringing it back — keeps the session's
 // timer in muted-fg, not green: the session goes on, but nothing passes until the link is back. `traffic` false leaves the
 // traffic out on a phone under 340, where it would run into the side padding; Info has it. `mode` proxy or system (K15):
@@ -59,9 +59,15 @@ function PlayBar({ active = 'home', play = 'disconnected', disabled = false, nar
 // after the state, as in the K5 details, in room that is empty whenever nothing is connected; where the two do not fit it goes
 // under the state. `cause`: why there is no VPN (K9-status-cause.jsx): its title in the server's name's line, the name
 // after the state, the step at the block's right end, or under the title where the block `wraps`. `server` false is a page with no servers, which has the block only for that line.
+// The band's upper line is the top bar's own, which the pages' MobileHeader leaves out.
+const STATUS_LOOK = {
+  plain: {},
+  band: { background: 'var(--surface)', boxShadow: 'inset 0 1px 0 0 var(--border), inset 0 -1px 0 0 var(--border)' },
+  card: { background: 'var(--surface)', borderRadius: 'var(--round-card)', margin: '12px var(--spacing-md)' },
+};
 const PLAY_STATUS_WORD = { ...STATUS_WORD, disconnecting: 'Disconnecting' };
 
-function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl', name = 'Amsterdam 1', balancing = false, duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', traffic = true, play, padding, mode = 'vpn', wraps = false, killSwitch = false, server = true, cause, word }) {
+function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl', name = 'Amsterdam 1', balancing = false, duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', traffic = true, play, padding, mode = 'vpn', wraps = false, killSwitch = false, server = true, cause, word, look = layout === 'desktop' ? 'plain' : 'band' }) {
   const why = causeOf(cause);
   const holds = killSwitch && (state === 'disconnected' || state === 'error');
   const desktop = layout === 'desktop';
@@ -105,7 +111,7 @@ function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl',
     </div>
   );
   return (
-    <div style={{ boxSizing: 'border-box', padding: padding ?? (desktop ? 0 : '12px var(--spacing-md)'), display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)', flexShrink: 0, minWidth: 0 }}>
+    <div style={{ ...STATUS_LOOK[look], boxSizing: 'border-box', padding: padding ?? (desktop ? 0 : look === 'card' ? 'var(--spacing-sm)' : '12px var(--spacing-md)'), display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)', flexShrink: 0, minWidth: 0 }}>
       {desktop && play && <PlayBtn {...play} />}
       {lines}
       {why && why.step && !why.listed && !wraps && <CauseStep cause={why} size={desktop ? undefined : 'compact'} />}
@@ -390,6 +396,20 @@ XP.specs.K42 = () => (
         { label: 'error', cells: [<PhoneCell><PlayStatusHead state="error" /></PhoneCell>] },
       ]}
     />
+    <span style={SPEC_HEAD}>The state apart from the provider under it (#1241) — A the band, proposed; B a card</span>
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+      {[['A · band', 'band'], ['B · card', 'card']].map(([caption, look]) => (
+        <Specimen key={look} caption={caption}>
+          <PhoneCell>
+            <PlayStatusHead state="connected" look={look} />
+            <div style={{ padding: '4px 16px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <TvPaneHead name={<ProviderPickName />} options facts={<span style={{ ...T.codeS, color: 'var(--strong-muted)' }}>12.5 / 20 GB</span>} />
+              <ProviderSearch />
+            </div>
+          </PhoneCell>
+        </Specimen>
+      ))}
+    </div>
     <span style={SPEC_HEAD}>Desktop Standard — Play left of two lines, timer in K4 strip</span>
     {playCell(<div style={{ width: 640 }}><PlayStatusHead layout="desktop" state="connected" play={{ state: 'connected' }} /></div>, 'desktop', '16px 24px')}
     <span style={SPEC_HEAD}>The kill switch holds traffic (K15) — its line 16 after the state; under it where the two do not fit</span>

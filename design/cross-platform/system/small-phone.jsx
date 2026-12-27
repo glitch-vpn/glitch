@@ -38,7 +38,7 @@ function LargeText({ size, children }) {
 
 // Android's bars on a small phone, 24 above and 48 below with its three buttons, and a keyboard of about 216 that takes
 // the lower one's place: the system's own surfaces, not the app's.
-const SMALL_PHONE = { status: 24, buttons: 48, keyboard: 216 };
+const SMALL_PHONE = { status: 24, buttons: 48, gesture: 24, keyboard: 216 };
 // A sheet's cap on it: 80 % of the screen's 480.
 const SMALL_PHONE_SHEET_MAX = 384;
 
@@ -76,4 +76,23 @@ function SmallPhone({ textSize = 2, keyboard = false, plate = 'var(--surface)', 
   );
 }
 
-Object.assign(window, { LargeText, SmallPhone, SMALL_PHONE_SHEET_MAX });
+// Android's bars on a phone of any size with gesture navigation: 24 above, and the gesture handle's 24 below.
+function AndroidPhone({ textSize = 1, keyboard = false, children }) {
+  return (
+    <div style={FILL}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: SMALL_PHONE.status - 44, bottom: keyboard ? SMALL_PHONE.keyboard : SMALL_PHONE.gesture }}>
+        <LargeText size={textSize}>{children}</LargeText>
+      </div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 0 }}>
+        <TabletStatusBar plate="var(--surface)" />
+      </div>
+      {keyboard ? <PhoneKeyboard /> : (
+        <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: SMALL_PHONE.gesture, background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ width: 108, height: 4, borderRadius: 999, background: 'var(--divider)' }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+Object.assign(window, { LargeText, SmallPhone, AndroidPhone, SMALL_PHONE_SHEET_MAX });
