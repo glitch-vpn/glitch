@@ -8,15 +8,19 @@ import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/glitch_loader.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glitch_surface.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -44,6 +48,15 @@ Future<LiveGroups> _pumpLive(
   );
   await live.push(tester);
   return live;
+}
+
+class _UnwritableFold extends SettingsRepository {
+  _UnwritableFold(super.db);
+
+  @override
+  Future<Result<void, RepositoryFailure>> setFavouritesFolded(
+    bool folded,
+  ) async => const Err(KillSwitchHolding());
 }
 
 /// The lines of [name]: Favourites' first, when there is one, then the group's.
@@ -472,6 +485,58 @@ void main() {
         expect(_line('Beta'), findsNWidgets(2));
       },
     );
+
+    testWidgets('a fold that is not stored is given back', (tester) async {
+      final store = await _store(favourites: ['Beta']);
+      await pumpAdvancedHome(
+        tester,
+        db: store.db,
+        groups: store.groups,
+        extra: [
+          settingsRepositoryProvider.overrideWithValue(
+            _UnwritableFold(store.db),
+          ),
+        ],
+      );
+
+      await tester.tap(find.text(_labels.serverSelection.favourites));
+      await pumpFrames(tester);
+
+      expect(_line('Beta'), findsNWidgets(2));
+    });
+
+    testWidgets('two presses before a frame are two', (tester) async {
+      final store = await _store(favourites: ['Beta']);
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+      final favourites = find.text(_labels.serverSelection.favourites);
+
+      await tester.tap(favourites);
+      await tester.tap(favourites);
+      await pumpFrames(tester);
+
+      expect(_line('Beta'), findsNWidgets(2));
+      final settings = await store.db.select(store.db.appSettings).getSingle();
+      expect(settings.favouritesFolded, isFalse);
+    });
+
+    testWidgets('comes back as it was left when its last server is restored', (
+      tester,
+    ) async {
+      final store = await _store(favourites: ['Alpha']);
+      final live = await _pumpLive(tester, store);
+      final alpha =
+          await (store.db.select(store.db.servers)
+            ..where((row) => row.name.equals('Alpha'))).getSingle();
+
+      await (store.db.delete(store.db.servers)
+        ..where((row) => row.id.equals(alpha.id))).go();
+      await live.push(tester);
+      expect(find.text(_labels.serverSelection.favourites), findsNothing);
+      await store.db.into(store.db.servers).insert(alpha);
+      await live.push(tester);
+
+      expect(_line('Alpha'), findsNWidgets(2));
+    });
 
     testWidgets('a fold among the results is not stored', (tester) async {
       final store = await _store(favourites: ['Beta']);
