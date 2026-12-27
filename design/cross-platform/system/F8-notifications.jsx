@@ -286,17 +286,17 @@ function InboxCard({ title, body, detail, time, action, unread = false, tone, ic
 
 // UI-kit F8 — the push toast, as the app raises it for a notice that arrives while the app is on screen (K46,
 // approved 2026-12-04, B-0651): in place of a system notification. surface, a 1 px ring with an 8 left edge in the colour of what it says (`tone`, the app
-// toast's kinds): info for a provider's announcement, a new version and several notices at once, warning for a security fix,
-// error for a refused update; radius 8,
+// toast's kinds): info for a provider's announcement and several notices at once, error for a refused update; a new version, a
+// security fix's too, raises none. Radius 8,
 // the toasts' shadow, padding 12, gap 8; the head — the kind's 16 glyph where the notice is the app's own, the title in
 // label 14/20 on one line with an ellipsis, the × as the app toast's; the body in body-s strong-muted, at most two
-// lines, «…» past them, links as plain text; the action under it at the left, an F1 secondary compact; the timer along the bottom. `width` is the phone's column (358); left out it is the desktop's,
-// hugging its text from 328 up to PUSH_TOAST_MAX. `remote` is the TV's: no × and no action — a remote does not reach
+// lines, «…» past them, links as plain text; no action; the timer along the bottom. `width` is the phone's column (358); left out it is the desktop's,
+// hugging its text from 328 up to PUSH_TOAST_MAX. `remote` is the TV's: no × — a remote does not reach
 // it and it does not take the D-pad from what the user is doing — and the timer runs.
 const PUSH_TOAST_MAX = 400;
 const PUSH_TOAST_LINES = 2;
 
-function PushToast({ title, body, action, tone = 'info', icon, iconColor = 'var(--muted-fg)', progress = 60, width, remote = false, style }) {
+function PushToast({ title, body, tone = 'info', icon, iconColor = 'var(--muted-fg)', progress = 60, width, remote = false, style }) {
   return (
     <div
       role="status"
@@ -327,7 +327,6 @@ function PushToast({ title, body, action, tone = 'info', icon, iconColor = 'var(
       {body && (
         <span style={{ ...T.bodyS, color: 'var(--strong-muted)', overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: PUSH_TOAST_LINES, overflow: 'hidden' }}>{body}</span>
       )}
-      {action && !remote && <BtnSecondary label={action} size="compact" style={{ alignSelf: 'flex-start', flexShrink: 0 }} />}
       <ToastTimer progress={progress} />
     </div>
   );

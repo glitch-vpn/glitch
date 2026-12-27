@@ -149,7 +149,6 @@ const ANDROID_CHANNELS = [
 // the kind's glyph and the notice's own action; several at once are one toast that names their providers.
 const ARRIVING_TOASTS = {
   announcement: { title: 'SecureNet VPN', body: 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: securenet.example/status.' },
-  security: { title: 'Security update', tone: 'warning', icon: 'shield_lock', iconColor: 'var(--warning-mark)', body: 'Glitch 1.4.1 fixes a security issue', action: 'Update' },
   refused: { title: 'VPN Cloud', tone: 'error', icon: 'block', iconColor: 'var(--danger-fg)', body: "Couldn't update the subscription" },
   several: { title: '3 new notifications', body: 'SecureNet VPN, Example VPN and VPN Cloud' },
 };
