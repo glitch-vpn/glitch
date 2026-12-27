@@ -16,6 +16,7 @@ import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
 import 'back_to_top.dart';
 import 'country_server_list.dart';
+import 'held_page_head.dart';
 import 'held_server_order.dart';
 import 'provider_servers.dart';
 import 'shelf_tiles.dart';
@@ -38,6 +39,7 @@ class ProviderListArea extends ConsumerWidget {
     this.countryWidth,
     this.bottomRoom = 0,
     this.found,
+    this.query = '',
     super.key,
   });
 
@@ -51,9 +53,11 @@ class ProviderListArea extends ConsumerWidget {
 
   final List<SavedServer>? found;
 
+  /// The search that [found] answers.
+  final String query;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
     final id = model.openId;
     final group = model.openGroup;
     final room = SizedBox(height: bottomRoom);
@@ -106,26 +110,16 @@ class ProviderListArea extends ConsumerWidget {
           ),
         );
       }
-      final metrics = tokens.metrics;
-      final serverExtent = serverRowExtent(context);
       return BackToTop(
         bottom: backToTopBottom,
-        child: CustomScrollView(
-          controller: handlers.listScroll,
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverFixedExtentList(
-              itemExtent: serverExtent + metrics.listGap,
-              delegate: SliverChildBuilderDelegate(
-                (context, index) => Padding(
-                  padding: EdgeInsets.only(bottom: metrics.listGap),
-                  child: rows.row(context, ref, matches[index]),
-                ),
-                childCount: matches.length,
-              ),
-            ),
-            BackToTopRoom(bottom: backToTopBottom, least: bottomRoom),
-          ],
+        child: _PlacedServerList(
+          layout: layout.searched(matches),
+          provider: id,
+          query: query.trim(),
+          handlers: handlers,
+          rowBuilder: (context, server) => rows.row(context, ref, server),
+          bottomRoom: bottomRoom,
+          backToTopBottom: backToTopBottom,
         ),
       );
     }
@@ -154,23 +148,67 @@ class ProviderListArea extends ConsumerWidget {
               onNotification: handlers.onUserScroll,
               child: _PullToRefresh(
                 onRefresh: handlers.refreshEverySubscription,
-                child: CountryServerList(
+                child: _PlacedServerList(
                   layout: layout,
-                  controller: handlers.listScroll,
+                  provider: id,
+                  handlers: handlers,
                   rowBuilder:
                       (context, server) => rows.row(context, ref, server),
-                  room: 0,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  keysReachEveryRow: true,
-                  trailing: [
-                    BackToTopRoom(bottom: backToTopBottom, least: bottomRoom),
-                  ],
+                  bottomRoom: bottomRoom,
+                  backToTopBottom: backToTopBottom,
                 ),
               ),
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The servers in a scroll of their own, which keeps the first in sight where it
+/// is as they change. Another [provider] or [query] starts from its first.
+class _PlacedServerList extends StatelessWidget {
+  const _PlacedServerList({
+    required this.layout,
+    required this.provider,
+    required this.handlers,
+    required this.rowBuilder,
+    required this.bottomRoom,
+    required this.backToTopBottom,
+    this.query = '',
+  });
+
+  final CountryListLayout layout;
+  final Object provider;
+  final String query;
+  final ProviderServersHandlers handlers;
+  final Widget Function(BuildContext context, SavedServer server) rowBuilder;
+  final double bottomRoom;
+  final double backToTopBottom;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    final foot = BackToTopRoom(bottom: backToTopBottom, least: bottomRoom);
+
+    return CountryServerList(
+      layout: layout,
+      controller: handlers.listScroll,
+      rowBuilder: rowBuilder,
+      room: 0,
+      physics: const AlwaysScrollableScrollPhysics(),
+      keysReachEveryRow: true,
+      place: HeldPageHead.outside(
+        provider: provider,
+        query: query,
+        rows: layout,
+        foot:
+            (listed, viewport) =>
+                foot.extentAfter(listed, viewport: viewport, metrics: metrics),
+        onChanged: handlers.onListChanged,
+      ),
+      trailing: [foot],
     );
   }
 }
@@ -189,7 +227,7 @@ class _PullToRefresh extends StatelessWidget {
     return GlitchRefreshIndicator(
       onRefresh: onRefresh,
       child:
-          child is CountryServerList || child is ScrollView
+          child is _PlacedServerList || child is ScrollView
               ? child
               : LayoutBuilder(
                 builder:
@@ -269,20 +307,21 @@ class EveryServerResults extends ConsumerWidget {
       policy: OrderedTraversalPolicy(),
       child: BackToTop(
         bottom: backToTopBottom,
-        child: CountryServerList(
+        child: _PlacedServerList(
           layout: CountryListLayout(
             countries: countriesOf(ranked, Localizations.localeOf(context)),
             scale: metrics.scale,
             rowHeight: serverRowExtent(context),
             headHeight: CountryHead.listHeightIn(context),
           ),
-          controller: handlers.listScroll,
+          provider: autoTileId,
+          query: query.trim(),
+          handlers: handlers,
           rowBuilder:
               (context, server) =>
                   rowsOf[groupOf[server.id]!.key]!.row(context, ref, server),
-          room: 0,
-          physics: const AlwaysScrollableScrollPhysics(),
-          trailing: [BackToTopRoom(bottom: backToTopBottom, least: bottomRoom)],
+          bottomRoom: bottomRoom,
+          backToTopBottom: backToTopBottom,
         ),
       ),
     );

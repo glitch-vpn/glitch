@@ -70,10 +70,9 @@ class GlitchLazySliver extends StatefulWidget {
   final bool wrapsBeforeRows;
 
   /// The rows that head others, in order. Each holds at the top of the view
-  /// while its rows scroll under it, and one whose rows leave the list while it
-  /// holds stays where it was. Built are those near the view, the one that
-  /// holds and the one with the focus. The scroll view opens with a
-  /// [SliverHeldHeadRoom] for them.
+  /// while its rows scroll under it. Built are those near the view, the one that
+  /// holds and the one with the focus. A [SliverHeldHeadRoom] stands
+  /// before the list in its scroll view for them.
   final List<LazyRowHead> heads;
 
   /// The room at the end of a head's last row, which stays clear between the
@@ -787,7 +786,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
         ),
     ];
     final keys = [for (final head in widget.heads) _keyAt(head.index, null)];
-    _keepHeldHeadInPlace(Map.fromIterables(keys, places), total: offsets.last);
+    _headPlaces = Map.fromIterables(keys, places);
 
     // The same widget for the same heads, so a scroll builds only when one
     // comes or goes.
@@ -856,40 +855,6 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
       if (holding >= 0) holding,
       if (focused >= 0) focused,
     }.sorted((one, other) => one.compareTo(other));
-  }
-
-  /// A held head whose rows have gone, folded away, has the list scrolled to
-  /// its own place, so it stands where it was pressed and what follows comes up
-  /// under it. The list is still to be laid out, and is laid out there.
-  void _keepHeldHeadInPlace(
-    Map<LocalKey, HeldHeadPlace> places, {
-    required double total,
-  }) {
-    final before = _headPlaces;
-    _headPlaces = places;
-    final position = _position();
-    final render = context.findRenderObject();
-    if (position == null ||
-        render is! RenderSliver ||
-        render.geometry == null ||
-        !position.hasContentDimensions) {
-      return;
-    }
-    final preceding = render.constraints.precedingScrollExtent;
-    for (final MapEntry(:key, value: was) in before.entries) {
-      if (!was.heldAt(position.pixels - preceding)) continue;
-      final now = places[key];
-      if (now == null || now.rowsEnd > now.start + now.extent) return;
-      final end =
-          position.maxScrollExtent + total - render.geometry!.scrollExtent;
-      position.correctPixels(
-        math.min(
-          preceding + now.start,
-          math.max(position.minScrollExtent, end),
-        ),
-      );
-      return;
-    }
   }
 }
 

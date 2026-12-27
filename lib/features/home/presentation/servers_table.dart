@@ -65,6 +65,7 @@ import 'add_config_panel.dart';
 import '../../../core/ui/choice_rows.dart';
 import 'every_provider_actions.dart';
 import 'group_focus.dart';
+import 'held_page_head.dart';
 import 'held_server_order.dart';
 import 'edit_config_panel.dart';
 import 'ping_all_button.dart';
@@ -73,7 +74,9 @@ import 'send_to_tv_from_options.dart';
 import 'no_servers_notice.dart';
 import 'paste_subscription_link.dart';
 import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
+import 'servers_table_layout.dart';
 import 'share_server.dart';
+import 'shelf_tiles.dart';
 import 'subscription_details_body.dart';
 import 'table_columns.dart';
 
@@ -142,8 +145,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
   /// The lines of the body, kept until the rows they draw change.
   List<_BodyLine>? _keptLines;
 
-  /// The groups' heads among [_keptLines].
-  List<LazyRowHead> _heads = const [];
+  /// Where [_keptLines] stand.
+  ServersTableLayout? _layout;
   List<Object?>? _lineStamp;
 
   @override
@@ -153,14 +156,11 @@ class _ServersTableState extends ConsumerState<ServersTable>
   }
 
   /// Another query is another list, read from its first result.
-  void _search(String query) {
-    setState(() {
-      _query = query;
-      _foldedResults = const {};
-      releaseHeldOrder();
-    });
-    if (_scroll.hasClients) _scroll.jumpTo(0);
-  }
+  void _search(String query) => setState(() {
+    _query = query;
+    _foldedResults = const {};
+    releaseHeldOrder();
+  });
 
   void _toggleResult(GroupKey key) => setState(() {
     final opens = _foldedResults.contains(key);
@@ -462,7 +462,14 @@ class _ServersTableState extends ConsumerState<ServersTable>
       }
       heads.add((index: headIndex, end: lines.length));
     }
-    _heads = heads;
+    _layout = ServersTableLayout(
+      keys: [for (final line in lines) line.key],
+      extents: [for (final line in lines) line.extent],
+      heads: heads,
+      headHeight: metrics.listRow,
+      rowHeight: rowExtent,
+      groupGap: metrics.spacingXs,
+    );
     _keptLines = lines;
     _lineStamp = stamp;
     return lines;
@@ -548,6 +555,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
             );
 
     final backToTopBottom = BackToTop.overPanel(metrics);
+    final foot = BackToTopRoom(bottom: backToTopBottom);
     // The search and the body take explicit places: by position alone, rows
     // scrolled above the search field would come before it.
     final table = FocusTraversalGroup(
@@ -603,6 +611,21 @@ class _ServersTableState extends ConsumerState<ServersTable>
                         child: CustomScrollView(
                           controller: _scroll,
                           slivers: [
+                            HeldPageHead.outside(
+                              provider: autoTileId,
+                              query: _query.trim(),
+                              rows: _layout,
+                              foot:
+                                  (listed, viewport) =>
+                                      noticed == null
+                                          ? foot.extentAfter(
+                                            listed,
+                                            viewport: viewport,
+                                            metrics: metrics,
+                                          )
+                                          // The notice is as tall as its words.
+                                          : double.infinity,
+                            ),
                             SliverHeldHeadRoom(extent: metrics.listRow),
                             SliverPadding(
                               padding: EdgeInsets.symmetric(
@@ -613,7 +636,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                 gap: 0,
                                 itemExtentAt: (index) => lines[index].extent,
                                 wrapsBeforeRows: false,
-                                heads: lines.isEmpty ? const [] : _heads,
+                                heads: _layout?.heads ?? const [],
                                 headRowsGap: metrics.spacingXs,
                                 heldBackground: tokens.colors.bg,
                                 itemKey: (index) => lines[index].key,
@@ -635,8 +658,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                   ),
                                 ),
                               ),
-                            if (noticed == null)
-                              BackToTopRoom(bottom: backToTopBottom),
+                            if (noticed == null) foot,
                           ],
                         ),
                       ),

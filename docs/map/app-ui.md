@@ -1201,16 +1201,16 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   the scroll view stands on screen. Left and Right end a move under way as Down and Tab do. The table's body
   still wraps `GlitchRevealKeyboardFocus`, so a stop that is already built and sits above the viewport is
   brought into view, and its `wrapsBeforeRows` is off so Shift+Tab from the search leaves toward the page's
-  order. The tablet's and the desktop's provider list (`CountryServerList.keysReachEveryRow`) is such a list too;
-  the television's takes its D-pad from the page and is not.
+  order. The tablet's and the desktop's provider list and their search results (`CountryServerList.keysReachEveryRow`)
+  are such lists too, and their rows are found by server, so the focus goes with its server when the order changes; the television's takes its D-pad from
+  the page and is not.
 - A provider's row of K12's table holds under the columns' names while its servers scroll: the table gives its lazy list the
   rows that are `heads`, and the list draws them over the blank room it leaves for them (`SliverHeldHeads`,
   `core/ui/sliver_held_heads.dart`). A head is one widget wherever it stands, so there is one stop for the keyboard and one
   node for a screen reader, and its focus and a rename in it go on. Built are the heads near the view, the one that holds and
   the one with the focus, so a scroll costs the same with one subscription as with fifty.
   A held head is painted and pressed over the rows, and the rows behind it are hidden from a screen reader.
-  `SliverHeldHeadRoom`, first in the scroll view, makes every row asked into view stop below the head. A head whose rows leave
-  the list while it holds, folded away, keeps its place: the list goes to the head's own offset in the same frame. By
+  `SliverHeldHeadRoom`, before the list in the scroll view, makes every row asked into view stop below the head. By
   position a held head stands among the rows behind it, so in such a list a row's own controls decide where Tab leaves it.
 - Tab finishes a group before it leaves it. Flutter orders a screen's controls by position alone, so
   beside each other two columns interleave. Every card, section, table, list and row that holds
@@ -1360,7 +1360,12 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   back, read off the view, since the scaffold hides it. Nothing is chosen or put right after a frame: whatever changes the
   head or the servers corrects the offset in the layout that changes them, so the server first in sight stays where it was
   (`CountryListLayout.offsetFrom`), through a ping's new order too, and the search keeps its caret. A list that stands short of its first
-  server, Auto still in sight, does not follow a server. `listLeadingExtent` is what scrolls away
+  server, Auto still in sight, does not follow a server.
+  A list whose head is outside its scroll keeps its place by the same sliver with nothing drawn, `HeldPageHead.outside`: the
+  desktop's List and its search, the tablet's lists (`ProviderListArea`, `EveryServerResults`) and K12's table. A row behind the
+  held head of its country or provider is not in sight there. The table's lines are placed by `ServersTableLayout`: a provider in
+  sight that was folded or opened keeps its own row in place, at the top where it held, and otherwise the first server in sight
+  stays. Another provider or search starts from the top, and a list at its top stays there. `listLeadingExtent` is what scrolls away
   before a country's heading is under what stays, so a tap and the strip's mark agree.
   The traffic leaves the status line under 340.
 - **Back to top** (`BackToTop`, `back_to_top.dart`; K42) stands over the foot of every long list of servers on Home: the phone's

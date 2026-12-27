@@ -515,6 +515,7 @@ class _ProviderListState extends ConsumerState<_ProviderList> {
         failedUpdateId: null,
         scrollToCountry: (_) {},
         onUserScroll: (_) => false,
+        onListChanged: () {},
         letGoOfTappedCountry: () {},
         listScroll: _list,
         countryScroll: _countries,
