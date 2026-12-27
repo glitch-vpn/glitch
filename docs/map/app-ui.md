@@ -709,7 +709,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   unknown text are plain; none above 2000 lines or 64 KB, in bytes). Highlighting costs the engine a
   style run per token on every edit, so those two limits are the cost's ceiling.
   A value that replaces the whole text (Paste, a file, a QR code) shows from its first line, and an edit within
-  it scrolls to the caret; the field keeps its state throughout, since a new one loses the keyboard.
+  it scrolls to the caret; the television's typing overlay shows the end of whatever comes in,
+  where the caret stands (`followsCaret`, K34). The field keeps its state throughout, since a new one loses the keyboard.
 - The config editor folds highlighted JSON and YAML (`config_folds.dart`: the ranges as the design's
   `foldRanges` reads them; nothing above the highlighting limits). A `TextField` cannot hide lines, so a
   folded value is a view of its own, `FoldedConfigText`, drawn from the controller's text and never written

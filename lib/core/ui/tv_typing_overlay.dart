@@ -252,6 +252,7 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
           tone: error == null ? GlitchFieldTone.none : GlitchFieldTone.error,
           message: message,
           singleValue: !widget.multiline,
+          followsCaret: true,
           keyboardType: widget.keyboardType,
           textInputAction: TextInputAction.done,
           onChanged: (_) {
