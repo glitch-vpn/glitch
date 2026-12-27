@@ -18,7 +18,7 @@ const LONG_LIST_FRAMES = {
   SP52: 'The next provider\'s header pushes the held one out',
   SP53: 'Folded from the held header: StreamGuard VPN stays on its line under the pointer, and PrivacyLink comes up under it',
 };
-const LONG_LIST_STATUS = { LS32: 'proposal #1236', SP52: 'proposal #1235', SP53: 'proposal #1235' };
+const LONG_LIST_STATUS = { LS32: 'proposal #1236', SP52: 'approved 2026-12-27 #1235', SP53: 'approved 2026-12-27 #1235' };
 const longListRow = (name, w, h, r, ids) => ({
   name,
   size: `${w} × ${h}`,
@@ -33,7 +33,7 @@ XP.flows.L.steps.push(
   { n: '9', name: 'A long list', rule: 'K42 «Back to top», a proposal. Once the list has gone up by more than its own visible height, a round button takes it back to its top: A over the list\'s foot, centred, 16 over the bar or the panel\'s edge (LM70, LM72–LM75, LB10, LS30), or B in the head that stands over the list (LM71, LS31). In the desktop\'s tree a press on the open provider folds its countries, and the next brings them back (LS32).' },
 );
 XP.flows.S.steps.push(
-  { n: '36', name: 'Advanced: a long table', rule: 'K12 «The head holds while its servers scroll», a proposal. The header of the provider whose servers are in view holds under the columns\' names (SP50), is pushed out by the next (SP52) and folds in place (SP53). Back to top is K42\'s: A over the foot of the table (SP50), or B in the columns\' heads (SP51).' },
+  { n: '36', name: 'Advanced: a long table', rule: 'K12 «The head holds while its servers scroll», approved 2026-12-27, #1235. The header of the provider whose servers are in view holds under the columns\' names (SP50), is pushed out by the next (SP52) and folds in place (SP53). Back to top is K42\'s: A over the foot of the table (SP50), or B in the columns\' heads (SP51).' },
 );
 
 XP.flows.L.rows.push(

@@ -18,6 +18,7 @@ import '../../../core/ui/glitch_picked.dart';
 import '../../../core/ui/glitch_table_head.dart';
 import '../../../core/ui/glitch_table_head_label.dart';
 import '../../../core/ui/resizable_table.dart';
+import '../../../core/ui/sliver_held_heads.dart';
 import '../../../core/ui/table_column_layout.dart';
 import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/badges/server_ping_badge.dart';
@@ -130,6 +131,9 @@ class _ServersTableState extends ConsumerState<ServersTable>
 
   /// The lines of the body, kept until the rows they draw change.
   List<_BodyLine>? _keptLines;
+
+  /// The groups' heads among [_keptLines].
+  List<LazyRowHead> _heads = const [];
   List<Object?>? _lineStamp;
 
   /// With no members left the head is inert and cannot be unfolded, so a fold
@@ -260,6 +264,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
     }
 
     final lines = <_BodyLine>[];
+    final heads = <LazyRowHead>[];
     final rowExtent = metrics.control;
     if (showAuto) {
       lines.add(
@@ -295,6 +300,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
           ranked.isEmpty && !saysWhy && (folded || group.key != noticed?.key);
       final headerExtent =
           metrics.listRow + (headerLast ? metrics.spacingXs : 0);
+      final headIndex = lines.length;
       lines.add(
         _BodyLine(ValueKey(('head', group.key)), headerExtent, (context) {
           return groupRow(
@@ -383,7 +389,9 @@ class _ServersTableState extends ConsumerState<ServersTable>
           ),
         );
       }
+      heads.add((index: headIndex, end: lines.length));
     }
+    _heads = heads;
     _keptLines = lines;
     _lineStamp = stamp;
     return lines;
@@ -519,6 +527,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                       : GlitchRevealKeyboardFocus(
                         child: CustomScrollView(
                           slivers: [
+                            SliverHeldHeadRoom(extent: metrics.listRow),
                             SliverPadding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: metrics.spacingMd,
@@ -528,6 +537,9 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                 gap: 0,
                                 itemExtentAt: (index) => lines[index].extent,
                                 wrapsBeforeRows: false,
+                                heads: lines.isEmpty ? const [] : _heads,
+                                headRowsGap: metrics.spacingXs,
+                                heldBackground: tokens.colors.bg,
                                 itemKey: (index) => lines[index].key,
                                 itemBuilder:
                                     (context, index) =>
@@ -738,9 +750,10 @@ class _GroupTable extends ConsumerWidget {
         onPickBalancer: group.offersAuto ? onPickBalancer : null,
       ),
     );
-    if (!padBottom) return head;
     return Padding(
-      padding: EdgeInsets.only(bottom: context.tokens.metrics.spacingXs),
+      padding: EdgeInsets.only(
+        bottom: padBottom ? context.tokens.metrics.spacingXs : 0,
+      ),
       child: head,
     );
   }
