@@ -23,6 +23,7 @@ class GlitchSearchField extends StatefulWidget {
     required this.placeholder,
     required this.onChanged,
     this.controller,
+    this.initialText = '',
     this.compact = false,
     this.enabled = true,
     super.key,
@@ -31,6 +32,9 @@ class GlitchSearchField extends StatefulWidget {
   final String placeholder;
   final ValueChanged<String> onChanged;
   final GlitchSearchController? controller;
+
+  /// The text the field starts with.
+  final String initialText;
 
   /// The 32 search of a phone toolbar, where every control of the row has one
   /// height.
@@ -44,7 +48,7 @@ class GlitchSearchField extends StatefulWidget {
 }
 
 class _GlitchSearchFieldState extends State<GlitchSearchField> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: widget.initialText);
   final _focusNode = FocusNode();
 
   @override

@@ -1345,13 +1345,16 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 
 - **No Home feature lives in one Home only.** What Home shows of a provider's servers (the head and its actions, Auto, the
   countries, the server rows, the star, the long-press menu, the update and ping runs, the search, the empty pool) is built once,
-  in `provider_servers.dart` (`ProviderServersState`, which also holds the search text and drops it when another provider opens) and
+  in `provider_servers.dart` (`ProviderServersState`) and
   the parts it draws from (`PoolPaneHead`, `ProviderListArea` with `CountryServerList` and the countries column, `ShelfTile`,
   `ServerChoiceRow`, `pool_pane.dart`), and every Home
   that lists servers draws from them: the television's, the tablet's, Home with Play's. A fact of the head that does not fit its
   column is left out whole (the traffic bar with its figures), never cut; the phone's and the portrait tablet's head (the name a picker) runs
   its facts under the buttons, the whole width, and the expiry gives way before the traffic. A feature
-  added to one Home is added there, and a layout differs only in how it places the parts (a countries column or a strip). The
+  added to one Home is added there. While Home is open, `HomeShell` holds `ProviderListPlace` (`provider_list_place.dart`).
+  A tablet's turn draws another page with the same search, server first in sight, ranking history and failed update.
+  The movement clock belongs to the page. Another provider drops the search and the place.
+  A layout differs only in how it places the parts (a countries column or a strip). The
   status at the top of a Home with Play is `PlayStatusHead`; the television's and the mascot Home's are `HomeHero`'s and
   `ConnectionStatus`.
 - **The button** is `PlayButton` (`core/ui/play_button.dart`), K42's Lens look, drawn from the phase and `linkLostProvider`. Its glyph is painted, not an icon: a triangle and a square of four points that morph over `GlitchMotion.stateDuration` on `stateCurve`, the colours following and the error's break fading in; `still` (Reduce motion) or the system's animations switch draws a change at once.

@@ -270,6 +270,7 @@ class _Pane extends ConsumerWidget {
                     onFocusChange: onSearchFocus,
                     child: OpenTileSearchField(
                       model: model,
+                      text: query,
                       onChanged: onSearch,
                     ),
                   ),

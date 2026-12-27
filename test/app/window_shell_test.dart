@@ -2,21 +2,34 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/app/home_style.dart';
 import 'package:glitch/app/shell/glitch_shell.dart';
+import 'package:glitch/app/shell/shell_controller.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/shell/tablet_shell.dart';
 import 'package:glitch/app/window_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
+import 'package:glitch/core/ui/glitch_search_field.dart';
+import 'package:glitch/core/ui/row_order_move.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
+import 'package:glitch/data/db/tables.dart' show HomeStyle;
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/presentation/country_server_list.dart';
 import 'package:glitch/features/home/presentation/open_provider_tile.dart';
+import 'package:glitch/features/home/presentation/provider_servers.dart';
+import 'package:glitch/features/home/presentation/shelf_tiles.dart';
+import 'package:glitch/features/home/presentation/tablet/tablet_country_column.dart';
 import 'package:glitch/features/settings/presentation/notifications_section.dart';
 import 'package:glitch/features/settings/presentation/settings_blocks.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -25,6 +38,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart' show announcementNotice;
 import '../support/home_harness.dart';
+import '../support/long_list_groups.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
 
@@ -212,6 +226,267 @@ void main() {
 
     await _resize(tester, const Size(1280, 800));
     expect(_held(tester), ShellMode.tablet);
+  });
+
+  // The tablet's Home lying and Home with Play upright are two pages.
+  group('a turned tablet', () {
+    const lying = Size(960, 600);
+    const upright = Size(600, 960);
+
+    Future<ProviderContainer> pumpList(
+      WidgetTester tester,
+      Size size, {
+      HomeStyle style = HomeStyle.list,
+      Stream<List<ProviderWithServers>>? updates,
+    }) async {
+      await pumpHome(
+        tester,
+        root: const HomeShell(animate: false),
+        windowDevice: ShellMode.mobile,
+        size: size,
+        overrides: [
+          ...homeOverrides(
+            db: inMemoryStore(),
+            vpn: FakeVpnService(),
+            groups: longListGroups(),
+            groupsStream: updates,
+            subscriptions: homeSubscriptions(),
+          ),
+          homeStyleProvider.overrideWithValue(style),
+        ],
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      );
+      container
+          .read(openProviderTileProvider.notifier)
+          .open(const ProviderGroupKey(2));
+      await pumpFrames(tester);
+      return container;
+    }
+
+    ScrollPosition list(WidgetTester tester) =>
+        Scrollable.of(
+          tester.element(find.byType(ServerChoiceRow).first),
+        ).position;
+
+    Future<void> scrollTo(WidgetTester tester, double offset) async {
+      list(tester).jumpTo(offset);
+      await pumpFrames(tester);
+    }
+
+    /// The first server under the head of its country.
+    String firstInSight(WidgetTester tester) {
+      final foot =
+          tester
+              .getRect(
+                find
+                    .ancestor(
+                      of: find.byType(ServerChoiceRow).first,
+                      matching: find.byType(CustomScrollView),
+                    )
+                    .first,
+              )
+              .top;
+      final covered = [
+        for (final head in find.byType(CountryHead).evaluate())
+          tester.getRect(find.byWidget(head.widget)),
+      ].where((head) => (head.top - foot).abs() < 1);
+      final top = covered.isEmpty ? foot : covered.first.bottom;
+      final rows =
+          [
+              for (final row in find.byType(ServerChoiceRow).evaluate())
+                (
+                  (row.widget as ServerChoiceRow).name,
+                  tester.getRect(find.byWidget(row.widget)),
+                ),
+            ].where((row) => row.$2.bottom > top + 1).toList()
+            ..sort((a, b) => a.$2.top.compareTo(b.$2.top));
+      return rows.first.$1;
+    }
+
+    Future<void> type(WidgetTester tester, String text) async {
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(GlitchSearchField),
+          matching: find.byType(EditableText),
+        ),
+        text,
+      );
+      await pumpFrames(tester);
+    }
+
+    Finder typed(String text) => find.descendant(
+      of: find.byType(GlitchSearchField),
+      matching: find.text(text),
+    );
+
+    for (final (name, from, to) in [
+      ('upright', lying, upright),
+      ('on its side', upright, lying),
+    ]) {
+      testWidgets('$name keeps the search, its results and the server first in '
+          'sight, there and back', (tester) async {
+        await pumpList(tester, from);
+        await type(tester, 'helsinki');
+        await scrollTo(tester, 300);
+        final first = firstInSight(tester);
+        expect(first, startsWith('Helsinki'));
+        expect(first, isNot('Helsinki 1'));
+
+        for (final size in [to, from]) {
+          await _resize(tester, size);
+          expect(typed('helsinki'), findsOneWidget);
+          expect(find.textContaining('Amsterdam 2'), findsNothing);
+          expect(firstInSight(tester), first);
+        }
+
+        await type(tester, '');
+        expect(firstInSight(tester), 'Amsterdam 1');
+      });
+
+      testWidgets('$name keeps the server first in sight and its country', (
+        tester,
+      ) async {
+        await pumpList(tester, from);
+        await scrollTo(tester, 2500);
+        final first = firstInSight(tester);
+        expect(first, startsWith('Frankfurt'));
+
+        await _resize(tester, to);
+        expect(firstInSight(tester), first);
+        expect(
+          tester
+              .widgetList<CountryColumnItem>(find.byType(CountryColumnItem))
+              .where((item) => item.inView)
+              .map((item) => item.country.code),
+          ['de'],
+        );
+      });
+
+      for (final single in [false, true]) {
+        testWidgets('$name keeps the search and place without starting a move '
+            'after a ping, single $single', (tester) async {
+          final groups = longListGroups();
+          final updates =
+              StreamController<List<ProviderWithServers>>()..add(groups);
+          addTearDown(updates.close);
+          final container = await pumpList(
+            tester,
+            from,
+            updates: updates.stream,
+          );
+          await type(tester, 'helsinki');
+          await scrollTo(tester, 300);
+          final first = firstInSight(tester);
+          RowOrderClock clock() =>
+              RowOrderOwner.clockOver(
+                tester.element(find.byType(ServerChoiceRow).first),
+              )!;
+          final group = groups.single;
+          final checked = group.servers.firstWhere(
+            (server) => server.name == first,
+          );
+          if (single) {
+            final home = container.read(homeControllerProvider.notifier);
+            // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+            home.state = home.state.copyWith(pingingServers: {checked.id});
+            // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+            home.state = home.state.copyWith(pingingServers: {});
+          }
+          updates.add([
+            ProviderWithServers(
+              provider: group.provider,
+              servers: [
+                for (final server in group.servers)
+                  if (server.id == checked.id)
+                    server.copyWith(lastPingMs: const Value(900))
+                  else
+                    server,
+              ],
+            ),
+          ]);
+          await pumpFrames(tester, frames: 3);
+          expect(clock().runs, !single);
+          final placed = firstInSight(tester);
+          expect(placed, single ? equals(first) : isNot(first));
+          for (final size in [to, from]) {
+            tester.view.physicalSize = size;
+            await tester.pump();
+            expect(clock().turn, 0);
+            expect(typed('helsinki'), findsOneWidget);
+            expect(firstInSight(tester), placed);
+          }
+        });
+      }
+
+      testWidgets('$name keeps a list at its top there', (tester) async {
+        await pumpList(tester, from);
+        await _resize(tester, to);
+        expect(list(tester).pixels, 0);
+      });
+    }
+
+    testWidgets('finds the search again after the Home that lists no servers', (
+      tester,
+    ) async {
+      await pumpList(tester, lying, style: HomeStyle.button);
+      await type(tester, 'london');
+      await scrollTo(tester, 300);
+      final first = firstInSight(tester);
+
+      await _resize(tester, upright);
+      expect(find.byType(ServerChoiceRow), findsNothing);
+      await _resize(tester, lying);
+
+      expect(typed('london'), findsOneWidget);
+      expect(firstInSight(tester), first);
+    });
+
+    testWidgets(
+      'opens another provider from its first server, with no search',
+      (tester) async {
+        final container = await pumpList(tester, lying);
+        await type(tester, 'berlin');
+        final tiles = container.read(openProviderTileProvider.notifier);
+        tiles.open(autoTileId);
+        await pumpFrames(tester);
+        await _resize(tester, upright);
+        expect(find.byType(ProviderAutoRow), findsOneWidget);
+
+        tiles.open(const ProviderGroupKey(2));
+        await pumpFrames(tester);
+        expect(typed('berlin'), findsNothing);
+        expect(firstInSight(tester), 'Amsterdam 1');
+      },
+    );
+
+    testWidgets('keeps Auto and its row upright while its search waits for the '
+        'way back', (tester) async {
+      final container = await pumpList(tester, lying);
+      container.read(openProviderTileProvider.notifier).open(autoTileId);
+      await pumpFrames(tester);
+      await type(tester, 'london');
+
+      await _resize(tester, upright);
+      expect(find.byType(ProviderAutoRow), findsOneWidget);
+      await _resize(tester, lying);
+      expect(typed('london'), findsOneWidget);
+      expect(firstInSight(tester), 'London 1');
+    });
+
+    testWidgets('has no search left from before another tab', (tester) async {
+      final container = await pumpList(tester, lying);
+      await type(tester, 'london');
+      final shell = container.read(shellControllerProvider.notifier);
+      shell.select(ShellDestination.settings);
+      await pumpFrames(tester);
+      await _resize(tester, upright);
+      shell.select(ShellDestination.home);
+      await pumpFrames(tester);
+      expect(typed('london'), findsNothing);
+      expect(firstInSight(tester), 'Amsterdam 1');
+    });
   });
 
   // Each pass of the builder rebuilds the app's `MaterialApp` with a theme that

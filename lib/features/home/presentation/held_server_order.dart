@@ -21,6 +21,13 @@ typedef RankedByPing =
 
 const _acrossProviders = 'search';
 
+/// What a list was ranked by, kept across a tablet turn without carrying the
+/// movement of the rows into the new page.
+class ServerOrderHistory {
+  final _drawn = <Object?, _DrawnOrder>{};
+  final _checked = <int>{};
+}
+
 /// A list of servers ranked by ping that does not move when one server's ping
 /// lands: «Check ping» leaves the row under the finger or the pointer where it
 /// is, during the measure and after it (flow S, step 18).
@@ -37,10 +44,12 @@ const _acrossProviders = 'search';
 /// this state reads by itself.
 mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T>
     implements RowOrderOwner {
-  final _drawn = <Object?, _DrawnOrder>{};
+  late final orderHistory = ServerOrderHistory();
+
+  Map<Object?, _DrawnOrder> get _drawn => orderHistory._drawn;
 
   /// The servers checked one by one since the last measure of many.
-  final _checked = <int>{};
+  Set<int> get _checked => orderHistory._checked;
   bool _waitingForProviders = false;
 
   @override

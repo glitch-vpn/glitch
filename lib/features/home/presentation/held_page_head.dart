@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/ui/keyboard_focus.dart';
 import '../../../core/ui/row_order_move.dart';
+import 'provider_list_place.dart';
 
 /// Where a line of a list stands: from [top], [height] tall, with [covered] of
 /// the view's top taken over it by the head of its group.
@@ -138,6 +139,7 @@ class HeldPageHead
     required this.foot,
     required this.edge,
     required this.onChanged,
+    this.place,
     super.key,
   }) : headsHold = false;
 
@@ -149,6 +151,7 @@ class HeldPageHead
     required this.rows,
     required this.foot,
     this.onChanged,
+    this.place,
     super.key,
   }) : state = null,
        block = null,
@@ -187,6 +190,9 @@ class HeldPageHead
   /// Told during layout that the head, what of it is in sight or the servers
   /// under it have changed.
   final VoidCallback? onChanged;
+
+  /// Where the list is noted to stand, which one drawn in its place starts from.
+  final ProviderListPlace? place;
 
   @override
   Iterable<HeadPart> get slots => HeadPart.values;
@@ -340,14 +346,21 @@ class RenderHeldPageHead extends RenderSliver
         !identical(before.head.rows, now.head.rows)) {
       now.head.onChanged?.call();
     }
-    if (before != null) {
-      final place = _keepFocusInSight(before, now, _place(before, now));
-      final correction = place - constraints.scrollOffset;
-      if (correction.abs() > precisionErrorTolerance) {
-        geometry = SliverGeometry(scrollOffsetCorrection: correction);
-        return;
-      }
+    final place =
+        before == null
+            ? _placeOnOpening(now)
+            : _keepFocusInSight(before, now, _place(before, now));
+    final correction = place - constraints.scrollOffset;
+    if (correction.abs() > precisionErrorTolerance) {
+      geometry = SliverGeometry(scrollOffsetCorrection: correction);
+      return;
     }
+    now.head.place?.show(
+      now.head.rows,
+      provider: now.head.provider,
+      query: now.head.query,
+      run: constraints.scrollOffset - now.leading,
+    );
 
     final inSight = [
       for (final part in HeadPart.values)
@@ -408,6 +421,22 @@ class RenderHeldPageHead extends RenderSliver
       viewport: constraints.viewportMainAxisExtent,
       head: head,
     );
+  }
+
+  /// The offset that has the server first in sight where another page listed
+  /// these servers.
+  double _placeOnOpening(_Laid now) {
+    final head = now.head;
+    final rows = head.rows;
+    final left = head.place?.shownOf(head.provider, head.query);
+    if (rows == null || left == null) return constraints.scrollOffset;
+    final run = rows.offsetFrom(
+      left.rows,
+      left.run,
+      viewport: now.viewport,
+      headsHold: head.headsHold,
+    );
+    return (now.leading + run).clamp(0.0, _endOf(now));
   }
 
   /// The offset that keeps the list's place from [before] to [now].

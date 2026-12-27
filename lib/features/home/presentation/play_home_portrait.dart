@@ -91,6 +91,7 @@ class PlayHomePortrait extends ConsumerWidget {
                         ProviderTopBlock(
                           model: model,
                           handlers: handlers,
+                          query: query,
                           onSearch: onSearch,
                           onPick: onPick,
                           pickOpen: pickOpen,
