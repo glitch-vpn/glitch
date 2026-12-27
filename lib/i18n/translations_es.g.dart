@@ -2431,6 +2431,7 @@ class _Translations$settings$routing$route$es extends Translations$settings$rout
 	@override String get chooseServer => 'Elegir servidor';
 	@override String get choose => 'Elegir';
 	@override String get addServer => 'Añadir servidor';
+	@override String get inChain => 'Ya está en la cadena';
 	@override String get exitNote => 'El tráfico pasa por cada servidor en orden y sale por el último';
 	@override String group({required Object provider}) => '${provider} Auto';
 	@override late final _Translations$settings$routing$route$missing$es missing = _Translations$settings$routing$route$missing$es._(_root);
@@ -3238,6 +3239,7 @@ extension on TranslationsEs {
 			'settings.routing.route.chooseServer' => 'Elegir servidor',
 			'settings.routing.route.choose' => 'Elegir',
 			'settings.routing.route.addServer' => 'Añadir servidor',
+			'settings.routing.route.inChain' => 'Ya está en la cadena',
 			'settings.routing.route.exitNote' => 'El tráfico pasa por cada servidor en orden y sale por el último',
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
 			'settings.routing.route.missing.server' => 'Servidor no encontrado, tráfico bloqueado',
@@ -3262,9 +3264,9 @@ extension on TranslationsEs {
 			'settings.routing.outOfForce.chosenServers' => 'Sin efecto en los servidores elegidos',
 			'settings.routing.outOfForce.providerAuto' => 'Auto de este proveedor',
 			'settings.routing.priority' => 'Prioridad',
-			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Regla eliminada', other: '${n} reglas eliminadas', ), 
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Regla eliminada', other: '${n} reglas eliminadas', ), 
 			'settings.routing.splitTunneling' => 'Túnel dividido',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} app', other: '${n} apps', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Paso ${step} de ${steps}',

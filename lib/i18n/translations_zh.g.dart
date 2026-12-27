@@ -2410,6 +2410,7 @@ class _Translations$settings$routing$route$zh extends Translations$settings$rout
 	@override String get chooseServer => '选择服务器';
 	@override String get choose => '选择';
 	@override String get addServer => '添加服务器';
+	@override String get inChain => '已在代理链中';
 	@override String get exitNote => '流量按顺序经过各服务器，从最后一个流出';
 	@override String group({required Object provider}) => '${provider} 自动';
 	@override late final _Translations$settings$routing$route$missing$zh missing = _Translations$settings$routing$route$missing$zh._(_root);
@@ -3216,6 +3217,7 @@ extension on TranslationsZh {
 			'settings.routing.route.chooseServer' => '选择服务器',
 			'settings.routing.route.choose' => '选择',
 			'settings.routing.route.addServer' => '添加服务器',
+			'settings.routing.route.inChain' => '已在代理链中',
 			'settings.routing.route.exitNote' => '流量按顺序经过各服务器，从最后一个流出',
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} 自动',
 			'settings.routing.route.missing.server' => '未找到服务器，流量已拦截',
@@ -3240,9 +3242,9 @@ extension on TranslationsZh {
 			'settings.routing.outOfForce.chosenServers' => '对所选服务器不生效',
 			'settings.routing.outOfForce.providerAuto' => '此提供商的自动',
 			'settings.routing.priority' => '优先级',
-			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已移除 ${n} 条规则', ), 
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已移除 ${n} 条规则', ), 
 			'settings.routing.splitTunneling' => '分流',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个应用', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => '第 ${step} 步，共 ${steps} 步',

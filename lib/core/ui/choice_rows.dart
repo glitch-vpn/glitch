@@ -41,6 +41,7 @@ class ChoiceRow extends StatelessWidget {
     this.held = false,
     this.lifted = false,
     this.onPage = false,
+    this.enabled = true,
     this.onTap,
     this.onSecondaryTap,
     this.onLongPress,
@@ -57,6 +58,7 @@ class ChoiceRow extends StatelessWidget {
     super.key,
   }) : held = false,
        lifted = false,
+       enabled = true,
        onSecondaryTap = null,
        onLongPress = null,
        _singleLine = true;
@@ -82,6 +84,10 @@ class ChoiceRow extends StatelessWidget {
   /// (the tablet's list): at rest it has no fill, under a pointer `surface2`
   /// and pressed `surface3`.
   final bool onPage;
+
+  /// False for a row that cannot be picked. It keeps its [onTap], since the
+  /// surface names a row for a screen reader only where it has one.
+  final bool enabled;
   final bool _singleLine;
   final VoidCallback? onTap;
   final VoidCallback? onSecondaryTap;
@@ -96,7 +102,8 @@ class ChoiceRow extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
 
-    return GlitchSurface(
+    final surface = GlitchSurface(
+      enabled: enabled,
       calm:
           onPage
               ? colors.bg
@@ -137,6 +144,11 @@ class ChoiceRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+
+    return Opacity(
+      opacity: enabled ? 1 : GlitchMetrics.disabledOpacity,
+      child: surface,
     );
   }
 }
@@ -717,6 +729,7 @@ class ServerChoiceRow extends ConsumerStatefulWidget {
     this.pinging = false,
     this.connected = false,
     this.switching = false,
+    this.unavailable,
     this.onPing,
     this.onPage = false,
     this.selected = false,
@@ -759,6 +772,9 @@ class ServerChoiceRow extends ConsumerStatefulWidget {
   /// Takes the protocol or provider line's place until the choice settles.
   final bool switching;
 
+  /// Why the server cannot be picked, in the protocol line's place.
+  final String? unavailable;
+
   /// What the star and the ping button take at the end of a touch row, so
   /// Auto's ping above them stands where the servers' do.
   static double touchActionsWidth(GlitchMetrics metrics) =>
@@ -797,11 +813,13 @@ class _ServerChoiceRowState extends ConsumerState<ServerChoiceRow> {
     final desktop = widget.end != ServerRowEnd.touch;
 
     final onPing = widget.onPing;
+    final unavailable = widget.unavailable;
     Widget textBlock(Widget ping) => ChoiceTwoLines(
       title: widget.name,
       speakTitle: false,
       titleEnd: ping,
       subtitle: switch (widget.provider) {
+        _ when unavailable != null => ChoiceCaption(text: unavailable),
         _ when widget.switching => const SwitchingMark(),
         _ when widget.connected => const ConnectedMark(),
         final provider? => ProviderProtocolLine(
@@ -822,6 +840,7 @@ class _ServerChoiceRowState extends ConsumerState<ServerChoiceRow> {
       selected: widget.selected,
       held: _menuOpen,
       onPage: widget.onPage,
+      enabled: unavailable == null,
       semanticLabel: widget.renaming ? null : widget.name,
       onTap: widget.renaming ? null : widget.onTap,
       onSecondaryTap: hasMenu ? _menu.open : null,

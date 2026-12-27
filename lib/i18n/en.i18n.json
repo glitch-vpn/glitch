@@ -686,6 +686,7 @@
         "chooseServer": "Choose a server",
         "choose": "Choose",
         "addServer": "Add server",
+        "inChain": "Already in the chain",
         "exitNote": "Traffic goes through each server in order and exits at the last",
         "group": "$provider Auto",
         "missing": {

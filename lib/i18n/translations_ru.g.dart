@@ -2495,6 +2495,7 @@ class _Translations$settings$routing$route$ru extends Translations$settings$rout
 	@override String get chooseServer => 'Выберите сервер';
 	@override String get choose => 'Выбрать';
 	@override String get addServer => 'Добавить сервер';
+	@override String get inChain => 'Уже в цепочке';
 	@override String get exitNote => 'Трафик идёт через серверы по порядку и выходит через последний';
 	@override String group({required Object provider}) => 'Авто: ${provider}';
 	@override late final _Translations$settings$routing$route$missing$ru missing = _Translations$settings$routing$route$missing$ru._(_root);
@@ -3304,6 +3305,7 @@ extension on TranslationsRu {
 			'settings.routing.route.chooseServer' => 'Выберите сервер',
 			'settings.routing.route.choose' => 'Выбрать',
 			'settings.routing.route.addServer' => 'Добавить сервер',
+			'settings.routing.route.inChain' => 'Уже в цепочке',
 			'settings.routing.route.exitNote' => 'Трафик идёт через серверы по порядку и выходит через последний',
 			'settings.routing.route.group' => ({required Object provider}) => 'Авто: ${provider}',
 			'settings.routing.route.missing.server' => 'Сервер не найден, трафик заблокирован',
@@ -3328,9 +3330,9 @@ extension on TranslationsRu {
 			'settings.routing.outOfForce.chosenServers' => 'Не действуют для выбранных серверов',
 			'settings.routing.outOfForce.providerAuto' => 'Авто этого провайдера',
 			'settings.routing.priority' => 'Приоритет',
-			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Удалено ${n} правил', one: 'Удалено ${n} правило', few: 'Удалено ${n} правила', many: 'Удалено ${n} правил', other: 'Удалено ${n} правила', ), 
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Удалено ${n} правил', one: 'Удалено ${n} правило', few: 'Удалено ${n} правила', many: 'Удалено ${n} правил', other: 'Удалено ${n} правила', ), 
 			'settings.routing.splitTunneling' => 'Раздельное туннелирование',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} приложений', one: '${n} приложение', few: '${n} приложения', many: '${n} приложений', other: '${n} приложения', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Шаг ${step} из ${steps}',
