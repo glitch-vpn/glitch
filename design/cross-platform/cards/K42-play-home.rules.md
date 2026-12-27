@@ -101,8 +101,7 @@ Status: approved 2026-12-01 B-0605
   stays, the page scrolls the field into view, as it does any field.
 - With the state gone up (LM56) Play keeps its colour and sign in the bar, and the selected server's row says «Connected».
 - A tap on a country brings its heading under what stays, not under the header.
-- The tablet in portrait keeps everything, as before (LB1): the state, the head, the search and Auto stand, and the two columns scroll. That takes 684 of free height for four
-  servers; a lower window — half of a split screen, a large text — takes the phone's page, with the strip and these three cases.
+- The tablet in portrait keeps everything, as before (LB1): the state, the head, the search and Auto stand, and the two columns scroll.
 
 ## Desktop Standard, and the tablet
 

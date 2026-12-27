@@ -316,7 +316,7 @@ class HomeShell extends ConsumerWidget {
         selected: destination,
         play: playsInBar ? const HomePlayButton() : null,
         fullWidthBody:
-            playLayout == PlayHomeLayout.portrait &&
+            (playLayout?.playsInBottomBar ?? false) &&
             destination == ShellDestination.home,
         homeFillsItsPlace: playLayout == PlayHomeLayout.desktop,
         statusBar: statusBar,

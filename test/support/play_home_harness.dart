@@ -42,11 +42,15 @@ const playTabletPortrait = Size(800, 1280);
 Future<FakeVpnService> pumpPlayHome(
   WidgetTester tester, {
   List<ProviderWithServers>? groups,
+
+  /// The store's groups as they change, in place of [groups].
+  Stream<List<ProviderWithServers>>? groupsStream,
   Map<int, SubscriptionWithProvider>? subscriptions,
   ServerSelection? selection = const SelectedServer(11),
   ThemeVariant variant = ThemeVariant.dark,
   AppLocale locale = AppLocale.en,
   bool connected = false,
+  double scale = 1,
 
   /// The connected tunnel's link reads down.
   bool linkLost = false,
@@ -66,6 +70,8 @@ Future<FakeVpnService> pumpPlayHome(
   final service = await pumpHomeOver(
     tester,
     groups: groups,
+    groupsStream: groupsStream,
+    scale: scale,
     subscriptions: subscriptions,
     selection: selection,
     variant: variant,
