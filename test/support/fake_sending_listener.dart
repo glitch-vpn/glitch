@@ -16,9 +16,13 @@ import 'fake_listening_link.dart';
 /// which a test asks as a peer that proved the code does. Nothing is asked
 /// until [peerAsks] says a peer did.
 class FakeSendingListener {
-  FakeSendingListener({this.remaining = const Duration(minutes: 2)});
+  FakeSendingListener({
+    this.remaining = const Duration(minutes: 2),
+    this.now = DateTime.now,
+  });
 
   final Duration remaining;
+  final DateTime Function() now;
 
   /// The failure to open with instead of a listener, when one is set.
   LinkFailure? failToOpen;
@@ -35,6 +39,7 @@ class FakeSendingListener {
       code: _codes[opened.length % _codes.length],
       direction: LinkDirection.fromListener,
       remaining: remaining,
+      now: now,
     );
     opened.add(link);
     _outgoings.add(() {
