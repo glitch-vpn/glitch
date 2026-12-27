@@ -143,6 +143,7 @@ class _Laid {
     required this.heldExtent,
     required this.room,
     required this.width,
+    required this.viewport,
     required this.head,
   });
 
@@ -151,6 +152,9 @@ class _Laid {
   final double heldExtent;
   final double room;
   final double width;
+
+  /// The page's height as it is, with a keyboard over it.
+  final double viewport;
   final HeldPageHead head;
 }
 
@@ -249,6 +253,8 @@ class RenderHeldPageHead extends RenderSliver
         before.leading != now.leading ||
         before.heldExtent != now.heldExtent ||
         before.held != now.held ||
+        // The list's end moves with it, and the list off its end.
+        before.viewport != now.viewport ||
         !identical(before.head.rows, now.head.rows)) {
       now.head.onChanged();
     }
@@ -313,6 +319,7 @@ class RenderHeldPageHead extends RenderSliver
       heldExtent: heldExtent,
       room: roomStays ? before.room : room,
       width: width,
+      viewport: constraints.viewportMainAxisExtent,
       head: head,
     );
   }
@@ -323,7 +330,7 @@ class RenderHeldPageHead extends RenderSliver
     if (offset <= 0) return offset;
     if (before.head.provider != now.head.provider ||
         before.head.query != now.head.query) {
-      return math.min(offset, _listTop(now));
+      return math.min(offset, math.min(_listTop(now), _endOf(now)));
     }
 
     // How far the servers have run under what stays, or are short of it.
@@ -350,15 +357,14 @@ class RenderHeldPageHead extends RenderSliver
       place = math.min(place, _typingTop ?? double.infinity);
     }
     if ((place - offset).abs() <= precisionErrorTolerance) return offset;
-    final end =
-        rows == null
-            ? double.infinity
-            : _total +
-                rows.drawnExtent +
-                now.head.foot -
-                constraints.viewportMainAxisExtent;
-    return place.clamp(0.0, math.max(0.0, end));
+    return place.clamp(0.0, _endOf(now));
   }
+
+  /// The furthest the page scrolls.
+  double _endOf(_Laid now) => math.max(
+    0,
+    _total + (now.head.rows?.drawnExtent ?? 0) + now.head.foot - now.viewport,
+  );
 
   /// The least offset with the servers at their start and the search in sight.
   double _listTop(_Laid now) {
