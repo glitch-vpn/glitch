@@ -293,7 +293,9 @@ void main() {
       expect(place.top - bars.top - 56, greaterThanOrEqualTo(48));
     });
 
-    testWidgets('the List home keeps its status over the list', (tester) async {
+    testWidgets('the List home scrolls its status away with the list', (
+      tester,
+    ) async {
       useSystemBars(tester, bars);
       await pumpPlayHome(tester, size: size);
       final head = find.byType(PlayStatusHead);
@@ -304,7 +306,7 @@ void main() {
         const Offset(0, -80),
       );
       await pumpFrames(tester);
-      expect(tester.getRect(head), place);
+      expect(tester.getRect(head).top, lessThan(place.top - 40));
     });
   });
 }
