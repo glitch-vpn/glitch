@@ -20,6 +20,7 @@ class FakeListeningLink<Outcome extends Object>
     this.code = 'K7QM2X',
     this.direction = LinkDirection.toListener,
     this.remaining = const Duration(minutes: 2),
+    this.now = DateTime.now,
   });
 
   @override
@@ -35,8 +36,12 @@ class FakeListeningLink<Outcome extends Object>
   /// whatever the clock does between frames.
   final Duration remaining;
 
+  /// The clock [remaining] is counted from: the screen's own, where a test
+  /// holds that still.
+  final DateTime Function() now;
+
   @override
-  DateTime get closesAt => DateTime.now().add(remaining);
+  DateTime get closesAt => now().add(remaining);
 
   final _peers = StreamController<String?>.broadcast();
   final _outcome = Completer<Result<Outcome, LinkFailure>>();
@@ -68,10 +73,12 @@ class FakeListeningLink<Outcome extends Object>
 class FakeConfigReceiver {
   FakeConfigReceiver({
     this.remaining = const Duration(minutes: 2),
+    this.now = DateTime.now,
     List<String>? codes,
   }) : _codes = codes ?? const ['K7QM2X', 'P3R9TV'];
 
   final Duration remaining;
+  final DateTime Function() now;
   final List<String> _codes;
   final opened = <FakeListeningLink<LinkReceived>>[];
   LinkFailure? failToOpen;
@@ -83,6 +90,7 @@ class FakeConfigReceiver {
     final link = FakeListeningLink<LinkReceived>(
       code: _codes[opened.length % _codes.length],
       remaining: remaining,
+      now: now,
     );
     opened.add(link);
     return Ok(link);
