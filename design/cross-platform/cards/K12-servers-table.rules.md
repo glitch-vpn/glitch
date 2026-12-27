@@ -68,6 +68,13 @@ Status: approved 2026-12-23 #968
   and nothing here but the bar and the toasts casts a shadow.
 - Back to top is K42's button, over the foot of the table (SP50; K42-to-top.rules.md).
 
+## The servers move to their places · proposal, #1285
+
+- When a ping of a group or of the whole table ends, the lines move to their new places inside their own group, 300 ms on ease (K8 «The servers move to their places»). The groups, Auto and the column heads stay, the table's scroll does not change, and lines pass
+  behind a held head.
+- They move while 30 lines or fewer are listed, counted over every open group, Favourites too; with more, the order changes at once. A folded group lists none, so folding a large provider brings the movement back.
+- A line that does not answer goes to its group's end.
+
 ## Favourites (B-0471)
 
 - The group sits straight after Auto, before the provider groups — the TV and tablet order. The header is a group's, without what
