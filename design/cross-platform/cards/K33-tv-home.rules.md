@@ -36,7 +36,7 @@
   step 22). Group visibility follows K10. The open list keeps an unstarred row in reach of the remote until
   another tile opens. If the open or focused group disappears, Auto takes its place and the focus.
 
-## Near a subscription's end (proposal #1237: TV208, TB57, TB8)
+## Near a subscription's end (approved 2026-12-27 #1237: TV208, TB57, TB8)
 
 - The tile says the end in the words every other place uses, «Expires in 22 minutes», «Истекает через 22 минуты», in the
   traffic's place and in K10's colour. In Russian that is 148 wide; a tile with a ping holds 102 on the TV and 82 on the
