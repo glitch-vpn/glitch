@@ -103,12 +103,27 @@ void main() {
   }
 
   group('what a scan opens', () {
-    test('a server link goes to its confirmation', () async {
+    test(
+      'the camera reads again if the server confirmation stays closed',
+      () async {
+        await open();
+        await scan.scan(_vless);
+
+        expect(scan.opened.single, isA<IncomingServer>());
+        expect(scan.scanner.stopCount, 1);
+        expect(scan.flow.camera.state, QrCameraState.reading);
+      },
+    );
+
+    test('a code that left the scanner open is not opened again, and another '
+        'is', () async {
       await open();
       await scan.scan(_vless);
+      await scan.scan(_vless);
+      expect(scan.opened, hasLength(1));
 
-      expect(scan.opened.single, isA<IncomingServer>());
-      expect(scan.flow.camera.state, isNull);
+      await scan.scan(_subscription);
+      expect(scan.opened.last, isA<IncomingSubscription>());
     });
 
     test('a subscription address goes to its confirmation', () async {
@@ -142,6 +157,7 @@ void main() {
       await scan.scan(_toListener);
 
       expect(scan.sending.opened.single.host, '192.168.1.24');
+      await scan.scan(_toListener);
       final step = scan.handedOver.single;
       expect(step, isA<SendToTvFlow>());
       expect((step as SendToTvFlow).phase, SendToTvPhase.choose);
@@ -199,6 +215,9 @@ void main() {
       await scan.flow.scanAgain();
       expect(scan.flow.phase, isA<ScanReading>());
       expect(scan.flow.camera.state, QrCameraState.reading);
+
+      await scan.scan(_toListener);
+      expect(scan.sending.opened, hasLength(2));
     });
 
     test('that no TV answered stays in the scanner', () async {
@@ -353,6 +372,25 @@ void main() {
         expect(link.closed, isFalse);
       },
     );
+
+    test('several servers scanned over a partly typed address fill the '
+        'field', () {
+      final (:flow, scanner: _) = addFlow();
+      flow.openSendToTv();
+      flow.sendToTv!.form.address.text = '192.168.';
+      flow.sendToTv!.openScanner();
+
+      expect(
+        flow.fillIncomingServers('$_vless\n$_vless', replacing: false),
+        isFalse,
+      );
+      expect(
+        flow.fillIncomingServers('$_vless\n$_vless', replacing: true),
+        isTrue,
+      );
+      expect(flow.sendToTv, isNull);
+      expect(flow.input.text, contains(_vless));
+    });
 
     test('a cancelled scan hands nothing over and closes the link', () async {
       final host = deferredHost();
