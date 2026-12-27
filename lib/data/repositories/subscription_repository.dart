@@ -322,7 +322,8 @@ class SubscriptionRepository {
   /// [dueAgain] is [applySuccess]'s. One that does not [countsAsFetch], cut off
   /// by the Windows kill switch, leaves the time of the fetch before it, so what
   /// was due stays due, and [SubscriptionWithProvider.lastTryAt] tells of it.
-  Future<Result<void, RepositoryFailure>> applyFailure(
+  /// Returns whether this failure created a refusal notice.
+  Future<Result<bool, RepositoryFailure>> applyFailure(
     int providerId, {
     required DateTime at,
     required SubscriptionState state,
@@ -337,7 +338,7 @@ class SubscriptionRepository {
     assert(state != SubscriptionState.ok, 'a failed fetch is not an ok state');
 
     return guardedWrite(
-      () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      () => _db.transaction<Result<bool, RepositoryFailure>>(() async {
         final row = await _find(providerId);
         if (row == null) return Err(ProviderMissing(providerId));
 
@@ -361,14 +362,15 @@ class SubscriptionRepository {
           ),
         );
         if (statusCode != null && isDefinitiveRefusal(statusCode)) {
-          await _notices.recordUpdateRefused(
+          final created = await _notices.recordUpdateRefused(
             providerId,
             statusCode: statusCode,
             responseText: responseText,
             at: at,
           );
+          return Ok(created);
         }
-        return const Ok(null);
+        return const Ok(false);
       }),
     );
   }

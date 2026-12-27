@@ -228,8 +228,9 @@ class NoticeRepository {
     return subscription?.announceEnabled == true;
   }
 
-  /// The latest answer belongs to the same notice until [clearUpdateRefused].
-  Future<void> recordUpdateRefused(
+  /// The latest answer belongs to the same notice until [clearUpdateRefused],
+  /// also where that was dismissed. Returns whether this one made a new notice.
+  Future<bool> recordUpdateRefused(
     int providerId, {
     required int statusCode,
     String? responseText,
@@ -241,7 +242,7 @@ class NoticeRepository {
       providerId,
       NoticesCompanion(body: Value(body), statusCode: Value(statusCode)),
     );
-    if (updated != 0) return;
+    if (updated != 0) return false;
     return _insert(
       kind: NoticeKind.updateRefused,
       providerId: providerId,
@@ -337,7 +338,7 @@ class NoticeRepository {
 
   /// Insert or ignore: the unique index holds one standing notice per key, so
   /// a second writer adding the same notice adds nothing.
-  Future<void> _insert({
+  Future<bool> _insert({
     required NoticeKind kind,
     required int? providerId,
     required String dedupeKey,
@@ -353,9 +354,9 @@ class NoticeRepository {
     final hidden =
         kind == NoticeKind.announcement &&
         !await _announcementsShown(providerId);
-    await _db
+    final inserted = await _db
         .into(_db.notices)
-        .insert(
+        .insertReturningOrNull(
           NoticesCompanion.insert(
             kind: kind,
             providerId: Value(providerId),
@@ -370,6 +371,7 @@ class NoticeRepository {
           ),
           mode: InsertMode.insertOrIgnore,
         );
+    return inserted != null;
   }
 
   Future<void> _pruneAnnouncements(int providerId) async {

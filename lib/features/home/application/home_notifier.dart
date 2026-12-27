@@ -190,6 +190,7 @@ class RefreshRefusals {
     this.refused = const [],
     this.routingRefused,
     this.fetchFailed = false,
+    this.createdRefusalNotice = false,
     this.unanswered = false,
     this.chosenRoute,
   });
@@ -199,6 +200,7 @@ class RefreshRefusals {
   final List<ParseFailure> refused;
   final RoutingLinkRefusal? routingRefused;
   final bool fetchFailed;
+  final bool createdRefusalNotice;
 
   /// The fetch failed with no answer from the address, while there was a network
   /// to ask over.
@@ -1196,6 +1198,7 @@ class HomeController extends _$HomeController {
             refused: value.refused,
             routingRefused: value.routingRefused,
             fetchFailed: value.failure != null,
+            createdRefusalNotice: value.createdRefusalNotice,
             unanswered: value.noServers?.reason == NoServersReason.unreachable,
             chosenRoute:
                 value.noServers?.reason == NoServersReason.unreachable
@@ -1254,6 +1257,9 @@ class HomeController extends _$HomeController {
     return Ok((
       failed: failures.length,
       refusals: RefreshRefusals(
+        createdRefusalNotice: answers.any(
+          (answer) => answer.createdRefusalNotice,
+        ),
         refused: [for (final answer in answers) ...answer.refused],
         routingRefused:
             answers.map((answer) => answer.routingRefused).nonNulls.firstOrNull,
