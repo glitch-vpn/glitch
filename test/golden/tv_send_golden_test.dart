@@ -31,8 +31,10 @@ Future<FakeSendingListener> _openReport(
   LinkFailure? failToOpen,
 }) async {
   // The listener has 1:42 left, as the pages draw it.
-  final sender = FakeSendingListener(remaining: const Duration(seconds: 102))
-    ..failToOpen = failToOpen;
+  final sender = FakeSendingListener(
+    remaining: const Duration(seconds: 102),
+    now: () => tvMoment,
+  )..failToOpen = failToOpen;
   await pumpTvDiagnostics(
     tester,
     variant: variant,
