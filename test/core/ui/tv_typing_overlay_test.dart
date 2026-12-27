@@ -30,6 +30,7 @@ void main() {
     WidgetTester tester, {
     String text = '',
     RemoteTypingCommit? commit,
+    bool tickersEnabled = false,
   }) async {
     written = null;
     keyboardShows = 0;
@@ -59,6 +60,7 @@ void main() {
       ],
       // The overlay's field keeps a caret blinking, which never settles.
       settle: false,
+      tickersEnabled: tickersEnabled,
     );
     await tester.tap(find.text('open'));
     await pumpFrames(tester, frames: 3);
@@ -72,6 +74,33 @@ void main() {
     expect(field.label, 'Field');
     expect(field.value, 'typed');
     handle.dispose();
+  });
+
+  // Design: TV20.
+  testWidgets('a long link entered whole shows its end, where the caret is', (
+    tester,
+  ) async {
+    await pumpOverlay(tester, tickersEnabled: true);
+    await tester.enterText(find.byType(EditableText), 'a' * 2000);
+    await pumpFrames(tester, frames: 20);
+
+    final position =
+        tester
+            .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
+            .controller!
+            .position;
+    expect(position.maxScrollExtent, greaterThan(0));
+    final editable =
+        tester
+            .state<EditableTextState>(find.byType(EditableText))
+            .renderEditable;
+    final caret = editable.getLocalRectForCaret(editable.selection!.extent);
+    final panel = tester.getRect(find.byType(SingleChildScrollView));
+    expect(editable.localToGlobal(caret.topLeft).dy, greaterThan(panel.top));
+    expect(
+      editable.localToGlobal(caret.bottomLeft).dy,
+      lessThanOrEqualTo(panel.bottom),
+    );
   });
 
   testWidgets('the system hiding the keyboard shows Cancel and Save', (

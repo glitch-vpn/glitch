@@ -121,7 +121,8 @@ class GlitchField extends StatefulWidget {
          !obscured || (singleValue && type == GlitchFieldType.config),
          'only a single-value config can be obscured',
        ),
-       configEditor = false;
+       configEditor = false,
+       followsCaret = false;
 
   /// F2's config editor (K7): a config that numbers its lines and scrolls
   /// inside once its parent bounds its height. Highlighting is the
@@ -147,6 +148,7 @@ class GlitchField extends StatefulWidget {
     this.keyboardType,
     this.textInputAction,
     this.singleValue = false,
+    this.followsCaret = false,
     this.onChanged,
     this.onSubmitted,
     super.key,
@@ -257,6 +259,10 @@ class GlitchField extends StatefulWidget {
 
   /// Numbered lines and the inside scroll; see [GlitchField.configEditor].
   final bool configEditor;
+
+  /// A config editor that shows the end of a value entered whole, where the
+  /// caret stands, rather than its first line.
+  final bool followsCaret;
   final bool autofocus;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -510,6 +516,7 @@ class _GlitchFieldState extends State<GlitchField> {
               editable: widget.enabled && !widget.readOnly,
               textStyle: textStyle,
               padding: padding,
+              followsCaret: widget.followsCaret,
             )
             : Padding(
               padding: padding,

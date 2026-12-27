@@ -111,6 +111,7 @@ class ConfigEditorBody extends StatefulWidget {
     required this.editable,
     required this.textStyle,
     required this.padding,
+    this.followsCaret = false,
     super.key,
   });
 
@@ -126,6 +127,10 @@ class ConfigEditorBody extends StatefulWidget {
   final bool editable;
   final TextStyle textStyle;
   final EdgeInsets padding;
+
+  /// Whether a value entered whole shows its end, where the caret stands,
+  /// rather than its first line.
+  final bool followsCaret;
 
   /// The editor's vertical scrollbar over [child]: the thumb drawn at all
   /// times, `spacing-2xs` from the ring.
@@ -216,13 +221,14 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
     setState(() {});
   }
 
-  /// A value that takes the place of the whole text shows from its first line;
-  /// an edit within the text leaves the scroll to the caret. A value set by
-  /// the app rather than entered arrives without a selection.
+  /// A value that takes the place of the whole text shows from its first line,
+  /// except under [ConfigEditorBody.followsCaret]; an edit within the text
+  /// leaves the scroll to the caret. A value set by the app rather than entered
+  /// arrives without a selection.
   void _onValueChange() {
     final previous = _lastValue;
     final value = _lastValue = widget.controller.value;
-    if (value.text == previous.text) return;
+    if (widget.followsCaret || value.text == previous.text) return;
     final replacesAll =
         previous.text.isEmpty ||
         !value.selection.isValid ||
