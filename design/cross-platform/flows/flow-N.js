@@ -26,10 +26,8 @@ const reduceMotionFrame = (id) => ({ id, label: 'Interface, Reduce motion on (Re
 // Interface per K43 (Home style and Connect button by thumbnails, Advanced settings' switch first and alone). The desktop's tiles
 // stand inline and its Interface scale is a select (B-0628).
 const styledFrame = (id, label) => ({ id, label: 'Interface per K43 — ' + label, status: 'approved 2026-12-02 B-0628' });
-// The phone's page with its choices in place (K14, #1239). A frame whose golden the tests still link takes no status here:
-// the index refuses a proposal with a golden, and the approval it had was of the sheets.
-const PAGE_LINKED = ['NM51', 'NM52', 'NM53', 'NM54', 'NM55', 'NM56', 'NM57', 'NM59', 'NM60'];
-const pageFrame = (id, label) => ({ id, label: 'Interface — ' + label, status: PAGE_LINKED.includes(id) ? undefined : 'proposal #1239' });
+// The phone's page with its choices in place (K14, #1239).
+const pageFrame = (id, label) => ({ id, label: 'Interface — ' + label, status: 'approved 2026-12-27 #1239' });
 // About with the Telegram group's row (K20), approved 2026-12-09.
 const communityFrame = (id) => ({ id, label: settingsLabels[75], status: 'approved 2026-12-09 B-0687' });
 // The kill switch (K15, B-0186), approved 2026-12-09 (q159): Windows' row, the dialog that turns it on, and the phone's row not connected.

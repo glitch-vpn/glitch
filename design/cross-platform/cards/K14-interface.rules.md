@@ -150,7 +150,7 @@ Status: approved 2026-12-02 B-0628
 
 ## The page on the phone and the tablet
 
-- Proposal #1239. The person, 2026-12-27: «The phone, the Interface settings: since the settings have a page of their
+- Approved 2026-12-27, #1239. The person: «The phone, the Interface settings: since the settings have a page of their
   own now, I would take Home style, App theme, Connect button and the disguise out of the sheet, straight onto the page.
   There is room for them here now, without a jumble.» It takes back the sheets of B-0628 (2026-12-02), asked for when every setting stood in
   one long list. The rule «a touch shell opens a short choice in a sheet» holds elsewhere; this page is its exception.

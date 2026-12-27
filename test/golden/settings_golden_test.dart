@@ -29,6 +29,7 @@ import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/settings/presentation/proxy_panel.dart';
+import 'package:glitch/features/settings/presentation/settings_mimic.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
@@ -112,7 +113,7 @@ List<Override> _overrides(
     (ref) => Stream.value(
       preferences(
         themeMode: variant.mode,
-        lightPalette: LightPalette.neutral,
+        lightPalette: variant.palette,
         shareHwid: shareHwid,
         desktopAdvanced: advanced,
         updateRoute: updateRoute,
@@ -188,6 +189,7 @@ void main() {
     FakeHotspotService? hotspot,
     WindowsKillSwitchState? windowsKillSwitch,
     bool portTaken = false,
+    Size? size,
   }) async {
     // The screen reads an async preferences stream, and Riverpod reschedules
     // that rebuild on a ticker a muted `TickerMode` would freeze — so these
@@ -205,6 +207,7 @@ void main() {
             : const UpdateRouteResetListener(child: SettingsScreen()),
       ),
       mode: mode,
+      size: size,
       variant: variant,
       hotspot: hotspot,
       overrides: [
@@ -251,8 +254,25 @@ void main() {
     await pumpFrames(tester);
   }
 
-  Future<void> expectFrame(WidgetTester tester, String name) =>
-      expectLater(find.byKey(frameKey), matchesGoldenFile('goldens/$name.png'));
+  /// Pictures, such as the disguise's tiles, decode off the frame.
+  Future<void> drawPictures(WidgetTester tester) async {
+    await tester.runAsync(() async {
+      for (final picture in find.byType(Image).evaluate()) {
+        await precacheImage((picture.widget as Image).image, picture);
+      }
+    });
+    await pumpFrames(tester);
+  }
+
+  Future<void> expectFrame(WidgetTester tester, String name) async {
+    if (find.byType(SettingsMimic).evaluate().isNotEmpty) {
+      await drawPictures(tester);
+    }
+    await expectLater(
+      find.byKey(frameKey),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+  }
 
   /// A drawer, a sheet or a dialog is an overlay above the frame.
   Future<void> expectOverlay(WidgetTester tester, String name) => expectLater(
@@ -416,71 +436,121 @@ void main() {
         );
       }
 
-      // The phone opens these choices in a sheet; the desktop stands them
-      // inline, where NS17 and NP37 draw them. NM54 and NM55: Home style and
-      // Connect button in their sheets.
+      // The phone's page without a sheet, where NM52 alone does not show what a
+      // pick or a press does to it. NM54: a finger on List. NM55: Power Comet
+      // picked. NM56: Light Rose picked, the page repainted where it stands.
+      // NM59: the page at its end. NM60: the question over it.
       // Design golden: NM54 goldens/settings_home_style_mobile
       // Design golden: NM55 goldens/settings_connect_button_mobile
+      // Design golden: NM56 goldens/settings_theme_mobile
+      // Design golden: NM57 goldens/settings_scale_mobile
+      // Design golden: NM59 goldens/settings_mimic_sheet_mobile
+      // Design golden: NM60 goldens/settings_mimic_confirm_mobile
       if (shell.value == ShellMode.mobile) {
-        for (final (name, row) in [
-          ('home_style', _labels.settings.homeStyle.title),
-          ('connect_button', _labels.settings.connectButton.title),
+        Future<void> openInterface(
+          WidgetTester tester, {
+          ThemeVariant? theme,
+          ConnectLookChoice? connectLook,
+        }) async {
+          await pumpSettings(
+            tester,
+            shell.value,
+            theme ?? variant.value,
+            connectLook: connectLook,
+            mimic: true,
+          );
+          await tap(tester, _labels.settings.interfaceSection);
+        }
+
+        Future<void> expectPage(WidgetTester tester, String name) async {
+          await drawPictures(tester);
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile('goldens/settings_${name}_$suffix.png'),
+          );
+        }
+
+        testWidgets('settings home_style ${shell.key} ${variant.key}', (
+          tester,
+        ) async {
+          await openInterface(tester);
+
+          final finger = await tester.startGesture(
+            tester.getCenter(find.text(_labels.settings.homeStyle.list)),
+          );
+          await pumpFrames(tester);
+          await expectPage(tester, 'home_style');
+          await finger.cancel();
+        });
+
+        testWidgets('settings connect_button ${shell.key} ${variant.key}', (
+          tester,
+        ) async {
+          await openInterface(
+            tester,
+            connectLook: ConnectLookChoice.powerComet,
+          );
+          await expectPage(tester, 'connect_button');
+        });
+
+        testWidgets('settings theme ${shell.key} ${variant.key}', (
+          tester,
+        ) async {
+          await openInterface(tester, theme: ThemeVariant.lightRose);
+          await expectPage(tester, 'theme');
+        });
+
+        testWidgets('settings scale ${shell.key} ${variant.key}', (
+          tester,
+        ) async {
+          await openInterface(tester);
+          await tap(tester, _labels.settings.scale.title);
+          await expectPage(tester, 'scale');
+        });
+
+        for (final (name, tile) in [
+          ('mimic_sheet', null),
+          ('mimic_confirm', _labels.settings.mimic.weather),
         ]) {
           testWidgets('settings $name ${shell.key} ${variant.key}', (
             tester,
           ) async {
-            await pumpSettings(tester, shell.value, variant.value);
-
-            await tap(tester, _labels.settings.interfaceSection);
-            await tap(tester, row);
-
-            await expectLater(
-              find.byType(MaterialApp),
-              matchesGoldenFile('goldens/settings_${name}_$suffix.png'),
+            await openInterface(tester);
+            await tester.ensureVisible(
+              find.text(_labels.settings.mimic.weather),
             );
+            await pumpFrames(tester);
+            if (tile != null) await tap(tester, tile);
+            await expectPage(tester, name);
           });
         }
 
-        // NM56, NM57 and NM59: App theme's four choice rows, Interface
-        // scale's four with Aa at each size, and Mimic to app's line and
-        // tiles, each in its sheet over the Interface section; NM60: the
-        // dialog that asks before another app is chosen.
-        // Design golden: NM56 goldens/settings_theme_mobile
-        // Design golden: NM57 goldens/settings_scale_mobile
-        // Design golden: NM59 goldens/settings_mimic_sheet_mobile
-        // Design golden: NM60 goldens/settings_mimic_confirm_mobile
-        for (final (name, row, tile) in [
-          ('theme', _labels.settings.theme.title, null),
-          ('scale', _labels.settings.scale.title, null),
-          ('mimic_sheet', _labels.settings.mimic.title, null),
-          (
-            'mimic_confirm',
-            _labels.settings.mimic.title,
-            _labels.settings.mimic.weather,
-          ),
+        // The page on the smaller phones: NM83, NM84 with NM85 its end, and
+        // NM86, a phone on its side.
+        for (final (name, size, atEnd) in [
+          ('interface_360', const Size(360, 780), false),
+          ('interface_small', const Size(360, 640), false),
+          ('interface_small_end', const Size(360, 640), true),
+          ('interface_wide', const Size(780, 360), false),
         ]) {
           testWidgets('settings $name ${shell.key} ${variant.key}', (
             tester,
           ) async {
-            await pumpSettings(tester, shell.value, variant.value, mimic: true);
-            await tap(tester, _labels.settings.interfaceSection);
-            await tester.ensureVisible(find.text(row));
-            await pumpFrames(tester);
-
-            await tap(tester, row);
-            if (tile != null) await tap(tester, tile);
-            // The tiles' pictures decode off the frame.
-            await tester.runAsync(() async {
-              for (final picture in find.byType(Image).evaluate()) {
-                await precacheImage((picture.widget as Image).image, picture);
-              }
-            });
-            await pumpFrames(tester);
-
-            await expectLater(
-              find.byType(MaterialApp),
-              matchesGoldenFile('goldens/settings_${name}_$suffix.png'),
+            await pumpSettings(
+              tester,
+              shell.value,
+              variant.value,
+              mimic: true,
+              size: size,
             );
+            await tap(tester, _labels.settings.interfaceSection);
+            if (atEnd) {
+              await tester.ensureVisible(
+                find.text(_labels.settings.mimic.weather),
+              );
+              await pumpFrames(tester);
+            }
+            await expectPage(tester, name);
           });
         }
       }

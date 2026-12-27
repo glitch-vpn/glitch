@@ -126,7 +126,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
 
 ### Launcher disguise
 
-- K14's phone INTERFACE group places `SettingsMimic` after Reduce motion, a value row naming the app in use whose tiles open in a sheet (NM59), the confirming dialog over it (NM60). `HomeShell` supplies Android's
+- K14's Interface page ends in `SettingsMimic`, a block of its own whose tiles stand on the row (NM59), the confirming dialog over the page (NM60). `HomeShell` supplies Android's
   read/select actions through `SettingsScreen` and `PhoneSettings`; the feature imports only the shared
   `LauncherIdentity` value. Without those actions the row is absent. A tap on a tile other than the one in use first asks in a neutral F13
   dialog (NM35: the app closes, the VPN stays on — walked on the phone with the tunnel up, the process and the tunnel
@@ -729,7 +729,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
 
 - The input decides where a short choice of tiles, swatches or scales is drawn (`ShellMode.isDesktopScope`): the
   desktop stands Home style, Connect button and App theme inline and takes Interface scale as a select; a touch
-  shell shows value rows that open a sheet. Interface scale reaches its setting only once the container has
+  shell shows a value row that opens a sheet, except on the Interface page, which stands Home style, Connect button,
+  App theme and the disguise as the desktop does and keeps only Interface scale in a sheet. Interface scale reaches its setting only once the container has
   gone (`showScalePanel`'s `onGone`, `GlitchSelect.applyAfterClose`), so nothing reflows under the finger or the
   pointer.
 - A screen opens a container through `lib/core/ui/glitch_container_route.dart`, never `showDialog`,
@@ -871,9 +872,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   Entering Settings from another bottom bar tab opens the list.
 - Advanced settings (`AdvancedSettingsRow`, K43) switches the usage mode in General (`GeneralBlock`)
   on the phone and tablet. The desktop shows the switch and the rows it reveals in General's first block. Home style and Connect button are
-  value rows (`home_style_rows.dart`) over `homeStyleProvider` and `connectLookChoiceProvider`; a tap opens their
-  thumbnails (`core/ui/thumbnails/`) in the F6 sheet without × on the phone or the F12 drawer where the window is wide
-  (NM54, NM55, NS19, NS20), and a pick applies and closes, the current one only closes. Table is offered on the desktop
+  one block (`HomeStyleBlock`, `home_style_rows.dart`) over `homeStyleProvider` and `connectLookChoiceProvider`, their
+  thumbnails (`core/ui/thumbnails/`) on the row on every shell (NM52, NS17), and a pick applies at once. Table is offered on the desktop
   shells alone (`homeStylesFor`), and Connect button's row is hidden under List, where Play is the Connect. A switch writes
   `desktopAdvanced`, the usage mode, which sets the depth of Routing and DNS and opens the advanced settings and moves no shell: a pinned engine
   stays pinned in Standard, which has no engine control. The engine control writes `engineMode`
