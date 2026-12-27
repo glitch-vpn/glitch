@@ -198,32 +198,31 @@ class RenderPrefixExtentList extends RenderSliverVariedExtentList {
   void _paintOnTheWay(PaintingContext context, Offset offset) {
     final move = _orderMove!;
     final start = startInView(constraints);
-    final boxes = {...headsOnTheWay};
+    final boxes = <int, RenderBox>{};
     visitChildren((child) {
       child as RenderBox;
       boxes[_dataOf(child).index!] = child;
     });
+    // The list's own boxes at these indices are empty placeholders.
+    boxes.addAll(headsOnTheWay);
     // Those that leave go under all, then the slower under the faster, then the
     // chosen row and the one in focus.
     int rank(RowOnItsWay row) =>
         row.leaves ? -2 : move.foremost.indexOf(row.index);
     final rows = move.rowsNow(_offsets, start)..sort((one, other) {
       final byRank = rank(one).compareTo(rank(other));
-      return byRank != 0 ? byRank : one.over.compareTo(other.over);
+      return byRank != 0 ? byRank : other.index.compareTo(one.index);
     });
 
     final plate = Paint()..color = _ground!;
-    for (final (:index, :top, :over, :leaves) in rows) {
+    for (final (:index, :top, leaves: _) in rows) {
       final box = boxes[index];
       if (box == null) continue;
       final place = offset + Offset(0, top - start - constraints.scrollOffset);
-      if (over > 0 || leaves) {
-        context.canvas.drawRect(
-          place &
-              Size(constraints.crossAxisExtent, _extentAt(index) + move.gap),
-          plate,
-        );
-      }
+      context.canvas.drawRect(
+        place & Size(constraints.crossAxisExtent, _extentAt(index) + move.gap),
+        plate,
+      );
       context.paintChild(box, place);
     }
   }

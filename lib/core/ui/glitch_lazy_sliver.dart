@@ -203,6 +203,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver>
   /// of a search or an update, stand in their places at once.
   void _followOrder(GlitchLazySliver before, RowOrderMove move) {
     final isNew = move.takeTurn();
+    if (isNew) _leavingHeads = const {};
     if (!isNew && !move.runs) return;
     final count = widget.itemCount;
     final countBefore = before.itemCount;
@@ -211,7 +212,10 @@ class _GlitchLazySliverState extends State<GlitchLazySliver>
       for (var index = 0; index < countBefore; index++) before.itemKey!(index),
     ];
     if (listEquals(keys, keysBefore)) return;
-    if (!isNew) return move.forgetPlaces();
+    if (!isNew) {
+      _leavingHeads = const {};
+      return move.forgetPlaces();
+    }
 
     final indexBefore = {
       for (final (index, key) in keysBefore.indexed) key: index,
@@ -256,7 +260,6 @@ class _GlitchLazySliverState extends State<GlitchLazySliver>
       serverExtent = math.max(serverExtent, _extentAt(index)!);
       if (isChosen) chosen.add(index);
     }
-    _leavingHeads = const {};
     if (!move.clock.moves ||
         ranked > RowOrderMove.mostRows ||
         count != countBefore ||

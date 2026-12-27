@@ -20,6 +20,8 @@ import 'held_page_head.dart';
 typedef RankedByPing =
     List<SavedServer> Function(Object? key, List<SavedServer> servers);
 
+const _acrossProviders = 'search';
+
 /// A list of servers ranked by ping that does not move when one server's ping
 /// lands: «Check ping» leaves the row under the finger or the pointer where it
 /// is, during the measure and after it (flow S, step 18).
@@ -40,6 +42,7 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T>
 
   /// The servers checked one by one since the last measure of many.
   final _checked = <int>{};
+  bool _waitingForProviders = false;
 
   @override
   final rowOrderClock = RowOrderClock();
@@ -60,7 +63,7 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T>
     ref.listenManual(reduceMotionProvider, (_, _) {});
     ref.listenManual(
       homeControllerProvider.select((state) => state.pingingServers),
-      (_, pinging) => _checked.addAll(pinging),
+      (_, pinging) => _noteChecks(pinging),
       fireImmediately: true,
     );
     ref.listenManual(
@@ -68,16 +71,44 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T>
         (state) => state.pinging.isNotEmpty || state.pingingEveryProvider,
       ),
       (_, measuring) {
-        if (!measuring || _checked.isEmpty) return;
-        final stillPinging = ref.read(homeControllerProvider).pingingServers;
-        setState(() {
-          _checked
-            ..clear()
-            ..addAll(stillPinging);
-          _ranking++;
-        });
+        if (measuring) return;
+        // A refused run has no write to invalidate the cached order.
+        if (_checked.isNotEmpty) {
+          _checked.clear();
+          setState(() => _ranking++);
+        }
+        _finishSearch();
       },
     );
+    // The last provider's write can reach the list after the run ends.
+    ref.listenManual(unstoredPingsProvider.select((pings) => pings.isEmpty), (
+      _,
+      empty,
+    ) {
+      if (empty) {
+        _finishSearch();
+      } else {
+        // A check queued during Ping all has now produced its own answer.
+        _noteChecks(ref.read(homeControllerProvider).pingingServers);
+      }
+    });
+  }
+
+  void _noteChecks(Set<int> servers) {
+    final home = ref.read(homeControllerProvider);
+    if (home.pinging.isEmpty && !home.pingingEveryProvider) {
+      _checked.addAll(servers);
+    }
+  }
+
+  void _finishSearch() {
+    if (!_waitingForProviders ||
+        ref.read(homeControllerProvider).pingingEveryProvider ||
+        !ref.read(unstoredPingsProvider).isEmpty) {
+      return;
+    }
+    _waitingForProviders = false;
+    setState(() => _ranking++);
   }
 
   @override
@@ -105,6 +136,7 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T>
   /// servers to show, and none of them goes anywhere.
   void rankAnew() {
     _drawn.clear();
+    _waitingForProviders = false;
     _waits = false;
     _ranking++;
   }
@@ -123,6 +155,12 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T>
       return ranked;
     }
 
+    if (key == _acrossProviders &&
+        (_waitingForProviders ||
+            ref.read(homeControllerProvider).pingingEveryProvider)) {
+      _waitingForProviders = true;
+      return drawn.hold(ranked);
+    }
     final pinged = drawn.pingedAmong(ranked);
     final checkedAlone = pinged.isNotEmpty && pinged.every(_checked.contains);
     if (!checkedAlone && !RowOrderHold.instance.isHeld) {
@@ -163,16 +201,20 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T>
 class _DrawnOrder {
   _DrawnOrder(List<SavedServer> ranked)
     : ids = [for (final server in ranked) server.id],
-      _pings = {for (final server in ranked) server.id: server.lastPingMs};
+      _pings = {for (final server in ranked) server.id: _ping(server)};
 
   List<int> ids;
-  final Map<int, int?> _pings;
+  final Map<int, (bool, int?)> _pings;
+
+  static (bool, int?) _ping(SavedServer server) => (
+    pingFailed(server),
+    server.lastPingMs,
+  );
 
   /// Those of [servers] with another ping.
   List<int> pingedAmong(List<SavedServer> servers) => [
     for (final server in servers)
-      if (_pings.containsKey(server.id) &&
-          _pings[server.id] != server.lastPingMs)
+      if (_pings.containsKey(server.id) && _pings[server.id] != _ping(server))
         server.id,
   ];
 
@@ -185,7 +227,7 @@ class _DrawnOrder {
       ...byId.values,
     ];
     for (final server in byId.values) {
-      _pings[server.id] = server.lastPingMs;
+      _pings[server.id] = _ping(server);
     }
     ids = [for (final server in held) server.id];
     return held;
@@ -292,7 +334,7 @@ serversMatchingEverywhere(
   ];
   final words = queryWords(query);
   return (
-    ranked: rankedByPing('search', [
+    ranked: rankedByPing(_acrossProviders, [
       for (final group in providerGroups)
         for (final server in group.servers)
           if (serverMatchesQuery(server, words)) server,

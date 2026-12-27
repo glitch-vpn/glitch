@@ -450,11 +450,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
                   heldUnstarred: member.heldUnstarred,
                 ),
               );
-              if (!last) return row;
               return Padding(
-                padding: EdgeInsets.only(
-                  bottom: context.tokens.metrics.spacingXs,
-                ),
+                padding: EdgeInsets.only(bottom: last ? metrics.spacingXs : 0),
                 child: row,
               );
             },

@@ -4,6 +4,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/layout/tv_layout.dart';
@@ -218,7 +219,13 @@ class _TvServerRowState extends ConsumerState<TvServerRow> {
             onTap: () => widget.actions.onPickServer(server),
             child: Focus(
               focusNode: widget.hub.node(rowSpot),
-              onKeyEvent: (_, event) => onKeyEvent(event),
+              onKeyEvent: (_, event) {
+                if (event.logicalKey != LogicalKeyboardKey.space) {
+                  return onKeyEvent(event);
+                }
+                if (event is KeyDownEvent) widget.actions.onPickServer(server);
+                return KeyEventResult.handled;
+              },
               child: Row(
                 spacing: metrics.spacingSm,
                 children: [

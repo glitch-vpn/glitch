@@ -3,6 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
@@ -40,6 +42,49 @@ AppDatabase inMemoryStore() {
   final db = AppDatabase.inMemory();
   addTearDown(db.close);
   return db;
+}
+
+const serverActivationKeys = [
+  LogicalKeyboardKey.enter,
+  LogicalKeyboardKey.space,
+  LogicalKeyboardKey.select,
+];
+
+/// The groups stream stands in for the store, but a pick writes a foreign key.
+Future<AppDatabase> storeForServerPicks(
+  List<ProviderWithServers> groups,
+) async {
+  final db = inMemoryStore();
+  await db.batch((batch) {
+    for (final group in groups) {
+      batch.insertAllOnConflictUpdate(db.providers, [group.provider]);
+      batch.insertAll(db.servers, group.servers);
+    }
+  });
+  return db;
+}
+
+/// Every choice made by the key, including one replaced before the next frame.
+Future<void> expectMovingServerPick(
+  WidgetTester tester,
+  LogicalKeyboardKey key,
+  int serverId,
+) async {
+  final container = ProviderScope.containerOf(
+    FocusManager.instance.primaryFocus!.context!,
+    listen: false,
+  );
+  final picked = <int?>[];
+  final subscription = container.listen(
+    homeControllerProvider.select((state) => state.selectedServerId),
+    (_, id) => picked.add(id),
+  );
+  addTearDown(subscription.close);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.sendKeyEvent(key);
+  await pumpFrames(tester);
+  expect(picked, [serverId]);
 }
 
 /// What the home destination reads, with the group list handed over as a value.

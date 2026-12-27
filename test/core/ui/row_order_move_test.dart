@@ -133,6 +133,26 @@ final _twenty = [for (var id = 1; id <= 20; id++) id];
 final _firstLast = [..._twenty.skip(1), 1];
 
 void main() {
+  testWidgets('when three cross, the fastest passes over both others', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_list([1, 2, 3]));
+    await tester.pumpWidget(_list([3, 2, 1], turn: 1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 88));
+    expect(_painted(tester).keys, [1, 2, 3]);
+  });
+
+  testWidgets('a head in its own place is painted as its rows move', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_list([1, 2, 3], headed: true));
+    await tester.pumpWidget(_list([1, 3, 2], headed: true, turn: 1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(_painted(tester)[1], 0);
+  });
+
   testWidgets('the rows go to their places in 300 ms, and nothing stays '
       'behind', (tester) async {
     await tester.pumpWidget(_list(_twenty));

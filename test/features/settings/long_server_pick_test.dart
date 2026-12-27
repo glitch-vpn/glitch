@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -16,9 +17,11 @@ import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/settings/presentation/server_pick_body.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/home_harness.dart' show serverActivationKeys;
 import '../../support/lazy_list_rows.dart';
 import '../../support/panel_host.dart';
 
@@ -30,6 +33,89 @@ List<SavedServer> _servers() => [
 ];
 
 void main() {
+  for (final search in [false, true]) {
+    testWidgets(
+      'a press just as the Settings picker reorders chooses nothing, search $search',
+      (tester) async {
+        final groups = StreamController<List<ProviderWithServers>>();
+        addTearDown(groups.close);
+        void show(int ping) => groups.add([
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [
+              savedServer(1, 'Node 1').copyWith(lastPingMs: Value(ping)),
+              savedServer(2, 'Node 2').copyWith(lastPingMs: const Value(60)),
+            ],
+          ),
+        ]);
+        show(40);
+        final picked = <ServerSelection>[];
+        await pumpPanelHost(
+          tester,
+          overrides: [
+            configGroupsProvider.overrideWith((ref) => groups.stream),
+          ],
+        );
+        await showPanelOverHost(
+          tester,
+          builder:
+              (_) => GlitchPanelContent.slivers(
+                title: 'Servers',
+                focusesField: false,
+                slivers: [
+                  if (search)
+                    ProviderPickBody(
+                      current: null,
+                      onPicked: picked.add,
+                      onOpen: (_) {},
+                    )
+                  else
+                    ServerPickBody(
+                      providerId: manualProvider.id,
+                      current: null,
+                      onPicked: picked.add,
+                    ),
+                ],
+              ),
+        );
+        if (search) {
+          await tester.enterText(find.byType(EditableText), 'node');
+          await tester.pump();
+        }
+        final first = tester.getCenter(find.text('Node 1'));
+        show(100);
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(
+          tester.getRect(find.byType(ServerChoiceRow).first).contains(first),
+          isTrue,
+        );
+        expect(
+          tester.getCenter(find.text('Node 2')).dy,
+          lessThan(tester.getCenter(find.text('Node 1')).dy),
+        );
+        await tester.tapAt(first);
+        await tester.pump();
+        expect(picked, isEmpty);
+        await tester.tapAt(first);
+        expect(picked, [const SelectedServer(2)]);
+        Focus.of(tester.element(find.text('Node 1'))).requestFocus();
+        for (final (index, key) in serverActivationKeys.indexed) {
+          await tester.pump();
+          picked.clear();
+          show(index.isEven ? 40 : 100);
+          await tester.pump();
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          await tester.sendKeyEvent(key);
+          await tester.pump();
+          expect(picked, [const SelectedServer(1)], reason: key.debugName);
+        }
+      },
+    );
+  }
+
   testWidgets(
     'ServerPickBody builds only the rows in view and the keyboard reaches the last',
     (tester) async {

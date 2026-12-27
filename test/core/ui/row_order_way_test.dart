@@ -44,6 +44,9 @@ double _emptiest(_Rows before, _Rows now, double scroll, double share) {
   )..sort((one, other) => one.top.compareTo(other.top));
 
   final end = math.min(_view, offsets.last - scroll);
+  for (final row in rows.where((row) => row.leaves)) {
+    expect(row.top, offsetsBefore[before.indexOf(now[row.index])] - scroll);
+  }
   var filled = 0.0;
   var empty = 0.0;
   for (final row in rows) {
@@ -69,6 +72,20 @@ _Rows _byCountry(List<int> sizes, math.Random random) {
 }
 
 void main() {
+  test('three rows meeting halfway keep the same top', () {
+    final rows = rowsOnTheirWay(
+      from: const {0: 2 * _step, 1: _step, 2: 0},
+      offsets: _offsets([3, 2, 1]),
+      runs: runsOfRows([1, 2, 3], [3, 2, 1]),
+      listFrom: 0,
+      listTo: 0,
+      viewport: _view,
+      step: _step,
+      share: 0.5,
+    );
+    expect(rows.map((row) => row.top), everyElement(_step));
+  });
+
   for (final (name, order) in [
     (
       '30 servers in 8 countries',
@@ -136,6 +153,6 @@ void main() {
       step: _step,
       share: 0.5,
     );
-    expect(rows.last, (index: 19, top: 0.0, over: _view + _step, leaves: true));
+    expect(rows.last, (index: 19, top: 0.0, leaves: true));
   });
 }

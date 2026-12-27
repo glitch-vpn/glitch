@@ -28,7 +28,7 @@ const _right = LogicalKeyboardKey.arrowRight;
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('the ring goes with its server to a new order', (tester) async {
+  Future<String?> moveFocusedServer(WidgetTester tester) async {
     final updates = StreamController<List<ProviderWithServers>>.broadcast();
     addTearDown(updates.close);
     final groups = homeGroups();
@@ -38,7 +38,7 @@ void main() {
       mode: ShellMode.television,
       overrides: [
         ...homeOverrides(
-          db: inMemoryStore(),
+          db: await storeForServerPicks(groups),
           vpn: FakeVpnService(),
           groupsStream: updates.stream,
           subscriptions: homeSubscriptions(),
@@ -73,8 +73,21 @@ void main() {
       paintedTop(tester, find.text('Amsterdam 2', skipOffstage: false)),
       closeTo(before, 0.5),
     );
-    await settleTv(tester);
+    return focused;
+  }
 
+  for (final key in serverActivationKeys) {
+    testWidgets('${key.debugName} picks only the moving focused server', (
+      tester,
+    ) async {
+      await moveFocusedServer(tester);
+      await expectMovingServerPick(tester, key, 13);
+    });
+  }
+
+  testWidgets('the ring goes with its server to a new order', (tester) async {
+    final focused = await moveFocusedServer(tester);
+    await settleTv(tester);
     expect(focusedSpot(), focused);
     expect(find.text('Amsterdam 3').hitTestable(), findsOneWidget);
     expect(
