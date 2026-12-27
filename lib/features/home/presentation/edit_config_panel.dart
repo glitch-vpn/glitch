@@ -168,7 +168,11 @@ GlitchPanelContent editConfigPanelContent(
             : () => unawaited(_leave(context, session, onBack)),
     holdsChoice: session.holdsClose,
     body: _EditConfigBody(session: session),
-    footer: _ExitGuard(session: session, child: _SaveButton(session: session)),
+    footer: GlitchPanelExitGuard(
+      canPop: !session.holdsClose,
+      confirm: session.saving ? null : _confirmDiscard,
+      child: _SaveButton(session: session),
+    ),
   );
 }
 
@@ -257,27 +261,6 @@ class _EditConfigBody extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ExitGuard extends StatelessWidget {
-  const _ExitGuard({required this.session, required this.child});
-
-  final EditConfigSession session;
-  final Widget child;
-
-  Future<void> _ask(BuildContext context, bool didPop) async {
-    if (didPop || session.saving) return;
-    if (await _confirmDiscard(context) && context.mounted) {
-      closeOwnRoute(context);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => PopScope<Object?>(
-    canPop: !session.holdsClose,
-    onPopInvokedWithResult: (didPop, _) => unawaited(_ask(context, didPop)),
-    child: child,
-  );
 }
 
 class _SaveButton extends ConsumerWidget {

@@ -385,18 +385,11 @@ class _AddConfigExitGuardState extends ConsumerState<AddConfigExitGuard> {
     super.dispose();
   }
 
-  Future<void> _askBeforeClosing(bool didPop, Object? result) async {
-    if (didPop) return;
-    if (await confirmAddConfigExit(context, widget.flow) && mounted) {
-      closeOwnRoute(context);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    return PopScope<Object?>(
+    return GlitchPanelExitGuard(
       canPop: !widget.flow.asksBeforeClosing,
-      onPopInvokedWithResult: _askBeforeClosing,
+      confirm: (context) => confirmAddConfigExit(context, widget.flow),
       child: AddConfigTriesFollower(flow: widget.flow, child: widget.child),
     );
   }

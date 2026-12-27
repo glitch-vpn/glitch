@@ -834,7 +834,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   leaves the body's editor behind: a key that follows what is typed replaces the field under the
   user's fingers and drops the keyboard. The add stepper keys only its summary step.
 - One sheet or drawer at a time: opening one while another is up asks the first to close through its own
-  guard and goes ahead only when it does. A dialog opens over either, and a sheet opened with
+  guard and goes ahead only when it does. Add and Edit config use `GlitchPanelExitGuard` so the replacement waits
+  for the answer to the close dialog. A dialog opens over either, and a sheet opened with
   `showGlitchSheet(overDrawer: true)` opens over a drawer (the notification centre's Provider filter, UM18);
   no other panel stacks. A panel's own work, such as a
   fetch, can outlast a close, so it closes itself with `closeOwnRoute` (`lib/core/ui/own_route.dart`), which leaves a panel that is
