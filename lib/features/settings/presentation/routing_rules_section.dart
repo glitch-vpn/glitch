@@ -299,6 +299,12 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
           count: _selected.length,
           onCancel: desktopScope ? null : _cancelSelection,
           onOutcome: _setOutcome,
+          offersBlock:
+              !_group.rules.any(
+                (view) =>
+                    view.rule.kind == RuleKind.app &&
+                    _selected.contains(view.rule.id),
+              ),
           onDelete: _deleteSelected,
         ),
       );
@@ -445,12 +451,17 @@ class _SelectionBar extends StatelessWidget {
   const _SelectionBar({
     required this.count,
     required this.onOutcome,
+    required this.offersBlock,
     required this.onDelete,
     this.onCancel,
   });
 
   final int count;
   final ValueChanged<RuleOutcome> onOutcome;
+
+  /// False while an app's rule is checked: an app cannot be blocked, and a press
+  /// writes every checked rule.
+  final bool offersBlock;
   final VoidCallback onDelete;
   final VoidCallback? onCancel;
 
@@ -526,12 +537,13 @@ class _SelectionBar extends StatelessWidget {
               colors.fg,
               () => onOutcome(RuleOutcome.proxy),
             ),
-            action(
-              labels.outcome.block,
-              colors.accentBgPink,
-              colors.fg,
-              () => onOutcome(RuleOutcome.reject),
-            ),
+            if (offersBlock)
+              action(
+                labels.outcome.block,
+                colors.accentBgPink,
+                colors.fg,
+                () => onOutcome(RuleOutcome.reject),
+              ),
             action(
               context.t.common.delete,
               colors.surface2,

@@ -71,7 +71,11 @@ void main() {
       tester,
       framed(advancedRoutingPage()),
       mode: mode,
-      size: mode == ShellMode.mobile ? const Size(390, 2600) : null,
+      size: switch (mode) {
+        ShellMode.mobile => const Size(390, 2600),
+        ShellMode.tablet => const Size(1280, 2000),
+        _ => null,
+      },
       overrides: [
         ...advancedRoutingOverrides(
           repository: repository,
@@ -434,6 +438,51 @@ void main() {
       '10.0.0.0/8',
     ]);
   });
+
+  Finder selectionAction(String label) => find.descendant(
+    of: find.ancestor(
+      of: find.text(common.delete),
+      matching: find.byType(Wrap),
+    ),
+    matching: find.text(label),
+  );
+
+  for (final mode in [
+    ShellMode.desktopAdvanced,
+    ShellMode.tablet,
+    ShellMode.mobile,
+  ]) {
+    testWidgets('Block is not offered while an app\'s rule is selected on '
+        '${mode.name}', (tester) async {
+      await pumpPage(tester, mode: mode);
+      Future<void> select(String value) async {
+        final row = find.text(value);
+        if (mode == ShellMode.desktopAdvanced) {
+          await tester.tap(
+            find.descendant(
+              of: find.ancestor(of: row, matching: find.byType(RuleRow)),
+              matching: find.byType(GlitchCheckbox),
+            ),
+          );
+        } else if (find.text(common.delete).evaluate().isEmpty) {
+          await tester.longPress(row);
+        } else {
+          await tester.tap(row);
+        }
+        await pumpFrames(tester);
+      }
+
+      await select('.ru');
+      expect(selectionAction(labels.outcome.block), findsOneWidget);
+
+      await select('org.telegram.messenger');
+      expect(selectionAction(labels.outcome.block), findsNothing);
+      expect(selectionAction(labels.outcome.direct), findsOneWidget);
+
+      await select('.ru');
+      expect(selectionAction(labels.outcome.block), findsNothing);
+    });
+  }
 
   testWidgets('Undo hands back the targets of the rules removed, a chain\'s '
       'hops included, in one restore', (tester) async {

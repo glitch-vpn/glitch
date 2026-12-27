@@ -994,7 +994,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   it (desktop: two columns that scroll apart) or under it (phone). `routing_settings_body.dart` is where the
   depth is chosen. A group's content is rows, each with its value, then its Rules: «Applies to» (`applies_to.dart`: a provider's group shows its provider in a `LockedField` and opens nothing; a group of the user's own, the default one included, opens the choice of «All servers» or «Selected servers» with a checkbox per server group from `serverGroupChoicesProvider`, and a set left empty says «Applies to no servers» in the head), Split tunneling, Geo files (the older fetch date, `geoFilesSummary`) and DNS (the servers through the VPN; `group_dns_section.dart`, records in
   the default group only). Applies to, Geo files and DNS open in a sheet on the phone and a drawer on the desktop (`group_setting_panels.dart`), one panel at a time, the body following the group as `routingControllerProvider` holds it; a tap writes at once, and a field commits when it loses focus, which closing the panel does. Rules are a table whose «Add rule» and a row's pencil open the rule form
-  (`rule_form_sheet.dart`) in the F12 drawer on the desktop and the F6 sheet on the phone, whose rows select after a long press; a rule the engine does not carry
+  (`rule_form_sheet.dart`) in the F12 drawer on the desktop and the F6 sheet on the phone, whose rows select after a long press, and the bar over
+  selected rows offers no Block while an app's rule is among them; a rule the engine does not carry
   is marked from `ruleSupportProvider`, which asks `RoutingRulesService.assemble`, never from the screen.
   Type in the rule form uses `RuleTypeChoices`: wrapping F1 secondaries for all
   `offerableKindsProvider` values, the chosen one `picked` (`GlitchPicked`, the one place of the picked green that
