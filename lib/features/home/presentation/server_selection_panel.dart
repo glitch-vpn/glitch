@@ -63,6 +63,7 @@ typedef ChosenProvider = ({int id, String name});
 /// server closes it.
 Future<void> showServerSelection(BuildContext context) {
   final chosen = ValueNotifier<ChosenGroup?>(null);
+  var groupQuery = '';
   final sharing = ValueNotifier<SavedServer?>(null);
   final editing = OpenEditConfig();
   final detailed = ValueNotifier<ChosenProvider?>(null);
@@ -135,7 +136,10 @@ Future<void> showServerSelection(BuildContext context) {
         slivers: [
           group == null
               ? ProviderChoiceBody(
-                onOpen: (opened) => chosen.value = opened,
+                onOpen: (opened) {
+                  groupQuery = '';
+                  chosen.value = opened;
+                },
                 onDetails: (opened) => detailed.value = opened,
                 onShare: (server) => sharing.value = server,
                 onEditConfig: editing.open,
@@ -147,6 +151,8 @@ Future<void> showServerSelection(BuildContext context) {
               )
               : ServerChoiceBody(
                 group: group.key,
+                initialQuery: groupQuery,
+                onSearch: (query) => groupQuery = query,
                 onShare: (server) => sharing.value = server,
                 onEditConfig: editing.open,
                 onSendToTv:
@@ -582,6 +588,8 @@ class _ProviderRow extends ConsumerWidget {
 class ServerChoiceBody extends ConsumerStatefulWidget {
   const ServerChoiceBody({
     required this.group,
+    this.initialQuery = '',
+    this.onSearch,
     required this.onShare,
     required this.onSendToTv,
     required this.onPicked,
@@ -590,6 +598,8 @@ class ServerChoiceBody extends ConsumerStatefulWidget {
   });
 
   final GroupKey group;
+  final String initialQuery;
+  final ValueChanged<String>? onSearch;
   final ValueChanged<SavedServer> onShare;
   final ValueChanged<SendChoice> onSendToTv;
   final VoidCallback onPicked;
@@ -601,7 +611,7 @@ class ServerChoiceBody extends ConsumerStatefulWidget {
 
 class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
     with HeldServerOrder<ServerChoiceBody> {
-  String _query = '';
+  late String _query = widget.initialQuery;
 
   /// Servers whose star was removed here, kept by [membersKeepingUnmarked].
   final _unmarkedIds = <int>{};
@@ -623,6 +633,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
 
     if (isEmptySubscription(group)) {
       // The field goes with the servers it searches, and comes back empty.
+      if (_query.isNotEmpty) widget.onSearch?.call('');
       _query = '';
       return SliverToBoxAdapter(
         child: _EmptySubscriptionBody(providerId: group.provider!.id),
@@ -681,12 +692,14 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
           ),
           sliver: SliverToBoxAdapter(
             child: GlitchSearchField(
+              initialText: _query,
               placeholder: translations.serverSelection.search.inProvider(
                 provider: title,
               ),
               onChanged:
                   (query) => setState(() {
                     _query = query;
+                    widget.onSearch?.call(query);
                     rankAnew();
                   }),
             ),
