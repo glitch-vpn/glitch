@@ -1521,6 +1521,27 @@ void main() {
       expect(run.fetchedUrls, isEmpty);
     });
 
+    testWidgets('the scanner asks before a scrim tap drops a recognised link', (
+      tester,
+    ) async {
+      final run = _Run();
+      await run.open(tester);
+      await _enter(tester, _subscriptionLink);
+      await tester.tap(find.byIcon(GlitchIcons.qrScan).hitTestable());
+      await _pumpStep(tester);
+      expect(run.flow.step, AddConfigStep.scanner);
+
+      await tester.tapAt(const Offset(10, 10));
+      await _pumpStep(tester);
+      expect(find.text(_labels.exit.title), findsOneWidget);
+      await tester.tap(find.text(_translations.common.cancel));
+      await _pumpStep(tester);
+      expect(run.flow.step, AddConfigStep.scanner);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text(_subscriptionLink), findsOneWidget);
+    });
+
     testWidgets('over a recognised link, Stop discards it', (tester) async {
       final run = _Run();
       await run.open(tester);

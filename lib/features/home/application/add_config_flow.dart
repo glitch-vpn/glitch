@@ -420,6 +420,11 @@ class AddConfigFlow extends ChangeNotifier {
     if (_sendToTv != null) return AddConfigStep.sendToTv;
     if (_incoming != null) return AddConfigStep.linkConfirm;
     if (scan != null) return AddConfigStep.scanner;
+    return _addStep;
+  }
+
+  /// The work a close would drop, even under the scanner or Send to TV.
+  AddConfigStep get _addStep {
     if (_added != null) return AddConfigStep.added;
     if (_fetching) return AddConfigStep.fetching;
     if (_outcomeStands) return AddConfigStep.noServers;
@@ -657,7 +662,7 @@ class AddConfigFlow extends ChangeNotifier {
   bool get asksBeforeClosing => switch (_incoming) {
     IncomingConfigs() => true,
     IncomingImport() => _isDeviceTransfer,
-    null => switch (step) {
+    null => switch (_addStep) {
       AddConfigStep.subscription || AddConfigStep.warnedLink => true,
       AddConfigStep.fetching => _waiting == null,
       AddConfigStep.noServers => !linkIsStored,

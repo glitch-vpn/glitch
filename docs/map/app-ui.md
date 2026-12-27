@@ -828,7 +828,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   `AddConfigFlow` (`features/home/application/add_config_flow.dart`) shown through `showAddConfigPanel`:
   its actions are the container's footer, and the flow lives as long as the footer, because the body
   crossfades between steps and a sheet unmounts the old one. Closing over a recognised subscription link
-  goes through `AddConfigExitGuard`'s `PopScope` to the F13 exit dialog.
+  goes through `AddConfigExitGuard` to the F13 exit dialog, even with the scanner over the field.
 - A panel body's `bodyKey` crossfades the whole body to a new one, so it changes only on a step that
   leaves the body's editor behind: a key that follows what is typed replaces the field under the
   user's fingers and drops the keyboard. The add stepper keys only its summary step.
