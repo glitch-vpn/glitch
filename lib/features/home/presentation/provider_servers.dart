@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/reduce_motion.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/layout/tv_layout.dart';
@@ -218,7 +219,8 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     _tappedCountry = code;
     countryInView.value = code;
     final offset = _offsetOfCountry(code, layout);
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (ref.read(reduceMotionProvider) ||
+        MediaQuery.disableAnimationsOf(context)) {
       listScroll.jumpTo(offset);
       return;
     }
