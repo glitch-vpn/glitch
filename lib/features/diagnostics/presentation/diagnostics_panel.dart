@@ -29,7 +29,6 @@ const _steps = 3;
 Future<void> showDiagnosticsPanel(BuildContext context) async {
   final container = ProviderScope.containerOf(context);
   final mode = context.shellMode;
-  final now = DateTime.now();
   final changed = ValueNotifier<int>(0);
   final subscription = container.listen<DiagnosticsState>(
     diagnosticsControllerProvider,
@@ -42,12 +41,8 @@ Future<void> showDiagnosticsPanel(BuildContext context) async {
       mode: mode,
       rebuildOn: changed,
       builder:
-          (panelContext) => _content(
-            panelContext,
-            container: container,
-            mode: mode,
-            now: now,
-          ),
+          (panelContext) =>
+              _content(panelContext, container: container, mode: mode),
     );
   } finally {
     // Closing the last listener disposes the controller, which stops a run.
@@ -80,19 +75,17 @@ Widget _stack(BuildContext context, List<Widget> children) => Column(
 );
 
 /// Step 1 as the panel composes it: the step bars, the providers and the check
-/// addresses, then [footer]'s «Run». [now] is the moment the providers' facts
-/// are read against.
+/// addresses, then [footer]'s «Run».
 @visibleForTesting
 GlitchPanelContent diagnosticsProviderContent(
   BuildContext context, {
-  required DateTime now,
   required Widget footer,
 }) => GlitchPanelContent(
   title: context.t.diagnostics.title,
   bodyKey: 'provider',
   body: _stack(context, [
     const DiagnosticsStepBars(step: 1),
-    DiagnosticsProviderStep(now: now),
+    const DiagnosticsProviderStep(),
   ]),
   footer: footer,
 );
@@ -101,7 +94,6 @@ GlitchPanelContent _content(
   BuildContext context, {
   required ProviderContainer container,
   required ShellMode mode,
-  required DateTime now,
 }) {
   final t = context.t;
   final metrics = context.tokens.metrics;
@@ -115,7 +107,6 @@ GlitchPanelContent _content(
   return switch (state) {
     DiagnosticsSteps() => diagnosticsProviderContent(
       context,
-      now: now,
       footer: _ExitGuard(
         container: container,
         child: DiagnosticsRunFooter(

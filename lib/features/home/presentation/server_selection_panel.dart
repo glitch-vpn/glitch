@@ -21,7 +21,6 @@ import '../../../core/ui/glitch_loader.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/glitch_search_field.dart';
-import '../../../core/ui/subscription_tones.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
@@ -61,15 +60,13 @@ typedef ChosenProvider = ({int id, String name});
 
 /// Opens the provider choice: a drawer on the desktop, a sheet on the phone.
 /// A group's row opens its servers in the same container, and a pick of a
-/// server closes it. [now] is what the dates are counted from, the moment of
-/// the call when left out.
-Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
+/// server closes it.
+Future<void> showServerSelection(BuildContext context) {
   final chosen = ValueNotifier<ChosenGroup?>(null);
   final sharing = ValueNotifier<SavedServer?>(null);
   final editing = OpenEditConfig();
   final detailed = ValueNotifier<ChosenProvider?>(null);
   final sendingToTv = _OpenSendToTv();
-  final moment = now ?? DateTime.now();
   final title = context.t.serverSelection.chooseProvider;
 
   return showGlitchPanel<void>(
@@ -138,7 +135,6 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
         slivers: [
           group == null
               ? ProviderChoiceBody(
-                now: moment,
                 onOpen: (opened) => chosen.value = opened,
                 onDetails: (opened) => detailed.value = opened,
                 onShare: (server) => sharing.value = server,
@@ -151,7 +147,6 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
               )
               : ServerChoiceBody(
                 group: group.key,
-                now: moment,
                 onShare: (server) => sharing.value = server,
                 onEditConfig: editing.open,
                 onSendToTv:
@@ -234,7 +229,6 @@ bool _searchMatchedNothing(String query, List<Object> matches) =>
 /// and the providers, the one the user picked from last on top.
 class ProviderChoiceBody extends ConsumerStatefulWidget {
   const ProviderChoiceBody({
-    required this.now,
     required this.onOpen,
     required this.onDetails,
     required this.onShare,
@@ -244,7 +238,6 @@ class ProviderChoiceBody extends ConsumerStatefulWidget {
     super.key,
   });
 
-  final DateTime now;
   final ValueChanged<ChosenGroup> onOpen;
   final ValueChanged<ChosenProvider> onDetails;
   final ValueChanged<SavedServer> onShare;
@@ -364,11 +357,6 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
     final subscriptions =
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
-    final now = watchExpiryMoment(
-      ref,
-      widget.now,
-      subscriptions.values.map((subscription) => subscription.expiresAt),
-    );
     final selection = ref.watch(
       homeControllerProvider.select((home) => home.selection),
     );
@@ -437,7 +425,6 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
                         group: group,
                         provider: provider,
                         subscription: subscriptions[provider.id],
-                        now: now,
                         selected: home.choiceIsIn(group),
                         renaming: _renamingProviderId == provider.id,
                         onOpen: widget.onOpen,
@@ -515,12 +502,11 @@ class _AutoRow extends StatelessWidget {
 
 /// K10's provider row: its menu, its name over the one fact worth knowing and
 /// the best ping of its servers.
-class _ProviderRow extends StatelessWidget {
+class _ProviderRow extends ConsumerWidget {
   const _ProviderRow({
     required this.group,
     required this.provider,
     required this.subscription,
-    required this.now,
     required this.selected,
     required this.renaming,
     required this.onOpen,
@@ -535,7 +521,6 @@ class _ProviderRow extends StatelessWidget {
   final ServerGroup group;
   final ConfigProvider provider;
   final SubscriptionWithProvider? subscription;
-  final DateTime now;
   final bool selected;
   final bool renaming;
   final ValueChanged<ChosenGroup> onOpen;
@@ -547,15 +532,18 @@ class _ProviderRow extends StatelessWidget {
   final ValueChanged<String> onDelete;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
+  Widget build(BuildContext context, WidgetRef ref) {
     final translations = context.t;
     final name = providerDisplayName(translations, provider);
-    final fact = providerFactText(
-      translations,
-      group: ProviderWithServers(provider: provider, servers: group.servers),
-      subscription: subscription,
-      now: now,
+    final fact = watchDated(
+      ref,
+      [subscription?.expiresAt],
+      (now) => providerFactText(
+        translations,
+        group: ProviderWithServers(provider: provider, servers: group.servers),
+        subscription: subscription,
+        now: now,
+      ),
     );
 
     final menu = providerMenu(
@@ -570,8 +558,7 @@ class _ProviderRow extends StatelessWidget {
 
     return ProviderChoiceRow(
       name: name,
-      fact: fact.text,
-      factColor: deadlineToneColor(tokens.colors, fact.tone),
+      fact: ProviderFactCaption(fact: fact),
       pingMilliseconds: bestPingOf(group.servers),
       menuItems: menu,
       selected: selected,
@@ -590,7 +577,6 @@ class _ProviderRow extends StatelessWidget {
 class ServerChoiceBody extends ConsumerStatefulWidget {
   const ServerChoiceBody({
     required this.group,
-    required this.now,
     required this.onShare,
     required this.onSendToTv,
     required this.onPicked,
@@ -599,7 +585,6 @@ class ServerChoiceBody extends ConsumerStatefulWidget {
   });
 
   final GroupKey group;
-  final DateTime now;
   final ValueChanged<SavedServer> onShare;
   final ValueChanged<SendChoice> onSendToTv;
   final VoidCallback onPicked;
@@ -673,7 +658,6 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
             ? SubscriptionSummary(
               group: group.key,
               subscription: subscription,
-              now: watchExpiryMoment(ref, widget.now, [subscription.expiresAt]),
               serverCount: group.servers.length,
               onMeasurePings: () => measureGroupPings(context, ref, group.key),
               refreshing: refreshing,

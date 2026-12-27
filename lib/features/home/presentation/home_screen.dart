@@ -10,6 +10,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/connect_look_provider.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../app/shell/play_bar.dart';
+import '../../../core/l10n/subscription_text.dart';
+import '../../../core/time/clock.dart';
 import '../../../core/ui/cause_notice.dart';
 import '../../../core/ui/connect_look.dart';
 import '../../../core/ui/connect_looks/mascot_look.dart';
@@ -61,8 +63,16 @@ class HomeScreen extends ConsumerWidget {
   /// The phone's status line, or null when the subscription has nothing for it
   /// to say, so no room is held under the select button.
   Widget? _phoneStatusBar(BuildContext context, WidgetRef ref) {
-    final status = watchSubscriptionStatus(ref, context, context.shellMode);
-    if (status == null || !status.hasPhoneLine) return null;
+    final subscription = watchStatusSubscription(ref, context.shellMode);
+    if (subscription == null) return null;
+    // Which words the deadline takes turns with the time, not whether it is.
+    final deadline = deadlineOf(
+      subscription,
+      DeadlineSlot.note,
+      ref.watch(clockProvider)(),
+    );
+    final status = statusOf(subscription, context.t.subscription, deadline);
+    if (!status.hasPhoneLine) return null;
     return SubscriptionStatusHost(mode: context.shellMode);
   }
 
@@ -446,7 +456,6 @@ class _SelectionColumn extends ConsumerWidget {
     };
 
     return _SelectServer(
-      now: ref.watch(statusBarMomentProvider),
       mode: context.shellMode,
       live: ref.watch(displayedLiveConnectionProvider),
       provider: selectedProvider,
@@ -472,7 +481,6 @@ class _SelectionColumn extends ConsumerWidget {
 /// selection answers, and with none the button says so.
 class _SelectServer extends StatelessWidget {
   const _SelectServer({
-    required this.now,
     required this.mode,
     required this.live,
     required this.provider,
@@ -482,7 +490,6 @@ class _SelectServer extends StatelessWidget {
     required this.autoPingMilliseconds,
   });
 
-  final DateTime now;
   final ShellMode mode;
   final LiveConnection? live;
   final ConfigProvider? provider;
@@ -529,7 +536,7 @@ class _SelectServer extends StatelessWidget {
           providerName: providerName,
           autoPingMilliseconds: autoPingMilliseconds,
           emptyTitle: translations.connectionInfo.notSelected,
-          onPressed: () => showServerSelection(context, now: now),
+          onPressed: () => showServerSelection(context),
         ),
       ),
     );

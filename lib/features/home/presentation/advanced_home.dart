@@ -8,14 +8,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'home_cause.dart';
+import '../../../core/format/deadline.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/ui/glitch_focus_group.dart';
+import '../../../core/ui/subscription_status_bar.dart';
 import '../../../core/ui/subscriptions_footer.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/live_session.dart';
+import '../../../data/repositories/subscription_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
@@ -163,18 +166,38 @@ class _SubscriptionsFooterHost extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final labels = context.t.subscription;
-    final now = ref.watch(statusBarMomentProvider);
     final subscriptions = ref.watch(subscriptionsProvider).value ?? const {};
+    SubscriptionStatus statusWith(
+      SubscriptionWithProvider subscription,
+      SubscriptionDeadline? deadline,
+    ) => statusOf(subscription, labels, deadline);
+
+    // Every plan's place turns with the time, and only the drawn rows' words.
+    final ordered = SubscriptionsFooter.runningLowFirst(
+      subscriptions.values,
+      (subscription) => watchDeadline(
+        ref,
+        subscription,
+        DeadlineSlot.note,
+        (deadline) => statusWith(subscription, deadline).runningLow,
+      ),
+    );
+    final now = ref.watch(clockProvider)();
 
     return SubscriptionsFooter(
-      onManageAll: () => showServerSelection(context, now: now),
+      onManageAll: () => showServerSelection(context),
       statuses: [
-        for (final subscription in subscriptions.values)
-          statusOf(
+        for (final (index, subscription) in ordered.indexed)
+          statusWith(
             subscription,
-            labels,
-            watchExpiryMoment(ref, now, [subscription.expiresAt]),
-            DeadlineSlot.note,
+            index < SubscriptionsFooter.maxRows
+                ? watchDeadline(
+                  ref,
+                  subscription,
+                  DeadlineSlot.note,
+                  (deadline) => deadline,
+                )
+                : deadlineOf(subscription, DeadlineSlot.note, now),
           ),
       ],
     );

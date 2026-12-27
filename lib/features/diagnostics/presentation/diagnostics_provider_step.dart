@@ -15,7 +15,6 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/remote_controls.dart';
 import '../../../core/ui/store_failure_card.dart';
-import '../../../core/ui/subscription_tones.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/active_connection.dart' show autoPoolSize;
 import '../../../data/repositories/config_repository.dart';
@@ -32,9 +31,8 @@ import 'check_addresses_section.dart';
 /// rows and the check addresses' head, fields and buttons stops for a
 /// remote.
 class DiagnosticsProviderStep extends ConsumerWidget {
-  const DiagnosticsProviderStep({required this.now, this.remote, super.key});
+  const DiagnosticsProviderStep({this.remote, super.key});
 
-  final DateTime now;
   final RemoteControls? remote;
 
   @override
@@ -45,7 +43,7 @@ class DiagnosticsProviderStep extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: metrics.spacingLg,
       children: [
-        DiagnosticsProviderList(now: now, remote: remote),
+        DiagnosticsProviderList(remote: remote),
         CheckAddressesSection(remote: remote),
       ],
     );
@@ -56,9 +54,8 @@ class DiagnosticsProviderStep extends ConsumerWidget {
 /// provider like the others; a provider with no servers has nothing to check
 /// and is not listed.
 class DiagnosticsProviderList extends ConsumerWidget {
-  const DiagnosticsProviderList({required this.now, this.remote, super.key});
+  const DiagnosticsProviderList({this.remote, super.key});
 
-  final DateTime now;
   final RemoteControls? remote;
 
   @override
@@ -74,11 +71,6 @@ class DiagnosticsProviderList extends ConsumerWidget {
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
     final chosen = ref.watch(pickedDiagnosticsProviderProvider);
-    final moment = watchExpiryMoment(
-      ref,
-      now,
-      subscriptions.values.map((subscription) => subscription.expiresAt),
-    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,7 +80,6 @@ class DiagnosticsProviderList extends ConsumerWidget {
           _ProviderChoice(
             group: group,
             subscription: subscriptions[group.provider.id],
-            now: moment,
             remote: remote,
             picked: chosen == group.provider.id,
             onPicked:
@@ -101,11 +92,10 @@ class DiagnosticsProviderList extends ConsumerWidget {
   }
 }
 
-class _ProviderChoice extends StatelessWidget {
+class _ProviderChoice extends ConsumerWidget {
   const _ProviderChoice({
     required this.group,
     required this.subscription,
-    required this.now,
     required this.remote,
     required this.picked,
     required this.onPicked,
@@ -113,30 +103,30 @@ class _ProviderChoice extends StatelessWidget {
 
   final ProviderWithServers group;
   final SubscriptionWithProvider? subscription;
-  final DateTime now;
   final RemoteControls? remote;
   final bool picked;
   final VoidCallback onPicked;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
+  Widget build(BuildContext context, WidgetRef ref) {
     final translations = context.t;
     final name = providerDisplayName(translations, group.provider);
-    final fact = providerFactText(
-      translations,
-      group: group,
-      subscription: subscription,
-      now: now,
-      serversToCheck: group.servers.length > autoPoolSize ? autoPoolSize : null,
+    final fact = watchDated(
+      ref,
+      [subscription?.expiresAt],
+      (now) => providerFactText(
+        translations,
+        group: group,
+        subscription: subscription,
+        now: now,
+        serversToCheck:
+            group.servers.length > autoPoolSize ? autoPoolSize : null,
+      ),
     );
 
     return RadioChoiceRow(
       name: name,
-      subtitle: ChoiceCaption(
-        text: fact.text,
-        color: deadlineToneColor(tokens.colors, fact.tone),
-      ),
+      subtitle: ProviderFactCaption(fact: fact),
       picked: picked,
       onPicked: onPicked,
       remote: remote,

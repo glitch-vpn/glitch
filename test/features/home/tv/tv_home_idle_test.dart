@@ -7,7 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/tv_running_text.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
+import '../../../support/fixtures.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 
@@ -37,6 +39,35 @@ void main() {
 
     expect(await _framesDrawnInASecond(tester), 20);
     expect(SchedulerBinding.instance.transientCallbackCount, 0);
+  });
+
+  testWidgets('the tile and the head turn an end over together', (
+    tester,
+  ) async {
+    var now = tvMoment;
+    await pumpHomeOver(
+      tester,
+      clock: () => now,
+      subscriptions: {
+        2: subscriptionWithProvider(
+          providerId: 2,
+          expiresAt: tvMoment.add(const Duration(minutes: 2)),
+        ),
+      },
+    );
+    final words = AppLocale.en.translations.subscription;
+    expect(find.text(words.expiresIn.minutes(n: 2)), findsNWidgets(2));
+
+    Future<void> aMinute() async {
+      now = now.add(const Duration(minutes: 1));
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump();
+    }
+
+    await aMinute();
+    expect(find.text(words.expiresIn.minutes(n: 1)), findsNWidgets(2));
+    await aMinute();
+    expect(find.text(words.expired), findsNWidgets(2));
   });
 
   testWidgets('the focused mascot runs only its visor ticker', (tester) async {

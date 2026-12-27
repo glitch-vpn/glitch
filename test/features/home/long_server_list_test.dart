@@ -34,7 +34,6 @@ import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
 
 const _count = 4000;
-final _now = DateTime.utc(2026, 8, 26);
 
 List<SavedServer> _servers() => [
   for (var index = 0; index < _count; index++)
@@ -68,7 +67,6 @@ void main() {
           slivers: [
             ServerChoiceBody(
               group: ProviderGroupKey(manualProvider.id),
-              now: _now,
               onShare: (_) {},
               onSendToTv: (_) {},
               onPicked: () {},
@@ -120,7 +118,6 @@ void main() {
           focusesField: false,
           slivers: [
             ProviderChoiceBody(
-              now: _now,
               onOpen: (_) {},
               onDetails: (_) {},
               onShare: (_) {},
@@ -232,7 +229,6 @@ void main() {
         slivers: [
           ServerChoiceBody(
             group: ProviderGroupKey(manualProvider.id),
-            now: _now,
             onShare: (_) {},
             onSendToTv: (_) {},
             onPicked: () {},
@@ -342,7 +338,6 @@ void main() {
         onBack: () {},
         slivers: [
           ProviderChoiceBody(
-            now: _now,
             onOpen: (_) {},
             onDetails: (_) {},
             onShare: (_) {},
@@ -405,7 +400,6 @@ void main() {
         slivers: [
           ServerChoiceBody(
             group: ProviderGroupKey(manualProvider.id),
-            now: _now,
             onShare: (_) {},
             onSendToTv: (_) {},
             onPicked: () {},
@@ -572,7 +566,6 @@ void main() {
         slivers: [
           ServerChoiceBody(
             group: ProviderGroupKey(manualProvider.id),
-            now: _now,
             onShare: (_) {},
             onSendToTv: (_) {},
             onPicked: () {},
@@ -652,7 +645,6 @@ void main() {
         slivers: [
           ServerChoiceBody(
             group: ProviderGroupKey(manualProvider.id),
-            now: _now,
             onShare: (_) {},
             onSendToTv: (_) {},
             onPicked: () {},
@@ -713,7 +705,6 @@ void main() {
         slivers: [
           ServerChoiceBody(
             group: ProviderGroupKey(manualProvider.id),
-            now: _now,
             onShare: (_) {},
             onSendToTv: (_) {},
             onPicked: () {},

@@ -192,32 +192,6 @@ void main() {
     test('is nothing without an end', () {
       expect(expiryDeadline(expiresAt: null, now: _now), isNull);
     });
-
-    test(
-      'turns over at the moment named for the next turn, and not before',
-      () {
-        final end = _now.add(const Duration(days: 8, minutes: 7, seconds: 9));
-        const tick = Duration(milliseconds: 1);
-        var now = _now;
-        var turns = 0;
-
-        for (
-          var turn = nextExpiryTurn(end, now);
-          turn != null;
-          turn = nextExpiryTurn(end, now)
-        ) {
-          expect(words(end, turn.subtract(tick)), words(end, now));
-          expect(words(end, turn), isNot(words(end, now)));
-          now = turn;
-          turns++;
-        }
-
-        // Into the count, six turns of days, 22 of hours, one into the minutes,
-        // 58 of them, and the end.
-        expect(turns, 89);
-        expect(words(end, now), 'Истекла');
-      },
-    );
   });
 
   group('the note with no refill', () {

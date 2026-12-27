@@ -12,7 +12,6 @@ import '../../../core/l10n/provider_name.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/time/clock.dart';
 import '../../../core/ui/geo_files_note.dart';
 import '../../../core/ui/subscription_status_bar.dart';
 import '../../../data/data_providers.dart';
@@ -31,29 +30,13 @@ import '../application/subscription_status.dart';
 import 'open_provider_tile.dart';
 import 'server_actions.dart';
 
-SubscriptionWithProvider? _watchSubscription(WidgetRef ref, ShellMode mode) =>
-    ref.watch(
-      statusBarSubscriptionProvider(beforeNodeIsNamed: mode.isDesktopScope),
-    );
-
-/// What K4 draws of the status bar's subscription in the form of [mode]'s
-/// deadline slot; null when no subscription speaks.
-SubscriptionStatus? watchSubscriptionStatus(
+/// The subscription K4's bar speaks for in [mode]; null when none does.
+SubscriptionWithProvider? watchStatusSubscription(
   WidgetRef ref,
-  BuildContext context,
   ShellMode mode,
-) {
-  final subscription = _watchSubscription(ref, mode);
-  if (subscription == null) return null;
-  return statusOf(
-    subscription,
-    context.t.subscription,
-    watchExpiryMoment(ref, ref.watch(statusBarMomentProvider), [
-      subscription.expiresAt,
-    ]),
-    mode.isDesktopScope ? DeadlineSlot.bar : DeadlineSlot.note,
-  );
-}
+) => ref.watch(
+  statusBarSubscriptionProvider(beforeNodeIsNamed: mode.isDesktopScope),
+);
 
 /// K4's note of the geo files a connect on the choice would lack, with Refresh;
 /// null when they are there. [namesUnderPool] leads it with the name of the
@@ -157,8 +140,8 @@ class _SubscriptionStatusHostState
 
   @override
   Widget build(BuildContext context) {
-    final status = watchSubscriptionStatus(ref, context, widget.mode);
-    if (status == null) return const SizedBox.shrink();
+    final subscription = watchStatusSubscription(ref, widget.mode);
+    if (subscription == null) return const SizedBox.shrink();
 
     // Under a pool the bar speaks for the live node's provider, and the note may
     // speak of files of the one the next connect takes its rules from.
@@ -166,12 +149,25 @@ class _SubscriptionStatusHostState
     final speaksOfAnotherProvider =
         inUse != null &&
         inUse.ofProvider &&
-        inUse.provider?.id != _watchSubscription(ref, widget.mode)?.providerId;
+        inUse.provider?.id != subscription.providerId;
     final geoFiles =
         speaksOfAnotherProvider ||
                 widget.underProviderHead && _openHeadCarriesNote(ref)
             ? null
             : watchGeoFilesInUse(ref, context);
+    final status = statusOf(
+      subscription,
+      context.t.subscription,
+      // The note stands in the deadline's place.
+      geoFiles != null
+          ? null
+          : watchDeadline(
+            ref,
+            subscription,
+            widget.mode.isDesktopScope ? DeadlineSlot.bar : DeadlineSlot.note,
+            (deadline) => deadline,
+          ),
+    );
     if (!widget.mode.isDesktopScope) {
       return SubscriptionStatusBar(
         mode: widget.mode,

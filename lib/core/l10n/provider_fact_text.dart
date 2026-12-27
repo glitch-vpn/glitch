@@ -12,18 +12,19 @@ import '../format/units.dart';
 import 'no_servers_text.dart';
 import 'subscription_text.dart';
 
+/// A fact's words and tone. One that [wraps] takes a second line in a place too
+/// narrow for it, as the count to a subscription's end does.
+typedef ProviderFactWords = ({String text, DeadlineTone tone, bool wraps});
+
 /// K10's one fact about a provider, in the words and the tone of its rung. The
 /// provider choice of the home and of the diagnostics read it the same way.
 ///
 /// A provider with nothing else to say is its server count; [serversToCheck],
 /// given by the diagnostics where a run checks only a part, adds how many.
 ///
-/// [countsDown] marks the count to a subscription's end, which a narrow place
-/// may break into two lines.
-///
 /// Why a subscription has no servers goes before any other fact, unless
 /// [saysWhyEmpty] is false: the page then says it itself.
-({String text, DeadlineTone tone, bool countsDown}) providerFactText(
+ProviderFactWords providerFactText(
   Translations translations, {
   required ProviderWithServers group,
   required SubscriptionWithProvider? subscription,
@@ -37,7 +38,7 @@ import 'subscription_text.dart';
     return (
       text: labels.serverCount(n: 0),
       tone: DeadlineTone.calm,
-      countsDown: false,
+      wraps: false,
     );
   }
   if (subscription?.noServers case final noServers? when empty) {
@@ -49,7 +50,7 @@ import 'subscription_text.dart';
         now: now,
       ),
       tone: DeadlineTone.calm,
-      countsDown: false,
+      wraps: false,
     );
   }
 
@@ -61,12 +62,12 @@ import 'subscription_text.dart';
     ProviderTrafficEnded() => (
       text: labels.meta.trafficEnded,
       tone: DeadlineTone.danger,
-      countsDown: false,
+      wraps: false,
     ),
     ProviderExpiry(:final deadline) => (
       text: deadline.localized(translations.subscription, DeadlineSlot.note),
       tone: deadline.tone,
-      countsDown: deadline is DeadlineCountdown,
+      wraps: deadline is DeadlineCountdown,
     ),
     ProviderTraffic(:final usage, :final tone) => (
       text: _traffic(translations, usage),
@@ -74,7 +75,7 @@ import 'subscription_text.dart';
         UsageTone.nearlySpent => DeadlineTone.warning,
         UsageTone.calm || UsageTone.spent => DeadlineTone.calm,
       },
-      countsDown: false,
+      wraps: false,
     ),
     ProviderServerCount() => (
       text:
@@ -85,7 +86,7 @@ import 'subscription_text.dart';
                 checked: serversToCheck,
               ),
       tone: DeadlineTone.calm,
-      countsDown: false,
+      wraps: false,
     ),
   };
 }

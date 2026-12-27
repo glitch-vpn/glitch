@@ -33,7 +33,6 @@ import '../support/pump_screen.dart';
 // the opened list (SM14), an own server's options by a long press (SM23, SS16),
 // a subscription's options (AM13, AS11), one server's ping (SM16) and the list
 // after its last star was removed (SM17).
-final _now = DateTime(2026, 8, 26, 13, 4);
 
 SavedServer _server(
   int id,
@@ -136,7 +135,6 @@ class _PingingOne extends HomeController {
 }
 
 Widget _providers() => ProviderChoiceBody(
-  now: _now,
   onOpen: (_) {},
   onDetails: (_) {},
   onShare: (_) {},
@@ -146,7 +144,6 @@ Widget _providers() => ProviderChoiceBody(
 
 Widget _own() => ServerChoiceBody(
   group: ProviderGroupKey(manualProvider.id),
-  now: _now,
   onShare: (_) {},
   onEditConfig: (_) {},
   onSendToTv: (_) {},
@@ -155,7 +152,6 @@ Widget _own() => ServerChoiceBody(
 
 Widget _favourites() => ServerChoiceBody(
   group: GroupKey.favourites,
-  now: _now,
   onShare: (_) {},
   onSendToTv: (_) {},
   onPicked: () {},

@@ -897,11 +897,11 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
     final words = switch (noServers) {
       _ when held != null => (title: held.title, detail: held.detail),
       null => (title: t.subscription.noServers.killSwitch, detail: null),
-      final noServers => noServersWords(
-        t,
-        noServers,
-        subscription: subscription,
-        now: ref.watch(currentMomentProvider),
+      final noServers => watchDated(
+        ref,
+        [subscription?.expiresAt, subscription?.refillAt],
+        (now) =>
+            noServersWords(t, noServers, subscription: subscription, now: now),
       ),
     };
     final providerText = noServers?.providerText;

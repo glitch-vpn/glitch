@@ -27,6 +27,8 @@ import 'glyph_slot.dart';
 import 'inline_name_field.dart';
 import 'text_row_extent.dart';
 import '../../data/sources/parsed_server.dart';
+import '../l10n/provider_fact_text.dart';
+import 'subscription_tones.dart';
 import 'control_semantics.dart';
 
 /// A choice row in K10 and K11. The container it sits in is `surface`, so
@@ -329,6 +331,19 @@ class ChoiceCaption extends StatelessWidget {
   }
 }
 
+/// K10's fact about a provider under its name, in its tone.
+class ProviderFactCaption extends StatelessWidget {
+  const ProviderFactCaption({required this.fact, super.key});
+
+  final ProviderFactWords fact;
+
+  @override
+  Widget build(BuildContext context) => ChoiceCaption(
+    text: fact.text,
+    color: deadlineToneColor(context.tokens.colors, fact.tone),
+  );
+}
+
 /// A Favourites row's second line: the provider the server comes from, then
 /// its protocol line, so the row reads as a provider's does with the provider
 /// added. A short line shrinks the provider to its ellipsis; the protocol line
@@ -405,7 +420,6 @@ class ProviderChoiceRow extends StatelessWidget {
     required this.pingMilliseconds,
     required this.menuItems,
     required this.onOpen,
-    this.factColor,
     this.selected = false,
     this.renaming = false,
     this.onRenamed,
@@ -414,8 +428,7 @@ class ProviderChoiceRow extends StatelessWidget {
   });
 
   final String name;
-  final String fact;
-  final Color? factColor;
+  final Widget fact;
   final int? pingMilliseconds;
   final List<GlitchMenuItem> menuItems;
   final VoidCallback onOpen;
@@ -440,10 +453,7 @@ class ProviderChoiceRow extends StatelessWidget {
             onCancelled: onRenameCancelled ?? () {},
           )
         else
-          ChoiceTwoLines(
-            title: name,
-            subtitle: ChoiceCaption(text: fact, color: factColor),
-          ),
+          ChoiceTwoLines(title: name, subtitle: fact),
         PingBadge(milliseconds: pingMilliseconds),
         GlyphSlot(
           icon: tokens.icons.expand,

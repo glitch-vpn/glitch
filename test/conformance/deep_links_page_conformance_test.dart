@@ -204,24 +204,21 @@ void main() {
       expect(_serversIn(read), 1);
     });
 
-    test(
-      'glitch://routing/add/<base64> attaches a routing profile',
-      () async {
-        const profile = '{"name":"n","direct":["a.example"]}';
-        final read = await readImportedLink(
-          'glitch://routing/add/${_base64(profile)}',
-        );
+    test('glitch://routing/add/<base64> attaches a routing profile', () async {
+      const profile = '{"name":"n","direct":["a.example"]}';
+      final read = await readImportedLink(
+        'glitch://routing/add/${_base64(profile)}',
+      );
 
-        expect(
-          read,
-          isA<ImportedRoutingProfile>().having(
-            (link) => link.json,
-            'json',
-            profile,
-          ),
-        );
-      },
-    );
+      expect(
+        read,
+        isA<ImportedRoutingProfile>().having(
+          (link) => link.json,
+          'json',
+          profile,
+        ),
+      );
+    });
 
     test('the page\'s three examples', () async {
       expect(
