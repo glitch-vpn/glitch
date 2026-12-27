@@ -263,24 +263,27 @@ The Inno script compiles with `ISCC.exe` (`AGENTS.local.md` says where it is); f
 
 ### What CI runs
 
-`ci.yml` checks the code in three jobs and runs the app on a real system in three more (below).
-On Linux: `flutter pub get`, `build_runner` and `slang`, then
+`ci.yml` runs `test/features` on Linux in parallel with the generators, analysis and the rest of the
+ordinary tests. `tool/ci_tests.py` assigns every tracked `*_test.dart` under `test/`, including files
+directly under it and new directories. The required `Analyze and test` job checks that scope and both
+Linux jobs succeeded. Only a change of pages and documents may skip the feature job.
+
+The analysis job runs `flutter pub get`, `build_runner` and `slang`, then
 `git diff --exit-code` (a generated file left stale fails it), `flutter analyze`,
-`dart run tool/areas.dart --check`, and `flutter test` over every `test/` directory except
-`test/golden` and `test/engines`. The second Linux job, `Engines`, fetches the pinned core and an Xray by their
-checksums, builds the AmneziaWG server of `tool/awg_server` and runs `test/engines`, where a skipped test fails it.
-On Windows: `flutter test test/golden`, since the images are drawn there, the two tests of the database's key (`test/data/db`), whose DPAPI cases Linux skips, and
-`windows/tests/run.ps1`, the runner's own tests in C++, which change no setting of the machine. A new
-top-level directory under `test/` that holds tests goes into one of the lists in the workflow.
+`dart run tool/areas.dart --check` and its share of `flutter test`. It also holds
+`docs/map/design-index.md` to the pages (`tool/design/design_index.py`), probes them
+(`tool/design/probe_page.py`) and checks the agent roles, usage journal and CI scripts.
+
+`Engines` on Linux fetches the pinned core and an Xray by their checksums, builds the AmneziaWG server
+of `tool/awg_server` and runs `test/engines`, where a skipped test fails it.
+`Goldens` runs `test/golden` on Windows, where the images are drawn. It also runs the two database key
+suites that exercise DPAPI and Windows paths, and `windows/tests/run.ps1`, the runner's own tests in
+C++, which change no setting of the machine.
 The Kotlin tests (`:app:testGithubDebugUnitTest`) run in the Android job of the scenarios, which has built the app
 already.
-The Linux job also holds `docs/map/design-index.md` to the pages (`tool/design/design_index.py`) and
-probes them (`tool/design/probe_page.py`), both in the runner's Chrome, and checks the agent roles and
-the usage journal.
 
 A change of the design pages and documents alone runs neither the generators, the analyzer nor a
-Flutter test, and no scenario: every job that checks the code still reports under its name, and the ruleset
-requires two of them; they pass after what such a change can break. `tool/ci_scope.py` decides, and holds the one
+Flutter test, and no scenario. Both required jobs still report. `tool/ci_scope.py` decides, and holds the one
 list of those paths. A path
 joins it only when no test, generator or build reads it; anything else, in doubt too, runs everything,
 as a run by hand always does. A pull request is compared as a whole, its merge commit
@@ -410,6 +413,7 @@ Areas: `docs/map/areas/release.yaml`.
   hand; it needs no secrets. See *What CI runs*.
 - `tool/ci_scope.py` — which of those checks a change needs; `tool/test_ci_scope.py` holds it to the
   cases that must run everything.
+- `tool/ci_tests.py` — which job runs each test. `tool/test_ci_tests.py` checks coverage and overlap.
 - `.github/workflows/release.yml` — the release workflow; `.github/ISSUE_TEMPLATE/`.
 - `releases/` — the notes of each version; `tool/release_files.dart` and its test.
 - `tool/release_sources.py` — the corresponding source archive and its tag and commit metadata.
