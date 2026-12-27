@@ -4,14 +4,20 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/format/deadline.dart';
 import 'package:glitch/core/format/subscription_usage.dart';
 import 'package:glitch/core/l10n/subscription_text.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/glitch_metrics.dart';
+import 'package:glitch/core/time/clock.dart';
+import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/subscription_status_bar.dart';
 import 'package:glitch/core/ui/subscriptions_footer.dart';
+import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/features/home/presentation/advanced_home.dart';
+import 'package:glitch/features/home/presentation/subscription_summary.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fixtures.dart';
@@ -23,7 +29,7 @@ const _longName = 'A provider with a very long display name';
 /// a count of days.
 const _deadlines = <SubscriptionDeadline>[
   DeadlineOnDate(
-    dateLabel: '10.2027',
+    dateLabel: '24.10.2027',
     kind: DeadlineKind.expiry,
     tone: DeadlineTone.calm,
   ),
@@ -54,12 +60,14 @@ Future<void> _pump(
   required AppLocale locale,
   ShellMode mode = ShellMode.desktopAdvanced,
   double scale = 1,
+  List<Override> overrides = const [],
 }) => pumpScreen(
   tester,
   Align(alignment: Alignment.topLeft, child: Material(child: child)),
   mode: mode,
   locale: locale,
   scale: scale,
+  overrides: overrides,
 );
 
 void main() {
@@ -100,6 +108,103 @@ void main() {
         },
       );
     }
+
+    testWidgets('a row of a narrow phone picker shows the count whole in '
+        '${locale.languageCode}', (tester) async {
+      final count = labels.expiresIn.minutes(n: 22);
+      await _pump(
+        tester,
+        SizedBox(
+          width: 288,
+          child: ProviderChoiceRow(
+            name: _longName,
+            fact: ProviderFactCaption(
+              fact: (text: count, tone: DeadlineTone.danger, wraps: true),
+            ),
+            pingMilliseconds: 1234,
+            menuItems: const [],
+            onOpen: () {},
+          ),
+        ),
+        locale: locale,
+        mode: ShellMode.mobile,
+      );
+      expect(_cut(tester, count), isFalse);
+    });
+
+    testWidgets('the summary of a spent plan shows its count whole at large '
+        'text in ${locale.languageCode}', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final now = DateTime(2026, 8, 1, 12);
+      await _pump(
+        tester,
+        SizedBox(
+          width: 358,
+          child: SubscriptionSummary(
+            group: const ProviderGroupKey(1),
+            subscription: subscriptionWithProvider(
+              trafficTotal: 20 * gb,
+              trafficDown: 20 * gb,
+              expiresAt: now.add(const Duration(minutes: 22)),
+            ),
+            serverCount: 30,
+            onMeasurePings: () {},
+            refreshing: false,
+            onRefresh: () {},
+          ),
+        ),
+        locale: locale,
+        mode: ShellMode.mobile,
+        overrides: [clockProvider.overrideWithValue(() => now)],
+      );
+      expect(tester.takeException(), isNull);
+      expect(_cut(tester, labels.expiresIn.minutes(n: 22)), isFalse);
+    });
+
+    testWidgets('the footer beside the table at its narrowest names the '
+        'provider and shows its count whole in ${locale.languageCode}', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        SizedBox(
+          width:
+              AdvancedHome.connectSlotWidth * 1.5 +
+              2 * const GlitchMetrics(scale: 1.5).spacingMd,
+          child: SubscriptionsFooter(
+            statuses:
+                [
+                  for (final deadline in _deadlines) ...[
+                    _status(deadline),
+                    SubscriptionStatus(
+                      providerName: _longName,
+                      usage: const SubscriptionUsage(used: 0, total: null),
+                      deadline: deadline,
+                    ),
+                  ],
+                ].reversed.take(3).toList(),
+            onManageAll: () {},
+          ),
+        ),
+        locale: locale,
+        scale: 1.5,
+      );
+      expect(tester.takeException(), isNull);
+      final count = find.text(labels.expiresIn.minutes(n: 22));
+      expect(count, findsNWidgets(2));
+      for (final paragraph in tester.renderObjectList<RenderParagraph>(count)) {
+        expect(paragraph.didExceedMaxLines, isFalse);
+      }
+      for (final name in tester.renderObjectList<RenderBox>(
+        find.text(_longName),
+      )) {
+        expect(
+          name.size.width,
+          greaterThanOrEqualTo(SubscriptionsFooter.minimumNameWidth * 1.5),
+        );
+      }
+    });
 
     testWidgets(
       'the phone line shows the status word whole in ${locale.languageCode}',

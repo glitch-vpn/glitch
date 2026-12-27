@@ -28,6 +28,10 @@ class SubscriptionsFooter extends StatelessWidget {
   static const maxRows = 3;
   static const nameWidth = 80.0;
 
+  /// The least of a name that still tells the provider: a row that leaves it
+  /// less puts the name on a line of its own.
+  static const minimumNameWidth = 40.0;
+
   final List<SubscriptionStatus> statuses;
   final VoidCallback onManageAll;
 
@@ -192,7 +196,8 @@ class _Heading extends StatelessWidget {
 
 /// One subscription: its name, then the bar with its figures and the dated
 /// fact, or the danger line that replaces them. The name takes what the rest of
-/// the row leaves, to at most [SubscriptionsFooter.nameWidth].
+/// the row leaves, to at most [SubscriptionsFooter.nameWidth], and stands over
+/// the facts where that is under [SubscriptionsFooter.minimumNameWidth].
 class _Row extends StatelessWidget {
   const _Row({required this.status, required this.noteWidth});
 
@@ -212,6 +217,13 @@ class _Row extends StatelessWidget {
     final figuresWidth =
         figures == null ? 0.0 : measureLineWidth(context, figures, bodyS);
 
+    final name = Text(
+      status.providerName,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: bodyS.copyWith(color: colors.strongMuted),
+    );
+
     return Padding(
       padding: EdgeInsets.symmetric(vertical: metrics.spacingXs),
       child: LayoutBuilder(
@@ -222,22 +234,27 @@ class _Row extends StatelessWidget {
               SubscriptionInfo.minimumBarWidth * metrics.scale +
               2 * metrics.spacingSm +
               metrics.spacingXs;
-          final nameSlot = (constraints.maxWidth - keptByInfo).clamp(
-            0.0,
+          final nameSlot = math.min(
+            constraints.maxWidth - keptByInfo,
             SubscriptionsFooter.nameWidth * metrics.scale,
           );
+          if (nameSlot < SubscriptionsFooter.minimumNameWidth * metrics.scale) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: metrics.spacing2xs,
+              children: [
+                name,
+                SubscriptionInfo(
+                  status: status,
+                  form: SubscriptionInfoForm.line,
+                ),
+              ],
+            );
+          }
           return Row(
             spacing: metrics.spacingSm,
             children: [
-              SizedBox(
-                width: nameSlot,
-                child: Text(
-                  status.providerName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: bodyS.copyWith(color: colors.strongMuted),
-                ),
-              ),
+              SizedBox(width: nameSlot, child: name),
               Expanded(
                 child: SubscriptionInfo(
                   status: status,

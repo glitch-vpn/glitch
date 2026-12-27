@@ -201,9 +201,10 @@ class _Figures extends ConsumerWidget {
             ],
           ),
         if (left != null || status != null || right != null)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          OverflowBar(
+            alignment: MainAxisAlignment.spaceBetween,
             spacing: tokens.metrics.spacingSm,
+            overflowSpacing: tokens.metrics.spacing2xs,
             children: [
               if (left != null)
                 _DeadlineText(left)
