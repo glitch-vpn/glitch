@@ -446,7 +446,8 @@ void main() {
     await visitor.press(find.byType(SelectServerButton), 'Change server');
     await visitor.explore('the server list');
     await visitor.editOwnConfig();
-    await visitor.leave('the server list');
+    await visitor.leave('the own servers');
+    await visitor.leave('the provider list');
     await visitor.addConfiguration();
     for (final destination in [
       ShellDestination.settings,

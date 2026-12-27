@@ -42,7 +42,6 @@ class GlitchPanelContent {
     this.focusesField = true,
     this.onRefresh,
     this.actions,
-    this.scrollController,
     this.inputHeld = false,
     this.onInputTransitionEnded,
   }) : slivers = null;
@@ -61,7 +60,6 @@ class GlitchPanelContent {
     this.focusesField = true,
     this.onRefresh,
     this.actions,
-    this.scrollController,
     this.inputHeld = false,
     this.onInputTransitionEnded,
   }) : body = null,
@@ -76,6 +74,10 @@ class GlitchPanelContent {
   /// A sheet's own glyph; a drawer has none.
   final IconData? icon;
   final Color? iconColor;
+
+  /// Returns to the step before: ← in the header, and the system's Back. Null on
+  /// a first step, where Back closes the panel. The scrim, a swipe, × and Esc
+  /// close the whole from any step.
   final VoidCallback? onBack;
 
   /// Whether closing the panel now would lose an answer or a choice of the
@@ -92,7 +94,8 @@ class GlitchPanelContent {
   final Widget? footerWhenShort;
 
   /// A sheet crossfades when this changes; a drawer swaps at once. Either
-  /// starts the new body's scroll over.
+  /// starts the new body's scroll over, and returns to an earlier one where it
+  /// was left, so each step of a panel has a key of its own.
   final Object? bodyKey;
 
   /// Whether focus starts on the body's first field. False for a panel whose
@@ -102,11 +105,6 @@ class GlitchPanelContent {
   /// What a pull down from the top of a sheet's body does; the drawer is
   /// not pulled, and a panel with no such action leaves this null.
   final Future<void> Function()? onRefresh;
-
-  /// Where the body's scroll position lives, for a caller that returns to this
-  /// body after a step of its own and wants it at the same place. The caller
-  /// owns and disposes it; null leaves the container's own.
-  final ScrollController? scrollController;
 
   /// Icon buttons the content puts in the header, before the close button.
   final Widget? actions;
@@ -138,7 +136,6 @@ class GlitchPanelContent {
             focusesField: focusesField,
             onRefresh: onRefresh,
             actions: actions,
-            scrollController: scrollController,
             inputHeld: held,
             onInputTransitionEnded: onTransitionEnded,
           )
@@ -154,7 +151,6 @@ class GlitchPanelContent {
             focusesField: focusesField,
             onRefresh: onRefresh,
             actions: actions,
-            scrollController: scrollController,
             inputHeld: held,
             onInputTransitionEnded: onTransitionEnded,
           );
@@ -302,10 +298,9 @@ Future<T?> showGlitchDialogWidget<T>(
 /// Asks an open sheet or drawer to close, through its own guard, and answers
 /// whether none is left.
 Future<bool> closeOpenPanel(BuildContext context) async {
-  final navigator = Navigator.of(context);
-  final top = _topRoute(navigator);
+  final top = _topRoute(Navigator.of(context));
   if (top is! _PanelRoute<dynamic>) return true;
-  await navigator.maybePop();
+  await top.askToClose();
   return !top.isActive;
 }
 
@@ -381,9 +376,9 @@ Future<T?> _pushPanel<T>(
   final top = _topRoute(navigator);
   if (top case final _PanelRoute<dynamic> open
       when !(keepsDrawerOpen && open is _DrawerRoute<dynamic>)) {
-    // `maybePop` answers true for a close a `PopScope` took over, so the route
-    // having left is what says whether it went.
-    await navigator.maybePop();
+    // A `PopScope` may take the close over, so the route having left is what
+    // says whether it went.
+    await open.askToClose();
     if (open.isActive) {
       onClosed?.call();
       onGone?.call();
@@ -490,7 +485,8 @@ abstract class _ContainerRoute<T> extends PopupRoute<T> {
   ) => child;
 }
 
-abstract class _PanelRoute<T> extends _ContainerRoute<T> {
+abstract class _PanelRoute<T> extends _ContainerRoute<T>
+    implements SteppedRoute {
   _PanelRoute({
     required this.builder,
     required this.rebuildOn,
@@ -501,6 +497,10 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T> {
   final Listenable? rebuildOn;
 
   GlitchPanelContent? _shown;
+  final _stepBack = _StepBack();
+  final _guards = <PopEntry<Object?>>{};
+  final _stepScrolls = _StepScrolls();
+  bool _closesWhole = false;
 
   /// Whether the panel is where a tap would look for its buttons: false while it
   /// is still on its way there, and once it leaves.
@@ -509,8 +509,25 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T> {
   @override
   void install() {
     super.install();
+    super.registerPopEntry(_stepBack);
     watchStanding();
   }
+
+  @override
+  void registerPopEntry(PopEntry<Object?> popEntry) {
+    _guards.add(popEntry);
+    super.registerPopEntry(popEntry);
+  }
+
+  @override
+  void unregisterPopEntry(PopEntry<Object?> popEntry) {
+    _guards.remove(popEntry);
+    super.unregisterPopEntry(popEntry);
+  }
+
+  @override
+  bool get asksBeforeClosing =>
+      _guards.any((guard) => !guard.canPopNotifier.value);
 
   @protected
   void watchStanding() => animation!.addStatusListener(
@@ -520,10 +537,43 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T> {
   @override
   void dispose() {
     _stands.dispose();
+    _stepBack.canPopNotifier.dispose();
+    _stepScrolls.dispose();
     super.dispose();
   }
 
-  GlitchPanelContent _show(BuildContext context) => _shown = builder(context);
+  GlitchPanelContent _show(BuildContext context) {
+    final content = _shown = builder(context);
+    _stepScrolls.show(content.bodyKey);
+    _holdBackForStep();
+    return content;
+  }
+
+  void _holdBackForStep() =>
+      _stepBack.canPopNotifier.value = _closesWhole || _shown?.onBack == null;
+
+  // A step's Back is the step's alone: a guard inside the panel is about the
+  // whole closing, and is not told.
+  @override
+  void onPopInvokedWithResult(bool didPop, T? result) {
+    if (!didPop && !_stepBack.canPopNotifier.value) {
+      _shown?.onBack?.call();
+      return;
+    }
+    super.onPopInvokedWithResult(didPop, result);
+  }
+
+  @override
+  Future<void> askToClose() async {
+    _closesWhole = true;
+    _holdBackForStep();
+    try {
+      await navigator?.maybePop();
+    } finally {
+      _closesWhole = false;
+      if (isActive) _holdBackForStep();
+    }
+  }
 
   /// Whether closing it would ask first or lose something, by the panel's own
   /// word. Where the panel does not say, its close guard, ← and a field with text
@@ -547,6 +597,58 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T> {
 
     subtreeContext?.visitChildElements(visit);
     return holds;
+  }
+}
+
+/// Holds the route's pop while the panel shows a step with one before it, which
+/// also tells Android's predictive gesture that the app takes Back.
+class _StepBack implements PopEntry<Object?> {
+  @override
+  final ValueNotifier<bool> canPopNotifier = ValueNotifier<bool>(true);
+
+  @override
+  void onPopInvoked(bool didPop) {}
+
+  @override
+  void onPopInvokedWithResult(bool didPop, Object? result) {}
+}
+
+/// The scroll of the step a panel shows and of the ones it came through, by their
+/// `bodyKey`. A return gets a controller of its own at the offset the step was
+/// left at, since the body that fades out may still hold the one before.
+class _StepScrolls {
+  final _path = <({Object? bodyKey, ScrollController controller})>[];
+  final _offsets = <Object?, double>{};
+  final _retired = <ScrollController>[];
+
+  ScrollController get shown => _path.last.controller;
+
+  void show(Object? bodyKey) {
+    if (_path.isNotEmpty) {
+      final (bodyKey: leaving, :controller) = _path.last;
+      if (leaving == bodyKey) return;
+      _offsets[leaving] = controller.hasClients ? controller.offset : 0;
+    }
+    final before = _path.indexWhere((step) => step.bodyKey == bodyKey);
+    if (before >= 0) {
+      _retired.addAll([for (final step in _path.skip(before)) step.controller]);
+      _path.removeRange(before, _path.length);
+    }
+    _path.add((
+      bodyKey: bodyKey,
+      controller: ScrollController(
+        initialScrollOffset: before < 0 ? 0 : _offsets[bodyKey] ?? 0,
+      ),
+    ));
+  }
+
+  void dispose() {
+    for (final step in _path) {
+      step.controller.dispose();
+    }
+    for (final controller in _retired) {
+      controller.dispose();
+    }
   }
 }
 
@@ -731,6 +833,7 @@ class _SheetRoute<T> extends _PanelRoute<T> {
     animation: animation,
     reducedMotion: reducedMotion,
     builder: _show,
+    bodyScroll: () => _stepScrolls.shown,
     rebuildOn: rebuildOn,
     showClose: showClose,
   );
@@ -741,6 +844,7 @@ class _SheetPage extends StatefulWidget {
     required this.animation,
     required this.reducedMotion,
     required this.builder,
+    required this.bodyScroll,
     required this.rebuildOn,
     required this.showClose,
   });
@@ -750,6 +854,9 @@ class _SheetPage extends StatefulWidget {
   final Animation<double> animation;
   final bool reducedMotion;
   final GlitchPanelBuilder builder;
+
+  /// The scroll of the step [builder] has just built.
+  final ScrollController Function() bodyScroll;
   final Listenable? rebuildOn;
   final bool showClose;
 
@@ -816,9 +923,8 @@ class _SheetPageState extends State<_SheetPage>
             GlitchContainerMotion.swipeDismissVelocity;
 
     // The route's own exit carries on from where the finger left the panel, so
-    // there is nothing to animate here when it leaves. `maybePop` answers true
-    // for a close that a `PopScope` took over as well, so the exit having begun
-    // is what says whether the route went.
+    // there is nothing to animate here when it leaves. A `PopScope` may take the
+    // close over, so the exit having begun is what says whether the route went.
     if (leaves) await askOwnRouteToClose(context);
     if (!mounted || !widget.animation.status.isForwardOrCompleted) return;
 
@@ -880,7 +986,7 @@ class _SheetPageState extends State<_SheetPage>
                       focusesField: content.focusesField,
                       onRefresh: content.onRefresh,
                       actions: content.actions,
-                      scrollController: content.scrollController,
+                      scrollController: widget.bodyScroll(),
                     ),
               ),
             ),
@@ -1252,7 +1358,7 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
                                   footer: content.footer,
                                   focusesField: content.focusesField,
                                   actions: content.actions,
-                                  scrollController: content.scrollController,
+                                  scrollController: _stepScrolls.shown,
                                   bodyKey: content.bodyKey,
                                   topLine: topLine,
                                   footLine: footLine,

@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/ui/own_route.dart';
 import '../data/data_providers.dart';
 import '../features/settings/application/kill_switch_row_focus.dart';
 import '../features/settings/application/settings_section.dart';
@@ -24,7 +25,11 @@ void openKillSwitchSetting(
 ) {
   navigator.popUntil(
     (route) =>
-        route.isFirst || route.popDisposition == RoutePopDisposition.doNotPop,
+        route.isFirst ||
+        switch (route) {
+          SteppedRoute(:final asksBeforeClosing) => asksBeforeClosing,
+          _ => route.popDisposition == RoutePopDisposition.doNotPop,
+        },
   );
   if (container.read(firstRunDoneProvider) == false) {
     unawaited(container.read(settingsRepositoryProvider).markFirstRunDone());

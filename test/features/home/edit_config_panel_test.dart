@@ -405,56 +405,68 @@ void main() {
     expect(find.text(_labels.editConfig.title), findsNothing);
   });
 
-  testWidgets('the picker opens the editor filled, and ← returns to the list', (
-    tester,
-  ) async {
-    final server = savedServer(1, 'Own').copyWith(rawLink: _stored);
-    await pumpHome(
+  for (final bySystem in [false, true]) {
+    testWidgets('the picker opens the editor filled, and '
+        "${bySystem ? "the system's back" : '←'} returns to the list", (
       tester,
-      root: const HomeScreen(),
-      overrides: homeOverrides(
-        vpn: FakeVpnService(),
-        groups: [
-          ProviderWithServers(provider: manualProvider, servers: [server]),
-        ],
-      ),
-    );
-    await tester.tap(find.byType(SelectServerButton));
-    await pumpFrames(tester);
-    await tester.tap(find.text(_labels.serverSelection.myOwnServers));
-    await pumpFrames(tester);
-    await tester.longPress(find.text('Own'));
-    await pumpFrames(tester);
-    await tester.tap(find.text(_labels.serverSelection.serverMenu.editConfig));
-    await pumpFrames(tester);
+    ) async {
+      Future<void> goBack() =>
+          bySystem
+              ? tester.binding.handlePopRoute()
+              : tester.tap(find.byIcon(_icons.back));
 
-    expect(_fieldText(tester), _stored);
-    expect(_save(tester).onPressed, isNull);
+      final server = savedServer(1, 'Own').copyWith(rawLink: _stored);
+      await pumpHome(
+        tester,
+        root: const HomeScreen(),
+        overrides: homeOverrides(
+          vpn: FakeVpnService(),
+          groups: [
+            ProviderWithServers(provider: manualProvider, servers: [server]),
+          ],
+        ),
+      );
+      await tester.tap(find.byType(SelectServerButton));
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.serverSelection.myOwnServers));
+      await pumpFrames(tester);
+      await tester.longPress(find.text('Own'));
+      await pumpFrames(tester);
+      await tester.tap(
+        find.text(_labels.serverSelection.serverMenu.editConfig),
+      );
+      await pumpFrames(tester);
 
-    await tester.tap(find.byIcon(_icons.back));
-    await pumpFrames(tester);
-    expect(find.text(_labels.editConfig.title), findsNothing);
-    expect(find.text('Own'), findsOneWidget);
+      expect(_fieldText(tester), _stored);
+      expect(_save(tester).onPressed, isNull);
 
-    await tester.longPress(find.text('Own'));
-    await pumpFrames(tester);
-    await tester.tap(find.text(_labels.serverSelection.serverMenu.editConfig));
-    await pumpFrames(tester);
-    await tester.enterText(find.byType(EditableText), _moved);
-    await tester.pump();
-    await tester.tap(find.byIcon(_icons.back));
-    await pumpFrames(tester);
+      await goBack();
+      await pumpFrames(tester);
+      expect(find.text(_labels.editConfig.title), findsNothing);
+      expect(find.text('Own'), findsOneWidget);
 
-    expect(find.text(_labels.editConfig.discard.title), findsOneWidget);
-    await tester.tap(find.text(_labels.common.cancel));
-    await pumpFrames(tester);
-    expect(find.text(_labels.editConfig.title), findsOneWidget);
+      await tester.longPress(find.text('Own'));
+      await pumpFrames(tester);
+      await tester.tap(
+        find.text(_labels.serverSelection.serverMenu.editConfig),
+      );
+      await pumpFrames(tester);
+      await tester.enterText(find.byType(EditableText), _moved);
+      await tester.pump();
+      await goBack();
+      await pumpFrames(tester);
 
-    await tester.tap(find.byIcon(_icons.back));
-    await pumpFrames(tester);
-    await tester.tap(find.text(_labels.editConfig.discard.verb));
-    await pumpFrames(tester);
-    expect(find.text(_labels.editConfig.title), findsNothing);
-    expect(find.text('Own'), findsOneWidget);
-  });
+      expect(find.text(_labels.editConfig.discard.title), findsOneWidget);
+      await tester.tap(find.text(_labels.common.cancel));
+      await pumpFrames(tester);
+      expect(find.text(_labels.editConfig.title), findsOneWidget);
+
+      await goBack();
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.editConfig.discard.verb));
+      await pumpFrames(tester);
+      expect(find.text(_labels.editConfig.title), findsNothing);
+      expect(find.text('Own'), findsOneWidget);
+    });
+  }
 }

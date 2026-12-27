@@ -790,7 +790,10 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   test overrides), and is never logged.
 - Every close gesture — ×, Esc, a tap on the scrim, the swipe, the system back — goes through
   `Navigator.maybePop`, so a caller that must ask first (unfinished work, the exit dialog) wraps its
-  content in a `PopScope`; a swipe the guard refused springs back. A dialog is answered, not dismissed:
+  content in a `PopScope`; a swipe the guard refused springs back. The system back alone returns to the step
+  before where the panel has one: a content's `onBack` is ← and Back in one, held by the route
+  (`_PanelRoute`), which asks no guard for it and keeps each step's scroll; the other gestures go through
+  `askOwnRouteToClose` (`SteppedRoute.askToClose`) and close the whole. A dialog is answered, not dismissed:
   its scrim ignores a tap.
 - A drawer and a dialog leave the desktop window's chrome outside their scrim. The shell says how far
   each region sits inside the window with `ContainerRegionInset` (the top bar's height and the rail's
@@ -1802,7 +1805,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   - Any Update the kill switch holds, and any let-through one that its leave ended, says so in a toast with the same button (SP39):
     `refreshProvider`, for the table's group, the choice, Details and an address the provider moved to. Update all offers the
     download where one subscription is in, and over several leads to the kill switch's row, since one press lets out one download.
-    That button closes what stands over the page, down to a container that asks before it closes (`openKillSwitchSetting`).
+    That button closes what stands over the page, from any of its steps, down to a container that asks before it closes (`openKillSwitchSetting`,
+    `SteppedRoute.asksBeforeClosing`).
   - When the browser cannot open a provider's page, Home leaves the address readable and selectable. The next action
     uses the provider's other page or Update. A return from a successfully opened page updates that subscription.
   - «No internet» is said once: where the page says it of the open subscription, which Update answers, the connection's
@@ -2088,7 +2092,7 @@ stored preferences, so a finished first run never shows again. Where the prefere
 nothing. `firstRunStepsFor` is the steps' one list: Add servers, Home style and Settings mode, the television
 only the first, a launch through an import link without the first (`FirstRunImportLaunch`, which `OsLinkListener`
 marks when a provider's import or several servers arrive from outside; a link the person scans does not).
-- A step opens at its top, whatever the step before it was scrolled to.
+- A step opens at its top, whatever the step before it was scrolled to. The system's back returns to the step before, as ← does.
 - Add servers reaches the top bar's own entry points (`showAddConfig`, `showQrScanner`), so what it adds is stored as
   anywhere else, and the block above its rows lists subscriptions and My servers once it has a server. A subscription with no servers says why in its row, with Update (OM26, OS4), and counts as added. Skip stands while nothing is stored and goes on to Home style, like Next, and the television's one step ends the
   first run; once something is stored the action is Next, the television apart. Home style and Settings mode write as the choice is made

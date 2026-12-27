@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/glitch_sheet.dart';
 import 'package:glitch/features/licences/application/licence_catalogue_provider.dart';
 import 'package:glitch/features/licences/data/component_licences.dart';
 import 'package:glitch/features/licences/data/licence_catalogue.dart';
@@ -263,6 +264,19 @@ THIS SOFTWARE IS PROVIDED "AS IS"''',
         );
       }
     }
+
+    testWidgets('a tap on the scrim closes the panel from a text', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.text('Mihomo'));
+      await tester.pumpAndSettle();
+
+      await tester.tapAt(const Offset(8, 60));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsNothing);
+    });
 
     testWidgets('the system\'s back from the list closes the panel', (
       tester,

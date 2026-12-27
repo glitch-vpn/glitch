@@ -369,26 +369,51 @@ void main() {
       expectRow();
     }, variant: windows);
 
-    testWidgets('leaves a panel that asks before it closes', (tester) async {
+    for (final (name, onBack) in [
+      ('a panel', null),
+      ('a later step of a panel', () {}),
+    ]) {
+      testWidgets('leaves $name that asks before it closes', (tester) async {
+        await hold(tester);
+        showGlitchPanel<void>(
+          page(tester),
+          mode: ShellMode.desktopSimple,
+          builder:
+              (_) => GlitchPanelContent(
+                title: 'Report',
+                onBack: onBack,
+                body: PopScope<Object?>(
+                  canPop: false,
+                  child: const Text('Unsaved'),
+                ),
+              ),
+        ).ignore();
+        await pumpFrames(tester);
+
+        await press(tester, _t.settings.killSwitch.title);
+        expect(find.text('Unsaved'), findsOneWidget);
+        closeOwnRoute(tester.element(find.text('Unsaved')));
+        await pumpFrames(tester);
+        expectRow();
+      }, variant: windows);
+    }
+
+    testWidgets('closes a panel at a later step', (tester) async {
       await hold(tester);
       showGlitchPanel<void>(
         page(tester),
         mode: ShellMode.desktopSimple,
         builder:
             (_) => GlitchPanelContent(
-              title: 'Report',
-              body: PopScope<Object?>(
-                canPop: false,
-                child: const Text('Unsaved'),
-              ),
+              title: 'Servers',
+              onBack: () {},
+              body: const Text('A later step'),
             ),
       ).ignore();
       await pumpFrames(tester);
 
       await press(tester, _t.settings.killSwitch.title);
-      expect(find.text('Unsaved'), findsOneWidget);
-      closeOwnRoute(tester.element(find.text('Unsaved')));
-      await pumpFrames(tester);
+      expect(find.text('A later step'), findsNothing);
       expectRow();
     }, variant: windows);
   });

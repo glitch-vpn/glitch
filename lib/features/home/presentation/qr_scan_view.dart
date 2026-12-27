@@ -32,6 +32,7 @@ GlitchPanelContent qrScanContent(
   icon: onBack == null ? context.tokens.icons.scanQr : null,
   onBack: onBack,
   holdsChoice: holdsChoice,
+  bodyKey: 'scan',
   focusesField: false,
   body: QrScanBody(scan: scan),
 );

@@ -539,27 +539,34 @@ void main() {
     });
   });
 
-  testWidgets('going back to step 1 closes the connection', (tester) async {
-    final tv = FakeSendingLink();
-    await openForm(tester, _flow(FakeLinkOpener.sending(Ok(tv))));
-    await typeAddressAndCode(tester);
-    await connect(tester);
-    expect(tv.closed, isFalse);
+  for (final bySystem in [false, true]) {
+    testWidgets('${bySystem ? "the system's back" : '←'} to step 1 closes the '
+        'connection', (tester) async {
+      final tv = FakeSendingLink();
+      await openForm(tester, _flow(FakeLinkOpener.sending(Ok(tv))));
+      await typeAddressAndCode(tester);
+      await connect(tester);
+      expect(tv.closed, isFalse);
 
-    await tester.tap(find.byIcon(_icons.back));
-    await tester.pumpAndSettle();
+      if (bySystem) {
+        await tester.binding.handlePopRoute();
+      } else {
+        await tester.tap(find.byIcon(_icons.back));
+      }
+      await tester.pumpAndSettle();
 
-    expect(tv.closed, isTrue);
-    expect(find.text(_labels.sendToTv), findsOneWidget);
-    expect(
-      tester
-          .state<EditableTextState>(find.byType(EditableText))
-          .widget
-          .focusNode
-          .hasFocus,
-      isTrue,
-    );
-  });
+      expect(tv.closed, isTrue);
+      expect(find.text(_labels.sendToTv), findsOneWidget);
+      expect(
+        tester
+            .state<EditableTextState>(find.byType(EditableText))
+            .widget
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+    });
+  }
 
   for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
     testWidgets(
@@ -631,9 +638,10 @@ void main() {
     await typeAddressAndCode(tester);
     await connect(tester);
 
-    await tester.binding.handlePopRoute();
+    await tester.tapAt(const Offset(8, 60));
     await tester.pumpAndSettle();
 
+    expect(find.text(_labels.sendToTv), findsNothing);
     expect(tv.closed, isTrue);
   });
 
