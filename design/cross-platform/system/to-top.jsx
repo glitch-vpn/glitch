@@ -1,5 +1,5 @@
 // Area: servers | K42, K12 · Back to top: the round button a long list shows once it is scrolled deep, floating over the list's
-// foot, and the same action in the head that stands over the list. Its rules: cards/K42-to-top.rules.md.
+// foot. Its rules: cards/K42-to-top.rules.md.
 
 const TO_TOP_GAP = 16;
 
@@ -34,8 +34,4 @@ function ToTopFloat({ over = 0, gap = TO_TOP_GAP, state }) {
   );
 }
 
-// The way that floats nothing: under this provider the head that stands over a scrolled list — the phone's countries strip, the
-// open provider's head on the desktop, the table's column heads — carries the action itself, at its right end.
-const ToTopInHead = React.createContext(false);
-
-Object.assign(window, { ToTopBtn, ToTopFloat, ToTopInHead, TO_TOP_GAP });
+Object.assign(window, { ToTopBtn, ToTopFloat, TO_TOP_GAP });

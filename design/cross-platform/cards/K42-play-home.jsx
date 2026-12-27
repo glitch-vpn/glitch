@@ -132,7 +132,6 @@ const COUNTRY_TAB = { height: 32, gap: 8 };
 
 function CountryStrip({ countries = [...TV_COUNTRIES, ...TV_MORE_COUNTRIES], inView = 'Netherlands', offset = 0, density }) {
   const d = useDensity(density);
-  const toTop = React.useContext(ToTopInHead);
   return (
     <div style={{ position: 'relative', flexShrink: 0, marginRight: -d.bleed, overflow: 'hidden' }}>
       <div style={{ display: 'flex', gap: COUNTRY_TAB.gap, transform: `translateX(${-offset}px)` }}>
@@ -161,12 +160,7 @@ function CountryStrip({ countries = [...TV_COUNTRIES, ...TV_MORE_COUNTRIES], inV
         })}
       </div>
       {offset > 0 && <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: SHELF_FADE, background: 'linear-gradient(to left, transparent, var(--bg))' }} />}
-      <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, right: toTop ? d.bleed + 32 + 8 : 0, width: SHELF_FADE, background: 'linear-gradient(to right, transparent, var(--bg))' }} />
-      {toTop && (
-        <div style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: d.bleed + 32 + 8, paddingLeft: 8, boxSizing: 'border-box', background: 'var(--bg)' }}>
-          <IconBtn icon="arrow_upward" tonal />
-        </div>
-      )}
+      <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: SHELF_FADE, background: 'linear-gradient(to right, transparent, var(--bg))' }} />
     </div>
   );
 }
@@ -490,15 +484,6 @@ XP.specs.K42 = () => (
       gap="12px 24px"
       rows={['calm', 'hover', 'pressed', 'focus'].map((state) => ({ label: state, cells: [playCell(<ToTopBtn state={state} />), playCell(<ToTopBtn state={state} />, 'desktop')] }))}
     />
-    <Specimen caption="B · phone, the strip's end">
-      <PhoneCell width={360}>
-        <div style={{ padding: 16 }}>
-          <ToTopInHead.Provider value>
-            <CountryStrip inView="Germany" />
-          </ToTopInHead.Provider>
-        </div>
-      </PhoneCell>
-    </Specimen>
     <SpecRules columns={3} rules={rulesFrom('cards/K42-play-home.rules.md')} />
     <SpecRules columns={3} rules={rulesFrom('cards/K42-to-top.rules.md')} />
   </Spec>

@@ -71,7 +71,6 @@ function ColumnHandle({ state = 'rest', gap = TABLE_HEAD_GAP }) {
 
 // `handle` draws one handle in a state, to show it: { column: 'Protocol', state: 'hover' }.
 function ServersTableHead({ handle = null }) {
-  const toTop = React.useContext(ToTopInHead);
   return (
     <div
       style={{
@@ -96,7 +95,6 @@ function ServersTableHead({ handle = null }) {
           {c.label !== 'Server' && <ColumnHandle state={handle && handle.column === c.label ? handle.state : 'rest'} />}
         </span>
       ))}
-      {toTop && <IconBtn icon="arrow_upward" dense style={{ position: 'absolute', right: 20, top: -1 }} />}
     </div>
   );
 }
