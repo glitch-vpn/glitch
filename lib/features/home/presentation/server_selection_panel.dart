@@ -63,7 +63,8 @@ typedef ChosenProvider = ({int id, String name});
 /// server closes it.
 Future<void> showServerSelection(BuildContext context) {
   final chosen = ValueNotifier<ChosenGroup?>(null);
-  var groupQuery = '';
+  final allSearch = ServerChoiceSearch();
+  var groupSearch = ServerChoiceSearch();
   final sharing = ValueNotifier<SavedServer?>(null);
   final editing = OpenEditConfig();
   final detailed = ValueNotifier<ChosenProvider?>(null);
@@ -136,8 +137,9 @@ Future<void> showServerSelection(BuildContext context) {
         slivers: [
           group == null
               ? ProviderChoiceBody(
+                search: allSearch,
                 onOpen: (opened) {
-                  groupQuery = '';
+                  groupSearch = ServerChoiceSearch();
                   chosen.value = opened;
                 },
                 onDetails: (opened) => detailed.value = opened,
@@ -151,8 +153,7 @@ Future<void> showServerSelection(BuildContext context) {
               )
               : ServerChoiceBody(
                 group: group.key,
-                initialQuery: groupQuery,
-                onSearch: (query) => groupQuery = query,
+                search: groupSearch,
                 onShare: (server) => sharing.value = server,
                 onEditConfig: editing.open,
                 onSendToTv:
@@ -231,10 +232,30 @@ Widget providerChoiceActions(BuildContext context) {
 bool _searchMatchedNothing(String query, List<Object> matches) =>
     queryWords(query).isNotEmpty && matches.isEmpty;
 
+/// The panel keeps each list's search while another step replaces its body.
+class ServerChoiceSearch {
+  String query = '';
+
+  Widget field({
+    required String placeholder,
+    required VoidCallback onChanged,
+    GlitchSearchController? controller,
+  }) => GlitchSearchField(
+    initialText: query,
+    controller: controller,
+    placeholder: placeholder,
+    onChanged: (text) {
+      query = text;
+      onChanged();
+    },
+  );
+}
+
 /// K10: the search across every server, then Auto across all of them, Favourites
 /// and the providers, the one the user picked from last on top.
 class ProviderChoiceBody extends ConsumerStatefulWidget {
   const ProviderChoiceBody({
+    this.search,
     required this.onOpen,
     required this.onDetails,
     required this.onShare,
@@ -244,6 +265,7 @@ class ProviderChoiceBody extends ConsumerStatefulWidget {
     super.key,
   });
 
+  final ServerChoiceSearch? search;
   final ValueChanged<ChosenGroup> onOpen;
   final ValueChanged<ChosenProvider> onDetails;
   final ValueChanged<SavedServer> onShare;
@@ -257,7 +279,7 @@ class ProviderChoiceBody extends ConsumerStatefulWidget {
 
 class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
     with HeldServerOrder<ProviderChoiceBody>, GroupFocus<ProviderChoiceBody> {
-  String _query = '';
+  late final _search = widget.search ?? ServerChoiceSearch();
   int? _renamingProviderId;
 
   void _rename(int? providerId) =>
@@ -274,11 +296,6 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
     final translations = context.t;
     final stored = ref.watch(serverGroupsProvider(byLastUse: true));
     final loaded = stored.value;
-    final hasServers = !stored.hasError && loaded != null && anyServers(loaded);
-    if (!hasServers && _query.isNotEmpty) {
-      _query = '';
-      rankAnew();
-    }
 
     if (stored case AsyncValue(:final error?)) {
       return SliverToBoxAdapter(child: StoreFailureCard(error: error));
@@ -287,14 +304,19 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
       return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
     }
 
+    final hasServers = anyServers(loaded);
+    if (!hasServers && _search.query.isNotEmpty) {
+      _search.query = '';
+      rankAnew();
+    }
     final providerGroups = [
       for (final group in loaded)
         if (group.provider != null) group,
     ];
-    final searching = queryWords(_query).isNotEmpty;
+    final searching = queryWords(_search.query).isNotEmpty;
     final (ranked: found, :groupOf) =
         searching
-            ? serversMatchingEverywhere(loaded, _query, rankedByPing)
+            ? serversMatchingEverywhere(loaded, _search.query, rankedByPing)
             : (
               ranked: const <SavedServer>[],
               groupOf: const <int, ServerGroup>{},
@@ -308,14 +330,10 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
       slivers: [
         if (hasServers)
           SliverToBoxAdapter(
-            child: GlitchSearchField(
+            child: _search.field(
               controller: groupSearch,
               placeholder: translations.serverSelection.search.all,
-              onChanged:
-                  (query) => setState(() {
-                    _query = query;
-                    rankAnew();
-                  }),
+              onChanged: () => setState(rankAnew),
             ),
           ),
         SliverPadding(
@@ -588,8 +606,7 @@ class _ProviderRow extends ConsumerWidget {
 class ServerChoiceBody extends ConsumerStatefulWidget {
   const ServerChoiceBody({
     required this.group,
-    this.initialQuery = '',
-    this.onSearch,
+    this.search,
     required this.onShare,
     required this.onSendToTv,
     required this.onPicked,
@@ -598,8 +615,7 @@ class ServerChoiceBody extends ConsumerStatefulWidget {
   });
 
   final GroupKey group;
-  final String initialQuery;
-  final ValueChanged<String>? onSearch;
+  final ServerChoiceSearch? search;
   final ValueChanged<SavedServer> onShare;
   final ValueChanged<SendChoice> onSendToTv;
   final VoidCallback onPicked;
@@ -611,7 +627,7 @@ class ServerChoiceBody extends ConsumerStatefulWidget {
 
 class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
     with HeldServerOrder<ServerChoiceBody> {
-  late String _query = widget.initialQuery;
+  late final _search = widget.search ?? ServerChoiceSearch();
 
   /// Servers whose star was removed here, kept by [membersKeepingUnmarked].
   final _unmarkedIds = <int>{};
@@ -633,8 +649,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
 
     if (isEmptySubscription(group)) {
       // The field goes with the servers it searches, and comes back empty.
-      if (_query.isNotEmpty) widget.onSearch?.call('');
-      _query = '';
+      _search.query = '';
       return SliverToBoxAdapter(
         child: _EmptySubscriptionBody(providerId: group.provider!.id),
       );
@@ -655,9 +670,9 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
         ),
       ),
     );
-    final searching = _query.trim().isNotEmpty;
+    final searching = _search.query.trim().isNotEmpty;
     final members = membersKeepingUnmarked(group, loaded, _unmarkedIds);
-    final ranked = rankedMembers(group.key, members, _query);
+    final ranked = rankedMembers(group.key, members, _search.query);
     final showAuto = !searching && group.offersAuto;
     final head =
         !group.kind.hasSubscription
@@ -691,17 +706,11 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
             top: head == null ? 0 : tokens.metrics.spacingSm,
           ),
           sliver: SliverToBoxAdapter(
-            child: GlitchSearchField(
-              initialText: _query,
+            child: _search.field(
               placeholder: translations.serverSelection.search.inProvider(
                 provider: title,
               ),
-              onChanged:
-                  (query) => setState(() {
-                    _query = query;
-                    widget.onSearch?.call(query);
-                    rankAnew();
-                  }),
+              onChanged: () => setState(rankAnew),
             ),
           ),
         ),
@@ -742,7 +751,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                   top: showAuto ? tokens.metrics.listGap : 0,
                 ),
                 sliver:
-                    _searchMatchedNothing(_query, ranked)
+                    _searchMatchedNothing(_search.query, ranked)
                         ? const SliverToBoxAdapter(child: NoSearchMatches())
                         : GlitchLazySliver(
                           itemCount: ranked.length,

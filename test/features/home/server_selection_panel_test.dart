@@ -820,48 +820,57 @@ void main() {
       expect(_top(tester, name), before);
     });
 
-    testWidgets('back from Share keeps the search and its place', (
-      tester,
-    ) async {
-      await _openPickerFromHome(
+    for (final acrossProviders in [false, true]) {
+      testWidgets('back from Share keeps the search and its place '
+          '${acrossProviders ? "across providers" : "in My own servers"}', (
         tester,
-        groups: [
-          ProviderWithServers(
-            provider: manualProvider,
-            servers: [
-              savedServer(1, 'Other'),
-              for (var id = 2; id < 42; id++) savedServer(id, 'Own $id'),
-            ],
-          ),
-        ],
-      );
-      await tester.tap(find.text(_labels.serverSelection.myOwnServers));
-      await pumpFrames(tester);
-      await tester.enterText(find.byType(EditableText), 'Own');
-      await pumpFrames(tester);
-      await tester.drag(
-        find.textContaining('Own ').hitTestable().last,
-        const Offset(0, -900),
-      );
-      await tester.pumpAndSettle();
-      final row = find.textContaining('Own ').hitTestable().at(2);
-      final name = tester.widget<Text>(row).data!;
-      final before = _top(tester, name);
-      await tester.longPress(row);
-      await pumpFrames(tester);
-      await tester.tap(find.text(_labels.serverSelection.share));
-      await pumpFrames(tester);
+      ) async {
+        await _openPickerFromHome(
+          tester,
+          groups: [
+            ProviderWithServers(
+              provider: manualProvider,
+              servers: [
+                savedServer(1, 'Other'),
+                for (var id = 2; id < 42; id++) savedServer(id, 'Own $id'),
+              ],
+            ),
+          ],
+        );
+        if (!acrossProviders) {
+          await tester.tap(find.text(_labels.serverSelection.myOwnServers));
+          await pumpFrames(tester);
+        }
+        await tester.enterText(find.byType(EditableText), 'Own');
+        await pumpFrames(tester);
+        await tester.drag(
+          find.textContaining('Own ').hitTestable().last,
+          const Offset(0, -900),
+        );
+        await tester.pumpAndSettle();
+        final row = find.textContaining('Own ').hitTestable().at(2);
+        final name = tester.widget<Text>(row).data!;
+        final before = _top(tester, name);
+        await tester.longPress(row);
+        await pumpFrames(tester);
+        await tester.tap(find.text(_labels.serverSelection.share));
+        await pumpFrames(tester);
 
-      await tester.binding.handlePopRoute();
-      await pumpFrames(tester);
+        await tester.binding.handlePopRoute();
+        await pumpFrames(tester);
 
-      expect(find.byType(ShareServerBody), findsNothing);
-      expect(_top(tester, name), before);
-      await tester.drag(find.text(name), const Offset(0, 1200));
-      await tester.pumpAndSettle();
-      expect(find.text('Other'), findsNothing);
-      expect(find.text('Own'), findsOneWidget);
-      expect(find.text(_labels.serverSelection.chooseProvider), findsNothing);
-    });
+        expect(find.byType(ShareServerBody), findsNothing);
+        expect(find.text(name), findsOneWidget);
+        expect(_top(tester, name), before);
+        await tester.drag(find.text(name), const Offset(0, 1200));
+        await tester.pumpAndSettle();
+        expect(find.text('Other'), findsNothing);
+        expect(find.text('Own'), findsOneWidget);
+        expect(
+          find.text(_labels.serverSelection.chooseProvider),
+          acrossProviders ? findsOneWidget : findsNothing,
+        );
+      });
+    }
   });
 }
