@@ -8,6 +8,7 @@ import '../../data/repositories/subscription_repository.dart';
 import '../../data/server_choice.dart';
 import '../../i18n/translations.g.dart';
 import '../format/deadline.dart';
+import 'no_servers_text.dart';
 
 /// The slot a deadline is written for, which words a refill its own way.
 enum DeadlineSlot {
@@ -47,22 +48,25 @@ extension DeadlineText on SubscriptionDeadline {
 extension SubscriptionStateText on SubscriptionWithProvider {
   /// A specific answer can explain why a list still stands even when the
   /// refresh state alone would say the plan ended.
-  String? answerLine(Translations$subscription$en labels) {
+  NoServersWords? answerWords(
+    Translations$subscription$en labels,
+    DateTime now,
+  ) {
     final answer = noServers;
     if (answer == null || !answer.keepsServers) return null;
     return switch (answer.reason) {
-      NoServersReason.deviceLimit => labels.noServers.deviceLimit,
-      NoServersReason.noSubscription => labels.noServers.noSubscription,
-      NoServersReason.trafficUsed
-          when state != SubscriptionState.paymentRequired &&
-              state != SubscriptionState.ok =>
-        labels.noServers.trafficUsed,
+      NoServersReason.deviceLimit => (
+        title: labels.noServers.deviceLimit,
+        detail: null,
+      ),
+      NoServersReason.trafficUsed when state != SubscriptionState.ok =>
+        spentTrafficWords(labels, answer, now),
       _ => null,
     };
   }
 
   String? line(Translations$subscription$en labels, DateTime now) =>
-      answerLine(labels) ??
+      answerWords(labels, now)?.title ??
       switch (state) {
         SubscriptionState.ok => null,
         SubscriptionState.paymentRequired => switch (providerFact(

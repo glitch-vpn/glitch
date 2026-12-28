@@ -463,7 +463,7 @@ ShelfTile _groupTile(
         group.kind != ServerGroupKind.favourites &&
         (provider == null || !providerHasDefaultManualName(provider)),
     factAt: factAt,
-    factTurnsAt: subscription?.expiresAt,
+    factTurnsAt: subscription?.noServers?.expiresAt ?? subscription?.expiresAt,
     pingMilliseconds: pingMilliseconds,
     chosen: chosen,
     menuItems:

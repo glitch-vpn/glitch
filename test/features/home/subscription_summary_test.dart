@@ -68,6 +68,24 @@ void main() {
       }
     });
 
+    testWidgets('a refusal over saved servers dates the next allowance', (
+      tester,
+    ) async {
+      await pumpSummary(
+        tester,
+        subscriptionWithProvider(
+          state: SubscriptionState.ended,
+          noServers: NoServers(
+            NoServersReason.trafficUsed,
+            keepsServers: true,
+            refillAt: DateTime(2026, 9, 12),
+          ),
+        ),
+      );
+      expect(find.text('Traffic used up'), findsOneWidget);
+      expect(find.text('Resets 12.09'), findsOneWidget);
+    });
+
     testWidgets('draws the bar and the end of a metered plan', (tester) async {
       await pumpSummary(
         tester,

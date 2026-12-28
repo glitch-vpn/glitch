@@ -583,7 +583,7 @@ class _ProviderRow extends ConsumerWidget {
     final name = providerDisplayName(translations, provider);
     final fact = watchDated(
       ref,
-      [subscription?.expiresAt],
+      [subscription?.expiresAt, subscription?.noServers?.expiresAt],
       (now) => providerFactText(
         translations,
         group: ProviderWithServers(provider: provider, servers: group.servers),

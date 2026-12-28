@@ -8,6 +8,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/l10n/no_servers_text.dart';
 import 'package:glitch/core/l10n/provider_fact_text.dart';
@@ -73,14 +74,16 @@ void main() {
   late ActiveConnection active;
   late FakeSubscriptionTransport transport;
 
-  setUp(() {
-    db = AppDatabase.inMemory();
+  void open(AppDatabase store) {
+    db = store;
     subscriptions = SubscriptionRepository(db);
     active = ActiveConnection(FakeVpnService(), SettingsRepository(db));
     configs = ConfigRepository(db, active);
     settings = SettingsRepository(db);
     rules = RuleRepository(db);
-  });
+  }
+
+  setUp(() => open(AppDatabase.inMemory()));
 
   tearDown(() => db.close());
 

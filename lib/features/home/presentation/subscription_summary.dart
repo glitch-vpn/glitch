@@ -59,9 +59,18 @@ class SubscriptionSummary extends ConsumerWidget {
     final body = tokens.typography.bodyS;
     final updatedAt = subscription.lastSuccessAt?.toLocal();
 
-    final line = watchDated(ref, [
-      subscription.expiresAt,
-    ], (now) => subscription.line(labels, now));
+    final (:line, :detail) = watchDated(
+      ref,
+      [
+        subscription.expiresAt,
+        subscription.noServers?.expiresAt,
+        subscription.noServers?.refillAt,
+      ],
+      (now) => (
+        line: subscription.line(labels, now),
+        detail: subscription.answerWords(labels, now)?.detail,
+      ),
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -70,7 +79,17 @@ class SubscriptionSummary extends ConsumerWidget {
       children: [
         if (subscription.insecure)
           Text(labels.insecure, style: body.copyWith(color: colors.warningFg)),
-        if (line != null)
+        if (line != null && detail != null)
+          OverflowBar(
+            alignment: MainAxisAlignment.spaceBetween,
+            spacing: tokens.metrics.spacingSm,
+            overflowSpacing: tokens.metrics.spacing2xs,
+            children: [
+              Text(line, style: body.copyWith(color: colors.dangerFg)),
+              Text(detail, style: body.copyWith(color: colors.warningFg)),
+            ],
+          )
+        else if (line != null)
           Text(line, style: body.copyWith(color: colors.dangerFg))
         else
           _Figures(subscription: subscription),
