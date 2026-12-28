@@ -1097,6 +1097,25 @@ Endpoint = awg.example.invalid:51820
       });
     }
 
+    for (final message in [
+      'Cannot GET /sub/token',
+      'Invalid $_moveStored',
+      'Expired /sub/token?retry=1',
+      'Cannot GET `/sub/token`',
+      'Invalid [%2Fsub%2Ftoken]',
+    ]) {
+      test('a refusal omits the requested address in $message', () async {
+        final id = await create(_moveStored);
+        valueOf(
+          await refresherWith([
+            fetchResponse(404, body: jsonEncode({'message': message})),
+          ]).refresh(id),
+        );
+        expect((await storedNotices(db)).single.body, isNull);
+        expect(subscriptions.noServersOf(id)!.providerText, isNull);
+      });
+    }
+
     test('a transient page is not kept', () async {
       final id = await create();
 

@@ -456,13 +456,20 @@ class NoticeRepository {
 }
 
 /// Plain words only. A whole page of markup carries no provider message.
-String refusalPlainText(String text, {required int maximum}) =>
-    text.trimLeft().startsWith('<')
-        ? ''
-        : clampedForDisplay(
-          text.replaceAll(_scriptOrStyle, ' ').replaceAll(_tag, ' '),
-          maximum: maximum,
-        );
+String refusalPlainText(String text, {required int maximum}) {
+  if (text.trimLeft().startsWith('<')) return '';
+  final words = clampedForDisplay(
+    text.replaceAll(_scriptOrStyle, ' ').replaceAll(_tag, ' '),
+    maximum: maximum,
+  );
+  // A server can echo the request target alone, including after a redirect.
+  return _requestTarget.hasMatch(words) ? '' : words;
+}
+
+final _requestTarget = RegExp(
+  r'://|%2f|(?:^|[^a-z0-9])(?:/|\?\S+=)\S+',
+  caseSensitive: false,
+);
 
 final _scriptOrStyle = RegExp(
   r'<(script|style)\b[^>]*>.*?</\1\s*>',

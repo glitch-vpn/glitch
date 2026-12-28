@@ -449,6 +449,8 @@ app's own `newVersion`.
   only a string in `message`, `detail` or `error`. Each refusal replaces only the code and text of the standing notice,
   preserving its arrival, read, dismissal and push times. A success (`applySuccess`, `touchFetched`) clears the run, so a later failure is new. A
   network error or a temporary code notes nothing.
+- A refusal that echoes a URL or request path contributes no text to the notice or provider page.
+  A redirect can put a different path in the answer, so matching the stored address alone would miss it.
 - `recordNewVersion` keeps one standing release notice, replaced by a newer version, and
   `clearNewVersion` deletes it once installed.
 - The record methods `applySuccess` calls take the time they are given and join its transaction, and throw;
