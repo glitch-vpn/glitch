@@ -60,14 +60,18 @@ std::optional<std::string> ForwardedLink(const COPYDATASTRUCT* data);
 // Dart runs.
 class WaitingLink {
  public:
-  void Hold(std::string link) { link_ = std::move(link); }
+  void Hold(std::string link);
   // The link to send to Dart now, or nothing when it is held.
   std::optional<std::string> Receive(std::string link);
   // Dart asks once it listens. Empty when no link waits.
   std::string Take();
+  // The first link that a later one took the place of, once, to send after
+  // Take. Empty when there is none.
+  std::string TakeOvertaken();
 
  private:
   std::string link_;
+  std::string overtaken_;
   bool dart_asked_ = false;
 };
 

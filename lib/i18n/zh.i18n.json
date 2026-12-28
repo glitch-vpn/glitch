@@ -256,6 +256,12 @@
     }
   },
   "configImport": {
+    "openLosesInput": "打开链接？已输入的内容将丢失",
+    "openStopsDiagnostics": "打开链接？诊断将停止",
+    "openDropsPrevious": "打开链接？上一个链接将不会添加",
+    "openEndsTvLink": "打开链接？与电视的连接将断开",
+    "openLosesReport": "打开链接？报告将丢失",
+    "openLosesReceived": "打开链接？收到的配置将丢失",
     "fullAccessAmneziaKey": "具有完全访问权限的 AmneziaVPN 密钥",
     "unsupportedScheme": "不支持的协议“$scheme”",
     "notAConfigLink": "这不是配置链接",

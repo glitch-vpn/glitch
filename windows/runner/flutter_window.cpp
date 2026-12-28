@@ -239,6 +239,12 @@ bool FlutterWindow::OnCreate() {
         } else {
           result->Success(flutter::EncodableValue(link));
         }
+        std::string overtaken = waiting_link_.TakeOvertaken();
+        if (!overtaken.empty()) {
+          link_channel_->InvokeMethod(
+              "link", std::make_unique<flutter::EncodableValue>(
+                          std::move(overtaken)));
+        }
       });
   animations_disabled_ = ClientAreaAnimationsDisabled();
   device_channel_ =

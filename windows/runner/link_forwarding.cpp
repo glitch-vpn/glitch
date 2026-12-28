@@ -103,6 +103,11 @@ std::optional<std::string> ForwardedLink(const COPYDATASTRUCT* data) {
   return std::string(static_cast<const char*>(data->lpData), data->cbData);
 }
 
+void WaitingLink::Hold(std::string link) {
+  if (link != link_ && overtaken_.empty()) overtaken_ = std::move(link_);
+  link_ = std::move(link);
+}
+
 std::optional<std::string> WaitingLink::Receive(std::string link) {
   if (dart_asked_) return link;
   Hold(std::move(link));
@@ -112,6 +117,10 @@ std::optional<std::string> WaitingLink::Receive(std::string link) {
 std::string WaitingLink::Take() {
   dart_asked_ = true;
   return std::exchange(link_, std::string());
+}
+
+std::string WaitingLink::TakeOvertaken() {
+  return std::exchange(overtaken_, std::string());
 }
 
 bool WaitingRestore::Receive() {

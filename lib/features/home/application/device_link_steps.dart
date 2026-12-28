@@ -25,6 +25,9 @@ abstract interface class DeviceLinkStep implements Listenable {
   /// Closing the step would end a link or lose what is in it.
   bool get holdsInput;
 
+  /// The form's fields hold something, and no link is open yet.
+  bool get holdsFields;
+
   /// Writes [invitation] into the fields and closes the scanner. Nothing
   /// connects.
   void fillFromLink(LinkInvitation invitation);
@@ -68,6 +71,9 @@ mixin DeviceLinkInput on ChangeNotifier implements DeviceLinkStep {
   @override
   bool get holdsInput => !isUntouched;
 
+  @override
+  bool get holdsFields => !isLinked && !form.isUntouched;
+
   bool get inputHeld => _inputHold.held;
 
   void endInputTransition() => _inputHold.transitionEnded();
@@ -102,48 +108,4 @@ mixin DeviceLinkInput on ChangeNotifier implements DeviceLinkStep {
     _inputHold.dispose();
     super.dispose();
   }
-}
-
-/// Some step of the [open] ones is connecting, holds a link or has fields the
-/// person typed: a link from outside leaves everything as it is.
-bool holdsOffLinks(Iterable<DeviceLinkStep> open) =>
-    open.any((step) => !step.isUntouched);
-
-/// What a device link from outside does with the steps open when it arrives.
-sealed class DeviceLinkRoute {
-  const DeviceLinkRoute();
-}
-
-/// Some step holds a link or is being worked on: nothing on screen changes.
-final class DeviceLinkIgnored extends DeviceLinkRoute {
-  const DeviceLinkIgnored();
-}
-
-/// An untouched step of the link's own direction takes it.
-final class DeviceLinkFillsStep extends DeviceLinkRoute {
-  const DeviceLinkFillsStep(this.step);
-
-  final DeviceLinkStep step;
-}
-
-/// No step of its direction is open, and none is in use: the link opens its
-/// own, which may replace an untouched step of the other direction.
-final class DeviceLinkOpensStep extends DeviceLinkRoute {
-  const DeviceLinkOpensStep();
-}
-
-/// What a device link of [direction] does when it arrives over the [open]
-/// steps. An add stepper in use ([addStepperInUse]) counts as a touched step,
-/// since a panel opened over it would close the container it is in. It is not a
-/// [DeviceLinkStep] itself: its Send to TV step is.
-DeviceLinkRoute routeDeviceLink(
-  LinkDirection direction,
-  Iterable<DeviceLinkStep> open, {
-  required bool addStepperInUse,
-}) {
-  if (addStepperInUse || holdsOffLinks(open)) return const DeviceLinkIgnored();
-  for (final step in open) {
-    if (step.direction == direction) return DeviceLinkFillsStep(step);
-  }
-  return const DeviceLinkOpensStep();
 }

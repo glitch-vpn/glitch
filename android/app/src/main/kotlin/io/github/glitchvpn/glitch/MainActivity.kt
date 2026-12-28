@@ -84,6 +84,7 @@ class MainActivity : FlutterActivity() {
             it.setMethodCallHandler { call, result ->
                 if (call.method == "takeInitialLink") {
                     result.success(links.takeWaiting())
+                    links.sendOvertaken()
                 } else {
                     result.notImplemented()
                 }

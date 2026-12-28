@@ -34,31 +34,27 @@ Future<void> showPingAddressPanel(
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
+    rebuildOn: draft,
     builder: (panel) {
       final labels = panel.t.settings.pingAddress;
 
       return GlitchPanelContent(
         title: labels.title,
         icon: panel.tokens.icons.measurePing,
+        holdsChoice: draft.changed,
         body: _PingAddressChoices(draft: draft),
         footer: DisposesWith(
           notifier: draft,
-          child: ListenableBuilder(
-            listenable: draft,
-            builder:
-                (_, _) => GlitchButton.secondary(
-                  label: panel.t.common.save,
-                  block: true,
-                  onPressed:
-                      draft.canSave
-                          ? () async {
-                            closeOwnRoute(panel);
-                            report(
-                              await repository.setProbeAddress(draft.address),
-                            );
-                          }
-                          : null,
-                ),
+          child: GlitchButton.secondary(
+            label: panel.t.common.save,
+            block: true,
+            onPressed:
+                draft.canSave
+                    ? () async {
+                      closeOwnRoute(panel);
+                      report(await repository.setProbeAddress(draft.address));
+                    }
+                    : null,
           ),
         ),
       );
@@ -69,12 +65,13 @@ Future<void> showPingAddressPanel(
 /// What the panel holds before Save: which choice is picked and the text of
 /// Custom, which is kept while Default is picked.
 class _PingAddressDraft extends ChangeNotifier {
-  _PingAddressDraft(String? stored)
-    : _custom = stored != null,
-      controller = TextEditingController(text: stored) {
+  _PingAddressDraft(this._stored)
+    : _custom = _stored != null,
+      controller = TextEditingController(text: _stored) {
     controller.addListener(notifyListeners);
   }
 
+  final String? _stored;
   final TextEditingController controller;
   bool _custom;
 
@@ -85,6 +82,9 @@ class _PingAddressDraft extends ChangeNotifier {
     _custom = value;
     notifyListeners();
   }
+
+  bool get changed =>
+      _custom != (_stored != null) || controller.text != (_stored ?? '');
 
   bool get reads => isValidCheckAddress(controller.text);
 

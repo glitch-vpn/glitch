@@ -40,33 +40,31 @@ Future<void> showHotspotNetworkPanel(
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
+    rebuildOn: draft,
     builder:
         (panel) => GlitchPanelContent(
           title: panel.t.hotspot.network,
           icon: panel.tokens.icons.hotspot,
+          holdsChoice: draft.changed,
           body: _NetworkBody(draft: draft, bands: state.bands),
           footer: DisposesWith(
             notifier: draft,
-            child: ListenableBuilder(
-              listenable: draft,
-              builder:
-                  (_, _) => GlitchButton.secondary(
-                    label: panel.t.common.save,
-                    block: true,
-                    onPressed:
-                        draft.canSave
-                            ? () async {
-                              closeOwnRoute(panel);
-                              report(
-                                await service.saveNetwork(
-                                  name: draft.name.text,
-                                  passphrase: draft.passphrase.text,
-                                  band: draft.band,
-                                ),
-                              );
-                            }
-                            : null,
-                  ),
+            child: GlitchButton.secondary(
+              label: panel.t.common.save,
+              block: true,
+              onPressed:
+                  draft.canSave
+                      ? () async {
+                        closeOwnRoute(panel);
+                        report(
+                          await service.saveNetwork(
+                            name: draft.name.text,
+                            passphrase: draft.passphrase.text,
+                            band: draft.band,
+                          ),
+                        );
+                      }
+                      : null,
             ),
           ),
         ),

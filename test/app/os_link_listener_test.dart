@@ -46,7 +46,7 @@ import '../support/fake_os_link_source.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
-import '../support/os_link_app.dart' show pumpPastLinkHold;
+import '../support/os_link_app.dart' show linkQuestion, pumpPastLinkHold;
 import '../support/pump_screen.dart';
 import '../support/send_to_tv_options.dart';
 
@@ -85,13 +85,14 @@ Future<void> _pump(
   WidgetTester tester,
   FakeOsLinkSource source, {
   ShellMode mode = ShellMode.mobile,
+  Future<IncomingLink> Function(String link)? readLink,
   List<Override> extraOverrides = const [],
 }) async {
   _db = inMemoryStore();
   await pumpHome(
     tester,
     root: OsLinkListener(
-      readLink: (raw) async => incomingLinkFrom(raw),
+      readLink: readLink ?? (raw) async => incomingLinkFrom(raw),
       child: const HomeShell(),
     ),
     mode: mode,
@@ -416,6 +417,7 @@ void main() {
       source.controller.add(_routingLink);
       await _awaitWorkers(tester);
 
+      await pumpPastLinkHold(tester);
       await tester.enterText(find.byType(TextField), 'My rules');
       await pumpFrames(tester);
       source.controller.add(_routingLink);
@@ -423,9 +425,12 @@ void main() {
 
       expect(find.text(_translations.routingImport.title), findsOneWidget);
       expect(_fieldText(tester), 'My rules');
+      expect(linkQuestion, findsOneWidget);
     });
 
-    testWidgets('opens over an address typed in the stepper', (tester) async {
+    testWidgets('is left out over an address typed in the stepper', (
+      tester,
+    ) async {
       final source = FakeOsLinkSource();
       await _pump(tester, source);
       await tester.tap(find.byIcon(GlitchIcons.add).first);
@@ -436,11 +441,14 @@ void main() {
       source.controller.add(_routingLink);
       await _awaitWorkers(tester);
 
-      expect(find.text(_translations.routingImport.title), findsOneWidget);
-      expect(find.text('typed by hand'), findsNothing);
+      expect(find.text(_translations.routingImport.title), findsNothing);
+      expect(find.text('typed by hand'), findsOneWidget);
+      expect(linkQuestion, findsOneWidget);
     });
 
-    testWidgets('opens over the type picked for a new rule', (tester) async {
+    testWidgets('is left out over the type picked for a new rule', (
+      tester,
+    ) async {
       final source = FakeOsLinkSource();
       await _pump(tester, source);
       final shell = tester.element(find.byType(HomeShell));
@@ -463,8 +471,44 @@ void main() {
       source.controller.add(_routingLink);
       await _awaitWorkers(tester);
 
-      expect(find.text(_translations.routingImport.title), findsOneWidget);
-      expect(find.text(routing.wizard.domain), findsNothing);
+      expect(find.text(routing.wizard.domain), findsOneWidget);
+      expect(find.text(_translations.routingImport.title), findsNothing);
+      expect(linkQuestion, findsOneWidget);
+    });
+
+    testWidgets('of many that come at once, the first and the last are read, '
+        'one at a time', (tester) async {
+      final source = FakeOsLinkSource();
+      final reads = <(String, Completer<IncomingLink>)>[];
+      await _pump(
+        tester,
+        source,
+        readLink: (link) {
+          final read = Completer<IncomingLink>();
+          reads.add((link, read));
+          return read.future;
+        },
+      );
+      final last = '$_routingLink#last';
+
+      source.controller.add(_subscriptionLink);
+      for (var press = 0; press < 20; press++) {
+        source.controller.add(_routingLink);
+      }
+      source.controller.add(last);
+      await pumpFrames(tester);
+      expect([for (final (link, _) in reads) link], [_subscriptionLink]);
+
+      reads.single.$2.complete(incomingLinkFrom(_subscriptionLink));
+      await pumpFrames(tester);
+      expect([for (final (link, _) in reads) link], [_subscriptionLink, last]);
+      expect(openAddConfigOf(tester).flow?.confirming, isNotNull);
+      expect(linkQuestion, findsNothing);
+
+      reads.last.$2.complete(incomingLinkFrom(_routingLink));
+      await _awaitWorkers(tester);
+      expect(openAddConfigOf(tester).flow?.confirming, isNotNull);
+      expect(linkQuestion, findsOneWidget);
     });
 
     testWidgets('opens over the port the proxy panel shows', (tester) async {

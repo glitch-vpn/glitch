@@ -30,6 +30,19 @@ Future<void> showKillSwitchOnDialog(BuildContext context) =>
       child: const KillSwitchOnDialog(),
     );
 
+/// What a link from outside asks before it closes the open dialog.
+class KillSwitchQuestion {
+  Future<void>? Function()? _answer;
+
+  /// Completes once the dialog has closed; null where closing it now turns
+  /// nothing off.
+  Future<void>? get answer => _answer?.call();
+}
+
+final killSwitchQuestionProvider = Provider<KillSwitchQuestion>(
+  (ref) => KillSwitchQuestion(),
+);
+
 /// A refusal of the change. [TrafficBlockAnswer.applied] and
 /// [TrafficBlockAnswer.noService] say nothing: the switch follows 601, and a
 /// missing service is the row's own unavailable state. True when the
@@ -82,8 +95,23 @@ class _KillSwitchOnDialogState extends ConsumerState<KillSwitchOnDialog> {
   /// off after the frame that asked has been replaced.
   var _keeping = false;
 
+  late final KillSwitchQuestion _question = ref.read(
+    killSwitchQuestionProvider,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _question._answer =
+        () =>
+            _sending || _keeping || _turnedOff
+                ? ModalRoute.of(context)?.popped
+                : null;
+  }
+
   @override
   void dispose() {
+    _question._answer = null;
     _countdown?.cancel();
     super.dispose();
   }

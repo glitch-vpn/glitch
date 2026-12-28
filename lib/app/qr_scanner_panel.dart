@@ -29,7 +29,9 @@ Future<void> showQrScanner(BuildContext context, WidgetRef ref) async {
     context,
     mode: mode,
     rebuildOn: flow,
-    builder: (panelContext) => qrScanContent(panelContext, flow),
+    builder:
+        (panelContext) =>
+            qrScanContent(panelContext, flow, holdsChoice: flow.isConnecting),
     // A TV link still opening ends now, not when the sheet is gone: a link
     // landing while the sheet animates out must not open a screen.
     onClosed: flow.cancel,

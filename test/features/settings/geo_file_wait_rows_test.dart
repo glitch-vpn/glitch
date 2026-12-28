@@ -30,6 +30,7 @@ import '../../support/fixtures.dart';
 import '../../support/geo_downloads.dart';
 import '../../support/held_routing.dart';
 import '../../support/home_harness.dart' show inMemoryStore;
+import '../../support/os_link_app.dart' show pumpPastLinkHold;
 import '../../support/pump_screen.dart';
 
 /// Standard Routing over a store and downloads the test lands or fails: what a
@@ -417,6 +418,7 @@ void main() {
       ),
     );
     await pumpFrames(tester, frames: 12);
+    await pumpPastLinkHold(tester);
     await tester.tap(find.text(t.addConfig.submit));
     await pumpFrames(tester, frames: 12);
 

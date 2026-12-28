@@ -10,7 +10,10 @@ import 'package:glitch/app/os_link_source.dart';
 import 'package:glitch/app/receive_from_tv/receiving_link_opener.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_container_motion.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch/data/net/device_link/link_client.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/sources/incoming_link.dart';
@@ -86,6 +89,40 @@ class OsLinkApp {
     );
     await pumpFrames(tester);
   }
+}
+
+/// The toast about a link left out, whatever it says is lost.
+Finder get linkQuestion {
+  final words = AppLocale.en.translations;
+  return find.byWidgetPredicate(
+    (widget) =>
+        widget is GlitchToast &&
+        [
+          words.configImport.openLosesInput,
+          words.configImport.openStopsDiagnostics,
+          words.configImport.openDropsPrevious,
+          words.configImport.openEndsTvLink,
+          words.configImport.openLosesReport,
+          words.configImport.openLosesReceived,
+          words.linkWarning.title,
+        ].contains(widget.message),
+    skipOffstage: false,
+  );
+}
+
+Finder get openLink => find.descendant(
+  of: linkQuestion,
+  matching: find.widgetWithText(
+    GlitchButton,
+    AppLocale.en.translations.linkWarning.open,
+  ),
+);
+
+/// Presses Open once the toast takes a press.
+Future<void> pressOpenLink(WidgetTester tester) async {
+  await pumpPastLinkHold(tester);
+  await tester.tap(openLink);
+  await pumpFrames(tester);
 }
 
 /// A step opened or filled by a link takes no input until its transition has

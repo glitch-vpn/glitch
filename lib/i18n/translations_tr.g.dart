@@ -353,6 +353,12 @@ class _Translations$configImport$tr extends Translations$configImport$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get openLosesInput => 'Bağlantı açılsın mı? Girdikleriniz kaybolacak';
+	@override String get openStopsDiagnostics => 'Bağlantı açılsın mı? Tanılama duracak';
+	@override String get openDropsPrevious => 'Bağlantı açılsın mı? Önceki eklenmeyecek';
+	@override String get openEndsTvLink => 'Bağlantı açılsın mı? TV ile bağlantı kesilecek';
+	@override String get openLosesReport => 'Bağlantı açılsın mı? Rapor kaybolacak';
+	@override String get openLosesReceived => 'Bağlantı açılsın mı? Alınan yapılandırma kaybolacak';
 	@override String get fullAccessAmneziaKey => 'Tam erişimli AmneziaVPN anahtarı';
 	@override String unsupportedScheme({required Object scheme}) => '“${scheme}” şeması desteklenmiyor';
 	@override String get notAConfigLink => 'Bu bir yapılandırma bağlantısı değil';
@@ -2912,6 +2918,12 @@ extension on TranslationsTr {
 			'editConfig.discard.title' => 'Değişiklikler silinsin mi?',
 			'editConfig.discard.body' => 'Sunucu mevcut yapılandırmasını korur.',
 			'editConfig.discard.verb' => 'Sil',
+			'configImport.openLosesInput' => 'Bağlantı açılsın mı? Girdikleriniz kaybolacak',
+			'configImport.openStopsDiagnostics' => 'Bağlantı açılsın mı? Tanılama duracak',
+			'configImport.openDropsPrevious' => 'Bağlantı açılsın mı? Önceki eklenmeyecek',
+			'configImport.openEndsTvLink' => 'Bağlantı açılsın mı? TV ile bağlantı kesilecek',
+			'configImport.openLosesReport' => 'Bağlantı açılsın mı? Rapor kaybolacak',
+			'configImport.openLosesReceived' => 'Bağlantı açılsın mı? Alınan yapılandırma kaybolacak',
 			'configImport.fullAccessAmneziaKey' => 'Tam erişimli AmneziaVPN anahtarı',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '“${scheme}” şeması desteklenmiyor',
 			'configImport.notAConfigLink' => 'Bu bir yapılandırma bağlantısı değil',
@@ -3226,14 +3238,14 @@ extension on TranslationsTr {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android\'de desteklenmiyor',
 			'settings.routing.entryLeftOut.proxy' => 'Proxy modunda desteklenmiyor',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Desteklenmiyor: ${engine}',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Zincir ${engine} tarafından desteklenmiyor',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo dosyası yok',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Gelişmiş modda ${n} kural daha', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Sunucuya yönlendiren ${n} kural Tablo görünümünde', ), 
 			'settings.routing.adsPreset' => 'Reklamlar ve izleyiciler',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.ownServers' => 'Yalnızca kendi sunucuları',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Genel Otomatik\'te geçerli değil',
 			'settings.routing.outOfForce.chosenServers' => 'Seçilen sunucularda geçerli değil',

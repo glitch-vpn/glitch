@@ -15,6 +15,7 @@ import '../layout/tv_layout.dart';
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
+import 'external_input_hold.dart';
 import 'glitch_button.dart';
 import 'glyph_slot.dart';
 import 'measure_line_width.dart';
@@ -597,6 +598,12 @@ class GlitchToastMessenger {
   /// [duration] is [GlitchToast.timeout] of the toast's laid-out lines on the
   /// desktop and the television, and the phone's 3 s or 5 s. [topic] names what
   /// the toast is about, for [dismissTopic].
+  ///
+  /// [fromOutside] is for a question another app or a page can raise at any
+  /// moment. Its action takes no press until one meant for what stood there has
+  /// passed. Of one [topic] a single one stands: raised again with the same words
+  /// while it is in front, it keeps its place and starts its time over, with the
+  /// new [onAction].
   void show({
     required GlitchToastType type,
     String? title,
@@ -606,9 +613,11 @@ class GlitchToastMessenger {
     VoidCallback? onDiscard,
     Duration? duration,
     String? topic,
+    bool fromOutside = false,
   }) {
     _host.add(
       _ToastMessage(
+        actionHold: fromOutside ? ExternalInputHold(() {}) : null,
         content: ToastContent(
           type: type,
           title: title,
@@ -694,6 +703,7 @@ class _ToastMessage {
     this.topic,
     this.topics = const {},
     this.without,
+    this.actionHold,
   });
 
   ToastContent content;
@@ -703,6 +713,26 @@ class _ToastMessage {
   final bool remote;
   final Duration? duration;
   VoidCallback? onDiscard;
+
+  /// Keeps the action from a press meant for what stood where the toast came.
+  final ExternalInputHold? actionHold;
+
+  /// Set by the card that counts the toast down.
+  VoidCallback? startOver;
+
+  bool get takesAction => !(actionHold?.held ?? false);
+
+  /// Whether [next] asks the same question again.
+  bool isAskedAgainBy(_ToastMessage next) =>
+      actionHold != null &&
+      next.actionHold != null &&
+      next.topic == topic &&
+      next.content.message == content.message;
+
+  void discard() {
+    actionHold?.dispose();
+    onDiscard?.call();
+  }
 
   VoidCallback takeAction() {
     onDiscard = null;
@@ -729,7 +759,20 @@ class _ToastHost {
   final _waiting = <_ToastMessage>[];
 
   void add(_ToastMessage message) {
-    if (_disposed) return message.onDiscard?.call();
+    if (_disposed) return message.discard();
+    final front = messages.value.lastOrNull;
+    if (front != null && front.isAskedAgainBy(message)) {
+      message.discard();
+      front.content = message.content;
+      front.startOver?.call();
+      return;
+    }
+    if (message.actionHold case final hold?) {
+      if (message.topic case final topic?) dismissTopic(topic);
+      hold
+        ..start()
+        ..transitionEnded();
+    }
     final showing = remote;
     if (message.remote && showing != null) {
       // Keep each update report until it has had the television's one slot.
@@ -763,7 +806,7 @@ class _ToastHost {
             ? queued.sublist(queued.length - GlitchToast.stackDepth)
             : queued;
     for (final entry in previous) {
-      if (!messages.value.contains(entry)) entry.onDiscard?.call();
+      if (!messages.value.contains(entry)) entry.discard();
     }
   }
 
@@ -778,7 +821,7 @@ class _ToastHost {
       for (final entry in messages.value)
         if (entry != message) entry,
     ];
-    message.onDiscard?.call();
+    message.discard();
     if (message.remote && _waiting.isNotEmpty) _show(_waiting.removeAt(0));
   }
 
@@ -804,6 +847,7 @@ class _ToastHost {
   void dispose() {
     _disposed = true;
     for (final message in messages.value) {
+      message.actionHold?.dispose();
       if (message.onDiscard case final release?) scheduleMicrotask(release);
     }
     messages.dispose();
@@ -1093,7 +1137,7 @@ class _RemoteToastCardState extends State<_RemoteToastCard> {
   }
 
   void _runAction() {
-    if (_dismissed) return;
+    if (_dismissed || !widget.message.takesAction) return;
     _dismissed = true;
     final action = widget.message.takeAction();
     widget.onDismiss();
@@ -1163,6 +1207,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     final message = widget.message;
+    message.startOver = _startOver;
     _countdown =
         AnimationController(
             vsync: this,
@@ -1209,6 +1254,13 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   /// a frame, so the countdown stops with its value where it is.
   void _onFront() {
     if (!mounted) return;
+    _runCountdown();
+  }
+
+  void _startOver() {
+    _countdown
+      ..stop()
+      ..value = 0;
     _runCountdown();
   }
 
@@ -1272,7 +1324,9 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    widget.message.spent = _countdown.value;
+    widget.message
+      ..spent = _countdown.value
+      ..startOver = null;
     _windowInFront?.removeListener(_onFront);
     _release.dispose();
     _countdown.dispose();
@@ -1286,7 +1340,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   }
 
   void _runAction() {
-    if (_dismissed) return;
+    if (_dismissed || !widget.message.takesAction) return;
     final action = widget.message.takeAction();
     _dismiss();
     action();

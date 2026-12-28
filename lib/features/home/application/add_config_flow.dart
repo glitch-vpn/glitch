@@ -289,6 +289,9 @@ class AddConfigFlow extends ChangeNotifier {
   /// What the confirmation describes. Nothing is stored before [submit].
   IncomingConfig? get confirming => _incoming;
 
+  /// The confirmation shows a config that another device sent.
+  bool get confirmsDeviceTransfer => _incoming != null && _isDeviceTransfer;
+
   String? get fingerprintChoice => _chosenFingerprint;
 
   List<String> get fingerprintChoices => fingerprintNames(VpnEngine.xray);
@@ -300,9 +303,8 @@ class AddConfigFlow extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Nothing stands that a link from outside must not interrupt. A Send to TV
-  /// step that only shows its scanner over untouched fields holds nothing of
-  /// the person's.
+  /// Nothing stands that a link from outside must not interrupt. An untouched
+  /// Send to TV step holds nothing of the person's.
   bool get _idle => !scanConnecting && _isIdle(ownScan: false);
 
   /// [_idle], where [ownScan] says that the person scanned what is to be shown:
@@ -310,7 +312,8 @@ class AddConfigFlow extends ChangeNotifier {
   bool _isIdle({required bool ownScan}) =>
       !isBusy &&
       (_sendToTv == null ||
-          (_sendToTv!.scan != null && (ownScan || _sendToTv!.isUntouched)));
+          _sendToTv!.isUntouched ||
+          (ownScan && _sendToTv!.scan != null));
 
   /// The stepper itself is at work or showing a result. Its Send to TV step is
   /// not counted.
@@ -334,10 +337,11 @@ class AddConfigFlow extends ChangeNotifier {
 
   /// Something of the person's is in the stepper or in its Send to TV step, also
   /// where the step on screen does not show it. The summary of what was added
-  /// holds nothing.
+  /// holds nothing, unless the Stop chosen there is under way.
   bool get holdsInput =>
+      _stopping ||
       step != AddConfigStep.added &&
-      (isInUse || holdsText || (_sendToTv?.holdsInput ?? false));
+          (isInUse || holdsText || (_sendToTv?.holdsInput ?? false));
 
   /// Step 3.1 stands, or tries again, over a subscription that is stored, so
   /// what takes its place loses nothing.
@@ -374,7 +378,7 @@ class AddConfigFlow extends ChangeNotifier {
     if (scanConnecting || !_isIdle(ownScan: replacing)) return false;
     if (!replacing && input.text.isNotEmpty) return false;
     _closeScanner();
-    _leaveScanningSendToTv();
+    leaveSendToTv();
     _confirm(link);
     return true;
   }
@@ -407,11 +411,9 @@ class AddConfigFlow extends ChangeNotifier {
   bool fillIncomingServers(String text, {required bool replacing}) {
     if (!replacing && _standsOverStored) _leaveStored();
     if (scanConnecting || !_isIdle(ownScan: replacing)) return false;
-    if (!replacing && (step != AddConfigStep.empty || input.text.isNotEmpty)) {
-      return false;
-    }
+    if (!replacing && input.text.isNotEmpty) return false;
     _closeScanner();
-    _leaveScanningSendToTv();
+    leaveSendToTv();
     input.text = text;
     return true;
   }
@@ -520,11 +522,12 @@ class AddConfigFlow extends ChangeNotifier {
   Future<BypassAnswer> _askToBypass(String url, {FetchLeave? last}) async =>
       await askToBypass?.call(url, last: last) ?? ordinaryDownload;
 
-  /// The summary is on top and nothing is under way in it.
+  /// The summary, or the sent state of Send to TV, is on top and nothing is
+  /// under way in it.
   bool get canCloseSummary =>
       !_disposed &&
-      !_stopping &&
-      step == AddConfigStep.added &&
+      !holdsInput &&
+      (step == AddConfigStep.added || _sendToTv?.phase == SendToTvPhase.sent) &&
       (container?.isOnTop() ?? false);
 
   /// Whether step 3.1 stands over [providerId], and so shows what the app's own
@@ -593,12 +596,6 @@ class AddConfigFlow extends ChangeNotifier {
   /// ← from the scanner to step 1.
   void leaveScanner() => _scanSlot.leave();
 
-  /// The scanner a Send to TV form opened is the scanner's own destination:
-  /// what it read takes the form's place.
-  void _leaveScanningSendToTv() {
-    if (_sendToTv?.scan != null) leaveSendToTv();
-  }
-
   void _closeScanner() => _scanSlot.close();
 
   /// Shows [step], a Send to TV whose link the scanner opened, in place of the
@@ -610,7 +607,7 @@ class AddConfigFlow extends ChangeNotifier {
       return;
     }
     _closeScanner();
-    _leaveScanningSendToTv();
+    leaveSendToTv();
     _sendToTv = step..addListener(notifyListeners);
     notifyListeners();
   }
@@ -635,7 +632,7 @@ class AddConfigFlow extends ChangeNotifier {
     if (_standsOverStored) _endTry();
     if (!_idle) return;
     _closeScanner();
-    _leaveScanningSendToTv();
+    leaveSendToTv();
     _sendToTv =
         SendToTvFlow(open: open, scanner: _scanner, scanHost: _scanHost)
           ..addListener(notifyListeners)
