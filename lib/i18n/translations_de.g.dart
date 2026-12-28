@@ -2554,6 +2554,7 @@ class _Translations$settings$mimic$confirm$de extends Translations$settings$mimi
 	@override String get body => 'Die App wird geschlossen. Das VPN bleibt aktiv.';
 	@override String get action => 'Wechseln';
 	@override String get proxyBody => 'Die App wird geschlossen. Der Proxy bleibt aktiv.';
+	@override String get offBody => 'Die App wird geschlossen.';
 }
 
 // Path: settings.about.licences
@@ -3323,6 +3324,7 @@ extension on TranslationsDe {
 			'settings.mimic.confirm.body' => 'Die App wird geschlossen. Das VPN bleibt aktiv.',
 			'settings.mimic.confirm.action' => 'Wechseln',
 			'settings.mimic.confirm.proxyBody' => 'Die App wird geschlossen. Der Proxy bleibt aktiv.',
+			'settings.mimic.confirm.offBody' => 'Die App wird geschlossen.',
 			'settings.updates.title' => 'Updates herunterladen',
 			'settings.updates.description' => 'Abos und Geo-Dateien',
 			'settings.updates.direct' => 'Direkt',

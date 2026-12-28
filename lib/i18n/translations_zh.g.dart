@@ -2533,6 +2533,7 @@ class _Translations$settings$mimic$confirm$zh extends Translations$settings$mimi
 	@override String get body => '应用将关闭，VPN 保持开启。';
 	@override String get action => '切换';
 	@override String get proxyBody => '应用将关闭，代理保持开启。';
+	@override String get offBody => '应用将关闭。';
 }
 
 // Path: settings.about.licences
@@ -3301,6 +3302,7 @@ extension on TranslationsZh {
 			'settings.mimic.confirm.body' => '应用将关闭，VPN 保持开启。',
 			'settings.mimic.confirm.action' => '切换',
 			'settings.mimic.confirm.proxyBody' => '应用将关闭，代理保持开启。',
+			'settings.mimic.confirm.offBody' => '应用将关闭。',
 			'settings.updates.title' => '下载更新',
 			'settings.updates.description' => '订阅和 geo 文件',
 			'settings.updates.direct' => '直连',
