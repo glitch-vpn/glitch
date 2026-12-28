@@ -3150,6 +3150,145 @@ Endpoint = awg.example.invalid:51820
       },
     );
 
+    test('only a replacement or a validated list advances Updated', () async {
+      final id = await create();
+      final refresher = refresherWith([
+        fetchResponse(200, body: servers),
+        fetchResponse(
+          200,
+          body: 'ssr://bad',
+          headers: const {'subscription-userinfo': 'total=100'},
+        ),
+        fetchResponse(304),
+        fetchResponse(200, headers: const {'profile-title': 'Empty'}),
+      ]);
+      final first = now;
+      valueOf(await refresher.refresh(id));
+      now = now.add(const Duration(hours: 1));
+      valueOf(await refresher.refresh(id));
+      final kept = await projected();
+      expect(kept.trafficTotal, 100);
+      expect(kept.lastTryAt!.isAtSameMomentAs(now), isTrue);
+      expect(kept.lastSuccessAt!.isAtSameMomentAs(first), isTrue);
+      for (final count in [1, 0]) {
+        now = now.add(const Duration(hours: 1));
+        valueOf(await refresher.refresh(id));
+        expect(await serversOf(id), hasLength(count));
+        expect(
+          (await projected()).lastSuccessAt!.isAtSameMomentAs(now),
+          isTrue,
+        );
+      }
+    });
+
+    test('a first unreadable list does not stop retries after a 410', () async {
+      final id = await create();
+      final refresher = refresherWith([
+        fetchResponse(200, body: 'ssr://bad'),
+        fetchResponse(410),
+      ]);
+      valueOf(await refresher.refresh(id));
+      expect((await projected()).lastSuccessAt, isNull);
+      final refused = valueOf(await refresher.refresh(id));
+      expect(refused.noServers!.nextTryAt, now.add(const Duration(minutes: 1)));
+    });
+
+    for (final (code, body, headers, title) in [
+      (200, '', const <String, String>{}, 'No servers'),
+      (200, 'ssr://bad', const <String, String>{}, 'Unsupported server format'),
+      (
+        200,
+        '<html>Sign in</html>',
+        const <String, String>{},
+        'No subscription at this link',
+      ),
+      (
+        200,
+        '{"detail":"Paused"}',
+        const {'profile-title': 'Panel'},
+        'No subscription at this link',
+      ),
+      (
+        200,
+        'Sign in',
+        const <String, String>{},
+        'No subscription at this link',
+      ),
+      (
+        403,
+        '',
+        const {'subscription-userinfo': 'upload=4; download=6; total=10'},
+        'Traffic used up',
+      ),
+      (
+        403,
+        '',
+        const {'subscription-userinfo': 'download=10; total=10; expire=1'},
+        'Subscription expired',
+      ),
+      (
+        304,
+        '',
+        const {'announce': 'Ignored', 'x-hwid-max-devices-reached': 'true'},
+        'No servers',
+      ),
+    ]) {
+      test('a $code with $body and $headers says $title', () async {
+        final id = await create();
+        valueOf(
+          await refresherWith([
+            fetchResponse(code, body: body, headers: headers),
+          ]).refresh(id),
+        );
+        final row = await projected();
+        final words = noServersWords(
+          AppLocale.en.buildSync(),
+          row.noServers!,
+          subscription: row,
+          now: now,
+        );
+        expect(words.title, title);
+        expect(row.noServers!.providerText, isNull);
+      });
+    }
+
+    test(
+      'a refusal dates spent traffic without replacing the saved plan',
+      () async {
+        final id = await create();
+        final refill = DateTime.utc(2026, 9, 12, 12);
+        final refresher = refresherWith([
+          fetchResponse(
+            200,
+            body: servers,
+            headers: const {'subscription-userinfo': 'download=1; total=100'},
+          ),
+          fetchResponse(
+            403,
+            headers: {
+              'subscription-userinfo': 'download=100; total=100',
+              'subscription-refill-date':
+                  '${refill.millisecondsSinceEpoch ~/ 1000}',
+            },
+          ),
+        ]);
+        valueOf(await refresher.refresh(id));
+        valueOf(await refresher.refresh(id));
+        final row = await projected();
+        expect(row.trafficDown, 1);
+        expect(row.refillAt, isNull);
+        expect(
+          noServersWords(
+            AppLocale.en.buildSync(),
+            row.noServers!,
+            subscription: row,
+            now: now,
+          ),
+          (title: 'Traffic used up', detail: 'Resets 12.09'),
+        );
+      },
+    );
+
     test('is kept with the subscription until servers come', () async {
       final id = await create();
       final refresher = refresherWith([
