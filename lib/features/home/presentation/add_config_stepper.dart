@@ -7,7 +7,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/format/deadline.dart';
 import '../../../core/format/notice_markup.dart';
+import '../../../core/format/subscription_usage.dart';
 import '../../../core/format/units.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -483,7 +485,8 @@ class AddedSummary extends ConsumerWidget {
 
   final AddedSubscription added;
 
-  /// The name is cut with an ellipsis after this many lines; null lets it wrap.
+  /// In a fixed lead the warning takes the second line of the name.
+  /// Null lets the name wrap freely.
   final int? nameMaxLines;
 
   @override
@@ -502,6 +505,29 @@ class AddedSummary extends ConsumerWidget {
               refused: details.refused,
             );
 
+    final translations = context.t;
+    final warning = watchDated(
+      ref,
+      [summary.expiresAt],
+      (now) => switch (providerFact(
+        state: summary.state,
+        expiresAt: summary.expiresAt,
+        now: now,
+        usage: SubscriptionUsage(
+          used: summary.trafficUsed,
+          total: summary.trafficTotal,
+        ),
+      )) {
+        ProviderPaymentRequired() =>
+          translations.serverSelection.meta.paymentRequired,
+        ProviderExpiry(deadline: DeadlineLapsed()) =>
+          translations.subscription.expired,
+        ProviderTrafficEnded() =>
+          translations.subscription.noServers.trafficUsed,
+        ProviderExpiry() || ProviderTraffic() || ProviderServerCount() => null,
+      },
+    );
+
     final entries = [
       (facts.servers, '${summary.serverCount}'),
       if (summary.trafficTotal case final total?)
@@ -516,11 +542,22 @@ class AddedSummary extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: metrics.spacingMd,
       children: [
-        Text(
-          summary.name,
-          maxLines: nameMaxLines,
-          overflow: nameMaxLines == null ? null : TextOverflow.ellipsis,
-          style: tokens.typography.title.copyWith(color: colors.fg),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              summary.name,
+              maxLines:
+                  warning == null || nameMaxLines == null ? nameMaxLines : 1,
+              overflow: nameMaxLines == null ? null : TextOverflow.ellipsis,
+              style: tokens.typography.title.copyWith(color: colors.fg),
+            ),
+            if (warning != null)
+              Text(
+                warning,
+                style: tokens.typography.bodyS.copyWith(color: colors.dangerFg),
+              ),
+          ],
         ),
         Padding(
           padding: EdgeInsets.symmetric(vertical: metrics.spacingXs),

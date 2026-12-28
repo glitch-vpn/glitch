@@ -49,6 +49,7 @@ import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/connect_cause.dart';
 import '../../../data/live_session.dart';
+import '../../../data/server_choice.dart' show usageOf;
 import '../../../data/server_display_name.dart';
 import '../../settings/application/routing_reconnect.dart'
     show GeoFilesReconnect;
@@ -126,6 +127,8 @@ class AddedSubscription {
     required this.serverCount,
     this.refused = const [],
     this.trafficTotal,
+    this.trafficUsed = 0,
+    this.state = SubscriptionState.ok,
     this.refillAt,
     this.expiresAt,
   });
@@ -140,6 +143,8 @@ class AddedSubscription {
     serverCount: serverCount,
     refused: refused,
     trafficTotal: subscription.hideTraffic ? null : subscription.trafficTotal,
+    trafficUsed: usageOf(subscription).used,
+    state: subscription.state,
     refillAt: subscription.refillAt,
     expiresAt: subscription.expiresAt,
   );
@@ -154,6 +159,8 @@ class AddedSubscription {
   /// Null when the provider reported no limit, or asked for its traffic to be
   /// hidden.
   final int? trafficTotal;
+  final int trafficUsed;
+  final SubscriptionState state;
   final DateTime? refillAt;
   final DateTime? expiresAt;
 }

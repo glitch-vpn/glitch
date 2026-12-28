@@ -175,7 +175,7 @@ class TvAddedSubscriptionDetails extends ConsumerStatefulWidget {
       _TvAddedSubscriptionDetailsState();
 }
 
-/// The lead does not scroll, so the name of the provider keeps to two lines.
+/// The lead does not scroll. The provider's name and warning share two lines.
 const _leadNameLines = 2;
 
 class _TvAddedSubscriptionDetailsState

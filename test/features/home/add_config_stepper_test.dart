@@ -21,6 +21,7 @@ import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/glitch_sheet.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/utils/timestamp_format.dart';
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
@@ -208,6 +209,37 @@ bool _addEnabled(WidgetTester tester) =>
 
 void main() {
   setUpAll(loadAppFonts);
+
+  for (final (state, title) in [
+    (SubscriptionState.paymentRequired, 'Payment required'),
+    (SubscriptionState.ok, 'Traffic used up'),
+  ]) {
+    testWidgets('the added list says $title before Done', (tester) async {
+      final added = AddedSubscription.fromSubscription(
+        subscriptionWithProvider(
+          state: state,
+          trafficUp: 1,
+          trafficDown: 99,
+          trafficTotal: 100,
+        ),
+        serverCount: 2,
+        refused: const [],
+      );
+      await pumpScreen(
+        tester,
+        Scaffold(body: AddedSummary(added: added)),
+        overrides: [
+          subscriptionDetailsProvider(
+            added.providerId,
+          ).overrideWith((_) => null),
+        ],
+      );
+      expect(find.text(title), findsOneWidget);
+      if (state == SubscriptionState.paymentRequired) {
+        expect(find.text('Traffic used up'), findsNothing);
+      }
+    });
+  }
 
   testWidgets('the address on the confirmation is copied as a secret', (
     tester,
