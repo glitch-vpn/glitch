@@ -1219,6 +1219,7 @@ class _Translations$subscription$noServers$tr extends Translations$subscription$
 	@override String get trafficUsed => 'Trafik bitti';
 	@override String resets({required Object date}) => 'Sıfırlanma ${date}';
 	@override String get noSubscription => 'Bu bağlantıda abonelik yok';
+	@override String get insecureRedirect => 'Bağlantı güvensiz http\'ye yönlendiriyor';
 	@override String get unsupportedFormat => 'Sunucu biçimi desteklenmiyor';
 	@override String get killSwitch => 'Kill switch indirmeyi engelliyor';
 	@override String get connectOrTurnOff => 'Bağlanın veya Kill switch\'i kapatın';
@@ -2954,6 +2955,7 @@ extension on TranslationsTr {
 			'subscription.noServers.trafficUsed' => 'Trafik bitti',
 			'subscription.noServers.resets' => ({required Object date}) => 'Sıfırlanma ${date}',
 			'subscription.noServers.noSubscription' => 'Bu bağlantıda abonelik yok',
+			'subscription.noServers.insecureRedirect' => 'Bağlantı güvensiz http\'ye yönlendiriyor',
 			'subscription.noServers.unsupportedFormat' => 'Sunucu biçimi desteklenmiyor',
 			'subscription.noServers.killSwitch' => 'Kill switch indirmeyi engelliyor',
 			'subscription.noServers.connectOrTurnOff' => 'Bağlanın veya Kill switch\'i kapatın',
@@ -3229,9 +3231,9 @@ extension on TranslationsTr {
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Gelişmiş modda ${n} kural daha', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Sunucuya yönlendiren ${n} kural Tablo görünümünde', ), 
 			'settings.routing.adsPreset' => 'Reklamlar ve izleyiciler',
-			'settings.routing.ownServers' => 'Yalnızca kendi sunucuları',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.ownServers' => 'Yalnızca kendi sunucuları',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Genel Otomatik\'te geçerli değil',
 			'settings.routing.outOfForce.chosenServers' => 'Seçilen sunucularda geçerli değil',
 			'settings.routing.outOfForce.providerAuto' => 'Bu sağlayıcının Otomatik\'i',

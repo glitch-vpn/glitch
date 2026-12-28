@@ -1470,6 +1470,35 @@ Endpoint = awg.example.invalid:51820
       );
     });
 
+    for (final (name, answers, kind) in [
+      (
+        'the link',
+        [
+          FetchResponse.failed(const InsecureRedirect()),
+          FetchResponse.failed(const TransportFailed(TransportFailure.timeout)),
+        ],
+        FetchFailureKind.insecureRedirect,
+      ),
+      (
+        'the backup',
+        [
+          FetchResponse.failed(const TransportFailed(TransportFailure.timeout)),
+          FetchResponse.failed(const InsecureRedirect()),
+        ],
+        FetchFailureKind.timeout,
+      ),
+    ]) {
+      test(
+        'a redirect to plain http is told of the link alone: $name',
+        () async {
+          final id = await create();
+          await withFallback(id, 'https://fallback.example.com/sub');
+          final outcome = valueOf(await refresherWith(answers).refresh(id));
+          expect(outcome.failure!.kind, kind);
+        },
+      );
+    }
+
     test('a backup list invalidates both marks of the primary', () async {
       final id = await create();
       final refresher = refresherWith([
@@ -3481,6 +3510,35 @@ Endpoint = awg.example.invalid:51820
         );
       });
     }
+
+    test('a link that leads to plain http says so over servers and '
+        'without', () async {
+      final insecure = FetchResponse.failed(const InsecureRedirect());
+      final labels = AppLocale.en.buildSync();
+      const line = 'Link leads to insecure http';
+
+      final id = await create();
+      final update = refresherWith([
+        insecure,
+        fetchResponse(200, body: servers),
+        insecure,
+        fetchResponse(200, body: servers),
+      ]);
+      final first = valueOf(await update.refresh(id));
+      expect(first.noServers?.reason, NoServersReason.insecureRedirect);
+
+      valueOf(await update.refresh(id));
+      valueOf(await update.refresh(id));
+      expect(await serversOf(id), hasLength(1));
+      for (final reader in [subscriptions, SubscriptionRepository(db)]) {
+        final row = (await reader.watchAll().first).single;
+        expect(row.line(labels.subscription, now), line);
+      }
+
+      valueOf(await update.refresh(id));
+      final updated = (await subscriptions.watchAll().first).single;
+      expect(updated.line(labels.subscription, now), isNull);
+    });
 
     test('a 410 refuses the update of a plan that still runs', () async {
       final id = await create();

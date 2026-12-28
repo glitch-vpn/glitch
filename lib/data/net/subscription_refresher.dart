@@ -731,7 +731,7 @@ class SubscriptionRefresher {
 
   int? _statusOf(FetchResponse response) => switch (response.status) {
     StatusCode(:final value) => value,
-    TransportFailed() => null,
+    TransportFailed() || InsecureRedirect() => null,
   };
 
   Future<Result<RoutingLinkRefusal?, RepositoryFailure>> _applySuccess(
@@ -1266,11 +1266,15 @@ class _Answer {
 
   /// Only a new list can supersede an accepted answer. Of two failures,
   /// prefer an actual response and respect a request to wait. A backup's
-  /// ordinary refusal cannot turn a transient failure into a rejection.
+  /// ordinary refusal cannot turn a transient failure into a rejection, and
+  /// where it leads says nothing of the link itself. A link that leads to plain
+  /// `http` keeps that reason whatever a backup without servers answers.
   _Answer or(_Answer next) {
     if (next.read.hasServers) return next;
     final outcome = read.outcome;
     if (outcome.accepted) return this;
+    if (next.response.status is InsecureRedirect) return this;
+    if (response.status is InsecureRedirect && next.fromFallback) return this;
     if (response.status is TransportFailed) return next;
     if (outcome is Transient && outcome.retryAfter != null) return this;
     return switch (next.read.outcome) {

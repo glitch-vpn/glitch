@@ -260,10 +260,12 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
             final routeFailed = error != null && error is! _BodyTooLarge;
             return (
               outcome: FetchResponse.failed(
-                TransportFailed(
-                  transportFailureOf(error),
-                  chosenRoute: routeFailed ? chosenRoute : null,
-                ),
+                error == null && trail.endedAtInsecureRedirect
+                    ? const InsecureRedirect()
+                    : TransportFailed(
+                      transportFailureOf(error),
+                      chosenRoute: routeFailed ? chosenRoute : null,
+                    ),
                 trail: trail,
                 localRoute: localRoute,
               ),
@@ -360,6 +362,9 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
           response.headers,
           hop < maximumRedirects ? next : null,
         );
+        if (trail.endedAtInsecureRedirect) {
+          return FetchResponse.failed(const InsecureRedirect(), trail: trail);
+        }
         if (next == null || hop >= maximumRedirects) return failed();
         current = next;
         hop++;

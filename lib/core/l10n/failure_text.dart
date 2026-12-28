@@ -44,6 +44,8 @@ extension FetchFailureText on FetchFailure {
       FetchFailureKind.tls => labels.tls,
       FetchFailureKind.notFound => labels.notFound(status: code),
       FetchFailureKind.rejected => labels.rejected(status: code),
+      FetchFailureKind.insecureRedirect =>
+        t.subscription.noServers.insecureRedirect,
       FetchFailureKind.other => labels.other,
     };
   }

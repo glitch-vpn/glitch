@@ -32,6 +32,7 @@ void main() {
       NoServersReason.ended: opens(ProviderPage.renew, _account),
       NoServersReason.paymentRequired: opens(ProviderPage.renew, _account),
       NoServersReason.refused: isA<PasteAnotherLink>(),
+      NoServersReason.insecureRedirect: isA<PasteAnotherLink>(),
       NoServersReason.unreadable: opens(ProviderPage.support, _support),
       NoServersReason.empty: opens(ProviderPage.support, _support),
     };
@@ -104,6 +105,7 @@ void main() {
         NoServersReason.paymentRequired,
         NoServersReason.trafficUsed,
         NoServersReason.refused,
+        NoServersReason.insecureRedirect,
         NoServersReason.unreadable,
         NoServersReason.empty,
       ]);

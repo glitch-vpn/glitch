@@ -1234,6 +1234,7 @@ class _Translations$subscription$noServers$de extends Translations$subscription$
 	@override String get trafficUsed => 'Traffic aufgebraucht';
 	@override String resets({required Object date}) => 'Reset am ${date}';
 	@override String get noSubscription => 'Unter diesem Link gibt es kein Abo';
+	@override String get insecureRedirect => 'Link führt zu unsicherem http';
 	@override String get unsupportedFormat => 'Falsches Serverformat';
 	@override String get killSwitch => 'Kill Switch blockiert Download';
 	@override String get connectOrTurnOff => 'Verbinden oder Kill Switch ausschalten';
@@ -2975,6 +2976,7 @@ extension on TranslationsDe {
 			'subscription.noServers.trafficUsed' => 'Traffic aufgebraucht',
 			'subscription.noServers.resets' => ({required Object date}) => 'Reset am ${date}',
 			'subscription.noServers.noSubscription' => 'Unter diesem Link gibt es kein Abo',
+			'subscription.noServers.insecureRedirect' => 'Link führt zu unsicherem http',
 			'subscription.noServers.unsupportedFormat' => 'Falsches Serverformat',
 			'subscription.noServers.killSwitch' => 'Kill Switch blockiert Download',
 			'subscription.noServers.connectOrTurnOff' => 'Verbinden oder Kill Switch ausschalten',
@@ -3250,9 +3252,9 @@ extension on TranslationsDe {
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} weitere Regel im erweiterten Modus', other: '${n} weitere Regeln im erweiterten Modus', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel mit Server steht in „Tabelle“', other: '${n} Regeln mit Server stehen in „Tabelle“', ), 
 			'settings.routing.adsPreset' => 'Werbung und Tracker',
-			'settings.routing.ownServers' => 'Nur seine Server',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.ownServers' => 'Nur seine Server',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Unter dem allgemeinen Auto nicht aktiv',
 			'settings.routing.outOfForce.chosenServers' => 'Für die gewählten Server nicht aktiv',
 			'settings.routing.outOfForce.providerAuto' => 'Auto dieses Anbieters',

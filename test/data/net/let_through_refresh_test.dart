@@ -192,21 +192,30 @@ void main() {
     expect(await harness.serversOf(id), hasLength(1));
   });
 
-  for (final (what, refused) in [
-    ('over http', 'http://provider.test/new'),
-    ('on the network at home', 'https://192.168.1.1/new'),
+  for (final (what, refused, kind) in [
+    (
+      'over http',
+      'http://provider.test/new',
+      FetchFailureKind.insecureRedirect,
+    ),
+    (
+      'on the network at home',
+      'https://192.168.1.1/new',
+      FetchFailureKind.other,
+    ),
   ]) {
     test('a new address or a redirect $what is refused', () async {
       final id = await harness.create(shown.url());
       shown
         ..script(gone(Uri.parse(refused)))
         ..script(ScriptedResponse.redirect(302, refused));
+      final failures = <FetchFailureKind?>[];
       for (var press = 0; press < 2; press++) {
         final leave = leaveFor(shown.url());
-        final outcome = await download(id, leave);
-        expect(outcome.failure, isNotNull);
+        failures.add((await download(id, leave)).failure?.kind);
         expect(leave.end, isNull);
       }
+      expect(failures, [FetchFailureKind.rejected, kind]);
       expect(passes.asked, [at(shown), at(shown)]);
     });
   }

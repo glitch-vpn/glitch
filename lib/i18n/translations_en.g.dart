@@ -2209,6 +2209,9 @@ class Translations$subscription$noServers$en {
 	/// en: 'No subscription at this link'
 	String get noSubscription => 'No subscription at this link';
 
+	/// en: 'Link leads to insecure http'
+	String get insecureRedirect => 'Link leads to insecure http';
+
 	/// en: 'Unsupported server format'
 	String get unsupportedFormat => 'Unsupported server format';
 
@@ -4878,6 +4881,7 @@ extension on Translations {
 			'subscription.noServers.trafficUsed' => 'Traffic used up',
 			'subscription.noServers.resets' => ({required Object date}) => 'Resets ${date}',
 			'subscription.noServers.noSubscription' => 'No subscription at this link',
+			'subscription.noServers.insecureRedirect' => 'Link leads to insecure http',
 			'subscription.noServers.unsupportedFormat' => 'Unsupported server format',
 			'subscription.noServers.killSwitch' => 'Download blocked by Kill switch',
 			'subscription.noServers.connectOrTurnOff' => 'Connect or turn off Kill switch',
@@ -5153,9 +5157,9 @@ extension on Translations {
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} more rule in Advanced mode', other: '${n} more rules in Advanced mode', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule with a server is in Table', other: '${n} rules with a server are in Table', ), 
 			'settings.routing.adsPreset' => 'Ads and trackers',
-			'settings.routing.ownServers' => 'Its servers only',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.ownServers' => 'Its servers only',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Not in force under the general Auto',
 			'settings.routing.outOfForce.chosenServers' => 'Not in force for the chosen servers',
 			'settings.routing.outOfForce.providerAuto' => 'This provider\'s Auto',

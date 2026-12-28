@@ -653,6 +653,10 @@ class SubscriptionRepository {
       NoServersReason.ended,
       keepsServers: true,
     ),
+    RefusalReason.insecureRedirect => const NoServers(
+      NoServersReason.insecureRedirect,
+      keepsServers: true,
+    ),
     null => switch (_noServers[row.providerId]) {
       NoServers(keepsServers: true) => null,
       final answer => answer,

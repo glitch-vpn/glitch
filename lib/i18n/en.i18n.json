@@ -321,6 +321,7 @@
       "trafficUsed": "Traffic used up",
       "resets": "Resets $date",
       "noSubscription": "No subscription at this link",
+      "insecureRedirect": "Link leads to insecure http",
       "unsupportedFormat": "Unsupported server format",
       "killSwitch": "Download blocked by Kill switch",
       "connectOrTurnOff": "Connect or turn off Kill switch",

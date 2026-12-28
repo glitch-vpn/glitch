@@ -588,7 +588,10 @@ break device counting when a provider moves domains.
 - Only `301`, `302`, `303`, `307` and `308` are followed (`isFollowedRedirect`); every request is a
   GET, so a `303` is followed as the `302` is. A redirect from `https` to `http` is refused;
   an `https` target is always followed, an `http` one only from `http`, any other scheme never. Plain
-  `http` the user typed is allowed.
+  `http` the user typed is allowed. The refusal from `https` to `http` is an answer (`InsecureRedirect`), not a
+  `TransportFailed`: its reason is `insecureRedirect`, kept beside the servers from before too, and the way on is
+  another link. A backup that leads to `http` leaves the primary's own failure standing, and a primary that leads to
+  `http` keeps that reason unless the backup brings servers.
 - A subscription's `ETag` and `Last-Modified` belong to the exact address that supplied the list.
   Only the first request to the stored address sends them. A list from a redirect or backup clears
   both marks, so the next primary request asks for the full list even if both addresses use the same mark.

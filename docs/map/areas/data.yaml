@@ -208,12 +208,13 @@ areas:
       - test/data/net/subscription_move_test.dart
       - test/data/net/subscription_move_refresh_test.dart
       - test/data/net/let_through_refresh_test.dart
+      - test/data/net/insecure_redirect_test.dart
       - test/data/net/refresh_scheduler_test.dart
       - test/data/net/first_fetch_test.dart
       - test/data/pending_removal_sweeper_test.dart
       - test/data/repositories/config_refresh_test.dart
     tests:
-      - flutter test test/data/net/no_servers_test.dart test/data/net/retry_holds_test.dart test/data/net/device_network_test.dart test/data/net/subscription_refresher_test.dart test/data/net/subscription_move_test.dart test/data/net/subscription_move_refresh_test.dart test/data/net/let_through_refresh_test.dart test/data/net/refresh_scheduler_test.dart test/data/net/first_fetch_test.dart test/data/pending_removal_sweeper_test.dart test/data/repositories/config_refresh_test.dart
+      - flutter test test/data/net/no_servers_test.dart test/data/net/retry_holds_test.dart test/data/net/device_network_test.dart test/data/net/subscription_refresher_test.dart test/data/net/subscription_move_test.dart test/data/net/subscription_move_refresh_test.dart test/data/net/let_through_refresh_test.dart test/data/net/insecure_redirect_test.dart test/data/net/refresh_scheduler_test.dart test/data/net/first_fetch_test.dart test/data/pending_removal_sweeper_test.dart test/data/repositories/config_refresh_test.dart
     risk: high
 
   - id: data/repositories

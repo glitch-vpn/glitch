@@ -58,16 +58,25 @@ extension SubscriptionStateText on SubscriptionWithProvider {
       noServers?.isRefilledAt(now) ?? hasRefilled(refillAt, now);
 
   /// A specific answer explains why a list still stands where the refresh
-  /// state alone would say only that the update was refused.
+  /// state alone would say only that the update was refused. A link that leads
+  /// to plain `http` is told with no list too: trying again cannot help it.
   NoServersWords? answerWords(
     Translations$subscription$en labels,
     DateTime now,
   ) {
     final answer = noServers;
-    if (answer == null || !answer.keepsServers) return null;
+    if (answer == null ||
+        !answer.keepsServers &&
+            answer.reason != NoServersReason.insecureRedirect) {
+      return null;
+    }
     return switch (answer.reason) {
       NoServersReason.deviceLimit => (
         title: labels.noServers.deviceLimit,
+        detail: null,
+      ),
+      NoServersReason.insecureRedirect => (
+        title: labels.noServers.insecureRedirect,
         detail: null,
       ),
       NoServersReason.trafficUsed
