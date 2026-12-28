@@ -1,4 +1,5 @@
 # K19 · DNS — rules under the card
+Status: proposal #1232
 
 ## Standard
 
@@ -20,7 +21,7 @@
   — and ›; a group with no DNS has no value. A press opens the «DNS» panel (the dns icon): an F12 drawer on the desktop, a sheet F6
   with no × on the phone; the fields stand one under another, the label above the field (8), 24 apart: DNS through VPN, DNS bypassing VPN,
   Domain Strategy (K14 segments of 32, on the phone the full panel width; under them «Xray-Core only» and a warning) and,
-  only in the default group (My rules), Custom DNS records. There is no footer: a field is written when it loses focus.
+  in every group of your own (including My rules), Custom DNS records. There is no footer: a field is written when it loses focus.
   There is no «Use provider DNS settings» switch (B-0314).
 - The server chosen in Standard stands here in the default group's «DNS through VPN», in place of any address Custom holds. A
   server typed there is the choice in Standard too, and an emptied field is Automatic.
@@ -45,5 +46,7 @@
   removed» (a draft) with Undo, 5 s, 358 wide.
 - A provider's group: its DNS is edited as its rules are — the same fields, with the format rows and the tags; under the group's header
   the row «Changes are reset when the subscription updates» (K16) says that updating the subscription puts back the provider's
-  values. A provider's group has no records — they are only in the default group.
+  values. A provider's group has no record editor. A group made from a file belongs to you (K16), even
+  when its rules came from a provider. Its records open here just like those of My rules (NM93, NP58).
+  With no records, Add record stands alone. Edit appears on the phone with the first record.
 - A blocked Domain Strategy (the engine is not Xray): the control at 0.4, the mark «Xray-Core only» in warning-fg.

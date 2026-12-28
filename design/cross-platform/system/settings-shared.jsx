@@ -194,6 +194,11 @@ const RULE_FILTERS = [
   { id: 'unsupported', label: 'Unsupported', count: 1 },
 ];
 
+function ruleFilters(rows) {
+  const counts = { all: rows.length, errors: rows.filter(row => row.message).length, unsupported: rows.filter(row => row.unsupported).length };
+  return RULE_FILTERS.map(filter => ({ ...filter, count: counts[filter.id] }));
+}
+
 const SELECTION_ACTIONS = [
   { label: 'Direct', tone: 'var(--accent-blue-fg)' },
   { label: 'Proxy', tone: 'var(--accent-green-fg)' },
@@ -372,6 +377,7 @@ Object.assign(window, {
   AppIcon,
   RuleValue,
   RULE_FILTERS,
+  ruleFilters,
   SELECTION_ACTIONS,
   BACKGROUND_WIFI_ONLY,
   Section,

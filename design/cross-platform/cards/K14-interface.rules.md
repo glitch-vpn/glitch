@@ -1,5 +1,5 @@
 # K14 · Interface — rules under the card
-Status: approved 2026-12-02 B-0628
+Status: proposal #1261
 
 ## Segments
 
@@ -143,10 +143,11 @@ Status: approved 2026-12-02 B-0628
   Only the selected one has an accent-green ring, as a selected theme does.
 - Changing the look asks (B-0378): a press on a tile, other than the selected one, opens a neutral F13 dialog over
   the settings (NM35). Changing the look destroys nothing: a visibility_off icon in fg on surface2, the verb
-  Switch as an F1 primary. The title «Switch to Fast Weather?», the text «The app closes. The VPN stays on.»,
-  Cancel and Switch. While the dialog is open the ring stays on the previous tile. Cancel leaves the look. Switch
-  applies it — the app's window closes, and the tunnel keeps running. In Proxy the text ends «The proxy stays on.» (#34,
-  a proposal, not drawn apart). The lines are DRAFTS until the copywriter.
+  Switch as an F1 primary. The title names the new look, «Switch to Fast Weather?».
+  The body follows the session even while the question stands. Without one, including while connecting,
+  «The app closes.» (NM60). While connected or switching servers, add «The VPN stays on.» (NM87) or,
+  for a proxy session, «The proxy stays on.» (NM86). The selected tile keeps its ring until Switch.
+  Cancel leaves the look alone. Switch changes it and closes the window.
 
 ## The page on the phone and the tablet
 

@@ -53,14 +53,14 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K11** `design/cross-platform/cards/K11-server-choice.jsx:214` — Server choice — choose-server: the subscription summary, servers; rules `design/cross-platform/cards/K11-server-choice.rules.md`; unmarked
 - **K12** `design/cross-platform/cards/K12-servers-table.jsx:230` — Advanced server table — rows, groups, the Automatic chip; rules `design/cross-platform/cards/K12-servers-table.rules.md`; approved 2026-12-23 #968
 - **K13** `design/cross-platform/cards/K13-settings-page.jsx:74` — Settings page — tabs, desktop setting rows, the phone’s settings group (F19); rules `design/cross-platform/cards/K13-settings-page.rules.md`; approved 2026-12-23 #963
-- **K14** `design/cross-platform/cards/K14-interface.jsx:302` — Interface — mode, engine and balancer strategies, language, theme, scale, Mimic to app; rules `design/cross-platform/cards/K14-interface.rules.md`; approved 2026-12-02 B-0628
+- **K14** `design/cross-platform/cards/K14-interface.jsx:302` — Interface — mode, engine and balancer strategies, language, theme, scale, Mimic to app; rules `design/cross-platform/cards/K14-interface.rules.md`; proposal #1261
 - **K15** `design/cross-platform/cards/K15-connection.jsx:115` — Connection — HWID, IPv6, UDP, TLS fingerprint and Ping address (a row and a drawer or a sheet) on desktop and phone, Download updates (direct, own proxy, the server) in the sheet and the drawer; on the phone Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only; rules `design/cross-platform/cards/K15-connection.rules.md`; approved 2026-12-09 B-0186
-- **K16** `design/cross-platform/cards/K16-routing.jsx:5` — Routing — Standard: toolbar, list sections, Block and Provider rules, DNS server, the Add rule wizard, a toast; Advanced: Catch All and FakeIp above the groups, the groups as one list with where they apply, a group header with ⋮, Applies to, New group, Delete, the What applies view, Rules, Add rule, the Add rule and Edit rule drawers, the copy; an outcome is a server, a group, a chain, or the Route to choice; rules `design/cross-platform/cards/K16-routing.rules.md`; unmarked
+- **K16** `design/cross-platform/cards/K16-routing.jsx:5` — Routing — Standard: toolbar, list sections, Block and Provider rules, DNS server, the Add rule wizard, a toast; Advanced: Catch All and FakeIp above the groups, the groups as one list with where they apply, a group header with ⋮, Applies to, New group, file preview and export, Delete, the What applies view, Rules, Add rule, the Add rule and Edit rule drawers, the copy; an outcome is a server, a group, a chain, or the Route to choice; rules `design/cross-platform/cards/K16-routing.rules.md`; proposal #1368
 - **K17** `design/cross-platform/cards/K17-geo-files.jsx:112` — Geo files — geodat: not downloaded, loaded, downloading, failed, the built-in address; the Geo files row with its value and the body of its panel; rules `design/cross-platform/cards/K17-geo-files.rules.md`; unmarked
 - **K18** `design/cross-platform/cards/K18-split-tunneling.jsx:162` — Split tunneling — the rule’s kind, an app row, running processes on Windows, a typed name and a file, the drawer and the sheet; rules `design/cross-platform/cards/K18-split-tunneling.rules.md`; unmarked
-- **K19** `design/cross-platform/cards/K19-dns.jsx:217` — DNS — a routing group’s row with its value and its panel: servers, Domain Strategy, the default group’s own records; Standard: the DNS server section in Routing; rules `design/cross-platform/cards/K19-dns.rules.md`; unmarked
+- **K19** `design/cross-platform/cards/K19-dns.jsx:218` — DNS — a routing group’s row with its value and its panel: servers, Domain Strategy, custom records in every group of your own; Standard: the DNS server section in Routing; rules `design/cross-platform/cards/K19-dns.rules.md`; proposal #1232
 - **K20** `design/cross-platform/cards/K20-about.jsx:299` — About — versions, copying and the way into Support diagnostics, open-source licences; rules `design/cross-platform/cards/K20-about.rules.md`; unmarked
-- **K21** `design/cross-platform/cards/K21-phone-routing.jsx:241` — Routing on the phone — the screen header, a row that opens, Advanced, a rule, an outcome that is a server; rules `design/cross-platform/cards/K21-phone-routing.rules.md`; approved 2026-12-23 #963
+- **K21** `design/cross-platform/cards/K21-phone-routing.jsx:242` — Routing on the phone — the screen header, a row that opens, Advanced, a rule, an outcome that is a server; rules `design/cross-platform/cards/K21-phone-routing.rules.md`; approved 2026-12-23 #963
 - **K22** `design/cross-platform/cards/K22-connection-info.jsx:238` — Connection details — the advanced strip and the phone’s card: server, time, addresses, protocol, traffic, status; rules `design/cross-platform/cards/K22-connection-info.rules.md`; unmarked
 - **K23** `design/cross-platform/cards/K23-logs.jsx:112` — Logs — level, toolbar, table, a row; on the phone a row on two lines; rules `design/cross-platform/cards/K23-logs.rules.md`; unmarked
 - **K24** `design/cross-platform/cards/K24-inspector.jsx:249` — Routing Inspector — a toolbar with outcome tabs All | direct | proxy | reject, the routes table, a row, the outcome in the exit’s colour; on the phone a row on two lines; rules `design/cross-platform/cards/K24-inspector.rules.md`; rules `design/cross-platform/cards/K24-inspector-recording.rules.md`; unmarked
@@ -178,6 +178,16 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **AP17** `design/cross-platform/screens/A-no-servers.jsx:58` — A Add Config · Desktop · advanced — no servers came · Advanced: the same drawer over the table; built test/golden/goldens/add_stepper_ap17_dark.png
 - **TV189** `design/cross-platform/screens/A-no-servers.jsx:60` — A Add Config · Android TV — no servers came · The address does not open. D-pad: focus on Try again (OK — step 3); ← Later (OK — Home, TV191); ↑ or Back — Home, the subscription kept, no question; built test/golden/goldens/tv_add_tv189_dark.png
 - **TV190** `design/cross-platform/screens/A-no-servers.jsx:61` — A Add Config · Android TV — no servers came · Too many devices: no browser on a TV, so the support address is text and the step is Try again. D-pad: as TV189; built test/golden/goldens/tv_add_tv190_dark.png
+- **AM45** `design/cross-platform/screens/A-incoming-link.jsx:52` — A Add Config · Mobile — incoming link · A partly entered rule stays in its sheet; proposal #1206
+- **AM46** `design/cross-platform/screens/A-incoming-link.jsx:57` — A Add Config · Mobile — incoming link · Diagnostics keeps running until Open; proposal #1273
+- **AM47** `design/cross-platform/screens/A-incoming-link.jsx:58` — A Add Config · Mobile — incoming link · Diagnostics finished, report still to save; proposal #1273
+- **AM48** `design/cross-platform/screens/A-incoming-link.jsx:59` — A Add Config · Mobile — incoming link · A different subscription awaits Add; proposal #1273
+- **AM49** `design/cross-platform/screens/A-incoming-link.jsx:64` — A Add Config · Mobile — incoming link · Send to TV is connected; proposal #1206
+- **AM50** `design/cross-platform/screens/A-incoming-link.jsx:69` — A Add Config · Mobile — incoming link · A question alone — no input to lose; proposal #1273
+- **AP18** `design/cross-platform/screens/A-incoming-link.jsx:74` — A Add Config · Desktop · advanced — incoming link · A partly entered rule stays in its drawer; proposal #1206
+- **AP19** `design/cross-platform/screens/A-incoming-link.jsx:79` — A Add Config · Desktop · advanced — incoming link · Diagnostics keeps running until Open; proposal #1273
+- **TV209** `design/cross-platform/screens/A-incoming-link.jsx:80` — A Add Config · Android TV — incoming link · A received config awaits Add. OK gives it up and opens the new link.; proposal #1273
+- **TV210** `design/cross-platform/screens/A-incoming-link.jsx:81` — A Add Config · Android TV — incoming link · A subscription awaits Add. OK replaces it with the latest link.; proposal #1273
 - **AS37** `design/cross-platform/screens/S-bypass-kill-switch.jsx:36` — A Add Config · Desktop · simple — Add, round the kill switch · Add pressed — the question over the drawer, which keeps the link; Add goes on to step 3 (AS5), Cancel back to step 2.2 (AS3); built test/golden/goldens/add_stepper_as37_dark.png
 - **AS38** `design/cross-platform/screens/S-bypass-kill-switch.jsx:37` — A Add Config · Desktop · simple — Add, round the kill switch · An http link — without the VPN or encryption; built test/golden/goldens/add_stepper_as38_dark.png
 - **SS1** `design/cross-platform/screens/S-desktop-servers.jsx:61` — S Server selection · Desktop · simple · Home, not connected; built test/golden/goldens/home_select_server_simple_dark.png
@@ -379,23 +389,23 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NS5** `design/cross-platform/screens/N-desktop-settings.jsx:145` — N Settings · Desktop · simple · Add rule, site; built test/golden/goldens/standard_routing_add_site_simple_dark.png
 - **NS6** `design/cross-platform/screens/N-desktop-settings.jsx:152` — N Settings · Desktop · simple · Routing, Standard, DNS server; unmarked
 - **NS7** `design/cross-platform/screens/N-desktop-settings.jsx:159` — N Settings · Desktop · simple · About; built test/golden/goldens/about_simple_dark.png
-- **NS10** `design/cross-platform/screens/N-desktop-settings.jsx:353` — N Settings · Desktop · simple · Open-source licences; built test/golden/goldens/licences_list_simple_dark.png
-- **NS11** `design/cross-platform/screens/N-desktop-settings.jsx:358` — N Settings · Desktop · simple · Open-source licences, Mihomo; built test/golden/goldens/licences_text_simple_dark.png
-- **NS12** `design/cross-platform/screens/N-desktop-settings.jsx:368` — N Settings · Desktop · simple · Connection mode, Proxy; built test/golden/goldens/settings_mode_proxy_simple_dark.png
-- **NS13** `design/cross-platform/screens/N-desktop-settings.jsx:375` — N Settings · Desktop · simple · Proxy panel; built test/golden/goldens/settings_proxy_drawer_simple_dark.png
-- **NS31** `design/cross-platform/screens/N-desktop-settings.jsx:419` — N Settings · Desktop · simple · Proxy panel, the port in use — the field’s ring and the row’s second line in danger; built test/golden/goldens/settings_proxy_port_taken_simple_dark.png
-- **NS36** `design/cross-platform/screens/N-desktop-settings.jsx:428` — N Settings · Desktop · simple · Proxy panel, the password left out what it cannot hold — the message line says what it takes; built test/golden/goldens/settings_proxy_characters_simple_dark.png
-- **NS30** `design/cross-platform/screens/N-desktop-settings.jsx:404` — N Settings · Desktop · simple · Connection mode, Proxy with the kill switch on — «Kill switch blocks the proxy» as the mode row’s second line; built test/golden/goldens/settings_proxy_kill_switch_simple_dark.png
-- **NS35** `design/cross-platform/screens/N-desktop-settings.jsx:382` — N Settings · Desktop · simple · Connection mode, System proxy — the same line under it; built test/golden/goldens/settings_mode_system_proxy_simple_dark.png
-- **NS14** `design/cross-platform/screens/N-desktop-settings.jsx:438` — N Settings · Desktop · simple · Wi-Fi hotspot; built test/golden/goldens/hotspot_switch_on_simple_dark.png
-- **NS15** `design/cross-platform/screens/N-desktop-settings.jsx:445` — N Settings · Desktop · simple · Wi-Fi hotspot unavailable; built test/golden/goldens/hotspot_switch_unavailable_noAdapter_simple_dark.png
-- **NS24** `design/cross-platform/screens/N-desktop-settings.jsx:462` — N Settings · Desktop · simple · Kill switch — the connection block under the mode’s holds it alone, off, the pointer on the row; built test/golden/goldens/settings_windows_kill_switch_off_simple_dark.png
-- **NS25** `design/cross-platform/screens/N-desktop-settings.jsx:469` — N Settings · Desktop · simple · Kill switch, the keep — turning it on, step 1 of 2: the neutral dialog over Connection, the step bars over the icon, Cancel and Turn on; built test/golden/goldens/settings_windows_kill_switch_on_dialog_simple_dark.png
-- **NS28** `design/cross-platform/screens/N-desktop-settings.jsx:563` — N Settings · Desktop · simple · Kill switch, the keep — step 2 in the same dialog: the block on, «Keep kill switch on?» counting 15 s down, Turn off and Keep; built test/golden/goldens/settings_windows_kill_switch_keep_simple_dark.png
-- **NS29** `design/cross-platform/screens/N-desktop-settings.jsx:570` — N Settings · Desktop · simple · Kill switch, the keep — no answer in 15 s: the switch back off, toast «Kill switch is off. It was not kept.»; built test/golden/goldens/settings_windows_kill_switch_not_kept_simple_dark.png
-- **NS26** `design/cross-platform/screens/N-desktop-settings.jsx:497` — N Settings · Desktop · simple · Kill switch — Launch at sign-in turned off while it is on: toast «Kill switch stays on after a restart» with Show over General; built test/golden/goldens/settings_launch_off_toast_simple_dark.png
-- **NS27** `design/cross-platform/screens/N-desktop-settings.jsx:506` — N Settings · Desktop · simple · Kill switch — after Show: Connection, the focus on the switch’s row (F19 focus); built test/golden/goldens/settings_kill_switch_focused_simple_dark.png
-- **NS23** `design/cross-platform/screens/N-desktop-settings.jsx:340` — N Settings · Desktop · simple · About, the Telegram group; approved 2026-12-09 B-0687
+- **NS10** `design/cross-platform/screens/N-desktop-settings.jsx:358` — N Settings · Desktop · simple · Open-source licences; built test/golden/goldens/licences_list_simple_dark.png
+- **NS11** `design/cross-platform/screens/N-desktop-settings.jsx:363` — N Settings · Desktop · simple · Open-source licences, Mihomo; built test/golden/goldens/licences_text_simple_dark.png
+- **NS12** `design/cross-platform/screens/N-desktop-settings.jsx:373` — N Settings · Desktop · simple · Connection mode, Proxy; built test/golden/goldens/settings_mode_proxy_simple_dark.png
+- **NS13** `design/cross-platform/screens/N-desktop-settings.jsx:380` — N Settings · Desktop · simple · Proxy panel; built test/golden/goldens/settings_proxy_drawer_simple_dark.png
+- **NS31** `design/cross-platform/screens/N-desktop-settings.jsx:424` — N Settings · Desktop · simple · Proxy panel, the port in use — the field’s ring and the row’s second line in danger; built test/golden/goldens/settings_proxy_port_taken_simple_dark.png
+- **NS36** `design/cross-platform/screens/N-desktop-settings.jsx:433` — N Settings · Desktop · simple · Proxy panel, the password left out what it cannot hold — the message line says what it takes; built test/golden/goldens/settings_proxy_characters_simple_dark.png
+- **NS30** `design/cross-platform/screens/N-desktop-settings.jsx:409` — N Settings · Desktop · simple · Connection mode, Proxy with the kill switch on — «Kill switch blocks the proxy» as the mode row’s second line; built test/golden/goldens/settings_proxy_kill_switch_simple_dark.png
+- **NS35** `design/cross-platform/screens/N-desktop-settings.jsx:387` — N Settings · Desktop · simple · Connection mode, System proxy — the same line under it; built test/golden/goldens/settings_mode_system_proxy_simple_dark.png
+- **NS14** `design/cross-platform/screens/N-desktop-settings.jsx:443` — N Settings · Desktop · simple · Wi-Fi hotspot; built test/golden/goldens/hotspot_switch_on_simple_dark.png
+- **NS15** `design/cross-platform/screens/N-desktop-settings.jsx:450` — N Settings · Desktop · simple · Wi-Fi hotspot unavailable; built test/golden/goldens/hotspot_switch_unavailable_noAdapter_simple_dark.png
+- **NS24** `design/cross-platform/screens/N-desktop-settings.jsx:467` — N Settings · Desktop · simple · Kill switch — the connection block under the mode’s holds it alone, off, the pointer on the row; built test/golden/goldens/settings_windows_kill_switch_off_simple_dark.png
+- **NS25** `design/cross-platform/screens/N-desktop-settings.jsx:474` — N Settings · Desktop · simple · Kill switch, the keep — turning it on, step 1 of 2: the neutral dialog over Connection, the step bars over the icon, Cancel and Turn on; built test/golden/goldens/settings_windows_kill_switch_on_dialog_simple_dark.png
+- **NS28** `design/cross-platform/screens/N-desktop-settings.jsx:568` — N Settings · Desktop · simple · Kill switch, the keep — step 2 in the same dialog: the block on, «Keep kill switch on?» counting 15 s down, Turn off and Keep; built test/golden/goldens/settings_windows_kill_switch_keep_simple_dark.png
+- **NS29** `design/cross-platform/screens/N-desktop-settings.jsx:575` — N Settings · Desktop · simple · Kill switch, the keep — no answer in 15 s: the switch back off, toast «Kill switch is off. It was not kept.»; built test/golden/goldens/settings_windows_kill_switch_not_kept_simple_dark.png
+- **NS26** `design/cross-platform/screens/N-desktop-settings.jsx:502` — N Settings · Desktop · simple · Kill switch — Launch at sign-in turned off while it is on: toast «Kill switch stays on after a restart» with Show over General; built test/golden/goldens/settings_launch_off_toast_simple_dark.png
+- **NS27** `design/cross-platform/screens/N-desktop-settings.jsx:511` — N Settings · Desktop · simple · Kill switch — after Show: Connection, the focus on the switch’s row (F19 focus); built test/golden/goldens/settings_kill_switch_focused_simple_dark.png
+- **NS23** `design/cross-platform/screens/N-desktop-settings.jsx:345` — N Settings · Desktop · simple · About, the Telegram group; approved 2026-12-09 B-0687
 - **NS37** `design/cross-platform/screens/N-desktop-settings.jsx:100` — N Settings · Desktop · simple · Routing, Standard, the geo file is coming — Ads and trackers just turned on, «Downloading…» with the bar and the size under it, and under Russia, which waits for the same file; no toast yet; built test/golden/goldens/geo_file_wait_ns37_dark.png
 - **NS38** `design/cross-platform/screens/N-desktop-settings.jsx:107` — N Settings · Desktop · simple · Routing, Standard, the geo file is there — the lines are gone, and both rules take hold by themselves; built test/golden/goldens/geo_file_wait_ns38_dark.png
 - **NS39** `design/cross-platform/screens/N-desktop-settings.jsx:114` — N Settings · Desktop · simple · Routing, Standard, the geo file did not come — the reason in danger under each rule, Refresh before the toggle and the ×; no toast; built test/golden/goldens/geo_file_wait_ns39_dark.png
@@ -412,45 +422,54 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NP15** `design/cross-platform/screens/N-desktop-settings.jsx:178` — N Settings · Desktop · advanced · Connection, Download updates, own proxy, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_advanced_dark.png
 - **NP16** `design/cross-platform/screens/N-desktop-settings.jsx:185` — N Settings · Desktop · advanced · Connection, Download updates, server, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_server_advanced_dark.png
 - **NP17** `design/cross-platform/screens/N-desktop-settings.jsx:192` — N Settings · Desktop · advanced · Connection, Download updates, choosing a server, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_picker_advanced_dark.png
-- **NP35** `design/cross-platform/screens/N-desktop-settings.jsx:396` — N Settings · Desktop · advanced · Connection mode, System proxy, panel; built test/golden/goldens/settings_system_proxy_advanced_dark.png
-- **NP43** `design/cross-platform/screens/N-desktop-settings.jsx:411` — N Settings · Desktop · advanced · Connection mode, System proxy with the kill switch on — the same warning; the kill switch is the connection block’s first row; Disable IPv6 has no line; built test/golden/goldens/settings_proxy_kill_switch_advanced_dark.png
-- **NP44** `design/cross-platform/screens/N-desktop-settings.jsx:389` — N Settings · Desktop · advanced · Connection mode, System proxy — no line in Advanced, no kill switch row while the switch is off, and Disable IPv6 with no line; built test/golden/goldens/settings_mode_system_proxy_advanced_dark.png
-- **NP36** `design/cross-platform/screens/N-desktop-settings.jsx:452` — N Settings · Desktop · advanced · Wi-Fi hotspot unavailable; unmarked
+- **NP35** `design/cross-platform/screens/N-desktop-settings.jsx:401` — N Settings · Desktop · advanced · Connection mode, System proxy, panel; built test/golden/goldens/settings_system_proxy_advanced_dark.png
+- **NP43** `design/cross-platform/screens/N-desktop-settings.jsx:416` — N Settings · Desktop · advanced · Connection mode, System proxy with the kill switch on — the same warning; the kill switch is the connection block’s first row; Disable IPv6 has no line; built test/golden/goldens/settings_proxy_kill_switch_advanced_dark.png
+- **NP44** `design/cross-platform/screens/N-desktop-settings.jsx:394` — N Settings · Desktop · advanced · Connection mode, System proxy — no line in Advanced, no kill switch row while the switch is off, and Disable IPv6 with no line; built test/golden/goldens/settings_mode_system_proxy_advanced_dark.png
+- **NP36** `design/cross-platform/screens/N-desktop-settings.jsx:457` — N Settings · Desktop · advanced · Wi-Fi hotspot unavailable; unmarked
 - **NP3** `design/cross-platform/screens/N-desktop-settings.jsx:227` — N Settings · Desktop · advanced · Routing, provider group; built test/golden/goldens/routing_advanced_provider_advanced_dark.png
-- **NP6** `design/cross-platform/screens/N-desktop-settings.jsx:267` — N Settings · Desktop · advanced · Routing, My rules, DNS; built test/golden/goldens/routing_advanced_dns_advanced_dark.png
+- **NP6** `design/cross-platform/screens/N-desktop-settings.jsx:272` — N Settings · Desktop · advanced · Routing, My rules, DNS; built test/golden/goldens/routing_advanced_dns_advanced_dark.png
 - **NP8** `design/cross-platform/screens/N-desktop-settings.jsx:232` — N Settings · Desktop · advanced · Routing, Geo files; built test/golden/goldens/routing_advanced_geo_advanced_dark.png
 - **NP33** `design/cross-platform/screens/N-desktop-settings.jsx:237` — N Settings · Desktop · advanced · Routing, Applies to; built test/golden/goldens/routing_advanced_appliesto_advanced_dark.png
 - **NP34** `design/cross-platform/screens/N-desktop-settings.jsx:242` — N Settings · Desktop · advanced · Routing, the provider group’s DNS; built test/golden/goldens/routing_advanced_dnsprovider_advanced_dark.png
-- **NP4** `design/cross-platform/screens/N-desktop-settings.jsx:247` — N Settings · Desktop · advanced · Routing, text; unmarked
-- **NP5** `design/cross-platform/screens/N-desktop-settings.jsx:252` — N Settings · Desktop · advanced · Routing, split tunneling; built test/golden/goldens/process_picker_installed_advanced_dark.png
-- **NP25** `design/cross-platform/screens/N-desktop-settings.jsx:257` — N Settings · Desktop · advanced · Routing, split tunneling, a typed name; built test/golden/goldens/process_picker_typed_advanced_dark.png
-- **NP26** `design/cross-platform/screens/N-desktop-settings.jsx:262` — N Settings · Desktop · advanced · Routing, split tunneling, running; built test/golden/goldens/process_picker_running_advanced_dark.png
-- **NP9** `design/cross-platform/screens/N-desktop-settings.jsx:272` — N Settings · Desktop · advanced · Routing, ⋮ of your own group; unmarked
-- **NP10** `design/cross-platform/screens/N-desktop-settings.jsx:277` — N Settings · Desktop · advanced · Routing, deleting a group; built test/golden/goldens/routing_advanced_delete_advanced_dark.png
-- **NP11** `design/cross-platform/screens/N-desktop-settings.jsx:282` — N Settings · Desktop · advanced · Routing, New group; unmarked
-- **NP12** `design/cross-platform/screens/N-desktop-settings.jsx:287` — N Settings · Desktop · advanced · Routing, What applies; built test/golden/goldens/routing_advanced_whatapplies_advanced_dark.png
-- **NP13** `design/cross-platform/screens/N-desktop-settings.jsx:292` — N Settings · Desktop · advanced · Routing, http profile waits for Apply; unmarked
-- **NP14** `design/cross-platform/screens/N-desktop-settings.jsx:297` — N Settings · Desktop · advanced · Routing, entries left out; unmarked
-- **NP20** `design/cross-platform/screens/N-desktop-settings.jsx:302` — N Settings · Desktop · advanced · Routing, outcome — a server; built test/golden/goldens/route_rules_advanced_dark.png
-- **NP21** `design/cross-platform/screens/N-desktop-settings.jsx:307` — N Settings · Desktop · advanced · Routing, Route to; built test/golden/goldens/route_to_advanced_dark.png
-- **NP22** `design/cross-platform/screens/N-desktop-settings.jsx:312` — N Settings · Desktop · advanced · Routing, Route to, the provider’s servers; built test/golden/goldens/route_to_server_advanced_dark.png
-- **NP23** `design/cross-platform/screens/N-desktop-settings.jsx:317` — N Settings · Desktop · advanced · Routing, Route to, a chain; built test/golden/goldens/route_to_chain_advanced_dark.png
-- **NP31** `design/cross-platform/screens/N-desktop-settings.jsx:322` — N Settings · Desktop · advanced · Routing, Add rule; unmarked
-- **NP32** `design/cross-platform/screens/N-desktop-settings.jsx:327` — N Settings · Desktop · advanced · Routing, Edit rule; unmarked
-- **NP7** `design/cross-platform/screens/N-desktop-settings.jsx:332` — N Settings · Desktop · advanced · About; built test/golden/goldens/about_advanced_dark.png
-- **NP39** `design/cross-platform/screens/N-desktop-settings.jsx:476` — N Settings · Desktop · advanced · Kill switch — on, the connection block’s first row, no line under the label; built test/golden/goldens/settings_windows_kill_switch_on_advanced_dark.png
-- **NP40** `design/cross-platform/screens/N-desktop-settings.jsx:513` — N Settings · Desktop · advanced · Kill switch — Launch at sign-in turned off while it is on: the toast with Show over General; built test/golden/goldens/settings_launch_off_toast_advanced_dark.png
-- **NP41** `design/cross-platform/screens/N-desktop-settings.jsx:522` — N Settings · Desktop · advanced · Kill switch — after Show: Connection, the focus on the switch’s row; built test/golden/goldens/settings_kill_switch_focused_advanced_dark.png
-- **NP42** `design/cross-platform/screens/N-desktop-settings.jsx:579` — N Settings · Desktop · advanced · Kill switch, the keep — no answer in 15 s: the switch back off, the toast over Connection; built test/golden/goldens/settings_windows_kill_switch_not_kept_advanced_dark.png
-- **NP38** `design/cross-platform/screens/N-desktop-settings.jsx:345` — N Settings · Desktop · advanced · About, the Telegram group; approved 2026-12-09 B-0687
+- **NP4** `design/cross-platform/screens/N-desktop-settings.jsx:252` — N Settings · Desktop · advanced · Routing, text; unmarked
+- **NP5** `design/cross-platform/screens/N-desktop-settings.jsx:257` — N Settings · Desktop · advanced · Routing, split tunneling; built test/golden/goldens/process_picker_installed_advanced_dark.png
+- **NP25** `design/cross-platform/screens/N-desktop-settings.jsx:262` — N Settings · Desktop · advanced · Routing, split tunneling, a typed name; built test/golden/goldens/process_picker_typed_advanced_dark.png
+- **NP26** `design/cross-platform/screens/N-desktop-settings.jsx:267` — N Settings · Desktop · advanced · Routing, split tunneling, running; built test/golden/goldens/process_picker_running_advanced_dark.png
+- **NP9** `design/cross-platform/screens/N-desktop-settings.jsx:277` — N Settings · Desktop · advanced · Routing, ⋮ of your own group; unmarked
+- **NP10** `design/cross-platform/screens/N-desktop-settings.jsx:282` — N Settings · Desktop · advanced · Routing, deleting a group; built test/golden/goldens/routing_advanced_delete_advanced_dark.png
+- **NP55** `design/cross-platform/screens/N-routing-files.jsx:51` — N Settings · Desktop · advanced · Export — four rules would stay out of the file; proposal #1232
+- **NP56** `design/cross-platform/screens/N-routing-files.jsx:52` — N Settings · Desktop · advanced · Export — only rules to named targets, no file; proposal #1232
+- **NP57** `design/cross-platform/screens/N-routing-files.jsx:53` — N Settings · Desktop · advanced · Export — empty group, no file; proposal #1232
+- **NP11** `design/cross-platform/screens/N-desktop-settings.jsx:287` — N Settings · Desktop · advanced · Routing, New group; proposal #1368
+- **NP61** `design/cross-platform/screens/N-routing-files.jsx:48` — N Settings · Desktop · advanced · Import from file — zero rules, one custom DNS record, ready to create; proposal #1368
+- **NP53** `design/cross-platform/screens/N-routing-files.jsx:49` — N Settings · Desktop · advanced · Import from file — name, scope, priority and settings before Create; proposal #1368
+- **NP54** `design/cross-platform/screens/N-routing-files.jsx:50` — N Settings · Desktop · advanced · Import from file — off, the records and rules, Create still in reach; proposal #1368
+- **NP59** `design/cross-platform/screens/N-routing-files.jsx:54` — N Settings · Desktop · advanced · Import from file — some settings refused, name already taken; proposal #1368
+- **NP60** `design/cross-platform/screens/N-routing-files.jsx:55` — N Settings · Desktop · advanced · Import from file — unreadable profile, the previous choice stays; proposal #1368
+- **NP58** `design/cross-platform/screens/N-desktop-settings.jsx:247` — N Settings · Desktop · advanced · Work — a custom record in the DNS panel of a group of your own; proposal #1232
+- **NP12** `design/cross-platform/screens/N-desktop-settings.jsx:292` — N Settings · Desktop · advanced · Routing, What applies; built test/golden/goldens/routing_advanced_whatapplies_advanced_dark.png
+- **NP13** `design/cross-platform/screens/N-desktop-settings.jsx:297` — N Settings · Desktop · advanced · Routing, http profile waits for Apply; unmarked
+- **NP14** `design/cross-platform/screens/N-desktop-settings.jsx:302` — N Settings · Desktop · advanced · Routing, entries left out; unmarked
+- **NP20** `design/cross-platform/screens/N-desktop-settings.jsx:307` — N Settings · Desktop · advanced · Routing, outcome — a server; built test/golden/goldens/route_rules_advanced_dark.png
+- **NP21** `design/cross-platform/screens/N-desktop-settings.jsx:312` — N Settings · Desktop · advanced · Routing, Route to; built test/golden/goldens/route_to_advanced_dark.png
+- **NP22** `design/cross-platform/screens/N-desktop-settings.jsx:317` — N Settings · Desktop · advanced · Routing, Route to, the provider’s servers; built test/golden/goldens/route_to_server_advanced_dark.png
+- **NP23** `design/cross-platform/screens/N-desktop-settings.jsx:322` — N Settings · Desktop · advanced · Routing, Route to, a chain; built test/golden/goldens/route_to_chain_advanced_dark.png
+- **NP31** `design/cross-platform/screens/N-desktop-settings.jsx:327` — N Settings · Desktop · advanced · Routing, Add rule; unmarked
+- **NP32** `design/cross-platform/screens/N-desktop-settings.jsx:332` — N Settings · Desktop · advanced · Routing, Edit rule; unmarked
+- **NP7** `design/cross-platform/screens/N-desktop-settings.jsx:337` — N Settings · Desktop · advanced · About; built test/golden/goldens/about_advanced_dark.png
+- **NP39** `design/cross-platform/screens/N-desktop-settings.jsx:481` — N Settings · Desktop · advanced · Kill switch — on, the connection block’s first row, no line under the label; built test/golden/goldens/settings_windows_kill_switch_on_advanced_dark.png
+- **NP40** `design/cross-platform/screens/N-desktop-settings.jsx:518` — N Settings · Desktop · advanced · Kill switch — Launch at sign-in turned off while it is on: the toast with Show over General; built test/golden/goldens/settings_launch_off_toast_advanced_dark.png
+- **NP41** `design/cross-platform/screens/N-desktop-settings.jsx:527` — N Settings · Desktop · advanced · Kill switch — after Show: Connection, the focus on the switch’s row; built test/golden/goldens/settings_kill_switch_focused_advanced_dark.png
+- **NP42** `design/cross-platform/screens/N-desktop-settings.jsx:584` — N Settings · Desktop · advanced · Kill switch, the keep — no answer in 15 s: the switch back off, the toast over Connection; built test/golden/goldens/settings_windows_kill_switch_not_kept_advanced_dark.png
+- **NP38** `design/cross-platform/screens/N-desktop-settings.jsx:350` — N Settings · Desktop · advanced · About, the Telegram group; approved 2026-12-09 B-0687
 - **NP45** `design/cross-platform/screens/N-desktop-settings.jsx:121` — N Settings · Desktop · advanced · Routing, Advanced, the geo file is coming — «Downloading…» under each rule that waits and as the Geo files row’s value; built test/golden/goldens/geo_file_wait_np45_dark.png
 - **NP46** `design/cross-platform/screens/N-desktop-settings.jsx:126` — N Settings · Desktop · advanced · Routing, Advanced, the geo file did not come — the reason in danger under each rule; Refresh is in Geo files; built test/golden/goldens/geo_file_wait_np46_dark.png
-- **NP47** `design/cross-platform/screens/N-desktop-settings.jsx:542` — N Settings · Desktop · advanced · HWID — the number under the switch, change and copy at the end of its line; the pointer on copy; approved 2026-12-25 #1179
-- **NP48** `design/cross-platform/screens/N-desktop-settings.jsx:543` — N Settings · Desktop · advanced · HWID — just copied: the button confirms it; approved 2026-12-25 #1179
-- **NP49** `design/cross-platform/screens/N-desktop-settings.jsx:544` — N Settings · Desktop · advanced · HWID — changing it asks first; approved 2026-12-25 #1179
-- **NP50** `design/cross-platform/screens/N-desktop-settings.jsx:545` — N Settings · Desktop · advanced · HWID — just changed: the new number, the button confirms it; approved 2026-12-25 #1179
-- **NP51** `design/cross-platform/screens/N-desktop-settings.jsx:546` — N Settings · Desktop · advanced · HWID — switching off asks first; built test/golden/goldens/settings_hwid_turn_off_advanced_dark.png
-- **NP52** `design/cross-platform/screens/N-desktop-settings.jsx:547` — N Settings · Desktop · advanced · HWID — not shared: the number stays, muted; built test/golden/goldens/settings_hwid_not_shared_advanced_dark.png
+- **NP47** `design/cross-platform/screens/N-desktop-settings.jsx:547` — N Settings · Desktop · advanced · HWID — the number under the switch, change and copy at the end of its line; the pointer on copy; approved 2026-12-25 #1179
+- **NP48** `design/cross-platform/screens/N-desktop-settings.jsx:548` — N Settings · Desktop · advanced · HWID — just copied: the button confirms it; approved 2026-12-25 #1179
+- **NP49** `design/cross-platform/screens/N-desktop-settings.jsx:549` — N Settings · Desktop · advanced · HWID — changing it asks first; approved 2026-12-25 #1179
+- **NP50** `design/cross-platform/screens/N-desktop-settings.jsx:550` — N Settings · Desktop · advanced · HWID — just changed: the new number, the button confirms it; approved 2026-12-25 #1179
+- **NP51** `design/cross-platform/screens/N-desktop-settings.jsx:551` — N Settings · Desktop · advanced · HWID — switching off asks first; built test/golden/goldens/settings_hwid_turn_off_advanced_dark.png
+- **NP52** `design/cross-platform/screens/N-desktop-settings.jsx:552` — N Settings · Desktop · advanced · HWID — not shared: the number stays, muted; built test/golden/goldens/settings_hwid_not_shared_advanced_dark.png
 - **NM1** `design/cross-platform/screens/N-phone-settings.jsx:15` — N Settings · Mobile · Settings, Standard; built test/golden/goldens/settings_home_mobile_dark.png
 - **NM69** `design/cross-platform/screens/N-phone-settings.jsx:16` — N Settings · Mobile · Settings, Advanced; built test/golden/goldens/settings_home_advanced_mobile_dark.png
 - **NM52** `design/cross-platform/screens/N-phone-settings.jsx:23` — N Settings · Mobile · Interface — every choice but the scale stands on the page, in three blocks: Home style and Connect button; App theme, Interface scale and Reduce motion; Disguise as app; built test/golden/goldens/settings_mobile_dark.png
@@ -462,78 +481,90 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NM57** `design/cross-platform/screens/N-phone-settings.jsx:31` — N Settings · Mobile · Interface — pressing Interface scale — sheet F6 with no ×, four scales, 1 in effect; the page’s one sheet; built test/golden/goldens/settings_scale_mobile_dark.png
 - **NM58** `design/cross-platform/screens/N-phone-settings.jsx:32` — N Settings · Mobile · Interface — 1.25 picked — the sheet closed, the app under the system status bar at scale 1.25; approved 2026-12-27 #1239
 - **NM59** `design/cross-platform/screens/N-phone-settings.jsx:39` — N Settings · Mobile · Interface — the page at its end: Disguise as app, its line and three tiles, Glitch in effect; built test/golden/goldens/settings_interface_end_mobile_dark.png
-- **NM60** `design/cross-platform/screens/N-phone-settings.jsx:40` — N Settings · Mobile · Interface — pressing Fast Weather — the question over the page, the ring stays on Glitch; built test/golden/goldens/settings_mimic_confirm_mobile_dark.png
+- **NM60** `design/cross-platform/screens/N-phone-settings.jsx:40` — N Settings · Mobile · Disguise as app, no session — only the window closes (proposal #1261); built test/golden/goldens/settings_mimic_confirm_mobile_dark.png
+- **NM87** `design/cross-platform/screens/N-phone-settings.jsx:42` — N Settings · Mobile · Disguise as app, VPN connected — the VPN stays on; proposal #1261
+- **NM86** `design/cross-platform/screens/N-phone-settings.jsx:41` — N Settings · Mobile · Disguise as app, proxy running — the proxy stays on; proposal #1261
 - **NM27** `design/cross-platform/screens/N-phone-settings.jsx:12` — N Settings · Mobile · Language; built test/golden/goldens/settings_language_mobile_dark.png
 - **NM34** `design/cross-platform/screens/N-phone-settings.jsx:13` — N Settings · Mobile · Mode; unmarked
 - **NM35** `design/cross-platform/screens/N-phone-settings.jsx:14` — N Settings · Mobile · Disguise as app, changing the look; unmarked
 - **NM2** `design/cross-platform/screens/N-phone-settings.jsx:19` — N Settings · Mobile · Connection; built test/golden/goldens/settings_connection_mobile_dark.png
-- **NM33** `design/cross-platform/screens/N-phone-settings.jsx:54` — N Settings · Mobile · Connection, Advanced; built test/golden/goldens/settings_kill_switch_on_mobile_dark.png
-- **NM36** `design/cross-platform/screens/N-phone-settings.jsx:86` — N Settings · Mobile · Engine; built test/golden/goldens/settings_engine_mobile_dark.png
-- **NM40** `design/cross-platform/screens/N-phone-settings.jsx:87` — N Settings · Mobile · Balancer strategy; built test/golden/goldens/settings_balancer_mobile_dark.png
-- **NM28** `design/cross-platform/screens/N-phone-settings.jsx:91` — N Settings · Mobile · TLS fingerprint; unmarked
-- **NM37** `design/cross-platform/screens/N-phone-settings.jsx:88` — N Settings · Mobile · Ping address; built test/golden/goldens/ping_address_panel_default_mobile_dark.png
-- **NM38** `design/cross-platform/screens/N-phone-settings.jsx:89` — N Settings · Mobile · Ping address, a custom address; built test/golden/goldens/ping_address_panel_own_mobile_dark.png
-- **NM39** `design/cross-platform/screens/N-phone-settings.jsx:90` — N Settings · Mobile · Ping address, the address cannot be read; built test/golden/goldens/ping_address_panel_invalid_mobile_dark.png
-- **NM3** `design/cross-platform/screens/N-phone-settings.jsx:55` — N Settings · Mobile · Routing, Standard; built test/golden/goldens/settings_routing_screen_mobile_dark.png
-- **NM4** `design/cross-platform/screens/N-phone-settings.jsx:62` — N Settings · Mobile · Add rule, type; built test/golden/goldens/standard_routing_add_type_mobile_dark.png
-- **NM5** `design/cross-platform/screens/N-phone-settings.jsx:63` — N Settings · Mobile · Add rule, app; built test/golden/goldens/standard_routing_add_app_mobile_dark.png
-- **NM6** `design/cross-platform/screens/N-phone-settings.jsx:64` — N Settings · Mobile · Routing, Standard, DNS server; unmarked
-- **NM7** `design/cross-platform/screens/N-phone-settings.jsx:65` — N Settings · Mobile · Routing, Advanced, text; unmarked
-- **NM23** `design/cross-platform/screens/N-phone-settings.jsx:78` — N Settings · Mobile · Routing, rules; unmarked
-- **NM8** `design/cross-platform/screens/N-phone-settings.jsx:66` — N Settings · Mobile · Routing, Advanced, selection; built test/golden/goldens/routing_advanced_selection_mobile_dark.png
-- **NM24** `design/cross-platform/screens/N-phone-settings.jsx:79` — N Settings · Mobile · Routing, Add rule; unmarked
-- **NM25** `design/cross-platform/screens/N-phone-settings.jsx:80` — N Settings · Mobile · Routing, Add rule, filled; unmarked
-- **NM26** `design/cross-platform/screens/N-phone-settings.jsx:81` — N Settings · Mobile · Routing, Edit rule; unmarked
-- **NM29** `design/cross-platform/screens/N-phone-settings.jsx:82` — N Settings · Mobile · Routing, outcome — a server; built test/golden/goldens/route_rules_mobile_dark.png
-- **NM30** `design/cross-platform/screens/N-phone-settings.jsx:83` — N Settings · Mobile · Routing, Add rule, server; unmarked
-- **NM31** `design/cross-platform/screens/N-phone-settings.jsx:84` — N Settings · Mobile · Routing, Route to; built test/golden/goldens/route_to_mobile_dark.png
-- **NM32** `design/cross-platform/screens/N-phone-settings.jsx:85` — N Settings · Mobile · Routing, Route to, a chain; built test/golden/goldens/route_to_chain_mobile_dark.png
-- **NM9** `design/cross-platform/screens/N-phone-settings.jsx:67` — N Settings · Mobile · Routing, provider group; built test/golden/goldens/routing_advanced_provider_mobile_dark.png
-- **NM10** `design/cross-platform/screens/N-phone-settings.jsx:68` — N Settings · Mobile · Routing, My rules, DNS; built test/golden/goldens/routing_advanced_dns_mobile_dark.png
-- **NM41** `design/cross-platform/screens/N-phone-settings.jsx:69` — N Settings · Mobile · Routing, Applies to; built test/golden/goldens/routing_advanced_appliesto_mobile_dark.png
-- **NM42** `design/cross-platform/screens/N-phone-settings.jsx:70` — N Settings · Mobile · Routing, the provider group’s DNS; built test/golden/goldens/routing_advanced_dnsprovider_mobile_dark.png
-- **NM43** `design/cross-platform/screens/N-phone-settings.jsx:71` — N Settings · Mobile · Routing, Geo files; built test/golden/goldens/routing_advanced_geo_mobile_dark.png
-- **NM11** `design/cross-platform/screens/N-phone-settings.jsx:72` — N Settings · Mobile · Routing, ⋮ of your own group; unmarked
-- **NM12** `design/cross-platform/screens/N-phone-settings.jsx:73` — N Settings · Mobile · Routing, deleting a group; built test/golden/goldens/routing_advanced_delete_mobile_dark.png
-- **NM13** `design/cross-platform/screens/N-phone-settings.jsx:74` — N Settings · Mobile · Routing, New group; built test/golden/goldens/routing_advanced_newgroup_mobile_dark.png
-- **NM14** `design/cross-platform/screens/N-phone-settings.jsx:77` — N Settings · Mobile · Routing, What applies; unmarked
-- **NM15** `design/cross-platform/screens/N-phone-settings.jsx:75` — N Settings · Mobile · Routing, http profile waits for Apply; unmarked
-- **NM16** `design/cross-platform/screens/N-phone-settings.jsx:76` — N Settings · Mobile · Routing, entries left out; unmarked
-- **NM17** `design/cross-platform/screens/N-phone-settings.jsx:92` — N Settings · Mobile · Download updates, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_sheet_directly_mobile_dark.png
-- **NM18** `design/cross-platform/screens/N-phone-settings.jsx:93` — N Settings · Mobile · Download updates, own proxy, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_sheet_proxy_mobile_dark.png
-- **NM19** `design/cross-platform/screens/N-phone-settings.jsx:94` — N Settings · Mobile · Download updates, server, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_sheet_server_mobile_dark.png
-- **NM20** `design/cross-platform/screens/N-phone-settings.jsx:95` — N Settings · Mobile · Download updates, choosing a server, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_picker_mobile_dark.png
-- **NM21** `design/cross-platform/screens/N-phone-settings.jsx:96` — N Settings · Mobile · Download updates, reset to Auto, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_toast_provider_mobile_dark.png
-- **NM22** `design/cross-platform/screens/N-phone-settings.jsx:97` — N Settings · Mobile · Download updates, reset to Direct, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_toast_own_mobile_dark.png
-- **NM44** `design/cross-platform/screens/N-phone-settings.jsx:48` — N Settings · Mobile · Open-source licences; built test/golden/goldens/licences_list_mobile_dark.png
-- **NM45** `design/cross-platform/screens/N-phone-settings.jsx:49` — N Settings · Mobile · Open-source licences, Flutter packages; built test/golden/goldens/licences_packages_mobile_dark.png
-- **NM46** `design/cross-platform/screens/N-phone-settings.jsx:50` — N Settings · Mobile · Open-source licences, Mihomo; built test/golden/goldens/licences_text_mobile_dark.png
-- **NM64** `design/cross-platform/screens/N-phone-settings.jsx:102` — N Settings · Mobile · Connection mode, Proxy; built test/golden/goldens/settings_mode_proxy_mobile_dark.png
-- **NM49** `design/cross-platform/screens/N-phone-settings.jsx:103` — N Settings · Mobile · Proxy panel; built test/golden/goldens/settings_proxy_sheet_mobile_dark.png
-- **NM63** `design/cross-platform/screens/N-phone-settings.jsx:106` — N Settings · Mobile · Proxy panel, the port in use; built test/golden/goldens/settings_proxy_port_taken_mobile_dark.png
-- **NM65** `design/cross-platform/screens/N-phone-settings.jsx:108` — N Settings · Mobile · Proxy panel, the password left out what it cannot hold — the message line says what it takes; built test/golden/goldens/settings_proxy_characters_mobile_dark.png
-- **NM48** `design/cross-platform/screens/N-phone-settings.jsx:104` — N Settings · Mobile · Turning Auth off; built test/golden/goldens/settings_proxy_auth_dialog_mobile_dark.png
-- **NM50** `design/cross-platform/screens/N-phone-settings.jsx:109` — N Settings · Mobile · Android: block without VPN; built test/golden/goldens/settings_proxy_lockdown_mobile_dark.png
-- **NM62** `design/cross-platform/screens/N-phone-settings.jsx:111` — N Settings · Mobile · Kill switch — not connected: the row has no value, ↗ still opens Android’s VPN settings, after the VPN consent where it is missing (OM21); built test/golden/goldens/settings_kill_switch_unread_mobile_dark.png
-- **NM61** `design/cross-platform/screens/N-phone-settings.jsx:53` — N Settings · Mobile · About, the Telegram group; approved 2026-12-09 B-0687
-- **NM70** `design/cross-platform/screens/N-phone-settings.jsx:57` — N Settings · Mobile · Routing, Standard, the geo file is coming — Ads and trackers just turned on, «Downloading…» with the bar and the size under it, and under Russia, which waits for the same file; no toast yet; built test/golden/goldens/geo_file_wait_nm70_dark.png
-- **NM71** `design/cross-platform/screens/N-phone-settings.jsx:58` — N Settings · Mobile · Routing, Standard, the geo file is there — the lines are gone, and both rules take hold by themselves; built test/golden/goldens/geo_file_wait_nm71_dark.png
-- **NM72** `design/cross-platform/screens/N-phone-settings.jsx:59` — N Settings · Mobile · Routing, Standard, the geo file did not come — the reason in danger under each rule, Refresh before the toggle and the ×; no toast; built test/golden/goldens/geo_file_wait_nm72_dark.png
-- **NM73** `design/cross-platform/screens/N-phone-settings.jsx:60` — N Settings · Mobile · Routing, Advanced, the geo file is coming — «Downloading…» under each rule that waits and as the Geo files row’s value; built test/golden/goldens/geo_file_wait_nm73_dark.png
-- **NM74** `design/cross-platform/screens/N-phone-settings.jsx:61` — N Settings · Mobile · Routing, Advanced, the geo file did not come — the reason in danger under each rule; Refresh is in Geo files; built test/golden/goldens/geo_file_wait_nm74_dark.png
-- **NM75** `design/cross-platform/screens/N-phone-settings.jsx:115` — N Settings · Mobile · HWID — Advanced: the number under the switch, change and copy at the end of its line; built test/golden/goldens/settings_hwid_mobile_dark.png
-- **NM76** `design/cross-platform/screens/N-phone-settings.jsx:116` — N Settings · Mobile · HWID — changing it asks first; built test/golden/goldens/settings_hwid_change_mobile_dark.png
-- **NM77** `design/cross-platform/screens/N-phone-settings.jsx:117` — N Settings · Mobile · HWID — just changed: the new number, the button confirms it; approved 2026-12-25 #1179
-- **NM78** `design/cross-platform/screens/N-phone-settings.jsx:118` — N Settings · Mobile · HWID — switching off asks first; approved 2026-12-25 #1179
-- **NM79** `design/cross-platform/screens/N-phone-settings.jsx:119` — N Settings · Mobile · HWID — not shared: the number stays, muted; approved 2026-12-25 #1179
-- **NM83** `design/cross-platform/screens/N-phone-settings.jsx:42` — N Settings · Mobile · Interface at 360 × 780 · Interface — the page from its start; built test/golden/goldens/settings_interface_360_mobile_dark.png
-- **NM84** `design/cross-platform/screens/N-phone-settings.jsx:43` — N Settings · Mobile · Interface at 360 × 640 · Interface — the first screen ends in App theme; built test/golden/goldens/settings_interface_small_mobile_dark.png
-- **NM85** `design/cross-platform/screens/N-phone-settings.jsx:44` — N Settings · Mobile · Interface at 360 × 640 · Interface — scrolled: the last two blocks clear of the bottom bar; built test/golden/goldens/settings_interface_small_end_mobile_dark.png
-- **NM66** `design/cross-platform/screens/N-phone-settings.jsx:133` — N Settings · Mobile · small phone, large text · Interface — Disguise as app, the confirmation — «Cancel» does not fit half the card, so the answers stand one above the other, Switch on top; approved 2026-12-27 #1239
-- **NM67** `design/cross-platform/screens/N-phone-settings.jsx:138` — N Settings · Mobile · small phone, large text · Interface — the page at its end — «Fast Weather» does not fit its tile, so the tiles are a column, the name beside the icon; Home style and Connect button do the same; approved 2026-12-27 #1239
-- **NM68** `design/cross-platform/screens/N-phone-settings.jsx:143` — N Settings · Mobile · small phone, large text · Routing, Standard — the bar and the size under «Downloading…», the tag under a value it does not fit beside; approved 2026-12-22 #909
-- **NM81** `design/cross-platform/screens/N-phone-settings.jsx:120` — N Settings · Mobile · small phone, large text · HWID — the row at its end, a number of 36 characters wrapping at its dashes; approved 2026-12-25 #1179
-- **NM82** `design/cross-platform/screens/N-phone-settings.jsx:125` — N Settings · Mobile · small phone, large text · HWID — changing it: the answers one above the other, what the card says scrolls; approved 2026-12-25 #1179
+- **NM33** `design/cross-platform/screens/N-phone-settings.jsx:56` — N Settings · Mobile · Connection, Advanced; built test/golden/goldens/settings_kill_switch_on_mobile_dark.png
+- **NM36** `design/cross-platform/screens/N-phone-settings.jsx:89` — N Settings · Mobile · Engine; built test/golden/goldens/settings_engine_mobile_dark.png
+- **NM40** `design/cross-platform/screens/N-phone-settings.jsx:90` — N Settings · Mobile · Balancer strategy; built test/golden/goldens/settings_balancer_mobile_dark.png
+- **NM28** `design/cross-platform/screens/N-phone-settings.jsx:94` — N Settings · Mobile · TLS fingerprint; unmarked
+- **NM37** `design/cross-platform/screens/N-phone-settings.jsx:91` — N Settings · Mobile · Ping address; built test/golden/goldens/ping_address_panel_default_mobile_dark.png
+- **NM38** `design/cross-platform/screens/N-phone-settings.jsx:92` — N Settings · Mobile · Ping address, a custom address; built test/golden/goldens/ping_address_panel_own_mobile_dark.png
+- **NM39** `design/cross-platform/screens/N-phone-settings.jsx:93` — N Settings · Mobile · Ping address, the address cannot be read; built test/golden/goldens/ping_address_panel_invalid_mobile_dark.png
+- **NM3** `design/cross-platform/screens/N-phone-settings.jsx:57` — N Settings · Mobile · Routing, Standard; built test/golden/goldens/settings_routing_screen_mobile_dark.png
+- **NM4** `design/cross-platform/screens/N-phone-settings.jsx:64` — N Settings · Mobile · Add rule, type; built test/golden/goldens/standard_routing_add_type_mobile_dark.png
+- **NM5** `design/cross-platform/screens/N-phone-settings.jsx:65` — N Settings · Mobile · Add rule, app; built test/golden/goldens/standard_routing_add_app_mobile_dark.png
+- **NM6** `design/cross-platform/screens/N-phone-settings.jsx:66` — N Settings · Mobile · Routing, Standard, DNS server; unmarked
+- **NM7** `design/cross-platform/screens/N-phone-settings.jsx:67` — N Settings · Mobile · Routing, Advanced, text; unmarked
+- **NM23** `design/cross-platform/screens/N-phone-settings.jsx:81` — N Settings · Mobile · Routing, rules; unmarked
+- **NM8** `design/cross-platform/screens/N-phone-settings.jsx:68` — N Settings · Mobile · Routing, Advanced, selection; built test/golden/goldens/routing_advanced_selection_mobile_dark.png
+- **NM24** `design/cross-platform/screens/N-phone-settings.jsx:82` — N Settings · Mobile · Routing, Add rule; unmarked
+- **NM25** `design/cross-platform/screens/N-phone-settings.jsx:83` — N Settings · Mobile · Routing, Add rule, filled; unmarked
+- **NM26** `design/cross-platform/screens/N-phone-settings.jsx:84` — N Settings · Mobile · Routing, Edit rule; unmarked
+- **NM29** `design/cross-platform/screens/N-phone-settings.jsx:85` — N Settings · Mobile · Routing, outcome — a server; built test/golden/goldens/route_rules_mobile_dark.png
+- **NM30** `design/cross-platform/screens/N-phone-settings.jsx:86` — N Settings · Mobile · Routing, Add rule, server; unmarked
+- **NM31** `design/cross-platform/screens/N-phone-settings.jsx:87` — N Settings · Mobile · Routing, Route to; built test/golden/goldens/route_to_mobile_dark.png
+- **NM32** `design/cross-platform/screens/N-phone-settings.jsx:88` — N Settings · Mobile · Routing, Route to, a chain; built test/golden/goldens/route_to_chain_mobile_dark.png
+- **NM9** `design/cross-platform/screens/N-phone-settings.jsx:69` — N Settings · Mobile · Routing, provider group; built test/golden/goldens/routing_advanced_provider_mobile_dark.png
+- **NM10** `design/cross-platform/screens/N-phone-settings.jsx:70` — N Settings · Mobile · Routing, My rules, DNS; built test/golden/goldens/routing_advanced_dns_mobile_dark.png
+- **NM41** `design/cross-platform/screens/N-phone-settings.jsx:71` — N Settings · Mobile · Routing, Applies to; built test/golden/goldens/routing_advanced_appliesto_mobile_dark.png
+- **NM42** `design/cross-platform/screens/N-phone-settings.jsx:72` — N Settings · Mobile · Routing, the provider group’s DNS; built test/golden/goldens/routing_advanced_dnsprovider_mobile_dark.png
+- **NM43** `design/cross-platform/screens/N-phone-settings.jsx:74` — N Settings · Mobile · Routing, Geo files; built test/golden/goldens/routing_advanced_geo_mobile_dark.png
+- **NM11** `design/cross-platform/screens/N-phone-settings.jsx:75` — N Settings · Mobile · Routing, ⋮ of your own group; unmarked
+- **NM12** `design/cross-platform/screens/N-phone-settings.jsx:76` — N Settings · Mobile · Routing, deleting a group; built test/golden/goldens/routing_advanced_delete_mobile_dark.png
+- **NM90** `design/cross-platform/screens/N-routing-files.jsx:43` — N Settings · Mobile · Export — four rules would stay out of the file; proposal #1232
+- **NM91** `design/cross-platform/screens/N-routing-files.jsx:44` — N Settings · Mobile · Export — only rules to named targets, no file; proposal #1232
+- **NM92** `design/cross-platform/screens/N-routing-files.jsx:45` — N Settings · Mobile · Export — empty group, no file; proposal #1232
+- **NM13** `design/cross-platform/screens/N-phone-settings.jsx:77` — N Settings · Mobile · Routing, New group (proposal #1368); built test/golden/goldens/routing_advanced_newgroup_mobile_dark.png
+- **NM97** `design/cross-platform/screens/N-routing-files.jsx:39` — N Settings · Mobile · Import from file — zero rules, one custom DNS record, ready to create; proposal #1368
+- **NM88** `design/cross-platform/screens/N-routing-files.jsx:40` — N Settings · Mobile · Import from file — name, scope, priority and settings before Create; proposal #1368
+- **NM96** `design/cross-platform/screens/N-routing-files.jsx:41` — N Settings · Mobile · Import from file — full addresses, including DNS that can bypass the VPN; proposal #1368
+- **NM89** `design/cross-platform/screens/N-routing-files.jsx:42` — N Settings · Mobile · Import from file — off, the records and rules, Create still in reach; proposal #1368
+- **NM94** `design/cross-platform/screens/N-routing-files.jsx:46` — N Settings · Mobile · Import from file — some settings refused, name already taken; proposal #1368
+- **NM95** `design/cross-platform/screens/N-routing-files.jsx:47` — N Settings · Mobile · Import from file — unreadable profile, the previous choice stays; proposal #1368
+- **NM93** `design/cross-platform/screens/N-phone-settings.jsx:73` — N Settings · Mobile · Work — a custom record in the DNS panel of a group of your own; proposal #1232
+- **NM14** `design/cross-platform/screens/N-phone-settings.jsx:80` — N Settings · Mobile · Routing, What applies; unmarked
+- **NM15** `design/cross-platform/screens/N-phone-settings.jsx:78` — N Settings · Mobile · Routing, http profile waits for Apply; unmarked
+- **NM16** `design/cross-platform/screens/N-phone-settings.jsx:79` — N Settings · Mobile · Routing, entries left out; unmarked
+- **NM17** `design/cross-platform/screens/N-phone-settings.jsx:95` — N Settings · Mobile · Download updates, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_sheet_directly_mobile_dark.png
+- **NM18** `design/cross-platform/screens/N-phone-settings.jsx:96` — N Settings · Mobile · Download updates, own proxy, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_sheet_proxy_mobile_dark.png
+- **NM19** `design/cross-platform/screens/N-phone-settings.jsx:97` — N Settings · Mobile · Download updates, server, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_sheet_server_mobile_dark.png
+- **NM20** `design/cross-platform/screens/N-phone-settings.jsx:98` — N Settings · Mobile · Download updates, choosing a server, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_picker_mobile_dark.png
+- **NM21** `design/cross-platform/screens/N-phone-settings.jsx:99` — N Settings · Mobile · Download updates, reset to Auto, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_toast_provider_mobile_dark.png
+- **NM22** `design/cross-platform/screens/N-phone-settings.jsx:100` — N Settings · Mobile · Download updates, reset to Direct, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_toast_own_mobile_dark.png
+- **NM44** `design/cross-platform/screens/N-phone-settings.jsx:50` — N Settings · Mobile · Open-source licences; built test/golden/goldens/licences_list_mobile_dark.png
+- **NM45** `design/cross-platform/screens/N-phone-settings.jsx:51` — N Settings · Mobile · Open-source licences, Flutter packages; built test/golden/goldens/licences_packages_mobile_dark.png
+- **NM46** `design/cross-platform/screens/N-phone-settings.jsx:52` — N Settings · Mobile · Open-source licences, Mihomo; built test/golden/goldens/licences_text_mobile_dark.png
+- **NM64** `design/cross-platform/screens/N-phone-settings.jsx:105` — N Settings · Mobile · Connection mode, Proxy; built test/golden/goldens/settings_mode_proxy_mobile_dark.png
+- **NM49** `design/cross-platform/screens/N-phone-settings.jsx:106` — N Settings · Mobile · Proxy panel; built test/golden/goldens/settings_proxy_sheet_mobile_dark.png
+- **NM63** `design/cross-platform/screens/N-phone-settings.jsx:109` — N Settings · Mobile · Proxy panel, the port in use; built test/golden/goldens/settings_proxy_port_taken_mobile_dark.png
+- **NM65** `design/cross-platform/screens/N-phone-settings.jsx:111` — N Settings · Mobile · Proxy panel, the password left out what it cannot hold — the message line says what it takes; built test/golden/goldens/settings_proxy_characters_mobile_dark.png
+- **NM48** `design/cross-platform/screens/N-phone-settings.jsx:107` — N Settings · Mobile · Turning Auth off; built test/golden/goldens/settings_proxy_auth_dialog_mobile_dark.png
+- **NM50** `design/cross-platform/screens/N-phone-settings.jsx:112` — N Settings · Mobile · Android: block without VPN; built test/golden/goldens/settings_proxy_lockdown_mobile_dark.png
+- **NM62** `design/cross-platform/screens/N-phone-settings.jsx:114` — N Settings · Mobile · Kill switch — not connected: the row has no value, ↗ still opens Android’s VPN settings, after the VPN consent where it is missing (OM21); built test/golden/goldens/settings_kill_switch_unread_mobile_dark.png
+- **NM61** `design/cross-platform/screens/N-phone-settings.jsx:55` — N Settings · Mobile · About, the Telegram group; approved 2026-12-09 B-0687
+- **NM70** `design/cross-platform/screens/N-phone-settings.jsx:59` — N Settings · Mobile · Routing, Standard, the geo file is coming — Ads and trackers just turned on, «Downloading…» with the bar and the size under it, and under Russia, which waits for the same file; no toast yet; built test/golden/goldens/geo_file_wait_nm70_dark.png
+- **NM71** `design/cross-platform/screens/N-phone-settings.jsx:60` — N Settings · Mobile · Routing, Standard, the geo file is there — the lines are gone, and both rules take hold by themselves; built test/golden/goldens/geo_file_wait_nm71_dark.png
+- **NM72** `design/cross-platform/screens/N-phone-settings.jsx:61` — N Settings · Mobile · Routing, Standard, the geo file did not come — the reason in danger under each rule, Refresh before the toggle and the ×; no toast; built test/golden/goldens/geo_file_wait_nm72_dark.png
+- **NM73** `design/cross-platform/screens/N-phone-settings.jsx:62` — N Settings · Mobile · Routing, Advanced, the geo file is coming — «Downloading…» under each rule that waits and as the Geo files row’s value; built test/golden/goldens/geo_file_wait_nm73_dark.png
+- **NM74** `design/cross-platform/screens/N-phone-settings.jsx:63` — N Settings · Mobile · Routing, Advanced, the geo file did not come — the reason in danger under each rule; Refresh is in Geo files; built test/golden/goldens/geo_file_wait_nm74_dark.png
+- **NM75** `design/cross-platform/screens/N-phone-settings.jsx:118` — N Settings · Mobile · HWID — Advanced: the number under the switch, change and copy at the end of its line; built test/golden/goldens/settings_hwid_mobile_dark.png
+- **NM76** `design/cross-platform/screens/N-phone-settings.jsx:119` — N Settings · Mobile · HWID — changing it asks first; built test/golden/goldens/settings_hwid_change_mobile_dark.png
+- **NM77** `design/cross-platform/screens/N-phone-settings.jsx:120` — N Settings · Mobile · HWID — just changed: the new number, the button confirms it; approved 2026-12-25 #1179
+- **NM78** `design/cross-platform/screens/N-phone-settings.jsx:121` — N Settings · Mobile · HWID — switching off asks first; approved 2026-12-25 #1179
+- **NM79** `design/cross-platform/screens/N-phone-settings.jsx:122` — N Settings · Mobile · HWID — not shared: the number stays, muted; approved 2026-12-25 #1179
+- **NM83** `design/cross-platform/screens/N-phone-settings.jsx:44` — N Settings · Mobile · Interface at 360 × 780 · Interface — the page from its start; built test/golden/goldens/settings_interface_360_mobile_dark.png
+- **NM84** `design/cross-platform/screens/N-phone-settings.jsx:45` — N Settings · Mobile · Interface at 360 × 640 · Interface — the first screen ends in App theme; built test/golden/goldens/settings_interface_small_mobile_dark.png
+- **NM85** `design/cross-platform/screens/N-phone-settings.jsx:46` — N Settings · Mobile · Interface at 360 × 640 · Interface — scrolled: the last two blocks clear of the bottom bar; built test/golden/goldens/settings_interface_small_end_mobile_dark.png
+- **NM66** `design/cross-platform/screens/N-phone-settings.jsx:136` — N Settings · Mobile · small phone, large text · Interface — Disguise as app, the confirmation — «Cancel» does not fit half the card, so the answers stand one above the other, Switch on top; approved 2026-12-27 #1239
+- **NM67** `design/cross-platform/screens/N-phone-settings.jsx:141` — N Settings · Mobile · small phone, large text · Interface — the page at its end — «Fast Weather» does not fit its tile, so the tiles are a column, the name beside the icon; Home style and Connect button do the same; approved 2026-12-27 #1239
+- **NM68** `design/cross-platform/screens/N-phone-settings.jsx:146` — N Settings · Mobile · small phone, large text · Routing, Standard — the bar and the size under «Downloading…», the tag under a value it does not fit beside; approved 2026-12-22 #909
+- **NM81** `design/cross-platform/screens/N-phone-settings.jsx:123` — N Settings · Mobile · small phone, large text · HWID — the row at its end, a number of 36 characters wrapping at its dashes; approved 2026-12-25 #1179
+- **NM82** `design/cross-platform/screens/N-phone-settings.jsx:128` — N Settings · Mobile · small phone, large text · HWID — changing it: the answers one above the other, what the card says scrolls; approved 2026-12-25 #1179
 - **TV40** `design/cross-platform/screens/N-tv-settings.jsx:15` — N Settings · Android TV · Open-source licences, a screen under Settings — D-pad: ↑↓ the rows (OK opens the text, TV41); ↑ from the first row — «Settings» in the bar; Back — About, the licences row; unmarked
 - **TV41** `design/cross-platform/screens/N-tv-settings.jsx:24` — N Settings · Android TV · The Mihomo licence, a screen under the list — D-pad: on the text, ↑↓ scroll; ↑ at the start of the text — «Licences» in the bar; Back — the list on Mihomo; built test/golden/goldens/tv_settings_tv41_dark.png
 - **TV165** `design/cross-platform/screens/N-tv-settings.jsx:6` — N Settings · Android TV · About, the Telegram group — its address written out after the versions, to read, with no focus (a TV has no browser to hand it to); the D-pad on Collect diagnostics, ↑↓ the rows as in TV27; approved 2026-12-09 B-0687
@@ -1043,8 +1074,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/base.jsx`
 
-- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 981 more (52 cards, 941 frames)
-- `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 955 more (49 cards, 918 frames)
+- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 1012 more (52 cards, 972 frames)
+- `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 986 more (49 cards, 949 frames)
 - `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 40 more (52 cards, 0 frames)
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 8 more (20 cards, 0 frames)
 - `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K2, K3, K4, K5, K6, K7, K8, K10, K11, K12, K13 and 35 more (47 cards, 0 frames)
@@ -1057,22 +1088,22 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K1-window-header.jsx`
 
-- `ArtLayer` :5 — Single-colour art drawn as a mask, so the colour is a token and follows the theme. — used by K1, K21, K23, K24, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6 and 417 more (5 cards, 424 frames)
-- `ArtGlyph` :26 — used by K1, K21, K23, K24, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6 and 417 more (5 cards, 424 frames)
-- `LogoText` :38 — In Reduce motion (K40) the wordmark holds one frame of its glitch and never moves. — used by K1, K2, K33, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7 and 783 more (4 cards, 791 frames)
-- `WindowControl` :64 — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 309 more (3 cards, 318 frames)
-- `HeaderBell` :94 — `plate` is the colour under the bell, which the dot's ring takes: the headers' surface, the tablet's band bg (K36). — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 671 more (3 cards, 680 frames)
-- `wordmarkLeft` :130 — Over the middle of the page: of the content's panel, `rail` 56 in, or of the window where there is no rail (the first run, K44); and never nearer than 24 to… — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 309 more (3 cards, 318 frames)
-- `WinHeader` :137 — The header is the desktop's only, so it opens the desktop scope of the page's tokens. — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 309 more (3 cards, 318 frames)
-- `IosStatusBar` :168 — ── Mobile header: iOS status bar 44 + top-bar 56 ── The iOS status bar is the device's own chrome, drawn at Apple's geometry, not the app's scale. — used by K1, K21, K23, K24, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6 and 351 more (5 cards, 358 frames)
-- `MobileHeader` :203 — used by K1, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6, AM7, AM35, AM24 and 290 more (2 cards, 300 frames)
-- `ScreenHeader` :233 — A pushed screen's header (Routing, DNS): the iOS status bar over the 56 top-bar, where the F1 ghost icon-btn arrow_back_ios returns to the screen under it an… — used by K21, K23, K24, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57 and 119 more (3 cards, 128 frames)
+- `ArtLayer` :5 — Single-colour art drawn as a mask, so the colour is a token and follows the theme. — used by K1, K21, K23, K24, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6 and 444 more (5 cards, 451 frames)
+- `ArtGlyph` :26 — used by K1, K21, K23, K24, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6 and 444 more (5 cards, 451 frames)
+- `LogoText` :38 — In Reduce motion (K40) the wordmark holds one frame of its glitch and never moves. — used by K1, K2, K33, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7 and 810 more (4 cards, 818 frames)
+- `WindowControl` :64 — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 331 more (3 cards, 340 frames)
+- `HeaderBell` :94 — `plate` is the colour under the bell, which the dot's ring takes: the headers' surface, the tablet's band bg (K36). — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 698 more (3 cards, 707 frames)
+- `wordmarkLeft` :130 — Over the middle of the page: of the content's panel, `rail` 56 in, or of the window where there is no rail (the first run, K44); and never nearer than 24 to… — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 331 more (3 cards, 340 frames)
+- `WinHeader` :137 — The header is the desktop's only, so it opens the desktop scope of the page's tokens. — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 331 more (3 cards, 340 frames)
+- `IosStatusBar` :168 — ── Mobile header: iOS status bar 44 + top-bar 56 ── The iOS status bar is the device's own chrome, drawn at Apple's geometry, not the app's scale. — used by K1, K21, K23, K24, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6 and 378 more (5 cards, 385 frames)
+- `MobileHeader` :203 — used by K1, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6, AM7, AM35, AM24 and 298 more (2 cards, 308 frames)
+- `ScreenHeader` :233 — A pushed screen's header (Routing, DNS): the iOS status bar over the 56 top-bar, where the F1 ghost icon-btn arrow_back_ios returns to the screen under it an… — used by K21, K23, K24, AM50, NP55, NP56, NP57, NP61, NP53, NP54, NP59, NP60 and 140 more (3 cards, 149 frames)
 
 ### `design/cross-platform/cards/K10-provider-choice.jsx`
 
-- `providerFact` :18 — K10 — the provider's reply takes priority over the saved expiry, traffic and server count. — used by K10, K15, K16, K21, K26, K32, K33, K36, K52, AS11, AM13, SS3 and 193 more (9 cards, 196 frames)
-- `MetaLine` :30 — used by K10, K15, K16, K21, K26, AS11, AM13, SS3, SS13, SS14, SS15, SM3 and 80 more (5 cards, 87 frames)
-- `ProviderRow` :41 — K10 — a provider: ⋮ at the left (my-config options for My own servers), the name over the meta line, the provider's best ping, and the chevron 12 in 32 that… — used by K10, K15, K16, K21, K26, AS11, AM13, SS3, SS13, SS14, SS15, SM3 and 80 more (5 cards, 87 frames)
+- `providerFact` :18 — K10 — the provider's reply takes priority over the saved expiry, traffic and server count. — used by K10, K15, K16, K21, K26, K32, K33, K36, K52, AS11, AM13, AM46 and 196 more (9 cards, 199 frames)
+- `MetaLine` :30 — used by K10, K15, K16, K21, K26, AS11, AM13, AM46, AM47, AP19, SS3, SS13 and 83 more (5 cards, 90 frames)
+- `ProviderRow` :41 — K10 — a provider: ⋮ at the left (my-config options for My own servers), the name over the meta line, the provider's best ping, and the chevron 12 in 32 that… — used by K10, K15, K16, K21, K26, AS11, AM13, AM46, AM47, AP19, SS3, SS13 and 83 more (5 cards, 90 frames)
 - `FavouritesRow` :75 — used by K10, K15, K16, K21, AS11, AM13, SS3, SS13, SS14, SS15, SM3, SM18 and 13 more (4 cards, 21 frames)
 - `ListHeadActions` :98 — The provider choice's two F1 ghost icon-btns (K10), the `actions` of its sheet or drawer: in the header row beside the title, before the close, 16 apart on t… — used by K10, AS11, AM13, SS3, SS13, SS14, SS15, SM3, SM18, SM21
 - `ProviderList` :113 — K10 — choose-provider: the search, 12, the Auto row and the providers. — used by K10, K15, K16, K21, AS11, AM13, SS3, SS13, SS14, SS15, SM3, SM18 and 13 more (4 cards, 21 frames)
@@ -1087,63 +1118,63 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `SUMMARY_TEXT` :86 — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
 - `SubscriptionSummary` :107 — K11 — the subscription summary at the top of choose-server, gap 8: [insecure warning] · traffic bar and value · status and refill · F1 ghost icon-btns (Accou… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
 - `ServerCountHead` :147 — K11 — the head of My own servers and of Favourites, in the summary's place: they have no subscription, so only its last facts stay — the server count in body… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
-- `serverCount` :157 — used by K11, K12, K16, K21, AP9, AP10, AP16, SS4, SS9, SS10, SS11, SS12 and 58 more (4 cards, 66 frames)
+- `serverCount` :157 — used by K11, K12, K16, K21, AP9, AP10, AP16, AM46, AM47, AP18, AP19, SS4 and 62 more (4 cards, 70 frames)
 - `ServerList` :169 — K11 — choose-server, sorted by ping: the summary (My own servers and Favourites have their count head in its place; none where a server is picked for somethi… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
 
 ### `design/cross-platform/cards/K12-servers-table.jsx`
 
-- `TableActions` :15 — The actions cell of a server line (B-0471, B-0472), TABLE_ACTIONS wide on every line so the columns never move: the favourite, a dense F1 icon-btn · toggle 2… — used by K8, K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16 and 36 more (2 cards, 46 frames)
-- `TableLine` :32 — One line of the servers table: padding 0 16 0 8, gap 24, radius 12, no ring at rest. — used by K8, K12, K39, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15 and 37 more (3 cards, 46 frames)
-- `TableRow` :78 — K12 — a server line, 32: flag 16, gap 8, the name in row-title, and at the end its actions (TableActions). — used by K8, K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16 and 36 more (2 cards, 46 frames)
-- `TableAutoRow` :100 — Single-line Auto row (K39). — used by K12, K39, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16 and 35 more (2 cards, 45 frames)
-- `AutoChip` :119 — K12 — the «Automatic» chip: 24, radius 8, padding 0 8, label-s. — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 36 more (1 cards, 47 frames)
-- `GroupHeader` :135 — K12 — a group header, 40: the chevron 12 in 32, the name (label, strong-muted) and its count (body-s), a 1px border rule over the rest, reset (refresh the su… — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 36 more (1 cards, 47 frames)
-- `FavouritesGroup` :158 — K12 — Favourites (B-0471), the group after Auto: the servers a user starred, each with its provider after the name, since they come from several. — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 34 more (1 cards, 45 frames)
-- `TableGroup` :180 — K12 — a provider group: the header and, expanded, its 32 lines. — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 34 more (1 cards, 45 frames)
-- `ServersTableBody` :196 — K12 — the table under ServersTableHead: the Auto line, Favourites, then the groups, gap 8. — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 34 more (1 cards, 45 frames)
+- `TableActions` :15 — The actions cell of a server line (B-0471, B-0472), TABLE_ACTIONS wide on every line so the columns never move: the favourite, a dense F1 icon-btn · toggle 2… — used by K8, K12, AP9, AP10, AP16, AM46, AM47, AP18, AP19, SP1, SP2, SP32 and 40 more (2 cards, 50 frames)
+- `TableLine` :32 — One line of the servers table: padding 0 16 0 8, gap 24, radius 12, no ring at rest. — used by K8, K12, K39, AP9, AP10, AP16, AM46, AM47, AP18, AP19, SP1, SP2 and 41 more (3 cards, 50 frames)
+- `TableRow` :78 — K12 — a server line, 32: flag 16, gap 8, the name in row-title, and at the end its actions (TableActions). — used by K8, K12, AP9, AP10, AP16, AM46, AM47, AP18, AP19, SP1, SP2, SP32 and 40 more (2 cards, 50 frames)
+- `TableAutoRow` :100 — Single-line Auto row (K39). — used by K12, K39, AP9, AP10, AP16, AM46, AM47, AP18, AP19, SP1, SP2, SP32 and 39 more (2 cards, 49 frames)
+- `AutoChip` :119 — K12 — the «Automatic» chip: 24, radius 8, padding 0 8, label-s. — used by K12, AP9, AP10, AP16, AM46, AM47, AP18, AP19, SP1, SP2, SP32, SP34 and 40 more (1 cards, 51 frames)
+- `GroupHeader` :135 — K12 — a group header, 40: the chevron 12 in 32, the name (label, strong-muted) and its count (body-s), a 1px border rule over the rest, reset (refresh the su… — used by K12, AP9, AP10, AP16, AM46, AM47, AP18, AP19, SP1, SP2, SP32, SP34 and 40 more (1 cards, 51 frames)
+- `FavouritesGroup` :158 — K12 — Favourites (B-0471), the group after Auto: the servers a user starred, each with its provider after the name, since they come from several. — used by K12, AP9, AP10, AP16, AM46, AM47, AP18, AP19, SP1, SP2, SP32, SP34 and 38 more (1 cards, 49 frames)
+- `TableGroup` :180 — K12 — a provider group: the header and, expanded, its 32 lines. — used by K12, AP9, AP10, AP16, AM46, AM47, AP18, AP19, SP1, SP2, SP32, SP34 and 38 more (1 cards, 49 frames)
+- `ServersTableBody` :196 — K12 — the table under ServersTableHead: the Auto line, Favourites, then the groups, gap 8. — used by K12, AP9, AP10, AP16, AM46, AM47, AP18, AP19, SP1, SP2, SP32, SP34 and 38 more (1 cards, 49 frames)
 - `PinnedTableBody` :212 — K12 — the body scrolled into a group: the group's head holds at the top on bg, right under the columns' names, and its lines run under it, `from` being the f… — used by SP50, SP52, SP53
 
 ### `design/cross-platform/cards/K13-settings-page.jsx`
 
-- `SettingsTabStrip` :21 — The strip at the top of the body: K14's segmented control as tabs (`tabs`) — one row in a 1 px surface3 ring, radius 8, each tab 32 (--tab) with its icon 16… — used by K13, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3, NS4 and 112 more (1 cards, 123 frames)
+- `SettingsTabStrip` :21 — The strip at the top of the body: K14's segmented control as tabs (`tabs`) — one row in a 1 px surface3 ring, radius 8, each tab 32 (--tab) with its icon 16… — used by K13, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3, NS4 and 130 more (1 cards, 141 frames)
 - `FieldRow` :35 — The row whose control is a field or a list of them (a routing group's DNS servers, the records): the label in the 240 column, centred on the field's first 32… — used by no card or frame
 - `SettingCard` :48 — A stand-alone card: CARD's fill, padding 12, gap 8. — used by K22, IM1, IM16, IM15, IM14, TV31, TV174, TV80, TB14, TB41, TB24, TB25
-- `SectionOverline` :66 — A section head of the phone page and of the groups list: overline in muted-fg. — used by K13, K15, K16, K19, K20, K21, K26, K30, K35, K37, K38, K46 and 265 more (13 cards, 264 frames)
+- `SectionOverline` :66 — A section head of the phone page and of the groups list: overline in muted-fg. — used by K13, K15, K16, K19, K20, K21, K26, K30, K35, K37, K38, K46 and 294 more (13 cards, 293 frames)
 
 ### `design/cross-platform/cards/K14-interface-appearance.jsx`
 
-- `ThemePicker` :19 — theme-setting: four swatches at the control height — 40 on the phone, 32 on the desktop (--control) — radius 8, the glyph 16. — used by K13, K14, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37 and 27 more (2 cards, 37 frames)
+- `ThemePicker` :19 — theme-setting: four swatches at the control height — 40 on the phone, 32 on the desktop (--control) — radius 8, the glyph 16. — used by K13, K14, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37 and 29 more (2 cards, 39 frames)
 - `ScaleSlider` :63 — used by K14, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37, NP1 and 7 more (1 cards, 18 frames)
-- `PickerTile` :118 — used by K14, K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53 and 29 more (3 cards, 38 frames)
-- `PickerTiles` :149 — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 16 more (2 cards, 26 frames)
-- `MimicChoices` :168 — used by K14, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM35 and 8 more (1 cards, 19 frames)
-- `MimicRow` :182 — The row: the label line with its description, the tiles 12 under it. — used by K14, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM35 and 8 more (1 cards, 19 frames)
-- `themeName` :193 — App theme on a touch shell: the swatches 12 under the label, and between them the name of the theme in force. — used by K14, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM35 and 8 more (1 cards, 19 frames)
-- `ThemeRow` :195 — used by K14, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM35 and 8 more (1 cards, 19 frames)
+- `PickerTile` :118 — used by K14, K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53 and 31 more (3 cards, 40 frames)
+- `PickerTiles` :149 — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 18 more (2 cards, 28 frames)
+- `MimicChoices` :168 — used by K14, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM87 and 10 more (1 cards, 21 frames)
+- `MimicRow` :182 — The row: the label line with its description, the tiles 12 under it. — used by K14, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM87 and 10 more (1 cards, 21 frames)
+- `themeName` :193 — App theme on a touch shell: the swatches 12 under the label, and between them the name of the theme in force. — used by K14, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM87 and 10 more (1 cards, 21 frames)
+- `ThemeRow` :195 — used by K14, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM87 and 10 more (1 cards, 21 frames)
 - `ThemeDesktopRow` :206 — The desktop's App theme: the swatches are the row's control, 12 from the block's edge. — used by K13, K14, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37 and 8 more (2 cards, 18 frames)
-- `MimicDialog` :212 — A tap on a tile other than the active one asks first, since Android closes the app's window when the launcher identity changes; the tunnel's service lives on… — used by K14, NM60, NM35, NM66
-- `ScaleRow` :217 — used by K14, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37, NP1 and 7 more (1 cards, 18 frames)
-- `ReduceMotionRow` :231 — `description`: a draft in place of lib/i18n's line, where a proposal's frame needs one (K43). — used by K14, K35, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37 and 30 more (2 cards, 40 frames)
-- `PlayHomeRow` :240 — used by K14, K42, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37 and 8 more (2 cards, 18 frames)
-- `ScaleValueRow` :246 — Interface scale on a touch shell: the value in force and ›, its choice in a sheet. — used by K14, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM35 and 8 more (1 cards, 19 frames)
-- `ScaleSampleMark` :257 — used by K14, NM57
-- `ScaleChoices` :261 — used by K14, NM57
-- `ScaleSheet` :265 — used by K14, NM57
-- `ScaleSelectRow` :273 — used by K14, NS17, NS18, NS21, NS22, NS26, NP37, NP40
-- `AtInterfaceScale` :283 — used by NM58
+- `MimicDialog` :218 — used by K14, NM60, NM87, NM86, NM35, NM66
+- `ScaleRow` :223 — used by K14, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37, NP1 and 7 more (1 cards, 18 frames)
+- `ReduceMotionRow` :237 — `description`: a draft in place of lib/i18n's line, where a proposal's frame needs one (K43). — used by K14, K35, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37 and 32 more (2 cards, 42 frames)
+- `PlayHomeRow` :246 — used by K14, K42, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37 and 8 more (2 cards, 18 frames)
+- `ScaleValueRow` :252 — Interface scale on a touch shell: the value in force and ›, its choice in a sheet. — used by K14, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM87 and 10 more (1 cards, 21 frames)
+- `ScaleSampleMark` :263 — used by K14, NM57
+- `ScaleChoices` :267 — used by K14, NM57
+- `ScaleSheet` :271 — used by K14, NM57
+- `ScaleSelectRow` :279 — used by K14, NS17, NS18, NS21, NS22, NS26, NP37, NP40
+- `AtInterfaceScale` :289 — used by NM58
 
 ### `design/cross-platform/cards/K14-interface.jsx`
 
-- `Segmented` :20 — The segmented control: one row of segments in a 1 px surface3 ring, radius 8, 32 tall on the phone and 28 on the desktop (--segment) — or, on a filled contai… — used by K13, K14, K15, K16, K18, K19, K21, K23, K24, K37, K43, AS10 and 277 more (11 cards, 278 frames)
+- `Segmented` :20 — The segmented control: one row of segments in a 1 px surface3 ring, radius 8, 32 tall on the phone and 28 on the desktop (--segment) — or, on a filled contai… — used by K13, K14, K15, K16, K18, K19, K21, K23, K24, K37, K43, AS10 and 299 more (11 cards, 300 frames)
 - `modeLabel` :84 — used by K14, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37, NP1 and 7 more (1 cards, 18 frames)
-- `engineName` :94 — used by K14, K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58 and 78 more (2 cards, 88 frames)
+- `engineName` :94 — used by K14, K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58 and 80 more (2 cards, 90 frames)
 - `EngineSegmented` :97 — `unavailable`: engine ids the loaded binary does not link (settings.engine.unavailable on hover). — used by K14, K43, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37 and 8 more (2 cards, 18 frames)
-- `EngineRow` :105 — The phone's Engine, as Mode: a row of the CONNECTION group in Advanced, the engine as its second line and ›; a tap opens the F6 sheet without × of the three… — used by K14, K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58 and 78 more (2 cards, 88 frames)
+- `EngineRow` :105 — The phone's Engine, as Mode: a row of the CONNECTION group in Advanced, the engine as its second line and ›; a tap opens the F6 sheet without × of the three… — used by K14, K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58 and 80 more (2 cards, 90 frames)
 - `EngineDesktopRow` :110 — The desktop's Engine: the K14 segments are the row's control, 12 from the block's edge. — used by K14, K43, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37 and 8 more (2 cards, 18 frames)
 - `EngineChoices` :114 — used by K14, NM36
 - `EngineSheet` :126 — used by K14, NM36
-- `SettingsSelect` :139 — The dropdown, which the UI-kit lacks: the F2 field's box (bg, 1 px strong-muted ring, fg on hover and while open; radius 8, padding 0 12) with the value in b… — used by K14, K15, K16, K46, AS8, AS14, AS27, AS17, AS10, AS12, AP7, AP12 and 79 more (4 cards, 87 frames)
-- `LanguageRow` :202 — used by K13, K14, K35, K43, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9 and 99 more (4 cards, 107 frames)
+- `SettingsSelect` :139 — The dropdown, which the UI-kit lacks: the F2 field's box (bg, 1 px strong-muted ring, fg on hover and while open; radius 8, padding 0 12) with the value in b… — used by K14, K15, K16, K46, AS8, AS14, AS27, AS17, AS10, AS12, AP7, AP12 and 93 more (4 cards, 101 frames)
+- `LanguageRow` :202 — used by K13, K14, K35, K43, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9 and 101 more (4 cards, 109 frames)
 - `LanguageChoices` :206 — used by K14, NS8, NP18, NM27, TB13
 - `LanguageSheet` :214 — used by NM27
 - `LanguageDrawer` :218 — used by NS8, NP18
@@ -1151,10 +1182,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `ModeChoices` :229 — used by K14, NS9, NP24, NM34
 - `ModeSheet` :233 — used by NM34
 - `ModeDrawer` :237 — used by NS9, NP24
-- `balancerEngine` :247 — used by K14, K15, K43, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26 and 97 more (3 cards, 106 frames)
+- `balancerEngine` :247 — used by K14, K15, K43, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26 and 99 more (3 cards, 108 frames)
 - `strategiesFor` :248 — used by K14, NP30, NM40
-- `balancerEngines` :252 — The strategy rows the engine setting shows: both under Auto, the pinned engine's alone otherwise. — used by K14, K15, K43, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26 and 97 more (3 cards, 106 frames)
-- `BalancerStrategyRow` :259 — A balancer's strategy, as Mode and Engine: a row with the strategy in force and ›, titled with the engine's balancer, opening the F6 sheet without × on the p… — used by K14, K15, K43, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26 and 97 more (3 cards, 106 frames)
+- `balancerEngines` :252 — The strategy rows the engine setting shows: both under Auto, the pinned engine's alone otherwise. — used by K14, K15, K43, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26 and 99 more (3 cards, 108 frames)
+- `BalancerStrategyRow` :259 — A balancer's strategy, as Mode and Engine: a row with the strategy in force and ›, titled with the engine's balancer, opening the F6 sheet without × on the p… — used by K14, K15, K43, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26 and 99 more (3 cards, 108 frames)
 - `BalancerStrategyChoices` :263 — used by K14, NP30, NM40
 - `BalancerStrategySheet` :267 — used by K14, NM40
 - `BalancerStrategyDrawer` :275 — used by NP30
@@ -1170,10 +1201,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K15-connection-hwid.jsx`
 
-- `HwidNumber` :13 — used by K13, K15, K35, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24 and 127 more (3 cards, 136 frames)
-- `HwidActions` :17 — Change, then copy, as the proxy's password has them (ProxySettings). — used by K13, K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 118 more (2 cards, 128 frames)
-- `numberInset` :30 — used by K13, K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 118 more (2 cards, 128 frames)
-- `hwidRows` :38 — The HWID in the connection's block, as a list: SettingsGroup divides the rows it gets. — used by K13, K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 118 more (2 cards, 128 frames)
+- `HwidNumber` :13 — used by K13, K15, K35, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24 and 129 more (3 cards, 138 frames)
+- `HwidActions` :17 — Change, then copy, as the proxy's password has them (ProxySettings). — used by K13, K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 120 more (2 cards, 130 frames)
+- `numberInset` :30 — used by K13, K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 120 more (2 cards, 130 frames)
+- `hwidRows` :38 — The HWID in the connection's block, as a list: SettingsGroup divides the rows it gets. — used by K13, K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 120 more (2 cards, 130 frames)
 - `TvHwidRows` :51 — The TV's rows: the switch, and «Change HWID» with the number in force as its second line; OK asks. — used by K35, TV175, TV204, TV205, TV206, TV207, TV148, TV158, TV159
 - `HwidChangeDialog` :78 — used by K15, NP49, NM76, NM82, TV205
 - `HwidOffDialog` :79 — used by K15, NP51, NM78, TV206
@@ -1189,20 +1220,20 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `cutName` :77 — used by no card or frame
 - `bypassRequest` :78 — used by K15, AS37, AS38, SP54, SP55, LS33, LS34
 - `BypassKillSwitchDialog` :85 — used by K15, AS37, AS38, SP54, SP55, LS33, LS34
-- `KillSwitchNote` :96 — used by K5, K9, K15, K32, K33, K40, K42, K52, AP0, AP1, AP2, AP3 and 446 more (8 cards, 450 frames)
+- `KillSwitchNote` :96 — used by K5, K9, K15, K32, K33, K40, K42, K52, AP0, AP1, AP2, AP3 and 452 more (8 cards, 456 frames)
 - `KillSwitchSpecimens` :119 — The specimens K15's card shows for the kill switch. — used by K15
 
 ### `design/cross-platform/cards/K15-connection-mode.jsx`
 
-- `connectionModes` :16 — used by K4, K15, K37, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8 and 174 more (3 cards, 183 frames)
-- `connectionModeWord` :17 — used by K4, K8, K9, K15, K22, K32, K33, K36, K40, K42, K46, K48 and 480 more (15 cards, 477 frames)
-- `SettingWarning` :43 — A warning by a setting: warning 12 in warning-mark, 4 to the words in body-s warning-fg. — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 116 more (2 cards, 126 frames)
-- `ConnectionModeRow` :59 — The mode row. — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 116 more (2 cards, 126 frames)
+- `connectionModes` :16 — used by K4, K15, K37, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8 and 180 more (3 cards, 189 frames)
+- `connectionModeWord` :17 — used by K4, K8, K9, K15, K22, K32, K33, K36, K40, K42, K46, K48 and 486 more (15 cards, 483 frames)
+- `SettingWarning` :43 — A warning by a setting: warning 12 in warning-mark, 4 to the words in body-s warning-fg. — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 118 more (2 cards, 128 frames)
+- `ConnectionModeRow` :59 — The mode row. — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 118 more (2 cards, 128 frames)
 - `proxyAsksLogin` :79 — Whether the port asks an app to sign in. — used by K15, SS8, SM13, NS13, NS31, NS36, NP35, NM49, NM63, NM65, NM48, TB19 and 2 more (1 cards, 13 frames)
-- `ProxyInForce` :83 — What the Proxy row holds in force, as its second line: the address apps reach in code-s, and in Proxy 8 after it whether they sign in — two slots told apart… — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 116 more (2 cards, 126 frames)
-- `ProxyRow` :95 — The Proxy row, under the mode row in a proxy mode: the label, what is in force as its second line, › 12; the whole row opens the panel (an F12 drawer on the… — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 116 more (2 cards, 126 frames)
-- `HotspotSwitchRow` :115 — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 116 more (2 cards, 126 frames)
-- `ConnectionModeGroup` :131 — The mode's block: the mode row and, in a proxy mode, the Proxy row. — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 116 more (2 cards, 126 frames)
+- `ProxyInForce` :83 — What the Proxy row holds in force, as its second line: the address apps reach in code-s, and in Proxy 8 after it whether they sign in — two slots told apart… — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 118 more (2 cards, 128 frames)
+- `ProxyRow` :95 — The Proxy row, under the mode row in a proxy mode: the label, what is in force as its second line, › 12; the whole row opens the panel (an F12 drawer on the… — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 118 more (2 cards, 128 frames)
+- `HotspotSwitchRow` :115 — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 118 more (2 cards, 128 frames)
+- `ConnectionModeGroup` :131 — The mode's block: the mode row and, in a proxy mode, the Proxy row. — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 118 more (2 cards, 128 frames)
 - `ProxyValueRow` :144 — A value the user types and an app is given: an F19 value row, the label on its line with the row's actions at the right end, 8 under it the F2 one-line field… — used by K15, NS13, NS31, NS36, NP35, NM49, NM63, NM65, NM48, TB19, TB40
 - `ProxySettings` :165 — The panel's body, one content in every container and at both depths: one F19 block. — used by K15, NS13, NS31, NS36, NP35, NM49, NM63, NM65, NM48, TB19, TB40
 - `ProxySheet` :190 — The panel on the phone: the F6 sheet without ×, titled Proxy with its row's icon, by content up to 80 %. — used by NM49, NM63, NM65, NM48
@@ -1211,16 +1242,16 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K15-connection-tls-ping.jsx`
 
-- `tlsFingerprintsFor` :14 — used by K15, AS8, AS14, AS27, AS17, AS10, AS12, AP7, AP12, AP10, AM10, AM16 and 52 more (1 cards, 63 frames)
+- `tlsFingerprintsFor` :14 — used by K15, AS8, AS14, AS27, AS17, AS10, AS12, AP7, AP12, AP10, AM10, AM16 and 55 more (1 cards, 66 frames)
 - `fingerprintOptions` :22 — used by K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25, NS28 and 28 more (1 cards, 39 frames)
 - `FingerprintDesktopRow` :30 — used by K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25, NS28 and 27 more (1 cards, 38 frames)
-- `FingerprintRow` :46 — The phone: a row of the CONNECTION group, the current value at its right and ›; it opens the F6 sheet of the names, as Language does — the list is too long t… — used by K15, K35, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58 and 86 more (2 cards, 96 frames)
+- `FingerprintRow` :46 — The phone: a row of the CONNECTION group, the current value at its right and ›; it opens the F6 sheet of the names, as Language does — the list is too long t… — used by K15, K35, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58 and 88 more (2 cards, 98 frames)
 - `FingerprintChoices` :50 — used by K15, NM28
 - `FingerprintSheet` :58 — used by K15, NM28
-- `probeInForce` :89 — The address in force: the stored one, or the default when none is stored (''). — used by K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25, NS28 and 115 more (1 cards, 126 frames)
-- `ProbeAddressValue` :92 — An address as a row's value: code-s muted-fg, wrapping at its tokens and never cut (F2, «Width and wrap»). — used by K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25, NS28 and 115 more (1 cards, 126 frames)
+- `probeInForce` :89 — The address in force: the stored one, or the default when none is stored (''). — used by K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25, NS28 and 117 more (1 cards, 128 frames)
+- `ProbeAddressValue` :92 — An address as a row's value: code-s muted-fg, wrapping at its tokens and never cut (F2, «Width and wrap»). — used by K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25, NS28 and 117 more (1 cards, 128 frames)
 - `ProbeAddressDesktopRow` :96 — The desktop: the phone's row in the Connection tab's group — the address in force as its second line, the description under it, › 12; the whole row opens the… — used by K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25, NS28 and 27 more (1 cards, 38 frames)
-- `ProbeAddressRow` :102 — The phone: a row of the CONNECTION group, the address in force as its second line and the description under it, › 12; a tap raises the sheet. — used by K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 77 more (1 cards, 88 frames)
+- `ProbeAddressRow` :102 — The phone: a row of the CONNECTION group, the address in force as its second line and the description under it, › 12; a tap raises the sheet. — used by K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 79 more (1 cards, 90 frames)
 - `ProbeAddressChoices` :109 — The panel's body: Default with the default address as its second line, Custom with the address field under it when chosen. — used by K15, NP27, NP28, NP29, NM37, NM38, NM39
 - `ProbeAddressFooter` :128 — used by K15, NP27, NP28, NP29, NM37, NM38, NM39
 - `ProbeAddressSheet` :131 — The setting's F6 sheet, without × on the phone. — used by K15, NM37, NM38, NM39
@@ -1228,7 +1259,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K15-connection-updates.jsx`
 
-- `UpdatesRouteRow` :24 — The row of the CONNECTION group: the label, the current route at its right and ›; a tap opens the setting's sheet. — used by K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 77 more (1 cards, 88 frames)
+- `UpdatesRouteRow` :24 — The row of the CONNECTION group: the label, the current route at its right and ›; a tap opens the setting's sheet. — used by K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 79 more (1 cards, 90 frames)
 - `UpdatesDesktopRow` :30 — Desktop: a row of the Connection tab's group — the label, the current route as its second line, «Subscriptions and geo files» under it, › 12; the whole row o… — used by K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25, NS28 and 27 more (1 cards, 38 frames)
 - `UpdatesProxyField` :41 — used by K15, K50, NP15, NP16, NP17, NM17, NM18, NM19, NM20, RM2, RM3, RS2 and 1 more (2 cards, 11 frames)
 - `UpdatesServerButton` :51 — The desktop's button ends in «Change» (32), the phone's in ›. — used by K15, K50, NP15, NP16, NP17, NM17, NM18, NM19, NM20, RM2, RM3, RS2 and 1 more (2 cards, 11 frames)
@@ -1238,17 +1269,17 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K15-connection.jsx`
 
-- `connectionSettingLine` :12 — A setting's line under its label. — used by K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25, NS28 and 115 more (1 cards, 126 frames)
+- `connectionSettingLine` :12 — A setting's line under its label. — used by K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25, NS28 and 117 more (1 cards, 128 frames)
 - `ConnectionRows` :23 — The Connection tab (advanced only): one F19 block of rows, the HWID's (`hwid`: hwidRows' props), two ending in their toggle, then the TLS fingerprint (`finge… — used by K15, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25, NS28 and 27 more (1 cards, 38 frames)
-- `ConnectionRow` :40 — The same setting as a row of the phone's CONNECTION group: icon, label and toggle, its one line under the label — the description in muted-fg, or the danger… — used by K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 77 more (1 cards, 88 frames)
-- `KillSwitchRow` :54 — used by K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 77 more (1 cards, 88 frames)
-- `WifiOnlyRow` :59 — The background-download switch as a row of the phone's CONNECTION group: icon, label, toggle, 48. — used by K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 77 more (1 cards, 88 frames)
-- `ConnectionGroup` :73 — The phone's CONNECTION section: one F19 group, its rows depending on the mode. — used by K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 77 more (1 cards, 88 frames)
+- `ConnectionRow` :40 — The same setting as a row of the phone's CONNECTION group: icon, label and toggle, its one line under the label — the description in muted-fg, or the danger… — used by K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 79 more (1 cards, 90 frames)
+- `KillSwitchRow` :54 — used by K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 79 more (1 cards, 90 frames)
+- `WifiOnlyRow` :59 — The background-download switch as a row of the phone's CONNECTION group: icon, label, toggle, 48. — used by K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 79 more (1 cards, 90 frames)
+- `ConnectionGroup` :73 — The phone's CONNECTION section: one F19 group, its rows depending on the mode. — used by K15, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 79 more (1 cards, 90 frames)
 - `ConnectionTab` :99 — The desktop's Connection tab: the mode's block, and in advanced 24 under it the connection's rows (ConnectionRows). — used by NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25, NS28, NS29 and 26 more (0 cards, 38 frames)
 
 ### `design/cross-platform/cards/K16-routing-add-rule.jsx`
 
-- `StepSegments` :15 — The step indicator: one 4 segment per step, gap 8, sharing the width; the steps reached in accent-green, the rest surface3. — used by K15, K16, K26, NS3, NS4, NS5, NS25, NS28, NM4, NM5, DS1, DS2 and 28 more (3 cards, 37 frames)
+- `StepSegments` :15 — The step indicator: one 4 segment per step, gap 8, sharing the width; the steps reached in accent-green, the rest surface3. — used by K15, K16, K26, AM46, AM47, AP19, NS3, NS4, NS5, NS25, NS28, NM4 and 31 more (3 cards, 40 frames)
 - `WizardTypeStep` :26 — Step 1: the four kinds as choice rows with their marks; a tap goes to step 2. — used by K16, NS3, NS4, NS5, NM4, NM5
 - `WizardTextStep` :36 — used by K16, NS3, NS4, NS5, NM4, NM5
 - `WizardCountryStep` :47 — Country: the F2 search over the countries as choice rows, each with its mark; one is picked. — used by K16, NS3, NS4, NS5, NM4, NM5
@@ -1258,44 +1289,45 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K16-routing-groups.jsx`
 
-- `groupById` :27 — used by K16, K19, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 37 more (3 cards, 46 frames)
-- `groupName` :28 — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
+- `groupById` :27 — used by K16, K19, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25 and 57 more (3 cards, 66 frames)
+- `groupName` :28 — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
 - `appliesEverywhere` :29 — used by K16, NP12, NM14
 - `groupApplies` :30 — used by K16, NP12, NM14
-- `providerServers` :41 — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `serverGroupLabel` :42 — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `groupScope` :45 — A group's second line: where it applies. — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `UngroupedSettings` :62 — The settings that belong to no group, at the top of the groups column over a divider. — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `OrderedGroupRow` :91 — A group row: 48 (a list row with its second line), padding 0 12 0 4, radius 12 — the drag handle (drag_indicator 16 muted in 24), the order number in code-s… — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `PreviewAction` :116 — The way into the preview of one server's routing: not a setting, so it does not look like a row or a button of the list — the whole column's width, the contr… — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `OrderedGroupsList` :130 — The groups column: the settings that belong to no group, a 1 px border divider 12 above and under it, then every group in one ordered list — the user's and t… — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `groupMenu` :164 — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `leftOut` :176 — used by K15, K16, K21, NS13, NS31, NS36, NP35, NP3, NP6, NP8, NP33, NP34 and 47 more (3 cards, 56 frames)
-- `ProviderProfileState` :178 — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `RoutingGroupHeader` :197 — The selected group's header: its name in the title role and its ⋮ (F18) at the column's edge, the menu right-aligned under it; a provider's group carries the… — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `LockedField` :222 — A value the group cannot change, drawn as a locked field: the F2 field's box (bg, radius 8, 32 on both platforms, padding 0 12), its ring a step quieter than… — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
+- `providerServers` :41 — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `serverGroupLabel` :42 — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `groupScope` :45 — A group's second line: where it applies. — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `UngroupedSettings` :62 — The settings that belong to no group, at the top of the groups column over a divider. — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `OrderedGroupRow` :91 — A group row: 48 (a list row with its second line), padding 0 12 0 4, radius 12 — the drag handle (drag_indicator 16 muted in 24), the order number in code-s… — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `PreviewAction` :116 — The way into the preview of one server's routing: not a setting, so it does not look like a row or a button of the list — the whole column's width, the contr… — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `OrderedGroupsList` :130 — The groups column: the settings that belong to no group, a 1 px border divider 12 above and under it, then every group in one ordered list — the user's and t… — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `groupMenu` :164 — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `leftOut` :176 — used by K15, K16, K21, AM50, NS13, NS31, NS36, NP35, NP3, NP6, NP8, NP33 and 67 more (3 cards, 76 frames)
+- `ProviderProfileState` :178 — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `RoutingGroupHeader` :197 — The selected group's header: its name in the title role and its ⋮ (F18) at the column's edge, the menu right-aligned under it; a provider's group carries the… — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `LockedField` :222 — A value the group cannot change, drawn as a locked field: the F2 field's box (bg, radius 8, 32 on both platforms, padding 0 12), its ring a step quieter than… — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
 - `AppliesToChoice` :239 — Where a group of the user's own applies, open under its row: «All servers» (the default), or «Selected servers» and, under its label, the server groups as ch… — used by K16, NP33, NM41
-- `AppliesToRow` :261 — Every group says where it applies, as the first row of its head. — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
+- `AppliesToRow` :261 — Every group says where it applies, as the first row of its head. — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
 - `AppliesToSheet` :275 — «Applies to» of a group of the user's own: the choice as the body of the F6 sheet without × on the phone and of the F12 drawer on the desktop, titled with th… — used by NM41
 - `AppliesToDrawer` :283 — used by NP33
-- `DeleteGroupDialog` :293 — The confirmation Delete opens (F13): the title names the group, the body says its rules go with it (draft strings). — used by K16, NP10, NM12
-- `NewGroupForm` :313 — The New group form, the F12 drawer's body on the desktop and the F6 sheet's on the phone: «Name» over the F2 app-input, then the source as choice rows. — used by K16, NP11, NM13
-- `NewGroupFooter` :338 — used by K16, NP11, NM13
-- `NewGroup` :342 — used by NP11, NM13
+- `DeleteGroupDialog` :293 — The confirmation Delete opens (F13): the title names the group, the body says its rules go with it (draft strings). — used by K16, AM50, NP10, NM12
+- `NewGroupForm` :347 — Pick the file from its choice row. — used by K16, NP11, NP61, NP53, NP54, NP59, NP60, NM13, NM97, NM88, NM96, NM89 and 2 more (1 cards, 13 frames)
+- `ExportGroupDialog` :399 — used by K16, NP55, NP56, NP57, NM90, NM91, NM92
+- `NewGroupFooter` :404 — used by K16, NP11, NP61, NP53, NP54, NP59, NP60, NM13, NM97, NM88, NM96, NM89 and 2 more (1 cards, 13 frames)
+- `NewGroup` :408 — used by NP11, NP61, NP53, NP54, NP59, NP60, NM13, NM97, NM88, NM96, NM89, NM94 and 1 more (0 cards, 13 frames)
 
 ### `design/cross-platform/cards/K16-routing-outcomes.jsx`
 
-- `outcomesFor` :22 — used by K16, K21, NP31, NP32, NM24, NM25, NM26, NM30
-- `OutboundSegment` :27 — `focus`: the keyboard is on this segment — the F1 ring outside it, 2px accent-blue at offset 2, drawn over its neighbours with its 2px gap painted bg, so the… — used by K16, K18, K21, NS3, NS4, NS5, NP3, NP6, NP8, NP33, NP34, NP4 and 42 more (3 cards, 51 frames)
-- `OutboundSelector` :59 — rule-out-selector: the outbounds side by side, 24 tall, padding 0 8, label 14/20, the row rounded 8. — used by K16, K18, K21, NS3, NS4, NS5, NP3, NP6, NP8, NP33, NP34, NP4 and 42 more (3 cards, 51 frames)
+- `outcomesFor` :22 — used by K16, K21, AM45, AP18, NP31, NP32, NM24, NM25, NM26, NM30
+- `OutboundSegment` :27 — `focus`: the keyboard is on this segment — the F1 ring outside it, 2px accent-blue at offset 2, drawn over its neighbours with its 2px gap painted bg, so the… — used by K16, K18, K21, AM45, AM50, AP18, NS3, NS4, NS5, NP3, NP6, NP8 and 64 more (3 cards, 73 frames)
+- `OutboundSelector` :59 — rule-out-selector: the outbounds side by side, 24 tall, padding 0 8, label 14/20, the row rounded 8. — used by K16, K18, K21, AM45, AM50, AP18, NS3, NS4, NS5, NP3, NP6, NP8 and 64 more (3 cards, 73 frames)
 - `OutboundForm` :70 — The selector whose labels do not fit one row, in even rows or a column (K14, SegmentedForm), in the outbounds' colours. — used by K16
 - `OutboundFormSpecimens` :79 — used by K16
 - `OutboundChip` :99 — A rule's outbound on its own: one unselected segment, rounded 8 (the phone's rule card). — used by K16
-- `groupLabel` :120 — used by K16, K21, K24, K25, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25 and 63 more (4 cards, 71 frames)
-- `TargetName` :124 — One hop or server as a rule writes it: the flag 16 × 12 and the name in code-s fg, one line with an ellipsis (F7); a server that is gone takes warning 12 in… — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `RuleOutcome` :143 — A rule's outcome, as the table and the phone's row write it: an outbound's word in its accent; a named outcome in fg with its glyph, as everywhere a target i… — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `TargetLine` :179 — The named outcome inside a control, on one line: a server by its flag and name, a group as its provider's Auto, a chain's hops with arrow_forward 12 muted be… — used by K16, K21, K24, K25, NP31, NP32, NM24, NM25, NM26, NM30, IP3, IP6 and 23 more (4 cards, 31 frames)
-- `RouteTarget` :220 — The rule's target, once its outcome is «server»: the K14 select's box (bg, the strong-muted ring, fg under the pointer), the control's height — 32 on the des… — used by K16, K21, NP31, NP32, NM24, NM25, NM26, NM30
+- `groupLabel` :120 — used by K16, K21, K24, K25, AM45, AM50, AP18, NP3, NP6, NP8, NP33, NP34 and 85 more (4 cards, 93 frames)
+- `TargetName` :124 — One hop or server as a rule writes it: the flag 16 × 12 and the name in code-s fg, one line with an ellipsis (F7); a server that is gone takes warning 12 in… — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `RuleOutcome` :143 — A rule's outcome, as the table and the phone's row write it: an outbound's word in its accent; a named outcome in fg with its glyph, as everywhere a target i… — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `TargetLine` :179 — The named outcome inside a control, on one line: a server by its flag and name, a group as its provider's Auto, a chain's hops with arrow_forward 12 muted be… — used by K16, K21, K24, K25, AM45, AP18, NP31, NP32, NM24, NM25, NM26, NM30 and 25 more (4 cards, 33 frames)
+- `RouteTarget` :220 — The rule's target, once its outcome is «server»: the K14 select's box (bg, the strong-muted ring, fg under the pointer), the control's height — 32 on the des… — used by K16, K21, AM45, AP18, NP31, NP32, NM24, NM25, NM26, NM30
 - `ChainHop` :251 — One hop of a chain: its number in code-s muted in a 12 column, the server as the home's select-server-btn on a surface2 plate (Change on the desktop, › on th… — used by K16, K21, NP21, NP22, NP23, NM31, NM32
 - `ChainEditor` :278 — The chain: its hops 8 apart, in the order traffic takes them; under them, while it holds fewer than three, the F1 link «Add server»; then one body-s muted li… — used by K16, K21, NP21, NP22, NP23, NM31, NM32
 - `RouteTargetBody` :302 — The picker's body. — used by K16, K21, NP21, NP22, NP23, NM31, NM32
@@ -1303,8 +1335,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `RouteTargetDrawer` :320 — The rule drawer's Route to step on the desktop, opened from the form's target: ← back to the form; a provider's servers replace the providers under ← and the… — used by NP21, NP22, NP23
 - `RouteTargetSheet` :330 — The phone: the picker replaces the rule's sheet content under ←, which goes back to the rule (F6, a step deeper); a provider's servers replace the providers… — used by K21, NM31, NM32
 - `CatchAllRow` :342 — Catch All over Advanced Routing's columns: 40, the label, the selector at the column's edge. — used by no card or frame
-- `DisclosureRow` :360 — A desktop row that opens elsewhere or expands in place (Split tunneling, Geo files): 40 (LIST_ROW), padding 0 12, radius 8, no fill or ring at rest — hover s… — used by K16, K17, K19, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25 and 38 more (4 cards, 46 frames)
-- `SplitTunnelingLink` :378 — Split tunneling opens its drawer (desktop) or sheet (phone): a row of the group's section. — used by K16, K17, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 37 more (3 cards, 46 frames)
+- `DisclosureRow` :360 — A desktop row that opens elsewhere or expands in place (Split tunneling, Geo files): 40 (LIST_ROW), padding 0 12, radius 8, no fill or ring at rest — hover s… — used by K16, K17, K19, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5 and 58 more (4 cards, 66 frames)
+- `SplitTunnelingLink` :378 — Split tunneling opens its drawer (desktop) or sheet (phone): a row of the group's section. — used by K16, K17, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25 and 57 more (3 cards, 66 frames)
 
 ### `design/cross-platform/cards/K16-routing-preview.jsx`
 
@@ -1317,20 +1349,21 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K16-routing-rules.jsx`
 
-- `RulesTableHead` :10 — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 12 more (1 cards, 23 frames)
-- `RuleActions` :20 — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 12 more (1 cards, 23 frames)
-- `RuleRow` :50 — A rule: 32 tall, padding 8, radius 8, a list row of the Rules section — no fill or ring at rest, surface2 under the pointer; rows 4 apart, so two checked row… — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 12 more (1 cards, 23 frames)
-- `RulesTable` :95 — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 12 more (1 cards, 23 frames)
-- `KindChip` :108 — The parsed type as the field reads it: 24, padding 0 8, radius 8, code-s; one cue, the surface3 fill, no ring. — used by K16, K21, AS9, AP8, AM11, NP12, NM7, NM23, NM8, NM24, NM25, NM26 and 17 more (2 cards, 27 frames)
-- `RuleTypeChoices` :118 — K16 and K21: single-select wrapping F1 secondaries, 8 apart; the chosen one in the picked green (PICKED_TYPE). — used by K16, K21, NP31, NP32, NM24, NM25, NM26, NM30
-- `RuleDrawer` :133 — used by NP31, NP32
-- `ViewToggle` :156 — `height`: var(--control) on the desktop's Rules toolbar, where every control is 32. — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `ToolbarSearch` :164 — The search of the rules toolbar: the F2 search, compact, so every control on the line shares one height; a fixed 240 that never gives way. — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 12 more (1 cards, 23 frames)
-- `RulesToolbar` :172 — The Rules section's head: one 32 line — the overline «Rules», the search, «Table | Text», every control 32 (--control) on the line's centre; a primary sectio… — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 12 more (1 cards, 23 frames)
-- `namedInTable` :205 — The text view: an F2-boxed editor in code 14/20 with a 32 gutter of line numbers in muted-fg; a line wraps at its tokens' edges. — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `RulesTextEditor` :207 — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `RulesCard` :236 — The «Rules» section of Advanced, not a card: the rows lie on the page, as every list of the tab does. — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 12 more (1 cards, 23 frames)
-- `AdvancedGroupHead` :254 — The selected group's head over its rules: its header with ⋮, then Applies to, Split tunneling, Geo files and DNS as rows of one list with no gap between them. — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 12 more (1 cards, 23 frames)
+- `RulesTableHead` :10 — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 30 more (1 cards, 41 frames)
+- `RuleActions` :20 — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 30 more (1 cards, 41 frames)
+- `RuleRow` :50 — A rule: 32 tall, padding 8, radius 8, a list row of the Rules section — no fill or ring at rest, surface2 under the pointer; rows 4 apart, so two checked row… — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 30 more (1 cards, 41 frames)
+- `NoRules` :95 — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `RulesTable` :99 — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 30 more (1 cards, 41 frames)
+- `KindChip` :113 — The parsed type as the field reads it: 24, padding 0 8, radius 8, code-s; one cue, the surface3 fill, no ring. — used by K16, K21, AS9, AP8, AM11, AM50, NP55, NP56, NP57, NP11, NP61, NP53 and 37 more (2 cards, 47 frames)
+- `RuleTypeChoices` :123 — K16 and K21: single-select wrapping F1 secondaries, 8 apart; the chosen one in the picked green (PICKED_TYPE). — used by K16, K21, AM45, AP18, NP31, NP32, NM24, NM25, NM26, NM30
+- `RuleDrawer` :138 — used by AP18, NP31, NP32
+- `ViewToggle` :161 — `height`: var(--control) on the desktop's Rules toolbar, where every control is 32. — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `ToolbarSearch` :169 — The search of the rules toolbar: the F2 search, compact, so every control on the line shares one height; a fixed 240 that never gives way. — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 30 more (1 cards, 41 frames)
+- `RulesToolbar` :177 — The Rules section's head: one 32 line — the overline «Rules», the search, «Table | Text», every control 32 (--control) on the line's centre; a primary sectio… — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 30 more (1 cards, 41 frames)
+- `namedInTable` :210 — The text view: an F2-boxed editor in code 14/20 with a 32 gutter of line numbers in muted-fg; a line wraps at its tokens' edges. — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `RulesTextEditor` :212 — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `RulesCard` :241 — The «Rules» section of Advanced, not a card: the rows lie on the page, as every list of the tab does. — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 30 more (1 cards, 41 frames)
+- `AdvancedGroupHead` :259 — The selected group's head over its rules: its header with ⋮, then Applies to, Split tunneling, Geo files and DNS as rows of one list with no gap between them. — used by K16, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10 and 30 more (1 cards, 41 frames)
 
 ### `design/cross-platform/cards/K16-routing-standard.jsx`
 
@@ -1355,7 +1388,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 - `GeodatStatus` :15 — The line under the URL: what the file is doing on the left in body-s, its size on the right in code-s. — used by K17, K47, K51, NP8, NM43, VM1, VM2, VM3, VM13, VM15, VM16, VM17 and 19 more (3 cards, 28 frames)
 - `Geodat` :47 — geodat-settings, with no card of its own: a header line — the file's name in row-title and the refresh, an F1 ghost icon-btn (reset; 28 on the desktop, 32 on… — used by K17, NP8, NM43
-- `GeoFilesRow` :76 — Geo files (advanced and the phone): a row of the selected group's section that opens its panel. — used by K16, K17, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 37 more (3 cards, 46 frames)
+- `GeoFilesRow` :76 — Geo files (advanced and the phone): a row of the selected group's section that opens its panel. — used by K16, K17, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25 and 57 more (3 cards, 66 frames)
 - `GeoFilesBody` :82 — The panel's body: geoip over geosite 24 apart, each a header, the field and the status. — used by K17, NP8, NM43
 - `GeoFilesSheet` :93 — The F6 sheet without × on the phone and the F12 drawer on the desktop, titled with the row's label. — used by NM43
 - `GeoFilesDrawer` :101 — used by NP8
@@ -1372,38 +1405,38 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K19-dns.jsx`
 
-- `EngineTags` :18 — The engines' limits on a server field, as tags: 24, padding 0 8, radius 8, surface3, body-s strong-muted. — used by K16, K19, NS2, NS3, NS4, NS5, NS6, NS37, NS38, NS39, NP6, NP34 and 14 more (2 cards, 24 frames)
-- `DnsServerFields` :33 — dns-server's body: an F2 field in code holding the servers, one per line, each wrapping at its tokens' edges and never cut; 4 under it the formats in body-s… — used by K16, K19, NS2, NS3, NS4, NS5, NS6, NS37, NS38, NS39, NP6, NP34 and 14 more (2 cards, 24 frames)
-- `DnsRecordRow` :56 — One record: the domain in an F2 field in code, the icon-btn that removes the record on its first line (RemovableField); 4 under it the addresses in a second… — used by K19, NP6, NP34, NM10, NM42
-- `DnsRecords` :70 — The records 8 apart, a 1 px border line between two, and the F1 link «Add record» with its icon. — used by K19, NP6, NP34, NM10, NM42
-- `DnsRecordsField` :86 — The records as a labelled setting of the panel: on the phone the label line carries the list's Edit (ListEditButton), `editing` its Edit mode. — used by K19, NP6, NP34, NM10, NM42
-- `dnsOf` :101 — What a group's DNS section holds: every group's DNS is edited — a provider's, like its rules, until the subscription next updates (K16, the line under the gr… — used by K16, K19, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 37 more (3 cards, 46 frames)
-- `dnsValue` :104 — What the DNS row holds: the servers through the VPN as the group sets them, one line. — used by K16, K19, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 37 more (3 cards, 46 frames)
-- `DnsSectionRow` :110 — The group's DNS: a row of the group's list beside Split tunneling and Geo files, the servers in force as its value before › 12 on the desktop and as its seco… — used by K16, K19, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 37 more (3 cards, 46 frames)
-- `DnsPanelField` :119 — One labelled setting of the panel: the label in row-title, 8 under it the control, across the body. — used by K19, NP6, NP34, NM10, NM42
-- `DnsBody` :135 — The panel's body, 24 between the settings: the two servers (fields with their formats line and tags), Domain Strategy — the K14 segmented row, across the pan… — used by K19, NP6, NP34, NM10, NM42
-- `DnsSheet` :163 — The F6 sheet without × on the phone and the F12 drawer on the desktop, titled with the row's label. — used by NM10, NM42
-- `DnsDrawer` :171 — used by NP6, NP34
-- `DnsStandard` :203 — Standard's DNS: the last section of Standard's Routing, desktop tab and phone screen alike — «DNS server», one F19 block of choice rows: Automatic, Provider,… — used by K16, K19, NS2, NS3, NS4, NS5, NS6, NS37, NS38, NS39, NM3, NM4 and 10 more (2 cards, 20 frames)
+- `EngineTags` :18 — The engines' limits on a server field, as tags: 24, padding 0 8, radius 8, surface3, body-s strong-muted. — used by K16, K19, NS2, NS3, NS4, NS5, NS6, NS37, NS38, NS39, NP6, NP34 and 16 more (2 cards, 26 frames)
+- `DnsServerFields` :33 — dns-server's body: an F2 field in code holding the servers, one per line, each wrapping at its tokens' edges and never cut; 4 under it the formats in body-s… — used by K16, K19, NS2, NS3, NS4, NS5, NS6, NS37, NS38, NS39, NP6, NP34 and 16 more (2 cards, 26 frames)
+- `DnsRecordRow` :57 — One record: the domain in an F2 field in code, the icon-btn that removes the record on its first line (RemovableField); 4 under it the addresses in a second… — used by K19, NP6, NP34, NP58, NM10, NM42, NM93
+- `DnsRecords` :71 — The records 8 apart, a 1 px border line between two, and the F1 link «Add record» with its icon. — used by K19, NP6, NP34, NP58, NM10, NM42, NM93
+- `DnsRecordsField` :87 — The records as a labelled setting of the panel: on the phone the label line carries the list's Edit (ListEditButton), `editing` its Edit mode. — used by K19, NP6, NP34, NP58, NM10, NM42, NM93
+- `dnsOf` :102 — What a group's DNS section holds: every group's DNS is edited — a provider's, like its rules, until the subscription next updates (K16, the line under the gr… — used by K16, K19, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25 and 57 more (3 cards, 66 frames)
+- `dnsValue` :105 — What the DNS row holds: the servers through the VPN as the group sets them, one line. — used by K16, K19, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25 and 57 more (3 cards, 66 frames)
+- `DnsSectionRow` :111 — The group's DNS: a row of the group's list beside Split tunneling and Geo files, the servers in force as its value before › 12 on the desktop and as its seco… — used by K16, K19, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25 and 57 more (3 cards, 66 frames)
+- `DnsPanelField` :120 — One labelled setting of the panel: the label in row-title, 8 under it the control, across the body. — used by K19, NP6, NP34, NP58, NM10, NM42, NM93
+- `DnsBody` :136 — The panel's body, 24 between the settings: the two servers (fields with their formats line and tags), Domain Strategy — the K14 segmented row, across the pan… — used by K19, NP6, NP34, NP58, NM10, NM42, NM93
+- `DnsSheet` :164 — The F6 sheet without × on the phone and the F12 drawer on the desktop, titled with the row's label. — used by NM10, NM42, NM93
+- `DnsDrawer` :172 — used by NP6, NP34, NP58
+- `DnsStandard` :204 — Standard's DNS: the last section of Standard's Routing, desktop tab and phone screen alike — «DNS server», one F19 block of choice rows: Automatic, Provider,… — used by K16, K19, NS2, NS3, NS4, NS5, NS6, NS37, NS38, NS39, NM3, NM4 and 10 more (2 cards, 20 frames)
 
 ### `design/cross-platform/cards/K2-rail.jsx`
 
-- `QuickThemeToggler` :5 — ── quick-theme-toggler (161:8732): previews the theme it switches to, so its swatch never follows the active theme ── — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 304 more (2 cards, 314 frames)
-- `withHotspot` :40 — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 304 more (2 cards, 314 frames)
-- `Rail` :47 — ── Rail: app-bar sidebar, 56 (--rail) ── Items are 40 squares (--rail-item), radius 8, 8 apart and 8 from the rail's edges; the active one is a surface2 fill… — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 304 more (2 cards, 314 frames)
-- `MobileNav` :101 — `floating` lays the bar over the bottom of a scrolling page, which then ends in MOBILE_NAV_AREA of padding so its last row can clear the pill. — used by K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6, AM7, AM35, AM24, AM34 and 333 more (1 cards, 344 frames)
+- `QuickThemeToggler` :5 — ── quick-theme-toggler (161:8732): previews the theme it switches to, so its swatch never follows the active theme ── — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 326 more (2 cards, 336 frames)
+- `withHotspot` :40 — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 326 more (2 cards, 336 frames)
+- `Rail` :47 — ── Rail: app-bar sidebar, 56 (--rail) ── Items are 40 squares (--rail-item), radius 8, 8 apart and 8 from the rail's edges; the active one is a surface2 fill… — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 326 more (2 cards, 336 frames)
+- `MobileNav` :101 — `floating` lays the bar over the bottom of a scrolling page, which then ends in MOBILE_NAV_AREA of padding so its last row can clear the pill. — used by K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6, AM7, AM35, AM24, AM34 and 360 more (1 cards, 371 frames)
 - `ShellSpecimen` :122 — The shell with a stand-in for a page's first block, 16 from the panel's top and left. — used by K2
 
 ### `design/cross-platform/cards/K20-about.jsx`
 
-- `VersionRow` :11 — One version, a row of the versions' list: an F19 value row (SettingsGroupValueRow) — the name in label-s muted-fg on the label line, with copy at its right e… — used by K20, K35, NS7, NS10, NS11, NS23, NP7, NP38, NM1, NM69, NM52, NM53 and 100 more (2 cards, 110 frames)
-- `VersionsList` :22 — The versions as one list: one F19 block (surface, no ring, radius 8 on the desktop, 12 on the phone) of the rows, divided by its lines, across the page's col… — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, NM1, NM69, NM52, NM53, NM54 and 96 more (1 cards, 107 frames)
-- `SupportRow` :35 — The entry to the diagnostics for a provider's support (K26–K28): «Support» and the F1 secondary «Collect diagnostics» at the end of one F19 row — 40 on the d… — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, NM1, NM69, NM52, NM53, NM54 and 96 more (1 cards, 107 frames)
-- `ReceiveFromTvRow` :47 — The entry to what a TV sends (K38, B-0473): one F19 link row, devices, «Receive from TV» and › 12 — 40 on the desktop, 48 on the phone — in a block of its ow… — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, NM1, NM69, NM52, NM53, NM54 and 96 more (1 cards, 107 frames)
-- `AboutLinks` :63 — The app's own links, one F19 block, About's last (B-0687): telegram, «Telegram group» and ↗ 12 — the system opens the address, the row leaves the app — over… — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, NM1, NM69, NM52, NM53, NM54 and 96 more (1 cards, 107 frames)
+- `VersionRow` :11 — One version, a row of the versions' list: an F19 value row (SettingsGroupValueRow) — the name in label-s muted-fg on the label line, with copy at its right e… — used by K20, K35, NS7, NS10, NS11, NS23, NP7, NP38, NM1, NM69, NM52, NM53 and 102 more (2 cards, 112 frames)
+- `VersionsList` :22 — The versions as one list: one F19 block (surface, no ring, radius 8 on the desktop, 12 on the phone) of the rows, divided by its lines, across the page's col… — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, NM1, NM69, NM52, NM53, NM54 and 98 more (1 cards, 109 frames)
+- `SupportRow` :35 — The entry to the diagnostics for a provider's support (K26–K28): «Support» and the F1 secondary «Collect diagnostics» at the end of one F19 row — 40 on the d… — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, NM1, NM69, NM52, NM53, NM54 and 98 more (1 cards, 109 frames)
+- `ReceiveFromTvRow` :47 — The entry to what a TV sends (K38, B-0473): one F19 link row, devices, «Receive from TV» and › 12 — 40 on the desktop, 48 on the phone — in a block of its ow… — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, NM1, NM69, NM52, NM53, NM54 and 98 more (1 cards, 109 frames)
+- `AboutLinks` :63 — The app's own links, one F19 block, About's last (B-0687): telegram, «Telegram group» and ↗ 12 — the system opens the address, the row leaves the app — over… — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, NM1, NM69, NM52, NM53, NM54 and 98 more (1 cards, 109 frames)
 - `CommunityAddressRow` :75 — The TV's row for the group (B-0687): an F19 value row to read, with no focus — «Telegram group» over the address in code-s strong-muted, for the phone's Tele… — used by K35, TV165, TV27, TV143
 - `AboutTab` :85 — The desktop About tab: the versions, Support, Receive from TV and the links' block, 24 apart, in the page's column. — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, DS1, DS2, DS3, DS4, DS5 and 9 more (1 cards, 20 frames)
-- `AboutPhone` :99 — The phone's ABOUT section: the versions, then Support, Receive from TV and the links' block, 24 apart, one F19 block each. — used by K20, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 76 more (1 cards, 87 frames)
+- `AboutPhone` :99 — The phone's ABOUT section: the versions, then Support, Receive from TV and the links' block, 24 apart, one F19 block each. — used by K20, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 78 more (1 cards, 89 frames)
 - `licenceGroupsFor` :177 — used by K20, NS10, NS11, NM44, NM45, NM46, TV40, TB18
 - `LicencesNote` :198 — The line at the top of the list: the shipped app links GPL-3.0 engines, so as distributed it is a GPL-3.0 combined work, while its own sources stay MPL-2.0 (… — used by K20, NS10, NS11, NM44, NM45, NM46, TV40, TB18
 - `LicenceRow` :218 — One component: its name over its licence, › 12 — an F19 link row; a tap opens the licence's text as the next step of the same container. — used by K20, NS10, NS11, NM44, NM45, NM46, TV40, TB18
@@ -1415,17 +1448,17 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K21-phone-routing.jsx`
 
-- `NavRow` :15 — used by K21, K24, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58 and 78 more (2 cards, 88 frames)
-- `NavGroup` :22 — ids: the rows of one block — the sections in Settings, logs and inspector on the Info screen. — used by K21, K24, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58 and 78 more (2 cards, 88 frames)
-- `PhoneConnection` :34 — used by NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60 and 72 more (0 cards, 84 frames)
-- `PhoneRuleRow` :60 — used by K21, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9 and 12 more (1 cards, 23 frames)
-- `PhoneRulesBar` :106 — Above the phone's rows: at rest the F1 secondary «Add rule» across the column and under it the filter chips; with a selection, the count and «Cancel» (F1 sec… — used by K21, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9 and 12 more (1 cards, 23 frames)
-- `RuleFormField` :138 — One labelled field of the rule's form: the label in row-title, 8 under it the control. — used by K16, K21, NP31, NP32, NM24, NM25, NM26, NM30
-- `RuleForm` :152 — The rule's form, the F6 sheet's body: Type (RuleTypeChoices: wrapping F1 secondaries 40, the chosen one green), Value (the F2 field in code with its message… — used by K16, K21, NP31, NP32, NM24, NM25, NM26, NM30
-- `RuleSheet` :174 — «Add rule» and a tap on a rule open this F6 sheet, without ×. — used by K21, NM24, NM25, NM26, NM30
-- `PhoneGroupSection` :196 — The selected group's section on the phone: its header with ⋮ (`menu` opens it) — for a provider's group the reset line and its profile's state (`profile`), f… — used by K21, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9 and 12 more (1 cards, 23 frames)
-- `PhoneRoutingAdvanced` :216 — Advanced Routing on the phone's Routing screen, the desktop's columns stacked: the settings that belong to no group (Catch All, FakeIp) as one F19 block; the… — used by K21, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9 and 12 more (1 cards, 23 frames)
-- `phoneStage` :239 — used by K21
+- `NavRow` :15 — used by K21, K24, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58 and 80 more (2 cards, 90 frames)
+- `NavGroup` :22 — ids: the rows of one block — the sections in Settings, logs and inspector on the Info screen. — used by K21, K24, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58 and 80 more (2 cards, 90 frames)
+- `PhoneConnection` :34 — used by NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60 and 74 more (0 cards, 86 frames)
+- `PhoneRuleRow` :60 — used by K21, AM50, NP55, NP56, NP57, NP61, NP53, NP54, NP59, NP60, NM7, NM23 and 31 more (1 cards, 42 frames)
+- `PhoneRulesBar` :106 — Above the phone's rows: at rest the F1 secondary «Add rule» across the column and under it the filter chips; with a selection, the count and «Cancel» (F1 sec… — used by K21, AM50, NP55, NP56, NP57, NP61, NP53, NP54, NP59, NP60, NM7, NM23 and 31 more (1 cards, 42 frames)
+- `RuleFormField` :138 — One labelled field of the rule's form: the label in row-title, 8 under it the control. — used by K16, K21, AM45, AP18, NP31, NP32, NM24, NM25, NM26, NM30
+- `RuleForm` :152 — The rule's form, the F6 sheet's body: Type (RuleTypeChoices: wrapping F1 secondaries 40, the chosen one green), Value (the F2 field in code with its message… — used by K16, K21, AM45, AP18, NP31, NP32, NM24, NM25, NM26, NM30
+- `RuleSheet` :174 — «Add rule» and a tap on a rule open this F6 sheet, without ×. — used by K21, AM45, NM24, NM25, NM26, NM30
+- `PhoneGroupSection` :196 — The selected group's section on the phone: its header with ⋮ (`menu` opens it) — for a provider's group the reset line and its profile's state (`profile`), f… — used by K21, AM50, NP55, NP56, NP57, NP61, NP53, NP54, NP59, NP60, NM7, NM23 and 31 more (1 cards, 42 frames)
+- `PhoneRoutingAdvanced` :216 — Advanced Routing on the phone's Routing screen, the desktop's columns stacked: the settings that belong to no group (Catch All, FakeIp) as one F19 block; the… — used by K21, AM50, NP55, NP56, NP57, NP61, NP53, NP54, NP59, NP60, NM7, NM23 and 31 more (1 cards, 42 frames)
+- `phoneStage` :240 — used by K21
 
 ### `design/cross-platform/cards/K22-connection-info.jsx`
 
@@ -1454,9 +1487,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K24-inspector-recording.jsx`
 
-- `ruPlural` :10 — The recording's words, and the toolbar's around them, in the locales its width is checked in: English, which every frame draws; Russian, the longest line; Ge… — used by K24, K27, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1 and 33 more (2 cards, 43 frames)
+- `ruPlural` :10 — The recording's words, and the toolbar's around them, in the locales its width is checked in: English, which every frame draws; Russian, the longest line; Ge… — used by K24, K27, AM46, AM47, AP19, IP3, IP6, IP5, IP8, IP9, IP10, IP11 and 36 more (2 cards, 46 frames)
 - `RecordingDot` :37 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 16 more (1 cards, 27 frames)
-- `TimeLeft` :49 — «4:12 left» — the minutes and seconds in code-s fg, so the digits do not shift as they count, the word in body-s strong-muted. — used by K24, K27, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1 and 31 more (2 cards, 41 frames)
+- `TimeLeft` :49 — «4:12 left» — the minutes and seconds in code-s fg, so the digits do not shift as they count, the word in body-s strong-muted. — used by K24, K27, AM46, AM47, AP19, IP3, IP6, IP5, IP8, IP9, IP10, IP11 and 34 more (2 cards, 44 frames)
 - `RecordingClock` :62 — The recording's time left: the dot, 8, then TimeLeft. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 16 more (1 cards, 27 frames)
 - `recordingCount` :71 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 14 more (1 cards, 25 frames)
 - `RecordingCount` :74 — What the buffer holds once the recording has stopped: body-s muted-fg. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 14 more (1 cards, 25 frames)
@@ -1498,37 +1531,37 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K26-diagnostics-provider.jsx`
 
-- `DiagnosticsProviderList` :19 — One provider is picked: K10's choice rows, LIST_GAP apart — 8 on the phone, none in the drawer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `CheckAddressRow` :34 — One address: the F2 config field, wrapping at the URL's tokens and growing by 20 lines, with its message line, and the icon-btn that removes it on the field'… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
-- `CheckAddressesSection` :49 — «Check addresses», a section with no card: a 32 line with the overline and, at its right, the disclosure glyph in its 32 slot — ⌄ collapsed (the default), ⌃… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
-- `DiagnosticsProviderStep` :82 — Step 1: the providers and, 24 under them, the addresses' section; «Run» is the footer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `DiagnosticsProviderList` :19 — One provider is picked: K10's choice rows, LIST_GAP apart — 8 on the phone, none in the drawer. — used by K26, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3 and 5 more (1 cards, 16 frames)
+- `CheckAddressRow` :34 — One address: the F2 config field, wrapping at the URL's tokens and growing by 20 lines, with its message line, and the icon-btn that removes it on the field'… — used by K26, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3 and 8 more (1 cards, 19 frames)
+- `CheckAddressesSection` :49 — «Check addresses», a section with no card: a 32 line with the overline and, at its right, the disclosure glyph in its 32 slot — ⌄ collapsed (the default), ⌃… — used by K26, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3 and 8 more (1 cards, 19 frames)
+- `DiagnosticsProviderStep` :82 — Step 1: the providers and, 24 under them, the addresses' section; «Run» is the footer. — used by K26, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3 and 5 more (1 cards, 16 frames)
 
 ### `design/cross-platform/cards/K27-diagnostics-run.jsx`
 
-- `Millis` :21 — A number in code-s with «ms» in muted-fg, as K8 writes the ping. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
-- `ChecksPassed` :31 — «6/6»: every check passed in accent-green, some in accent-yellow. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
-- `DiagnosticServerRow` :39 — One server of the run, 32, padding 0 12, radius 12, no ring: flag 16, the name in body, then its state. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
-- `DiagnosticsListHead` :69 — The head over the rows: 24, overline muted-fg, a border line under it, the rows' padding and columns. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
-- `DiagnosticsProgress` :90 — «12 of 30 servers», body-s muted-fg, and at the line's right end the time left as K24 writes it, «1:20 left» (TimeLeft, without the recording's dot): the ste… — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 3 more (1 cards, 14 frames)
+- `Millis` :21 — A number in code-s with «ms» in muted-fg, as K8 writes the ping. — used by K27, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8 and 16 more (1 cards, 27 frames)
+- `ChecksPassed` :31 — «6/6»: every check passed in accent-green, some in accent-yellow. — used by K27, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8 and 16 more (1 cards, 27 frames)
+- `DiagnosticServerRow` :39 — One server of the run, 32, padding 0 12, radius 12, no ring: flag 16, the name in body, then its state. — used by K27, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8 and 16 more (1 cards, 27 frames)
+- `DiagnosticsListHead` :69 — The head over the rows: 24, overline muted-fg, a border line under it, the rows' padding and columns. — used by K27, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8 and 16 more (1 cards, 27 frames)
+- `DiagnosticsProgress` :90 — «12 of 30 servers», body-s muted-fg, and at the line's right end the time left as K24 writes it, «1:20 left» (TimeLeft, without the recording's dot): the ste… — used by K27, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3 and 6 more (1 cards, 17 frames)
 - `ProgressAtDoubleText` :100 — The line at the system's text size 2: the same type at twice its size in the same column. — used by K27
-- `DiagnosticsList` :111 — The rows under their head; `height` fixes the list's own scroller (the phone's sheet), else it takes what its column leaves (the drawer). — used by DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3, DP4 and 12 more (0 cards, 24 frames)
+- `DiagnosticsList` :111 — The rows under their head; `height` fixes the list's own scroller (the phone's sheet), else it takes what its column leaves (the drawer). — used by AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1 and 15 more (0 cards, 27 frames)
 
 ### `design/cross-platform/cards/K28-diagnostics-result.jsx`
 
-- `DiagnosticsSummary` :9 — «28 of 30 servers answering» in the title role; a stopped run says so under it in body-s muted-fg, with the servers checked out of the provider's total (`tot… — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 12 more (1 cards, 23 frames)
-- `failureCounts` :30 — The failures of a finished run, counted by kind. — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 12 more (1 cards, 23 frames)
-- `DiagnosticsActions` :41 — The footer of step 3: «Open provider support», the F1 link in its external form, only when the provider set a support-url; then two F1 buttons of equal width… — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 11 more (1 cards, 22 frames)
+- `DiagnosticsSummary` :9 — «28 of 30 servers answering» in the title role; a stopped run says so under it in body-s muted-fg, with the servers checked out of the provider's total (`tot… — used by K28, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8 and 15 more (1 cards, 26 frames)
+- `failureCounts` :30 — The failures of a finished run, counted by kind. — used by K28, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8 and 15 more (1 cards, 26 frames)
+- `DiagnosticsActions` :41 — The footer of step 3: «Open provider support», the F1 link in its external form, only when the provider set a support-url; then two F1 buttons of equal width… — used by K28, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8 and 14 more (1 cards, 25 frames)
 
 ### `design/cross-platform/cards/K29-share-server.jsx`
 
-- `ServerNameRow` :5 — A server as one F19 value row: its name in body-s fg and its K8 protocol, 8 apart. — used by K8, K29, AS8, AS14, AS27, AS17, AP7, AP12, AM10, AM16, AM36, AM20 and 12 more (2 cards, 22 frames)
+- `ServerNameRow` :5 — A server as one F19 value row: its name in body-s fg and its K8 protocol, 8 apart. — used by K8, K29, AS8, AS14, AS27, AS17, AP7, AP12, AM10, AM16, AM36, AM20 and 15 more (2 cards, 25 frames)
 - `qrModules` :23 — A version-2 code's fixed patterns — three finders, their separators, the timing lines, the alignment square — over modules drawn from `seed`: a stand-in for… — used by K29, K34, K37, SS5, SP3, SM5, TV137, TV138, TV58, TV162, TV164, TV19 and 14 more (3 cards, 23 frames)
 - `QrCode` :56 — The link's QR code, 240: the ink on its paper — dark on light in every theme (--qr-ink, --qr-paper) — with a 20 quiet zone, radius 12 and a border ring. — used by K29, K34, K37, SS5, SP3, SM5, TV137, TV138, TV58, TV162, TV164, TV19 and 14 more (3 cards, 23 frames)
 - `ShareServer` :74 — Share — a server of the user's own: its QR code centred, 24 under it one F19 block — the server by name and protocol, and the text it was added from in full… — used by K29, SS5, SP3, SM5
 
 ### `design/cross-platform/cards/K3-empty-state.jsx`
 
-- `EmptyState` :9 — ── Empty state "No servers" ── layout: desktop (simple body) · advanced (servers-table, text-to-button gap 16) · mobile (full-width button). — used by K3, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 136 more (2 cards, 146 frames)
+- `EmptyState` :9 — ── Empty state "No servers" ── layout: desktop (simple body) · advanced (servers-table, text-to-button gap 16) · mobile (full-width button). — used by K3, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 137 more (2 cards, 147 frames)
 - `ProviderSaid` :28 — What the provider's answer said, in the body's place: a card with the provider's words, their link the only thing to press. — used by K3, K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3 and 54 more (2 cards, 64 frames)
 - `WaitingState` :44 — reason: an entry of NO_SERVERS or KILL_SWITCH_DOWNLOAD. — used by K3, SM79, SM80, SM82, SM83, SM86, SM84, SS57, SS59, SP37, SS67, TV191 and 8 more (1 cards, 19 frames)
 - `WaitingSubscriptionRow` :66 — used by K3, SM79, SM80, SM82, SM83, SM84, SS57, SS59, SS67
@@ -1539,7 +1572,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `NotificationCentre` :17 — The centre's body: the announcements newest first, 12 apart; with none, one line in body muted-fg. — used by K30, US1, US2, US8, US12, US13, US14, US15, US16, UP1, UM1, UM2 and 12 more (1 cards, 23 frames)
 - `NotificationsDrawer` :30 — used by US1, US2, UP1, UM1, UM2, UM4
 - `AnnouncementSwitches` :41 — Settings, desktop: the section «Announcements» under General's block, one F19 block with a 40 row per provider with a subscription — the provider's name as t… — used by K30, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37, NP1 and 5 more (1 cards, 16 frames)
-- `PhoneAnnouncementSwitches` :54 — Settings, phone: the same section as one F19 block after INTERFACE, a 48 row per provider. — used by K30, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 73 more (1 cards, 84 frames)
+- `PhoneAnnouncementSwitches` :54 — Settings, phone: the same section as one F19 block after INTERFACE, a 48 row per provider. — used by K30, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 75 more (1 cards, 86 frames)
 
 ### `design/cross-platform/cards/K31-record-share.jsx`
 
@@ -1570,9 +1603,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 - `TvLeadHead` :13 — The navigation is the F5 pill under the logo, in the lead column, on the mascot's axis: Home, Info, Settings. — used by K33, K52, TV165, TV109, TV110, TV130, TV134, TV135, TV131, TV132, TV133, TV136 and 139 more (2 cards, 149 frames)
 - `TvPage` :24 — A page with the navigation: the lead (its head, then the page's `lead`) and the main column beside it from the top. — used by TV165, TV109, TV110, TV130, TV134, TV135, TV131, TV132, TV136, TV23, TV93, TV119 and 28 more (0 cards, 40 frames)
-- `TvBack` :43 — The way up from a screen: an F1 secondary with arrow_back and the name of the page Back returns to, standing in the band where a page has its logo. — used by K32, TV189, TV190, TV40, TV41, TV137, TV138, TV58, TV162, TV163, TV164, TV63 and 51 more (1 cards, 62 frames)
-- `TvScreen` :53 — A screen opened from a page (adding a config, the link, the logs, a setting's choice, the diagnostics): no navigation; its band keeps the page's places — the… — used by TV189, TV190, TV40, TV41, TV137, TV138, TV58, TV162, TV163, TV164, TV63, TV64 and 50 more (0 cards, 62 frames)
-- `TvScreenBand` :74 — A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end. — used by K32, TV189, TV190, TV40, TV41, TV137, TV138, TV58, TV162, TV163, TV164, TV63 and 51 more (1 cards, 62 frames)
+- `TvBack` :43 — The way up from a screen: an F1 secondary with arrow_back and the name of the page Back returns to, standing in the band where a page has its logo. — used by K32, TV189, TV190, TV209, TV210, TV40, TV41, TV137, TV138, TV58, TV162, TV163 and 53 more (1 cards, 64 frames)
+- `TvScreen` :53 — A screen opened from a page (adding a config, the link, the logs, a setting's choice, the diagnostics): no navigation; its band keeps the page's places — the… — used by TV189, TV190, TV209, TV210, TV40, TV41, TV137, TV138, TV58, TV162, TV163, TV164 and 52 more (0 cards, 64 frames)
+- `TvScreenBand` :74 — A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end. — used by K32, TV189, TV190, TV209, TV210, TV40, TV41, TV137, TV138, TV58, TV162, TV163 and 53 more (1 cards, 64 frames)
 - `TvBandSpecimen` :88 — The band at the safe area's true width with the main column's edge marked, for the card's specimens: the dashed line is an annotation, not product. — used by K32
 - `MarqueeMark` :105 — used by K8, K9, K15, K32, K33, K36, K40, K52, TV133, TV1, TV2, TV3 and 184 more (8 cards, 188 frames)
 - `TvMarquee` :113 — used by K8, K9, K15, K32, K33, K36, K40, K52, TV133, TV1, TV2, TV3 and 184 more (8 cards, 188 frames)
@@ -1597,7 +1630,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `TvCountryHead` :154 — A country's head inside the list: the name in the overline role and the count, a quiet divider. — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 149 more (2 cards, 159 frames)
 - `TvCountryColumn` :182 — used by K33, K36, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88 and 116 more (3 cards, 125 frames)
 - `TvServerList` :222 — The open provider's servers, each country under its head; the provider's Auto is not among them but pinned over the area (TvListArea). — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 149 more (2 cards, 159 frames)
-- `MoreBelow` :261 — The list's end: a fade into the page where the list goes on. — used by K23, K24, K33, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6, AM7 and 306 more (4 cards, 314 frames)
+- `MoreBelow` :261 — The list's end: a fade into the page where the list goes on. — used by K23, K24, K33, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6, AM7 and 307 more (4 cards, 315 frames)
 - `TvListArea` :282 — The area under the head: the provider's Auto pinned across its whole width, then the countries column beside the servers; or the servers alone (`columns` fal… — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 115 more (2 cards, 125 frames)
 - `TvPoolPane` :300 — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 54 more (2 cards, 64 frames)
 
@@ -1653,7 +1686,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `tvRuleTypeFor` :222 — used by TV60, TV61
 - `TvSplitTunnelingLead` :228 — `ruleType` is the list in force; `focus` what the D-pad holds in the lead: 'hide' or a rule type. — used by K35, TV60, TV61, TV67, TV68
 - `TvSplitTunnelingList` :244 — `ruleType` is the list the ticked apps are in; `focus` the app the D-pad holds. — used by TV60, TV61, TV67, TV68
-- `TvToastLayer` :272 — used by TV109, TV110, TV133, TV166, TV178, TV151
+- `TvToastLayer` :272 — used by TV209, TV210, TV109, TV110, TV133, TV166, TV178, TV151
 - `TvConnectionBody` :280 — Connection on a TV holds Share HWID with providers (K15's row, #934), a switch, and Change HWID under it (#1179, `hwid`: TvHwidRows' props), and after them,… — used by K35, TV175, TV204, TV205, TV206, TV207, TV148, TV158, TV159
 - `TvNotificationsBody` :293 — used by K35, TV26
 - `TvAboutBody` :309 — About: the versions to read, with no copy buttons (nothing to paste them into) and no focus, then the Telegram group's address to read (K20's CommunityAddres… — used by K35, TV165, TV27, TV143
@@ -1719,36 +1752,36 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K38-device-link.jsx`
 
-- `tvName` :12 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 15 more (1 cards, 26 frames)
-- `LinkField` :24 — One labelled field of the form: the label in label, 8, the F2 config field on one line (code 14/20: an address and a code are values typed from the TV's scre… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 15 more (1 cards, 26 frames)
-- `LinkCodeForm` :43 — The two fields Send to TV and Receive from TV open on, on the phone and the desktop alike: Address and Code, as the TV labels them under its QR (K34), 16 apart. — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 15 more (1 cards, 26 frames)
+- `tvName` :12 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 16 more (1 cards, 27 frames)
+- `LinkField` :24 — One labelled field of the form: the label in label, 8, the F2 config field on one line (code 14/20: an address and a code are values typed from the TV's scre… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 16 more (1 cards, 27 frames)
+- `LinkCodeForm` :43 — The two fields Send to TV and Receive from TV open on, on the phone and the desktop alike: Address and Code, as the TV labels them under its QR (K34), 16 apart. — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 16 more (1 cards, 27 frames)
 - `LinkFailure` :83 — used by K38, AM27, AM28
 - `LinkConnecting` :104 — The link opening after a scan, in the camera's place: the code read is a TV's, and the sheet connects to it at once — the scan is the person's action, there… — used by K38, AM33
-- `LinkPeerAddress` :122 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 16 more (1 cards, 27 frames)
-- `LinkPeer` :130 — The TV at the other end, once the link is open, at the top of what follows: «To <TV>» while a config is chosen to go, «From <TV>» over what came — body muted… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 15 more (1 cards, 26 frames)
-- `LinkConfigChoice` :152 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 6 more (1 cards, 17 frames)
-- `LinkChosenConfig` :175 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 6 more (1 cards, 17 frames)
-- `LinkSent` :191 — Sent: check_circle 32 in accent-green-fg, «Sent to <TV>» in title, what went and what the TV asks next in body muted-fg — the config waits at the TV's K7 ste… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 6 more (1 cards, 17 frames)
+- `LinkPeerAddress` :122 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 17 more (1 cards, 28 frames)
+- `LinkPeer` :130 — The TV at the other end, once the link is open, at the top of what follows: «To <TV>» while a config is chosen to go, «From <TV>» over what came — body muted… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 16 more (1 cards, 27 frames)
+- `LinkConfigChoice` :152 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 7 more (1 cards, 18 frames)
+- `LinkChosenConfig` :175 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 7 more (1 cards, 18 frames)
+- `LinkSent` :191 — Sent: check_circle 32 in accent-green-fg, «Sent to <TV>» in title, what went and what the TV asks next in body muted-fg — the config waits at the TV's K7 ste… — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26 and 7 more (1 cards, 18 frames)
 - `LinkReceiving` :206 — Receiving: the link is open and the TV is sending — the F1 loader and the TV's name, centred, and 4 under the name its address, as in LinkPeer. — used by K38, DS6, DS7, DS8, DP4, DM6, DM7, DM11, DM8, DM9
-- `LinkContainer` :222 — The phone's sheet (F6, no ×) and the desktop's drawer (F12). — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26, AM29 and 14 more (0 cards, 26 frames)
-- `linkAction` :238 — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26, AM29 and 14 more (0 cards, 26 frames)
-- `SendToTv` :247 — Send to TV, step by step. — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26, AM29 and 5 more (0 cards, 17 frames)
+- `LinkContainer` :222 — The phone's sheet (F6, no ×) and the desktop's drawer (F12). — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26, AM29 and 15 more (0 cards, 27 frames)
+- `linkAction` :238 — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26, AM29 and 15 more (0 cards, 27 frames)
+- `SendToTv` :247 — Send to TV, step by step. — used by AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM31, AM26, AM29 and 6 more (0 cards, 18 frames)
 - `ReceiveFromTv` :271 — used by DS6, DS7, DS8, DP4, DM6, DM7, DM11, DM8, DM9
 - `linkSheetStage` :319 — The specimens stand on the containers' surface, as in the sheet and the drawer. — used by K38
 - `linkDrawerStage` :320 — used by K38
 
 ### `design/cross-platform/cards/K4-status-bar.jsx`
 
-- `TrafficBar` :5 — ── bottom-status-bar (11:6747) ── — used by K4, K11, K16, K21, K33, K36, K52, AP0, AP1, AP2, AP3, AP5 and 550 more (7 cards, 555 frames)
-- `GeoFilesNote` :36 — used by K4, K12, K33, K36, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11 and 550 more (5 cards, 557 frames)
-- `DesktopStatusRow` :53 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 410 more (2 cards, 420 frames)
-- `DetailCell` :73 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 410 more (2 cards, 420 frames)
-- `StatusDetails` :86 — status-details/desktop (18:8266): floats above the bar when Details is open. — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 410 more (2 cards, 420 frames)
-- `SubscriptionsHeader` :122 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 410 more (2 cards, 420 frames)
-- `StatusBar` :139 — variant: desktop-collapsed · desktop-opened · mobile-refill · type4 · advanced-mode connected: the desktop bar leads with the session's duration only while a… — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 410 more (2 cards, 420 frames)
+- `TrafficBar` :5 — ── bottom-status-bar (11:6747) ── — used by K4, K11, K16, K21, K33, K36, K52, AP0, AP1, AP2, AP3, AP5 and 574 more (7 cards, 579 frames)
+- `GeoFilesNote` :36 — used by K4, K12, K33, K36, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11 and 574 more (5 cards, 581 frames)
+- `DesktopStatusRow` :53 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 434 more (2 cards, 444 frames)
+- `DetailCell` :73 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 434 more (2 cards, 444 frames)
+- `StatusDetails` :86 — status-details/desktop (18:8266): floats above the bar when Details is open. — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 434 more (2 cards, 444 frames)
+- `SubscriptionsHeader` :122 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 434 more (2 cards, 444 frames)
+- `StatusBar` :139 — variant: desktop-collapsed · desktop-opened · mobile-refill · type4 · advanced-mode connected: the desktop bar leads with the session's duration only while a… — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 434 more (2 cards, 444 frames)
 - `SubscriptionsFooter` :200 — The advanced footer under the details column, as drawn with no subscriptions (73:16021). — used by K4, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP17, SP37 and 1 more (1 cards, 12 frames)
-- `ModeChip` :222 — used by K4, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9, AP10 and 46 more (1 cards, 57 frames)
-- `ModeLine` :242 — The proxy's address stands beside the chip while the proxy runs (`running`), as under the mascot (K9): at rest nothing listens there. — used by K4, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9, AP10 and 46 more (1 cards, 57 frames)
+- `ModeChip` :222 — used by K4, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9, AP10 and 50 more (1 cards, 61 frames)
+- `ModeLine` :242 — The proxy's address stands beside the chip while the proxy runs (`running`), as under the mascot (K9): at rest nothing listens there. — used by K4, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9, AP10 and 50 more (1 cards, 61 frames)
 
 ### `design/cross-platform/cards/K40-power-comet-motion.jsx`
 
@@ -1766,22 +1799,22 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K40-reduce-motion.jsx`
 
-- `useReduceMotion` :9 — used by K1, K2, K9, K32, K33, K40, K42, K52, AS0, AS1, AS2, AS3 and 787 more (8 cards, 791 frames)
+- `useReduceMotion` :9 — used by K1, K2, K9, K32, K33, K40, K42, K52, AS0, AS1, AS2, AS3 and 814 more (8 cards, 818 frames)
 - `ReduceMotionOn` :11 — used by K9, K40, K42, K52, SS19, SS20, SS21, SS22, SS23, SS24, SS25, SS26 and 52 more (4 cards, 60 frames)
-- `LogoStill` :34 — used by K1, K2, K33, K40, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6 and 784 more (5 cards, 791 frames)
-- `useConnectLook` :43 — used by K9, K33, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26, AS25, AS23 and 350 more (3 cards, 359 frames)
+- `LogoStill` :34 — used by K1, K2, K33, K40, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6 and 811 more (5 cards, 818 frames)
+- `useConnectLook` :43 — used by K9, K33, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26, AS25, AS23 and 356 more (3 cards, 365 frames)
 - `ConnectLookOn` :45 — used by K9, K52, SS19, SS20, SS21, SS22, SS29, SS30, SS32, SS46, SS47, SP14 and 35 more (2 cards, 45 frames)
-- `OrbitRing` :82 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K9, K14, K32, K33, K40, K42, K43, K52, AS11, AS12, AP9, AP10 and 461 more (8 cards, 465 frames)
+- `OrbitRing` :82 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K9, K14, K32, K33, K40, K42, K43, K52, AS11, AS12, AP9, AP10 and 469 more (8 cards, 473 frames)
 - `cubicAt` :102 — A cubic-bezier's progress at time `x` (0–1), as CSS and Flutter's Cubic read it. — used by K9, K40, K42, K52, SM41, SM42, SM43, SM44, LM1, LM2, LM3, LM4 and 76 more (4 cards, 84 frames)
 - `clamp01` :116 — used by K40, SM41, SM42, SM43, SM44
 - `cometLap` :119 — Where the comet stands `ms` into connecting: the head's angle from twelve and the tail's length. — used by K40, SM39, SM41, SM42, SM43, SM44
 - `closingMs` :121 — The closing run after Connected came with the comet at `from` (cometLap's): the arc left to twelve in closeMs × arc / 360. — used by K40, SM41, SM42, SM43, SM44
 - `cometClosing` :122 — used by K40, SM41, SM42, SM43, SM44
-- `CometArc` :193 — The comet with its head at `head` degrees from twelve and `tail` degrees behind it, at `alpha`. — used by K9, K32, K33, K40, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26 and 352 more (5 cards, 359 frames)
-- `RunningComet` :207 — A lap running on the page (keyframes xp-comet-lap), caught at COMET.at when it is paused or shot. — used by K9, K32, K33, K40, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26 and 352 more (5 cards, 359 frames)
+- `CometArc` :193 — The comet with its head at `head` degrees from twelve and `tail` degrees behind it, at `alpha`. — used by K9, K32, K33, K40, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26 and 358 more (5 cards, 365 frames)
+- `RunningComet` :207 — A lap running on the page (keyframes xp-comet-lap), caught at COMET.at when it is paused or shot. — used by K9, K32, K33, K40, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26 and 358 more (5 cards, 365 frames)
 - `CometPoseOn` :220 — used by K40, SM39, SM41, SM42, SM43, SM44
-- `PowerBtn` :230 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2 on every shell), 2 clear of the contour (--focus-offset-round, whic… — used by K9, K32, K33, K40, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26 and 352 more (5 cards, 359 frames)
-- `HomeConnect` :295 — Connect on Home, on every shell: the mascot at D `width`, standing still in Reduce motion; or, where Power Comet is the look, the power button of the same sh… — used by K9, K33, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26, AS25, AS23 and 350 more (3 cards, 359 frames)
+- `PowerBtn` :230 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2 on every shell), 2 clear of the contour (--focus-offset-round, whic… — used by K9, K32, K33, K40, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26 and 358 more (5 cards, 365 frames)
+- `HomeConnect` :295 — Connect on Home, on every shell: the mascot at D `width`, standing still in Reduce motion; or, where Power Comet is the look, the power button of the same sh… — used by K9, K33, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26, AS25, AS23 and 356 more (3 cards, 365 frames)
 - `LogoStillSpecimen` :307 — The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
 - `powerCell` :322 — used by K40
 - `withStatus` :324 — used by K40
@@ -1833,21 +1866,21 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K43-home-style.jsx`
 
-- `homeStylesFor` :16 — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 16 more (2 cards, 26 frames)
-- `block` :32 — used by K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13, K14 and 923 more (48 cards, 887 frames)
-- `connectDot` :35 — used by K14, K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53 and 29 more (3 cards, 38 frames)
-- `playDot` :38 — used by K14, K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53 and 29 more (3 cards, 38 frames)
-- `rows` :39 — used by K2, K3, K4, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 722 more (43 cards, 691 frames)
-- `HomeStyleThumb` :57 — `scale` draws the same scheme larger, for the first run's Home style (K44, 2): the blocks grow with it, the screen's ring stays 1. — used by K14, K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53 and 29 more (3 cards, 38 frames)
-- `ConnectLookThumb` :76 — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 17 more (2 cards, 27 frames)
-- `HomeStyleChoices` :106 — The tiles: three on the desktop, two on the phone and the tablet, where Table does not exist. — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 16 more (2 cards, 26 frames)
-- `ConnectButtonChoices` :119 — One tile per look; as the list grows the tiles wrap onto further lines. — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 16 more (2 cards, 26 frames)
-- `HomeStyleRow` :132 — The rows: the label line, and 12 under it the tiles. — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 16 more (2 cards, 26 frames)
-- `ConnectButtonRow` :140 — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 16 more (2 cards, 26 frames)
-- `AdvancedSettingsRow` :153 — used by K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM1, NM69, NM52, NM53 and 82 more (1 cards, 93 frames)
-- `showsConnectButton` :163 — Connect button stands under Button and Table, whose Homes carry the large Connect; under List, Play in the bottom bar is the Connect, so the row is not shown. — used by K14, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54, NM55 and 15 more (1 cards, 26 frames)
-- `PhoneGeneralGroup` :166 — The phone's General: Language and Advanced settings. — used by K43, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 73 more (1 cards, 84 frames)
-- `PhoneInterfaceStyled` :180 — Settings › Interface on a touch shell, in the desktop's blocks 24 apart: what Home looks like — Home style, and Connect button where it applies; what the who… — used by K14, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM35 and 8 more (1 cards, 19 frames)
+- `homeStylesFor` :16 — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 18 more (2 cards, 28 frames)
+- `block` :32 — used by K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13, K14 and 954 more (48 cards, 918 frames)
+- `connectDot` :35 — used by K14, K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53 and 31 more (3 cards, 40 frames)
+- `playDot` :38 — used by K14, K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53 and 31 more (3 cards, 40 frames)
+- `rows` :39 — used by K2, K3, K4, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 753 more (43 cards, 722 frames)
+- `HomeStyleThumb` :57 — `scale` draws the same scheme larger, for the first run's Home style (K44, 2): the blocks grow with it, the screen's ring stays 1. — used by K14, K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53 and 31 more (3 cards, 40 frames)
+- `ConnectLookThumb` :76 — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 19 more (2 cards, 29 frames)
+- `HomeStyleChoices` :106 — The tiles: three on the desktop, two on the phone and the tablet, where Table does not exist. — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 18 more (2 cards, 28 frames)
+- `ConnectButtonChoices` :119 — One tile per look; as the list grows the tiles wrap onto further lines. — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 18 more (2 cards, 28 frames)
+- `HomeStyleRow` :132 — The rows: the label line, and 12 under it the tiles. — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 18 more (2 cards, 28 frames)
+- `ConnectButtonRow` :140 — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 18 more (2 cards, 28 frames)
+- `AdvancedSettingsRow` :153 — used by K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM1, NM69, NM52, NM53 and 84 more (1 cards, 95 frames)
+- `showsConnectButton` :163 — Connect button stands under Button and Table, whose Homes carry the large Connect; under List, Play in the bottom bar is the Connect, so the row is not shown. — used by K14, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54, NM55 and 17 more (1 cards, 28 frames)
+- `PhoneGeneralGroup` :166 — The phone's General: Language and Advanced settings. — used by K43, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 75 more (1 cards, 86 frames)
+- `PhoneInterfaceStyled` :180 — Settings › Interface on a touch shell, in the desktop's blocks 24 apart: what Home looks like — Home style, and Connect button where it applies; what the who… — used by K14, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM87 and 10 more (1 cards, 21 frames)
 - `DesktopGeneralStyled` :205 — The desktop's General with these rows: Advanced settings first, alone in its block with the advanced rows it reveals (Engine and the balancer strategies); th… — used by NS17, NS18, NS21, NS22, NS26, NP37, NP40
 - `themed` :239 — A specimen in a theme of its own: the theme's tokens are scoped to the wrapper. — used by K43
 - `BlockBody` :248 — The tiles of both pickers on the block's surface, for the four themes' row. — used by K43
@@ -1895,7 +1928,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `TabletNotifyRationale` :303 — used by OB4
 - `StatusNotificationGroup` :313 — The row that stays, first in Settings › Connection: VPN status, the state Android holds as its value, and ↗ — the permission is Android's, so the row opens t… — used by K45
 - `AndroidBatteryRequest` :342 — REQUEST_IGNORE_BATTERY_OPTIMIZATIONS's dialog, as Android 12–15 words it. — used by K45, OM17
-- `SystemStateGroup` :372 — used by K45, K51, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58 and 76 more (2 cards, 86 frames)
+- `SystemStateGroup` :372 — used by K45, K51, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58 and 78 more (2 cards, 88 frames)
 - `MiuiSwitch` :405 — used by OM20, OM23
 - `MiuiAppRow` :413 — used by OM20
 - `MiuiAppGroup` :425 — used by OM20
@@ -1955,7 +1988,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `TvUpdateScreen` :326 — The window on the TV: a screen of its own over Home, as K45's disclosure stands (K32's band, Back to Home, which is Later); the lead column holds the window'… — used by TV140, TV141, TV142, TV146, TV147, TV160, TV161
 - `TvAllowInstalls` :354 — The TV's first update from the GitHub build: the leave to install, a screen of its own in the window's place, the settings mark in the lead column. — used by TV144, TV145
 - `TvUnknownSourcesPanel` :387 — used by TV145
-- `UpdateRow` :454 — About's first block: one F19 row — download, «App updates», the state as its second line, and the control at the right: F1 secondary 32 on the desktop (the r… — used by K47, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 76 more (1 cards, 87 frames)
+- `UpdateRow` :454 — About's first block: one F19 row — download, «App updates», the state as its second line, and the control at the right: F1 secondary 32 on the desktop (the r… — used by K47, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 78 more (1 cards, 89 frames)
 - `TvUpdateRow` :473 — The TV's row, first in About's plain list: a remote has no button in a row, so the row is the action — «Check for updates», OK checks, and with a newer versi… — used by TV143
 - `updateStage` :485 — used by K47
 
@@ -1996,10 +2029,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K5-advanced-table.jsx`
 
-- `ServersToolbar` :30 — K5 — the table's toolbar: the F2 search and, 8 after it, two F1 ghost icon-btns 28 — reset refreshes every subscription, pulse pings every server; tooltips «… — used by K5, K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16 and 35 more (2 cards, 45 frames)
-- `ColumnHandle` :52 — Stands in a head cell, at its left edge: the 24 hit zone centred on the gap before the cell, which `gap` names — the whole gap here; the Routing Inspector's… — used by K5, K12, K24, K39, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12 and 65 more (4 cards, 73 frames)
-- `ServersTableHead` :73 — `handle` draws one handle in a state, to show it: { column: 'Protocol', state: 'hover' }. — used by K5, K12, K39, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8 and 48 more (3 cards, 57 frames)
-- `AdvancedDetails` :140 — `reconnecting` (the link lost under a running session, K9) keeps the session's values in muted-fg: they are the last the session knew, and nothing passes unt… — used by K5, K15, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9 and 47 more (2 cards, 57 frames)
+- `ServersToolbar` :30 — K5 — the table's toolbar: the F2 search and, 8 after it, two F1 ghost icon-btns 28 — reset refreshes every subscription, pulse pings every server; tooltips «… — used by K5, K12, AP9, AP10, AP16, AM46, AM47, AP18, AP19, SP1, SP2, SP32 and 39 more (2 cards, 49 frames)
+- `ColumnHandle` :52 — Stands in a head cell, at its left edge: the 24 hit zone centred on the gap before the cell, which `gap` names — the whole gap here; the Routing Inspector's… — used by K5, K12, K24, K39, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12 and 69 more (4 cards, 77 frames)
+- `ServersTableHead` :73 — `handle` draws one handle in a state, to show it: { column: 'Protocol', state: 'hover' }. — used by K5, K12, K39, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8 and 52 more (3 cards, 61 frames)
+- `AdvancedDetails` :140 — `reconnecting` (the link lost under a running session, K9) keeps the session's values in muted-fg: they are the last the session knew, and nothing passes unt… — used by K5, K15, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9 and 51 more (2 cards, 61 frames)
 
 ### `design/cross-platform/cards/K50-own-traffic.jsx`
 
@@ -2017,13 +2050,13 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K51-autostart.jsx`
 
-- `autostartWord` :39 — used by K51, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 81 more (1 cards, 92 frames)
+- `autostartWord` :39 — used by K51, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 83 more (1 cards, 94 frames)
 - `autostartReady` :60 — The tunnel comes back by itself only when the switch is on and every need of the platform reads granted: an unread state counts as not granted. — used by GM4, GM5
-- `AutostartNeedRow` :67 — Permissions under Start automatically show the state read from Android on the second line. — used by K51, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 81 more (1 cards, 92 frames)
-- `AutostartHead` :86 — The head of Settings › Connection (K45's SystemStateGroup) as the switch sees it: VPN status, Battery usage and on a Xiaomi Autostart, each with the system's… — used by K51, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 74 more (1 cards, 85 frames)
-- `AutostartSwitchRow` :95 — The switch's row: the glyph K49's «Launch at sign-in» has on Windows, the label, the one line saying when, the F3 toggler; the whole row toggles. — used by K51, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 81 more (1 cards, 92 frames)
-- `ConnectOnLaunchRow` :100 — K49 omits the description to match the other switches in Windows General. — used by K49, K51, NS22, NS26, NP40, NM1, NM69, NM52, NM53, NM54, NM55, NM56 and 85 more (2 cards, 95 frames)
-- `AutostartGroup` :107 — The phone's and the tablet's block, a block of its own in CONNECTION between the mode's and the connection's: how the tunnel starts without a tap on Connect. — used by K51, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 74 more (1 cards, 85 frames)
+- `AutostartNeedRow` :67 — Permissions under Start automatically show the state read from Android on the second line. — used by K51, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 83 more (1 cards, 94 frames)
+- `AutostartHead` :86 — The head of Settings › Connection (K45's SystemStateGroup) as the switch sees it: VPN status, Battery usage and on a Xiaomi Autostart, each with the system's… — used by K51, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 76 more (1 cards, 87 frames)
+- `AutostartSwitchRow` :95 — The switch's row: the glyph K49's «Launch at sign-in» has on Windows, the label, the one line saying when, the F3 toggler; the whole row toggles. — used by K51, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 83 more (1 cards, 94 frames)
+- `ConnectOnLaunchRow` :100 — K49 omits the description to match the other switches in Windows General. — used by K49, K51, NS22, NS26, NP40, NM1, NM69, NM52, NM53, NM54, NM55, NM56 and 87 more (2 cards, 97 frames)
+- `AutostartGroup` :107 — The phone's and the tablet's block, a block of its own in CONNECTION between the mode's and the connection's: how the tunnel starts without a tap on Connect. — used by K51, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59 and 76 more (1 cards, 87 frames)
 - `TvAutostartRows` :123 — used by K51, TV175, TV204, TV205, TV206, TV207, TV158, TV159
 - `AutostartUpdateLine` :157 — used by K51, GM4, GM5, GM7, TV160
 - `AutostartUpdateWindow` :171 — The window at its Install step, Android's installer dismissed, as Install opens it again. — used by K51, GM4, GM5, GM7
@@ -2077,9 +2110,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K8-ping-protocol.jsx`
 
-- `ServerMark` :36 — used by K8, K11, K12, K16, K21, K22, K29, K32, K33, K36, K38, K39 and 316 more (14 cards, 314 frames)
+- `ServerMark` :36 — used by K8, K11, K12, K16, K21, K22, K29, K32, K33, K36, K38, K39 and 324 more (14 cards, 322 frames)
 - `UnencryptedMark` :45 — used by K48, US15, US16, UM22, UM23, TV137, TV138
-- `ProtocolLine` :58 — K8 — `protocol security transport` in code-s: the protocol and its security in the protocol's colour, one space between the words, the transport in muted-fg;… — used by K8, K11, K12, K16, K21, K22, K29, K32, K33, K36, K38, K39 and 309 more (13 cards, 308 frames)
+- `ProtocolLine` :58 — K8 — `protocol security transport` in code-s: the protocol and its security in the protocol's colour, one space between the words, the transport in muted-fg;… — used by K8, K11, K12, K16, K21, K22, K29, K32, K33, K36, K38, K39 and 317 more (13 cards, 316 frames)
 - `securityTvList` :83 — used by K8
 - `RejectedSecurityLook` :103 — The looks the proposal set aside, drawn beside the chosen one so the person compares them on one line. — used by K8
 - `securityRows` :114 — `pingAbove` false draws the row with the ping in a column of its own beside both lines: the rejected first proposal's row, where the line gives way. — used by K8
@@ -2090,10 +2123,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K9-mascot-status.jsx`
 
-- `StatusDots` :15 — used by K9, K15, K32, K33, K40, K42, K52, AS11, AS12, AS21, AS22, AS26 and 388 more (7 cards, 393 frames)
+- `StatusDots` :15 — used by K9, K15, K32, K33, K40, K42, K52, AS11, AS12, AS21, AS22, AS26 and 393 more (7 cards, 398 frames)
 - `proxyRunning` :48 — The running proxy in one line of text, where Windows or Android draws it (the tray K49, the notification K46). — used by K15, K46, K48, K49, K53, SM97, SM99, UM10, UM12, UM25, UM24, WS1 and 8 more (5 cards, 15 frames)
-- `StatusWords` :53 — The status line's words, in every Home's line (K9, the TV's and the tablet's hero K33, Home with Play K42): the state's word, and in a proxy mode what stands… — used by K9, K15, K32, K33, K40, K42, K52, AS11, AS12, AS21, AS22, AS26 and 388 more (7 cards, 393 frames)
-- `ConnectionStatus` :71 — used by K9, K15, K40, K52, AS11, AS12, AS21, AS22, AS26, AS25, AS23, AS24 and 198 more (4 cards, 206 frames)
+- `StatusWords` :53 — The status line's words, in every Home's line (K9, the TV's and the tablet's hero K33, Home with Play K42): the state's word, and in a proxy mode what stands… — used by K9, K15, K32, K33, K40, K42, K52, AS11, AS12, AS21, AS22, AS26 and 393 more (7 cards, 398 frames)
+- `ConnectionStatus` :71 — used by K9, K15, K40, K52, AS11, AS12, AS21, AS22, AS26, AS25, AS23, AS24 and 203 more (4 cards, 211 frames)
 - `StopLook` :129 — used by K9
 - `StopCell` :134 — used by K9
 - `PlayStopRow` :165 — Play (K42) on the same columns: it has no TV. — used by K9
@@ -2102,17 +2135,17 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K9-status-cause.jsx`
 
-- `causeOf` :6 — A cause by its id, or a cause as an object where a frame's words are another language's. — used by K5, K9, K15, K32, K33, K40, K42, K49, K52, AP0, AP1, AP2 and 455 more (9 cards, 458 frames)
-- `causeWord` :12 — The state's word beside a cause: with no network a session waits, in «Reconnecting»'s place. — used by K5, K9, K15, K32, K33, K40, K42, K49, K52, AP0, AP1, AP2 and 455 more (9 cards, 458 frames)
-- `CauseTitle` :14 — used by K5, K9, K15, K32, K33, K40, K42, K52, AP0, AP1, AP2, AP3 and 446 more (8 cards, 450 frames)
-- `CauseStep` :19 — The step: F1 primary, since it stands only where Connect cannot help. — used by K5, K9, K15, K32, K33, K40, K42, K52, AP0, AP1, AP2, AP3 and 446 more (8 cards, 450 frames)
-- `CentredCause` :23 — The centred form, under the state's line: the title in the server's name's line, under it the step. — used by K9, K15, K32, K33, K40, K52, AS11, AS12, AS21, AS22, AS26, AS25 and 309 more (6 cards, 315 frames)
+- `causeOf` :6 — A cause by its id, or a cause as an object where a frame's words are another language's. — used by K5, K9, K15, K32, K33, K40, K42, K49, K52, AP0, AP1, AP2 and 461 more (9 cards, 464 frames)
+- `causeWord` :12 — The state's word beside a cause: with no network a session waits, in «Reconnecting»'s place. — used by K5, K9, K15, K32, K33, K40, K42, K49, K52, AP0, AP1, AP2 and 461 more (9 cards, 464 frames)
+- `CauseTitle` :14 — used by K5, K9, K15, K32, K33, K40, K42, K52, AP0, AP1, AP2, AP3 and 452 more (8 cards, 456 frames)
+- `CauseStep` :19 — The step: F1 primary, since it stands only where Connect cannot help. — used by K5, K9, K15, K32, K33, K40, K42, K52, AP0, AP1, AP2, AP3 and 452 more (8 cards, 456 frames)
+- `CentredCause` :23 — The centred form, under the state's line: the title in the server's name's line, under it the step. — used by K9, K15, K32, K33, K40, K52, AS11, AS12, AS21, AS22, AS26, AS25 and 314 more (6 cards, 320 frames)
 - `CauseTable` :38 — used by K9
 - `CauseSpecimens` :66 — used by K9
 
 ### `design/cross-platform/data/diagnostics-samples.js`
 
-- `sampleRun` :25 — A provider's servers in a run: the first `done` have a result, the next is being checked, the rest wait. — used by K28, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
+- `sampleRun` :25 — A provider's servers in a run: the first `done` have a result, the next is being checked, the rest wait. — used by K28, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8 and 16 more (1 cards, 27 frames)
 
 ### `design/cross-platform/data/inspector-samples.js`
 
@@ -2156,6 +2189,12 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/screens/A-desktop-send-to-tv.jsx`
 
 - `sendSimple` :6 — The home under the container has servers: what goes to the TV is a config this device already holds. — used by AS21, AS22, AS26, AS25, AS23, AS24
+
+### `design/cross-platform/screens/A-incoming-link.jsx`
+
+- `IncomingLink` :13 — used by AM45, AM46, AM47, AM48, AM49, AM50, AP18, AP19
+- `LinkDuringDiagnostics` :24 — used by AM46, AM47, AP19
+- `TvLinkDuringAdd` :37 — Open alone holds the D-pad. — used by TV209, TV210
 
 ### `design/cross-platform/screens/A-no-servers.jsx`
 
@@ -2245,14 +2284,19 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/screens/N-desktop-settings.jsx`
 
-- `WithLaunchToast` :487 — Launch at sign-in turned off while the kill switch is on (K15, the person's q157 and q166; B-0186): the toast over General, then where its Show leads — Conne… — used by NS26, NP40
-- `HwidDesktop` :533 — The HWID (K15, #1179): NP47 at rest, the pointer on copy; NP48 just copied; NP49 the change asks; NP50 just changed; NP51 switching off asks; NP52 not shared. — used by NP47, NP48, NP49, NP50, NP51, NP52
-- `WithKillSwitchToast` :553 — The keep (K15, approved 2026-12-10 B-0701): Turn on in NS25 turns the block on at once and the same dialog becomes the second step, counting 15 s down over C… — used by NS29, NP42
+- `WithLaunchToast` :492 — Launch at sign-in turned off while the kill switch is on (K15, the person's q157 and q166; B-0186): the toast over General, then where its Show leads — Conne… — used by NS26, NP40
+- `HwidDesktop` :538 — The HWID (K15, #1179): NP47 at rest, the pointer on copy; NP48 just copied; NP49 the change asks; NP50 just changed; NP51 switching off asks; NP52 not shared. — used by NP47, NP48, NP49, NP50, NP51, NP52
+- `WithKillSwitchToast` :558 — The keep (K15, approved 2026-12-10 B-0701): Turn on in NS25 turns the block on at once and the same dialog becomes the second step, counting 15 s down over C… — used by NS29, NP42
 
 ### `design/cross-platform/screens/N-phone-settings.jsx`
 
-- `PhoneInterface` :6 — Settings › Interface, its page standing as `page` says (PhoneInterfaceStyled). — used by NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM35, NM83 and 4 more (0 cards, 16 frames)
+- `PhoneInterface` :6 — Settings › Interface, its page standing as `page` says (PhoneInterfaceStyled). — used by NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60, NM87, NM86 and 6 more (0 cards, 18 frames)
 - `InTheme` :9 — A page repainted in a theme that is not the frame's own. — used by NM56
+
+### `design/cross-platform/screens/N-routing-files.jsx`
+
+- `FileGroup` :14 — used by NP61, NP53, NP54, NP59, NP60, NM97, NM88, NM96, NM89, NM94, NM95
+- `GroupExport` :25 — used by NP55, NP56, NP57, NM90, NM91, NM92
 
 ### `design/cross-platform/screens/N-tablet-settings.jsx`
 
@@ -2299,7 +2343,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `ServerDrawer` :20 — A provider's servers in Home's choice: each row's star and ⋮ show under the pointer (`hover`); `menu` opens a row's ⋮ (SS10), `pinging` runs one row's ping (… — used by SS4, SS10, SS11
 - `FavouritesDrawer` :29 — used by SS9, SS12
 - `hovering` :37 — The table's groups stand in the order they were added (TABLE_GROUPS) in every frame: a pick or a connection moves none. — used by SP1, SP7, SP13
-- `pinging` :38 — used by K5, K8, K10, K11, K12, K16, K21, K32, K33, K36, K39, K52 and 251 more (12 cards, 251 frames)
+- `pinging` :38 — used by K5, K8, K10, K11, K12, K16, K21, K32, K33, K36, K39, K52 and 255 more (12 cards, 255 frames)
 - `OwnServersDrawer` :48 — SS16: My own servers in the simple drawer, a server's ⋮ open: Send to TV after Share (B-0559). — used by SS16
 - `ShareDrawer` :54 — used by SS5, SP3
 - `cometStill` :104 — used by SS19, SS20, SS21, SS22, SS30, SS47, SP14, SP15, SP16, SP17, SP25, SM27 and 5 more (0 cards, 17 frames)
@@ -2427,59 +2471,59 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/system/F1-buttons.jsx`
 
-- `ring` :4 — used by K3, K4, K5, K7, K8, K9, K10, K11, K12, K13, K14, K15 and 952 more (46 cards, 918 frames)
-- `Loader` :16 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13 and 926 more (48 cards, 890 frames)
-- `aberration` :37 — UI-kit F1 — buttons. — used by K3, K5, K9, K14, K15, K16, K21, K26, K28, K32, K33, K34 and 622 more (19 cards, 615 frames)
-- `stopPingName` :87 — used by K1, K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13 and 924 more (46 cards, 890 frames)
-- `PingGauge` :89 — used by K1, K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13 and 924 more (46 cards, 890 frames)
-- `ButtonFace` :106 — One face of a button, icon and label; two faces share one grid cell where a button holds the wider one's width. — used by K3, K5, K7, K9, K14, K15, K16, K19, K20, K21, K22, K23 and 856 more (35 cards, 833 frames)
-- `ButtonBox` :124 — Radius 8, gap 8, icon 16. — used by K3, K5, K7, K9, K14, K15, K16, K19, K20, K21, K22, K23 and 856 more (35 cards, 833 frames)
-- `BtnPrimary` :167 — UI-kit F1 — btn-primary. — used by K3, K5, K9, K14, K15, K16, K21, K26, K28, K32, K33, K34 and 622 more (19 cards, 615 frames)
-- `BtnSecondary` :176 — UI-kit F1 — btn-secondary. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 807 more (33 cards, 786 frames)
+- `ring` :4 — used by K3, K4, K5, K7, K8, K9, K10, K11, K12, K13, K14, K15 and 983 more (46 cards, 949 frames)
+- `Loader` :16 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13 and 957 more (48 cards, 921 frames)
+- `aberration` :37 — UI-kit F1 — buttons. — used by K3, K5, K9, K14, K15, K16, K21, K26, K28, K32, K33, K34 and 651 more (19 cards, 644 frames)
+- `stopPingName` :87 — used by K1, K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13 and 955 more (46 cards, 921 frames)
+- `PingGauge` :89 — used by K1, K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13 and 955 more (46 cards, 921 frames)
+- `ButtonFace` :106 — One face of a button, icon and label; two faces share one grid cell where a button holds the wider one's width. — used by K3, K5, K7, K9, K14, K15, K16, K19, K20, K21, K22, K23 and 887 more (35 cards, 864 frames)
+- `ButtonBox` :124 — Radius 8, gap 8, icon 16. — used by K3, K5, K7, K9, K14, K15, K16, K19, K20, K21, K22, K23 and 887 more (35 cards, 864 frames)
+- `BtnPrimary` :167 — UI-kit F1 — btn-primary. — used by K3, K5, K9, K14, K15, K16, K21, K26, K28, K32, K33, K34 and 651 more (19 cards, 644 frames)
+- `BtnSecondary` :176 — UI-kit F1 — btn-secondary. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 838 more (33 cards, 817 frames)
 - `BtnSecondaryIcon` :183 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3, AP5 and 44 more (1 cards, 55 frames)
-- `BtnDanger` :199 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K15, K16, K21, K47, K48, K51, AS1, AS2, AS3, AS4, AS5 and 68 more (7 cards, 73 frames)
-- `IconBtn` :245 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K2, K4, K5, K7, K8, K10, K11, K12, K13, K14, K15 and 861 more (39 cards, 834 frames)
-- `IconBtnToggle` :279 — used by K8, K11, K12, K16, K21, K32, K33, K36, K52, AP9, AP10, AP16 and 238 more (9 cards, 241 frames)
-- `BtnLink` :296 — used by K4, K7, K9, K15, K16, K18, K19, K20, K21, K22, K26, K28 and 587 more (19 cards, 580 frames)
+- `BtnDanger` :199 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K15, K16, K21, K47, K48, K51, AS1, AS2, AS3, AS4, AS5 and 79 more (7 cards, 84 frames)
+- `IconBtn` :245 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K2, K4, K5, K7, K8, K10, K11, K12, K13, K14, K15 and 892 more (39 cards, 865 frames)
+- `IconBtnToggle` :279 — used by K8, K11, K12, K16, K21, K32, K33, K36, K52, AP9, AP10, AP16 and 242 more (9 cards, 245 frames)
+- `BtnLink` :296 — used by K4, K7, K9, K15, K16, K18, K19, K20, K21, K22, K26, K28 and 595 more (19 cards, 588 frames)
 
 ### `design/cross-platform/system/F18-menu.jsx`
 
-- `MenuItem` :22 — UI-kit F18 — a menu item, 48 tall on the phone and 32 on the desktop, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K3, K4, K8, K10, K11, K12, K14, K15, K16, K21, K26, K33 and 300 more (13 cards, 299 frames)
-- `MenuPanel` :49 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K3, K4, K8, K10, K11, K12, K15, K16, K21, K26, K33, K46 and 232 more (12 cards, 232 frames)
-- `Menu` :77 — UI-kit F18 — menu ⋮. — used by K3, K8, K10, K11, K12, K15, K16, K21, K26, K46, AS11, AP9 and 214 more (10 cards, 216 frames)
+- `MenuItem` :22 — UI-kit F18 — a menu item, 48 tall on the phone and 32 on the desktop, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K3, K4, K8, K10, K11, K12, K14, K15, K16, K21, K26, K33 and 327 more (13 cards, 326 frames)
+- `MenuPanel` :49 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K3, K4, K8, K10, K11, K12, K15, K16, K21, K26, K33, K46 and 256 more (12 cards, 256 frames)
+- `Menu` :77 — UI-kit F18 — menu ⋮. — used by K3, K8, K10, K11, K12, K15, K16, K21, K26, K46, AS11, AP9 and 238 more (10 cards, 240 frames)
 
 ### `design/cross-platform/system/F19-settings-group.jsx`
 
-- `SettingsGroup` :29 — UI-kit F19 — the settings group: the items of one section in one block. — used by K3, K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K24 and 364 more (28 cards, 348 frames)
-- `SettingsGroupRow` :57 — used by K3, K13, K14, K15, K16, K17, K19, K20, K21, K24, K30, K31 and 318 more (24 cards, 306 frames)
-- `SettingsGroupValueRow` :100 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K15, K20, K22, K29, K35, K37, AS8, AS14, AS27, AS17, AS10 and 148 more (7 cards, 153 frames)
+- `SettingsGroup` :29 — UI-kit F19 — the settings group: the items of one section in one block. — used by K3, K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K24 and 390 more (28 cards, 374 frames)
+- `SettingsGroupRow` :57 — used by K3, K13, K14, K15, K16, K17, K19, K20, K21, K24, K30, K31 and 340 more (24 cards, 328 frames)
+- `SettingsGroupValueRow` :100 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K15, K20, K22, K29, K35, K37, AS8, AS14, AS27, AS17, AS10 and 153 more (7 cards, 158 frames)
 - `SettingsGroupFactsRow` :118 — UI-kit F19 — the facts row: one entry over several facts of one thing that change together in one panel (the hotspot's network, K37). — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
 
 ### `design/cross-platform/system/F2-config-editor.jsx`
 
-- `configFormat` :36 — The format the editor colours: a WireGuard or AmneziaWG INI opens with a [section], an xray JSON with a brace or a bracket, a mihomo YAML is mostly «key: val… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `withinHighlightLimit` :45 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `flowSegments` :49 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `splitComment` :61 — A comment starts at a # that opens the line or follows a space, as YAML and wg-quick read it. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `iniSegments` :68 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `yamlSegments` :77 — A top-level key with nothing after it (proxies:, rules:) heads a section, as [Peer] does in an INI. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `lineSegments` :86 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `jsonFoldEnd` :98 — A JSON line folds when its last token opens an object or an array whose closing bracket stands further down, with at least one line between them to hide. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `yamlFoldEnd` :120 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `foldRanges` :138 — Each line that folds, by index, with the index of the last line its fold hides. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `highlightedLine` :144 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `ConfigLines` :162 — The value as numbered lines: the gutter is code-s muted-fg, right-aligned, as wide as the largest number; a line wrapped by width keeps its one number, and i… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `useScrollThumb` :210 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `ConfigEditor` :241 — F2 config as the config editor (K7): the box grows with its value, and once its container — the sheet, the drawer — reaches its maximum height, it gives way… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
+- `configFormat` :36 — The format the editor colours: a WireGuard or AmneziaWG INI opens with a [section], an xray JSON with a brace or a bracket, a mihomo YAML is mostly «key: val… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `withinHighlightLimit` :45 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `flowSegments` :49 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `splitComment` :61 — A comment starts at a # that opens the line or follows a space, as YAML and wg-quick read it. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `iniSegments` :68 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `yamlSegments` :77 — A top-level key with nothing after it (proxies:, rules:) heads a section, as [Peer] does in an INI. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `lineSegments` :86 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `jsonFoldEnd` :98 — A JSON line folds when its last token opens an object or an array whose closing bracket stands further down, with at least one line between them to hide. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `yamlFoldEnd` :120 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `foldRanges` :138 — Each line that folds, by index, with the index of the last line its fold hides. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `highlightedLine` :144 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `ConfigLines` :162 — The value as numbered lines: the gutter is code-s muted-fg, right-aligned, as wide as the largest number; a line wrapped by width keeps its one number, and i… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `useScrollThumb` :210 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `ConfigEditor` :241 — F2 config as the config editor (K7): the box grows with its value, and once its container — the sheet, the drawer — reaches its maximum height, it gives way… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
 
 ### `design/cross-platform/system/F2-fields.jsx`
 
-- `RenameActions` :75 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `RenameTouchActions` :93 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
-- `Caret` :102 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 424 more (22 cards, 414 frames)
-- `addressSpans` :125 — used by K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17, K18 and 615 more (32 cards, 595 frames)
-- `breakAtTokens` :131 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17, K18 and 615 more (32 cards, 595 frames)
-- `Field` :175 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 411 more (22 cards, 401 frames)
+- `RenameActions` :75 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `RenameTouchActions` :93 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
+- `Caret` :102 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 450 more (22 cards, 440 frames)
+- `addressSpans` :125 — used by K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17, K18 and 643 more (32 cards, 623 frames)
+- `breakAtTokens` :131 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17, K18 and 643 more (32 cards, 623 frames)
+- `Field` :175 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 436 more (22 cards, 426 frames)
 
 ### `design/cross-platform/system/F20-camera.jsx`
 
@@ -2489,42 +2533,42 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/system/F3-toggles.jsx`
 
-- `Toggle` :8 — UI-kit F3 — toggler 36 × 20, fully round, no hue: the knob 16, inset 2. — used by K13, K14, K15, K16, K21, K30, K31, K35, K37, K42, K43, K46 and 256 more (15 cards, 253 frames)
-- `Checkbox` :38 — UI-kit F3 — checkbox 16, radius 4, no fill: off is a 1px fg ring, on the ring and the check 12 in accent-green. — used by K14, K15, K16, K18, K19, K21, K35, K38, K44, K50, AS21, AS22 and 133 more (10 cards, 135 frames)
-- `Radio` :66 — UI-kit F3 — radio 16, the checkbox's sibling for one choice of a set: a circle with no fill; off is a 1px fg ring, on the ring and a dot 8 in accent-green. — used by K10, K14, K15, K16, K19, K21, K26, K35, K38, K44, K50, AS11 and 172 more (11 cards, 173 frames)
+- `Toggle` :8 — UI-kit F3 — toggler 36 × 20, fully round, no hue: the knob 16, inset 2. — used by K13, K14, K15, K16, K21, K30, K31, K35, K37, K42, K43, K46 and 278 more (15 cards, 275 frames)
+- `Checkbox` :38 — UI-kit F3 — checkbox 16, radius 4, no fill: off is a 1px fg ring, on the ring and the check 12 in accent-green. — used by K14, K15, K16, K18, K19, K21, K35, K38, K44, K50, AS21, AS22 and 154 more (10 cards, 156 frames)
+- `Radio` :66 — UI-kit F3 — radio 16, the checkbox's sibling for one choice of a set: a circle with no fill; off is a 1px fg ring, on the ring and a dot 8 in accent-green. — used by K10, K14, K15, K16, K19, K21, K26, K35, K38, K44, K50, AS11 and 187 more (11 cards, 188 frames)
 
 ### `design/cross-platform/system/F4-connect-button.jsx`
 
-- `maskOf` :9 — used by K9, K14, K32, K33, K40, K43, K44, K52, AS0, AS1, AS2, AS3 and 463 more (8 cards, 467 frames)
-- `VisorFocusRing` :72 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 434 more (6 cards, 440 frames)
-- `Visor` :115 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 434 more (6 cards, 440 frames)
-- `ConnectBtn` :162 — UI-kit F4 — connect-btn, the extension's mascot. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 434 more (6 cards, 440 frames)
+- `maskOf` :9 — used by K9, K14, K32, K33, K40, K43, K44, K52, AS0, AS1, AS2, AS3 and 472 more (8 cards, 476 frames)
+- `VisorFocusRing` :72 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 441 more (6 cards, 447 frames)
+- `Visor` :115 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 441 more (6 cards, 447 frames)
+- `ConnectBtn` :162 — UI-kit F4 — connect-btn, the extension's mascot. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 441 more (6 cards, 447 frames)
 
 ### `design/cross-platform/system/F5-cards.jsx`
 
-- `BottomNav` :29 — `dot` is the item that carries the unread dot (approved 2026-12-04, B-0651: Settings on the TV, where the notification centre is a section of Settings, K46):… — used by K32, K33, K42, K46, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6 and 508 more (5 cards, 515 frames)
-- `pingColor` :89 — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 488 more (15 cards, 485 frames)
-- `Ping` :93 — K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the advanced table's bare number. — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 488 more (15 cards, 485 frames)
-- `SelectServerBtn` :110 — UI-kit F5 — select-server-btn, 56 tall: a card, so a fill and no ring — surface, radius 12 on the phone and 8 on the desktop (--round-card) — padding 8 12, g… — used by K15, K16, K21, K50, K52, AS11, AS12, AS21, AS22, AS26, AS25, AS23 and 217 more (5 cards, 224 frames)
-- `ContentWarning` :156 — UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the icon in warning-mark, the words in warning-fg; padding 12, radius 12, gap 8, warning… — used by K33, K47, K51, K52, AS9, AP8, AM11, TV133, TV1, TV2, TV3, TV4 and 89 more (4 cards, 97 frames)
-- `SummaryRow` :182 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1, IM16, IM15, IM14, TV31, TV174, TV80 and 4 more (2 cards, 14 frames)
+- `BottomNav` :29 — `dot` is the item that carries the unread dot (approved 2026-12-04, B-0651: Settings on the TV, where the notification centre is a section of Settings, K46):… — used by K32, K33, K42, K46, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6 and 535 more (5 cards, 542 frames)
+- `pingColor` :89 — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 494 more (15 cards, 491 frames)
+- `Ping` :93 — K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the advanced table's bare number. — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 494 more (15 cards, 491 frames)
+- `SelectServerBtn` :110 — UI-kit F5 — select-server-btn, 56 tall: a card, so a fill and no ring — surface, radius 12 on the phone and 8 on the desktop (--round-card) — padding 8 12, g… — used by K15, K16, K21, K50, K52, AS11, AS12, AS21, AS22, AS26, AS25, AS23 and 222 more (5 cards, 229 frames)
+- `ContentWarning` :156 — UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the icon in warning-mark, the words in warning-fg; padding 12, radius 12, gap 8, warning… — used by K16, K33, K47, K51, K52, AS9, AP8, AM11, NP11, NP61, NP53, NP54 and 103 more (5 cards, 110 frames)
+- `SummaryRow` :182 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K16, K22, AS9, AP8, AM11, NP11, NP61, NP53, NP54, NP59, NP60 and 18 more (3 cards, 27 frames)
 
 ### `design/cross-platform/system/F6-F12-F13-containers.jsx`
 
-- `useMoreBelow` :13 — Tracks whether a scrolling body still hides content below its fold. — used by K14, K15, K16, K21, K25, K31, K46, K50, AM1, AM2, AM3, AM4 and 272 more (8 cards, 276 frames)
-- `Sheet` :49 — used by K14, K15, K21, K25, K31, K50, AM1, AM2, AM3, AM4, AM5, AM6 and 192 more (6 cards, 198 frames)
-- `DrawerBody` :132 — The body's scrollbar is thin and shows only under the pointer. — used by K15, K25, K31, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2 and 165 more (3 cards, 174 frames)
-- `RightDrawer` :164 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by K15, K25, K31, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2 and 165 more (3 cards, 174 frames)
-- `DialogScope` :204 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 61 more (6 cards, 67 frames)
-- `useScrollRange` :242 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 63 more (6 cards, 69 frames)
-- `AddressWrap` :257 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 63 more (6 cards, 69 frames)
-- `AddressScope` :274 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 63 more (6 cards, 69 frames)
-- `Dialog` :328 — `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32). — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 61 more (6 cards, 67 frames)
+- `useMoreBelow` :13 — Tracks whether a scrolling body still hides content below its fold. — used by K14, K15, K16, K21, K25, K31, K46, K50, AM1, AM2, AM3, AM4 and 292 more (8 cards, 296 frames)
+- `Sheet` :49 — used by K14, K15, K21, K25, K31, K50, AM1, AM2, AM3, AM4, AM5, AM6 and 210 more (6 cards, 216 frames)
+- `DrawerBody` :132 — The body's scrollbar is thin and shows only under the pointer. — used by K15, K25, K31, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2 and 182 more (3 cards, 191 frames)
+- `RightDrawer` :164 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by K15, K25, K31, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2 and 182 more (3 cards, 191 frames)
+- `DialogScope` :204 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 70 more (6 cards, 76 frames)
+- `useScrollRange` :242 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 72 more (6 cards, 78 frames)
+- `AddressWrap` :257 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 72 more (6 cards, 78 frames)
+- `AddressScope` :274 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 72 more (6 cards, 78 frames)
+- `Dialog` :328 — `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32). — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 70 more (6 cards, 76 frames)
 
 ### `design/cross-platform/system/F8-notifications.jsx`
 
-- `ToastTimer` :39 — used by K15, K16, K19, K26, K35, K45, K46, K50, SS45, SM60, SM81, NS29 and 27 more (8 cards, 31 frames)
-- `Toast` :47 — used by K15, K16, K19, K26, K35, K45, K50, SS45, SM60, SM81, NS29, NS26 and 23 more (7 cards, 28 frames)
+- `ToastTimer` :39 — used by K15, K16, K19, K26, K35, K45, K46, K50, AM45, AM46, AM47, AM48 and 54 more (8 cards, 58 frames)
+- `Toast` :47 — used by K15, K16, K19, K26, K35, K45, K50, AM45, AM46, AM47, AM48, AM49 and 50 more (7 cards, 55 frames)
 - `ToastStack` :80 — used by no card or frame
 - `InboxPart` :140 — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
 - `InboxText` :154 — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
@@ -2536,23 +2580,24 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/system/add-shared.jsx`
 
 - `titleFor` :12 — used by AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3, AP5, AP6 and 8 more (0 cards, 20 frames)
-- `masked` :18 — used by AS8, AS14, AS27, AS17, AS15, AS10, AS12, AP7, AP12, AP10, AM10, AM16 and 17 more (0 cards, 29 frames)
-- `AddressText` :21 — An address or a resolver as a value of an F19 value row: code-s fg, wrapping where it must, never cut. — used by AS8, AS14, AS27, AS17, AS10, AS12, AP7, AP12, AP10, AM10, AM16, AM36 and 15 more (0 cards, 27 frames)
-- `SubscriptionAddressRow` :27 — The subscription's address as an F19 value row: masked on one line until revealed, then in full, wrapping. — used by AS8, AS14, AS27, AS17, AS10, AS12, AP7, AP12, AP10, AM10, AM16, AM36 and 15 more (0 cards, 27 frames)
-- `DetailsSection` :42 — A section of the details: its overline, 12, one F19 block. — used by AS8, AS14, AS27, AS17, AS10, AS12, AP7, AP12, AP10, AM10, AM16, AM36 and 15 more (0 cards, 27 frames)
-- `ServerConfirm` :57 — A single server's confirmation: SERVER — its name and K8 protocol, then what the link sets, each a value row in code-s (address and port, security, SNI, path… — used by AS8, AS14, AS27, AS17, AP7, AP12, AM10, AM16, AM36, AM20, TV163, TV152 and 6 more (0 cards, 18 frames)
-- `ToneAddress` :95 — used by AS8, AS14, AS27, AS17, AP7, AP12, AM10, AM16, AM36, AM20, TV163, TV152 and 6 more (0 cards, 18 frames)
-- `LinkConfirm` :108 — used by AS8, AS14, AS27, AS17, AP7, AP12, AM10, AM16, AM36, AM20, TV163, TV152 and 6 more (0 cards, 18 frames)
-- `bypassesVpn` :142 — used by AS9, AP8, AM11
-- `ImportRuleRow` :148 — One rule of the profile, read-only: K16's rule row at the width of a sheet — 32, padding 0 12, radius 12, surface2; the K16 kind chip, the value in code-s fg… — used by AS9, AP8, AM11
-- `outsideCount` :179 — used by AS9, AP8, AM11
-- `RoutingImport` :181 — used by AS9, AP8, AM11
-- `ImportAction` :216 — used by AS9, AP8, AM11
-- `SubscriptionDetails` :240 — Five sections, each an overline over one F19 block of value rows, so a label never runs into the value under the one before: the subscription's own address a… — used by AS10, AS12, AP10, AM12, AM14
+- `masked` :18 — used by AS8, AS14, AS27, AS17, AS15, AS10, AS12, AP7, AP12, AP10, AM10, AM16 and 20 more (0 cards, 32 frames)
+- `AddressText` :21 — An address or a resolver as a value of an F19 value row: code-s fg, wrapping where it must, never cut. — used by AS8, AS14, AS27, AS17, AS10, AS12, AP7, AP12, AP10, AM10, AM16, AM36 and 18 more (0 cards, 30 frames)
+- `SubscriptionAddressRow` :27 — The subscription's address as an F19 value row: masked on one line until revealed, then in full, wrapping. — used by AS8, AS14, AS27, AS17, AS10, AS12, AP7, AP12, AP10, AM10, AM16, AM36 and 18 more (0 cards, 30 frames)
+- `DetailsSection` :42 — A section of the details: its overline, 12, one F19 block. — used by AS8, AS14, AS27, AS17, AS10, AS12, AP7, AP12, AP10, AM10, AM16, AM36 and 18 more (0 cards, 30 frames)
+- `ServerConfirm` :57 — A single server's confirmation: SERVER — its name and K8 protocol, then what the link sets, each a value row in code-s (address and port, security, SNI, path… — used by AS8, AS14, AS27, AS17, AP7, AP12, AM10, AM16, AM36, AM20, AM48, TV209 and 9 more (0 cards, 21 frames)
+- `ToneAddress` :95 — used by AS8, AS14, AS27, AS17, AP7, AP12, AM10, AM16, AM36, AM20, AM48, TV209 and 9 more (0 cards, 21 frames)
+- `LinkConfirm` :108 — used by AS8, AS14, AS27, AS17, AP7, AP12, AM10, AM16, AM36, AM20, AM48, TV209 and 9 more (0 cards, 21 frames)
+- `bypassesVpn` :142 — used by K16, AS9, AP8, AM11, NP11, NP61, NP53, NP54, NP59, NP60, NM13, NM97 and 5 more (1 cards, 16 frames)
+- `ImportRuleRow` :148 — One rule of the profile, read-only: K16's rule row at the width of a sheet — 32, padding 0 12, radius 12, surface2; the K16 kind chip, the value in code-s fg… — used by K16, AS9, AP8, AM11, NP11, NP61, NP53, NP54, NP59, NP60, NM13, NM97 and 5 more (1 cards, 16 frames)
+- `outsideCount` :185 — used by K16, AS9, AP8, AM11, NP11, NP61, NP53, NP54, NP59, NP60, NM13, NM97 and 5 more (1 cards, 16 frames)
+- `RoutingImport` :187 — used by AS9, AP8, AM11
+- `RoutingContents` :200 — A file can also set local addresses. — used by K16, AS9, AP8, AM11, NP11, NP61, NP53, NP54, NP59, NP60, NM13, NM97 and 5 more (1 cards, 16 frames)
+- `ImportAction` :231 — used by AS9, AP8, AM11
+- `SubscriptionDetails` :255 — Five sections, each an overline over one F19 block of value rows, so a label never runs into the value under the one before: the subscription's own address a… — used by AS10, AS12, AP10, AM12, AM14
 
 ### `design/cross-platform/system/diagnostics-wizard.jsx`
 
-- `DiagnosticsWizard` :30 — step: provider | run | done. — used by DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5, DM3 and 1 more (0 cards, 13 frames)
+- `DiagnosticsWizard` :30 — step: provider | run | done. — used by AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1 and 4 more (0 cards, 16 frames)
 - `DiscardReportDialog` :77 — Closing step 3 before the report was saved or shared: the F13 dialog. — used by DS5
 - `supportStage` :81 — used by K26, K27, K28
 - `desktopSupportStage` :88 — The drawer's specimens, in the desktop scope of the tokens. — used by K26, K27, K28
@@ -2568,27 +2613,27 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `RecordTable` :121 — A table's body: the head, 8, then the rows with no gap, the whole inset the page's 16, so a row's fill stands under the toolbar's controls, edge to edge, and… — used by K23, K24, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10 and 11 more (2 cards, 21 frames)
 - `PhoneRecordList` :133 — The phone's list: rows with no gap, scrolling, ending in the floating navigation's room. — used by K23, K24, IM2, IM3, IM4, IM5, IM8, IM6, IM7, IM10, IM11, IM12 and 5 more (2 cards, 15 frames)
 - `PhoneRecord` :138 — A phone row: 48, padding 8 12, radius 12, two code-s lines. — used by K23, K24, IM2, IM3, IM4, IM5, IM8, IM6, IM7, IM10, IM11, IM12 and 5 more (2 cards, 15 frames)
-- `rowState` :147 — used by K15, K23, K24, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15 and 148 more (4 cards, 156 frames)
+- `rowState` :147 — used by K15, K23, K24, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15 and 150 more (4 cards, 158 frames)
 - `infoPhoneStage` :160 — used by K22, K23, K24
 - `tableStage` :165 — used by K23, K24
 
 ### `design/cross-platform/system/servers-homes.jsx`
 
 - `SimpleServerHome` :24 — drawer: the F12 drawer, above the status bar. — used by AS11, AS12, AS21, AS22, AS26, AS25, AS23, AS24, SS1, SS2, SS19, SS20 and 62 more (0 cards, 74 frames)
-- `AdvancedServerHome` :62 — The table runs to the window's bottom edge and scrolls under it. — used by AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17, SP18 and 33 more (0 cards, 45 frames)
-- `MobileServerHome` :112 — subscription: false is a server of the user's own, which has no subscription and no status bar. — used by K52, AM24, AM34, AM25, AM31, AM26, AM29, AM8, AM32, AM33, AM27, AM28 and 120 more (1 cards, 131 frames)
+- `AdvancedServerHome` :62 — The table runs to the window's bottom edge and scrolls under it. — used by AP9, AP10, AP16, AM46, AM47, AP18, AP19, SP1, SP2, SP32, SP34, SP14 and 37 more (0 cards, 49 frames)
+- `MobileServerHome` :112 — subscription: false is a server of the user's own, which has no subscription and no status bar. — used by K52, AM24, AM34, AM25, AM31, AM26, AM29, AM8, AM32, AM33, AM27, AM28 and 125 more (1 cards, 136 frames)
 
 ### `design/cross-platform/system/servers-shared.jsx`
 
-- `Flag` :23 — The flags are the app's rectangular 3:2 artwork (assets/images/sq-flags) with radius 4: 24 × 16 in the select-server-btn, 16 × 12 in rows. — used by K8, K9, K11, K12, K15, K16, K21, K22, K24, K25, K27, K32 and 384 more (17 cards, 379 frames)
-- `serverMenu` :67 — used by K8, K11, K12, K16, K21, AP9, AP10, AP16, SS4, SS9, SS10, SS11 and 64 more (5 cards, 71 frames)
+- `Flag` :23 — The flags are the app's rectangular 3:2 artwork (assets/images/sq-flags) with radius 4: 24 × 16 in the select-server-btn, 16 × 12 in rows. — used by K8, K9, K11, K12, K15, K16, K21, K22, K24, K25, K27, K32 and 409 more (17 cards, 404 frames)
+- `serverMenu` :67 — used by K8, K11, K12, K16, K21, AP9, AP10, AP16, AM46, AM47, AP18, AP19 and 68 more (5 cards, 75 frames)
 - `ServerMenu` :78 — The same options opened from the row itself — a long press on the phone and the tablet, a right click on the desktop — rather than from a ⋮: the F18 panel 4… — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 17 more (4 cards, 25 frames)
-- `rowLook` :99 — A row has no ring in any state: a hover fill, and the selected row's SELECTED_ROW, which the pointer leaves as it is. — used by K8, K10, K11, K12, K15, K16, K21, K26, K39, AS11, AP9, AP10 and 146 more (9 cards, 149 frames)
-- `ChoiceListRow` :108 — Simple and mobile lists use the row fill to show hover and selection. — used by K8, K10, K11, K15, K16, K21, K26, K39, AS11, AM13, SS3, SS4 and 99 more (8 cards, 103 frames)
-- `TwoLines` :131 — used by K8, K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS9 and 98 more (7 cards, 103 frames)
+- `rowLook` :99 — A row has no ring in any state: a hover fill, and the selected row's SELECTED_ROW, which the pointer leaves as it is. — used by K8, K10, K11, K12, K15, K16, K21, K26, K39, AS11, AP9, AP10 and 150 more (9 cards, 153 frames)
+- `ChoiceListRow` :108 — Simple and mobile lists use the row fill to show hover and selection. — used by K8, K10, K11, K15, K16, K21, K26, K39, AS11, AM13, AM46, AM47 and 102 more (8 cards, 106 frames)
+- `TwoLines` :131 — used by K8, K10, K11, K15, K16, K21, K26, AS11, AM13, AM46, AM47, AP19 and 101 more (7 cards, 106 frames)
 - `TwoLinesPingAbove` :143 — Proposal B-0675: a server's two lines with the ping on the name's line, at its right end, 12 after the name, so the protocol line under them runs the block's… — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 13 more (4 cards, 21 frames)
-- `RowRename` :158 — The F2 rename field in place of a row's text, focused; the row keeps its height, so the field drops its message line. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP16 and 145 more (8 cards, 149 frames)
-- `TrailingSlot` :165 — A list row whose list holds a ⋮ or a chevron ends in a 32 slot after the ping — ⋮, the chevron 12 or nothing — so the pings of Auto, the providers and the se… — used by K10, K11, K15, K16, K21, K26, K39, AS11, AM13, SS3, SS4, SS9 and 98 more (7 cards, 103 frames)
+- `RowRename` :158 — The F2 rename field in place of a row's text, focused; the row keeps its height, so the field drops its message line. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP16 and 149 more (8 cards, 153 frames)
+- `TrailingSlot` :165 — A list row whose list holds a ⋮ or a chevron ends in a 32 slot after the ping — ⋮, the chevron 12 or nothing — so the pings of Auto, the providers and the se… — used by K10, K11, K15, K16, K21, K26, K39, AS11, AM13, AM46, AM47, AP19 and 101 more (7 cards, 106 frames)
 - `AutoRow` :170 — The glyph and empty trailing slot align with the surrounding provider or server list (K39). — used by K10, K11, K15, K16, K21, K39, AS11, AM13, SS3, SS4, SS9, SS10 and 31 more (6 cards, 37 frames)
 - `specRow` :192 — used by K8, K10, K11, K12
 - `drawerStage` :196 — used by K10, K11, K39
@@ -2597,49 +2642,50 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/system/settings-pages.jsx`
 
-- `SettingsWindow` :14 — dialog: an F13 dialog over everything under the top bar, the drawer included. — used by NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3, NS4, NS5 and 95 more (0 cards, 107 frames)
-- `useScrollToEnd` :32 — Scrolls a body to `short` px before its end. — used by NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3, NS4, NS5 and 222 more (0 cards, 234 frames)
-- `useScrollToSection` :50 — Scrolls a body so the section titled `title` starts at its top, or `past` px below it (above it when negative): the cut is measured from a section, so it sta… — used by NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60 and 105 more (0 cards, 117 frames)
+- `SettingsWindow` :14 — dialog: an F13 dialog over everything under the top bar, the drawer included. — used by NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3, NS4, NS5 and 113 more (0 cards, 125 frames)
+- `useScrollToEnd` :32 — Scrolls a body to `short` px before its end. — used by AM50, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3, NS4 and 244 more (0 cards, 256 frames)
+- `useScrollToSection` :50 — Scrolls a body so the section titled `title` starts at its top, or `past` px below it (above it when negative): the cut is measured from a section, so it sta… — used by AM50, NP55, NP56, NP57, NP61, NP53, NP54, NP59, NP60, NM1, NM69, NM52 and 126 more (0 cards, 138 frames)
 - `SettingsPage` :69 — A tab whose content is one column, scrolling inside the body 24 under the tab strip and 16 from the sides: 656 from the left, in the simple and the advanced… — used by NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3, NS4, NS5 and 82 more (0 cards, 94 frames)
-- `GroupsTab` :86 — Advanced Routing: the groups column (256 between 16 paddings, a border line at its right) and the content column with the same 16 at its sides, both 24 under… — used by NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10, NP11 and 11 more (0 cards, 23 frames)
-- `AdvancedRoutingTab` :103 — Routing in Advanced: the groups column (Catch All and FakeIp over the ordered groups, `selected` chosen), the selected group's head and rows, and 24 under th… — used by NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10, NP11 and 11 more (0 cards, 23 frames)
+- `GroupsTab` :86 — Advanced Routing: the groups column (256 between 16 paddings, a border line at its right) and the content column with the same 16 at its sides, both 24 under… — used by NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10, NP55 and 29 more (0 cards, 41 frames)
+- `AdvancedRoutingTab` :103 — Routing in Advanced: the groups column (Catch All and FakeIp over the ordered groups, `selected` chosen), the selected group's head and rows, and 24 under th… — used by NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10, NP55 and 29 more (0 cards, 41 frames)
 - `SplitTunnelingDrawer` :154 — used by NP5, NP25, NP26
 - `AboutPage` :161 — The desktop About tab: versions, Support, Receive from TV, and the Telegram group over the licences. — used by NS7, NS10, NS11, NS23, NP7, NP38, DS1, DS2, DS3, DS4, DS5, DS6 and 8 more (0 cards, 20 frames)
-- `MobileSettings` :173 — The phone keeps General and About on the list. — used by NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60 and 72 more (0 cards, 84 frames)
-- `MobileScreen` :214 — A pushed screen: the iOS status bar and the back header, its body scrolling, the bottom nav with settings active. — used by NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60 and 105 more (0 cards, 117 frames)
+- `MobileSettings` :173 — The phone keeps General and About on the list. — used by NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57, NM58, NM59, NM60 and 74 more (0 cards, 86 frames)
+- `MobileScreen` :214 — A pushed screen: the iOS status bar and the back header, its body scrolling, the bottom nav with settings active. — used by AM50, NP55, NP56, NP57, NP61, NP53, NP54, NP59, NP60, NM1, NM69, NM52 and 126 more (0 cards, 138 frames)
 - `PhoneRouting` :236 — used by NM3, NM4, NM5, NM6, NM70, NM71, NM72
-- `PhoneAdvanced` :243 — The phone's Advanced Routing screen, started at the selected group's section unless `scrolled`. — used by NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9, NM10 and 11 more (0 cards, 23 frames)
+- `PhoneAdvanced` :243 — The phone's Advanced Routing screen, started at the selected group's section unless `scrolled`. — used by AM50, NP55, NP56, NP57, NP61, NP53, NP54, NP59, NP60, NM7, NM23, NM8 and 30 more (0 cards, 42 frames)
 - `GeneralTab` :252 — The General tab: its rows (K14; `reduceMotion`, the Reduce motion row's toggle, K40), then 24 under them the providers' notification switches (K30). — used by NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37, NP1, NP18 and 4 more (0 cards, 16 frames)
 
 ### `design/cross-platform/system/settings-shared.jsx`
 
 - `SettingNotes` :20 — A setting's explanatory lines: the description in muted-fg, then a warning in warning-fg or a danger note in danger, each its own line. — used by K22, IM1, IM16, IM15, IM14, TV31, TV174, TV80, TB14, TB41, TB24, TB25
 - `SettingsLeadIcon` :32 — An icon 16 centred in a 32 box: the lead of a setting row, a card header and a section card. — used by K22, IM1, IM16, IM15, IM14, TV31, TV174, TV80, TB14, TB41, TB24, TB25
-- `SettingsChevron` :44 — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
-- `RemovableField` :63 — A row whose value is a field (a check address, a DNS record): the field, and on its first line the F1 ghost icon-btn that removes the row, 8 from it, centred… — used by K19, K26, NP6, NP34, NM10, NM42, DS1, DS2, DS3, DS4, DS5, DP1 and 10 more (2 cards, 20 frames)
-- `ListEditButton` :80 — The phone list's Edit mode, opened from its group's header: «Edit», and «Done» while the mode lasts — it switches a mode and goes nowhere, so it is the F1 se… — used by K19, K26, NP6, NP34, NM10, NM42, DS1, DS2, DS3, DS4, DS5, DP1 and 10 more (2 cards, 20 frames)
+- `SettingsChevron` :44 — used by K26, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3 and 8 more (1 cards, 19 frames)
+- `RemovableField` :63 — A row whose value is a field (a check address, a DNS record): the field, and on its first line the F1 ghost icon-btn that removes the row, 8 from it, centred… — used by K19, K26, AM46, AM47, AP19, NP6, NP34, NP58, NM10, NM42, NM93, DS1 and 15 more (2 cards, 25 frames)
+- `ListEditButton` :80 — The phone list's Edit mode, opened from its group's header: «Edit», and «Done» while the mode lasts — it switches a mode and goes nowhere, so it is the F1 se… — used by K19, K26, AM46, AM47, AP19, NP6, NP34, NP58, NM10, NM42, NM93, DS1 and 15 more (2 cards, 25 frames)
 - `stageFor` :106 — used by K14, K16, K17, K18, K19, K20, K30, K46, K48
 - `desktopStageFor` :113 — The same stage in the desktop scope of the tokens, for a specimen of a desktop tab. — used by K14, K16, K17, K19, K20, K30, K46, K48
 - `movesHere` :125 — A site or an app lives in one routing list at a time: adding one the opposite list holds moves it, and the picker and the field say so as a warning. — used by K16, K18, NS3, NS4, NS5, NP5, NP25, NP26, NM4, NM5, TV60, TV61 and 2 more (2 cards, 12 frames)
 - `parsedKind` :130 — used by no card or frame
-- `AppIcon` :157 — used by K16, K18, K21, NS2, NS3, NS4, NS5, NS6, NS37, NS38, NS39, NP3 and 62 more (3 cards, 71 frames)
-- `RuleValue` :181 — An app rule's value in Advanced: the 16 icon on the value's first line, 8 before it. — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `Section` :215 — A section of a settings page: the overline title (and an optional control on its line), 12, then the rows `gap` apart (8; a desktop list passes LIST_GAP, 0). — used by K13, K15, K16, K19, K20, K21, K30, K35, K37, K38, K46, K47 and 209 more (12 cards, 209 frames)
-- `Sections` :228 — A page of sections, 24 apart. — used by K14, K16, K20, K21, K38, K46, AS8, AS14, AS27, AS17, AS10, AS12 and 234 more (6 cards, 240 frames)
-- `Chip` :236 — A chip: the compact control's height — 32 on the phone, 24 on the desktop (--control-compact) — padding 0 12 (desktop 0 8), radius 8, the border ring, the la… — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 36 more (2 cards, 46 frames)
-- `ChoiceRow` :273 — One choice of a set, as a row: 48 on the phone and 40 on the desktop (LIST_ROW), padding 0 12, radius 12, no ring — a list row has a hover fill only; the F3… — used by K14, K15, K16, K19, K35, K38, K44, K50, AS21, AS22, AS26, AS25 and 89 more (8 cards, 93 frames)
-- `ChoiceList` :309 — options: [{ id, label, description, lead, disabled, hint }]. — used by K14, K16, K19, K38, K44, AS21, AS22, AS26, AS25, AS23, AS24, AP16 and 50 more (5 cards, 57 frames)
-- `CountryMark` :330 — A country's mark, 24 × 16: its flag, or with no flag in assets/images/flags its ISO code in micro on a surface3 plate of the same size. — used by K16, NS2, NS3, NS4, NS5, NS6, NS37, NS38, NS39, NM3, NM4, NM5 and 9 more (1 cards, 20 frames)
+- `AppIcon` :157 — used by K16, K18, K21, AM50, NS2, NS3, NS4, NS5, NS6, NS37, NS38, NS39 and 82 more (3 cards, 91 frames)
+- `RuleValue` :181 — An app rule's value in Advanced: the 16 icon on the value's first line, 8 before it. — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `ruleFilters` :197 — used by AM50, NP55, NP56, NP57, NP58, NM90, NM91, NM92, NM93
+- `Section` :220 — A section of a settings page: the overline title (and an optional control on its line), 12, then the rows `gap` apart (8; a desktop list passes LIST_GAP, 0). — used by K13, K15, K16, K19, K20, K21, K30, K35, K37, K38, K46, K47 and 233 more (12 cards, 233 frames)
+- `Sections` :233 — A page of sections, 24 apart. — used by K14, K16, K20, K21, K38, K46, AS8, AS14, AS27, AS17, AS10, AS12 and 259 more (6 cards, 265 frames)
+- `Chip` :241 — A chip: the compact control's height — 32 on the phone, 24 on the desktop (--control-compact) — padding 0 12 (desktop 0 8), radius 8, the border ring, the la… — used by K16, K21, AM50, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 56 more (2 cards, 66 frames)
+- `ChoiceRow` :278 — One choice of a set, as a row: 48 on the phone and 40 on the desktop (LIST_ROW), padding 0 12, radius 12, no ring — a list row has a hover fill only; the F3… — used by K14, K15, K16, K19, K35, K38, K44, K50, AS21, AS22, AS26, AS25 and 101 more (8 cards, 105 frames)
+- `ChoiceList` :314 — options: [{ id, label, description, lead, disabled, hint }]. — used by K14, K16, K19, K38, K44, AS21, AS22, AS26, AS25, AS23, AS24, AP16 and 51 more (5 cards, 58 frames)
+- `CountryMark` :335 — A country's mark, 24 × 16: its flag, or with no flag in assets/images/flags its ISO code in micro on a surface3 plate of the same size. — used by K16, NS2, NS3, NS4, NS5, NS6, NS37, NS38, NS39, NM3, NM4, NM5 and 9 more (1 cards, 20 frames)
 
 ### `design/cross-platform/system/shell-layout.jsx`
 
-- `DesktopBody` :24 — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 304 more (2 cards, 314 frames)
+- `DesktopBody` :24 — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 326 more (2 cards, 336 frames)
 - `OverStatusBar` :50 — The fade at the foot of the scrolling box `scroller`, over Standard's status bar alone, while rows hide below: the lists' own (MoreBelow, 36), laid over the… — used by K23, K24, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3 and 105 more (2 cards, 115 frames)
-- `ScrolledToEnd` :92 — A frame of a scrolled state: the nearest scrolling box around it shows its end, or `short` px before it so the top cut falls between rows; again once the fon… — used by AM14, AM44, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2 and 3 more (0 cards, 15 frames)
-- `SubscriptionRowsFooter` :110 — K4's advanced footer with its rows; `rows` and `total` as StatusBar takes them. — used by AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9, AP10, AP16 and 45 more (0 cards, 57 frames)
+- `ScrolledToEnd` :92 — A frame of a scrolled state: the nearest scrolling box around it shows its end, or `short` px before it so the top cut falls between rows; again once the fon… — used by AM14, AM44, AM46, AM47, AP19, DS1, DS2, DS3, DS4, DS5, DP1, DP2 and 6 more (0 cards, 18 frames)
+- `SubscriptionRowsFooter` :110 — K4's advanced footer with its rows; `rows` and `total` as StatusBar takes them. — used by AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9, AP10, AP16 and 49 more (0 cards, 61 frames)
 - `SimpleHome` :122 — No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and centres the mascot and the empty state in it. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AS8, AS14, AS27, AS17 and 14 more (0 cards, 26 frames)
 - `AdvancedHome` :154 — drawer: the same F12 drawer as simple; its scrim lies over the servers table, and the details column stays drawn under the panel. — used by AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP17, SP37, SP56
-- `MobileHome` :186 — sheet: the F6 sheet at MOBILE_OVERLAY_BOX. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM6, AM7, AM35, AM10, AM16, AM36 and 18 more (0 cards, 30 frames)
+- `MobileHome` :186 — sheet: the F6 sheet at MOBILE_OVERLAY_BOX. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM6, AM7, AM35, AM10, AM16, AM36 and 19 more (0 cards, 31 frames)
 - `Stage` :208 — The card is surface; components are shown on the app background they sit on. — used by K1, K2, K3, K4, K5, K8, K9, K10, K11, K12, K13, K14 and 31 more (43 cards, 0 frames)
 
 ### `design/cross-platform/system/small-phone.jsx`
@@ -2658,9 +2704,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/system/tv-stage.jsx`
 
-- `useTvFocusVars` :29 — used by K8, K9, K15, K32, K33, K34, K35, K40, K46, K48, K52, TV189 and 175 more (11 cards, 176 frames)
+- `useTvFocusVars` :29 — used by K8, K9, K15, K32, K33, K34, K35, K40, K46, K48, K52, TV189 and 177 more (11 cards, 178 frames)
 - `TvZoom` :55 — used by K8, K9, K15, K32, K33, K34, K35, K40, K46, K48
-- `TvStage` :65 — A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas. — used by K52, TV189, TV190, TV40, TV41, TV165, TV109, TV110, TV111, TV112, TV113, TV130 and 165 more (1 cards, 176 frames)
+- `TvStage` :65 — A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas. — used by K52, TV189, TV190, TV209, TV210, TV40, TV41, TV165, TV109, TV110, TV111, TV112 and 167 more (1 cards, 178 frames)
 - `useDensity` :121 — used by K8, K32, K33, K35, K36, K39, K42, K52, TV165, TB19, TB40, TB18 and 234 more (8 cards, 238 frames)
 
 ## Flow texts
@@ -2696,6 +2742,12 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 - :4 — 3.1 · why · No servers came: why, and one step
 - :5 — 2.4 · A text step 1 cannot take
+
+### `design/cross-platform/flows/flow-A-incoming-link.js` — A Add Config
+
+- :4 — Link · Open · A link over work in progress
+- :5 — Link · loss · What Open gives up
+- :6 — Link · wait · A question that must finish first
 
 ### `design/cross-platform/flows/flow-S-steps-choice.js` — S Server selection
 
@@ -2870,6 +2922,12 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/flows/flow-N-steps-83.js` — N Settings
 
 - :5 — 83 · The HWID
+
+### `design/cross-platform/flows/flow-N-steps-84-86.js` — N Settings
+
+- :4 — 84 · Export a group
+- :5 — 85 · New group from a file
+- :6 — 86 · Custom records in a group of your own
 
 ### `design/cross-platform/flows/flow-U.js` — U Notifications
 

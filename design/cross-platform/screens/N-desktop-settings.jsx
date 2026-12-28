@@ -1,4 +1,4 @@
-// Area: settings | NS1–NS31, NS35, NS37–NS39, NP1–NP52 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// Area: settings | NS1–NS31, NS35, NS37–NS39, NP1–NP52, NP58 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
 // dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the kill switch, the
 // licences and the Telegram group. The window and page are system/settings-pages.jsx.
 
@@ -242,6 +242,11 @@ Object.assign(XP.screens, {
   NP34: () => (
     <SettingsWindow advanced tab="routing" drawer={<DnsDrawer group={groupById('example-vpn-rules')} />}>
       <AdvancedRoutingTab selected="example-vpn-rules" rows={PROVIDER_RULES} />
+    </SettingsWindow>
+  ),
+  NP58: () => (
+    <SettingsWindow advanced tab="routing" drawer={<DnsDrawer group={WORK_DNS} />}>
+      <AdvancedRoutingTab selected="work" rows={WORK_RULES} filters={ruleFilters(WORK_RULES)} />
     </SettingsWindow>
   ),
   NP4: () => (

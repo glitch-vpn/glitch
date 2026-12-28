@@ -7,7 +7,7 @@
 const MY_OWN_SERVERS = 'My own servers';
 
 // The groups as one ordered list, the core's tier order. `own` 'default' is My rules, the default group:
-// it holds the DNS records and is neither renamed nor deleted. `own` true is a group the user made. Any
+// it is neither renamed nor deleted. `own` true is a group the user made. Any
 // other is a provider's group, which applies on its provider's servers and nowhere else. A group of the
 // user's own applies on all servers, or with `servers` on the server groups the user ticked — MY_OWN_SERVERS
 // and providers' names; a provider deleted leaves the set, and a set left empty applies nowhere. `dns` is
@@ -303,36 +303,102 @@ const NEW_GROUP_SOURCES = [
   { id: 'link', label: 'Import from link' },
 ];
 
-// The New group form, the F12 drawer's body on the desktop and the F6 sheet's on the phone: «Name» over the
-// F2 app-input, then the source as choice rows. Copy rules from another group opens, 4 under its row, the
-// K14 select of the group to copy (`from`, any group, a provider's included): its rules are copied once, on
-// Create, and the new group is the user's — it does not follow the provider's later updates. Import from
-// link opens the app-input for the address 4 under its row, Import from file picks the file on Create. A new
-// group applies to all servers until its Applies to is changed. Footer: the F1 secondary «Create» across
-// the width, disabled until the group has a name (draft strings).
-function NewGroupForm({ name = '', source = 'empty', link = '', from = 'example-vpn-rules', nameState = 'focused' }) {
-  const held = {
-    copy: <SettingsSelect value={groupName(groupById(from))} />,
-    link: <Field type="app-input" state={link ? 'filled' : 'default'} value={link} placeholder="https://" />,
-  };
+const FILE_PROFILE = {
+  name: 'Office',
+  off: true,
+  facts: [
+    ['Custom DNS records', '2', true],
+    ['Applies to', 'Example VPN servers'],
+    ['Applies to', '1 entry left out', true],
+    ['Priority', String(ROUTING_GROUPS.length + 1)],
+    ['Geosite.dat', 'http://192.168.1.5:8080/lists/geosite.dat?of=work', true],
+    ['DNS through VPN', 'https://cloudflare-dns.com/dns-query'],
+    ['DNS bypassing VPN', 'https://dns.example/q#DIRECT', true],
+    ['DNS bypassing VPN', '192.168.1.1', true],
+    ['DNS through VPN', '1 entry left out', true],
+    ['DNS bypassing VPN', '77.88.8.8'],
+    ['Domain Strategy', 'IpIfNonMatch'],
+  ],
+  records: [
+    { type: 'DNS', value: 'online.bank.example', addresses: ['203.0.113.5'] },
+    { type: 'DNS', value: 'nas.home.example', addresses: ['192.168.1.9', 'fd00::9'] },
+  ],
+  rules: [
+    { type: 'geosite', value: 'category-ads-all', outcome: 'reject' },
+    { type: 'domain', value: 'accounts.corporate-network.example.org', outcome: 'direct' },
+    { type: 'ip/cidr', value: '10.0.0.0/8', outcome: 'direct' },
+    { type: 'geosite', value: 'work', outcome: 'proxy' },
+  ],
+};
+
+const FILE_WITH_OMISSIONS = {
+  name: 'Work',
+  facts: [
+    ['Custom DNS records', '2 entries left out', true],
+    ['Applies to', 'All servers'],
+    ['Priority', String(ROUTING_GROUPS.length + 1)],
+    ['Geoip.dat', 'Geo file address refused', true],
+    ['Domain Strategy', 'Domain Strategy refused', true],
+  ],
+  rules: [{ type: 'domain', value: 'office.example', outcome: 'proxy' }],
+};
+
+// Pick the file from its choice row. Create stays in the footer while the preview scrolls.
+function NewGroupForm({ name = '', source = 'empty', file, link = '', from = 'example-vpn-rules', nameState = 'default', summary = false, end = false }) {
+  const form = React.useRef(null);
+  const preview = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (!summary && !end) return undefined;
+    let panel = form.current.parentElement;
+    while (panel && getComputedStyle(panel).overflowY !== 'auto') panel = panel.parentElement;
+    if (!panel) return undefined;
+    const scroll = () => {
+      const top = panel.getBoundingClientRect().top;
+      if (summary) {
+        panel.scrollTop += preview.current.getBoundingClientRect().top - top;
+        return;
+      }
+      panel.scrollTop = panel.scrollHeight;
+      // Leave the first visible address whole under the pinned heading.
+      const facts = Array.from(preview.current.querySelectorAll('[data-file-fact]'));
+      const first = facts.find(row => row.getBoundingClientRect().bottom > top);
+      if (first) panel.scrollTop += first.getBoundingClientRect().top - top;
+    };
+    scroll();
+    const timer = setTimeout(scroll, 200);
+    return () => clearTimeout(timer);
+  }, [end, summary]);
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
-        <span style={SET_LABEL}>Name</span>
-        <Field type="app-input" state={nameState} value={name} placeholder="Group name" />
+    <div ref={form} style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flexShrink: 0 }}>
+      <span style={T.label}>Name</span>
+      <Field type="app-input" state={nameState} value={name} message={nameState === 'error' ? 'A group with this name exists' : ''} />
+      <span style={{ ...T.label, marginTop: 16 }}>Rules</span>
+      <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+        {NEW_GROUP_SOURCES.map(option => (
+          <React.Fragment key={option.id}>
+            <ChoiceRow label={option.label} selected={option.id === source} />
+            {option.id === source && source === 'copy' && (
+              <div style={{ paddingLeft: 40 }}><SettingsSelect value={groupName(groupById(from))} /></div>
+            )}
+            {option.id === source && source === 'file' && file && (
+              <div ref={preview} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}><RoutingContents profile={file} file /></div>
+            )}
+            {option.id === source && source === 'link' && (
+              <div style={{ paddingLeft: 40 }}><Field type="app-input" state={link ? 'filled' : 'default'} value={link} /></div>
+            )}
+          </React.Fragment>
+        ))}
       </div>
-      <Section title="Rules">
-        <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
-          {NEW_GROUP_SOURCES.map((o) => (
-            <div key={o.id} style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <ChoiceRow label={o.label} selected={o.id === source} />
-              {o.id === source && held[o.id]}
-            </div>
-          ))}
-        </div>
-      </Section>
     </div>
   );
+}
+
+const EXPORT_OMISSIONS = 'Rules to servers, Auto and chains will not be in the file';
+
+function ExportGroupDialog({ desktop = false, count }) {
+  const title = 'Export without ' + count + (count === 1 ? ' rule?' : ' rules?');
+  return <Dialog desktop={desktop} tone="neutral" icon="warning" title={title} body={EXPORT_OMISSIONS} verb="Export" />;
 }
 
 function NewGroupFooter({ valid = false }) {
@@ -340,7 +406,8 @@ function NewGroupFooter({ valid = false }) {
 }
 
 function NewGroup({ container = 'drawer', ...form }) {
-  const footer = <NewGroupFooter valid={Boolean(form.name)} />;
+  const ready = form.source === 'file' ? form.file : form.source === 'link' ? form.link : true;
+  const footer = <NewGroupFooter valid={Boolean(form.name && ready)} />;
   if (container === 'sheet') {
     return (
       <Sheet title="New group" close={false} footer={footer}>
@@ -374,6 +441,10 @@ Object.assign(window, {
   AppliesToSheet,
   AppliesToDrawer,
   DeleteGroupDialog,
+  FILE_PROFILE,
+  FILE_WITH_OMISSIONS,
+  EXPORT_OMISSIONS,
+  ExportGroupDialog,
   NewGroupForm,
   NewGroupFooter,
   NewGroup,

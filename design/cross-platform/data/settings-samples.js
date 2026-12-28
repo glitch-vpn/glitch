@@ -91,7 +91,7 @@ const SAMPLE_RULES = [
 
 const INVALID_RULE = { type: 'geosite', value: 'category-tr', outcome: 'proxy', message: 'Category not found in the geosite file' };
 
-// One rule per line, `<outbound> <matcher>`; the text is also the export format.
+// One rule per line, `<outbound> <matcher>`.
 const TEXT_RULES = ['direct domain:sberbank.ru', 'direct geosite:category-ru', 'proxy geosite:youtube', 'block keyword:ads', 'prxy domain:ok.ru', 'direct 192.168.0.0/16', 'block process:steam.exe', 'proxy full:api.telegram.org', 'proxy domain:openai.com'];
 const TEXT_ERRORS = { 4: '"prxy" is not an action' };
 

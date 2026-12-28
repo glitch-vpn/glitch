@@ -100,12 +100,12 @@ const TABLE_RULES = [SAMPLE_RULES[0], { ...SAMPLE_RULES[1], state: 'hover' }, IN
 // Routing in Advanced: the groups column (Catch All and FakeIp over the ordered groups, `selected`
 // chosen), the selected group's head and rows, and 24 under them its Rules section. `menu` is the group's
 // ⋮, `profile` a provider's profile state.
-function AdvancedRoutingTab({ view = 'table', rows = TABLE_RULES, picked = 0, selected = 'mine', menu = null, profile, geoFiles, scrolled = null }) {
+function AdvancedRoutingTab({ view = 'table', rows = TABLE_RULES, picked = 0, filters, selected = 'mine', menu = null, profile, geoFiles, scrolled = null }) {
   return (
     <GroupsTab groups={<OrderedGroupsList selected={selected} />} scrolled={scrolled}>
       <AdvancedGroupHead group={groupById(selected)} menu={menu} profile={profile} geoFiles={geoFiles} />
       <div style={{ marginTop: 'var(--spacing-sm)' }}>
-        <RulesCard view={view} rows={rows} selected={picked} />
+        <RulesCard view={view} rows={rows} selected={picked} filters={filters} />
       </div>
     </GroupsTab>
   );
@@ -240,8 +240,8 @@ const PhoneRouting = ({ sheet, toast, scrolled = false, ...routing }) => (
 );
 
 // The phone's Advanced Routing screen, started at the selected group's section unless `scrolled`.
-const PhoneAdvanced = ({ scrolled = false, sheet, dialog, ...routing }) => (
-  <MobileScreen title="Routing" scrolled={scrolled} section={scrolled ? null : groupName(groupById(routing.selected || 'mine'))} sheet={sheet} dialog={dialog}>
+const PhoneAdvanced = ({ scrolled = false, sheet, dialog, toast, ...routing }) => (
+  <MobileScreen title="Routing" scrolled={scrolled} section={scrolled ? null : groupName(groupById(routing.selected || 'mine'))} sheet={sheet} dialog={dialog} toast={toast}>
     <PhoneRoutingAdvanced {...routing} />
   </MobileScreen>
 );

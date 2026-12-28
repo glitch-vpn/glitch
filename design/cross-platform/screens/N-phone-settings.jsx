@@ -1,4 +1,4 @@
-// Area: settings | NM1–NM46, NM48–NM79, NM81–NM85 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
+// Area: settings | NM1–NM46, NM48–NM79, NM81–NM87, NM93 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
 // a rule's sheet, the connection mode and the proxy, the licences, the Telegram group. The page and the pushed screen are
 // system/settings-pages.jsx.
 
@@ -37,7 +37,9 @@ Object.assign(XP.screens, {
   // NM59 the page at its end, clear of the bottom bar: Mimic to app's line and tiles, Glitch in use. NM60 a tap on Fast
   // Weather: K14's dialog over the page, the ring still on Glitch.
   NM59: ({ theme }) => <PhoneInterface page={{ theme }} scrolled />,
-  NM60: ({ theme }) => <PhoneInterface page={{ theme }} scrolled dialog={<MimicDialog />} />,
+  NM60: ({ theme }) => <PhoneInterface page={{ theme }} scrolled dialog={<MimicDialog session="off" />} />,
+  NM86: ({ theme }) => <PhoneInterface page={{ theme }} scrolled dialog={<MimicDialog session="proxy" />} />,
+  NM87: ({ theme }) => <PhoneInterface page={{ theme }} scrolled dialog={<MimicDialog />} />,
   // The page on other screens: NM83 360 × 780, NM84 and NM85 360 × 640 at its start and its end.
   NM83: ({ theme }) => <PhoneInterface page={{ theme }} />,
   NM84: ({ theme }) => <PhoneInterface page={{ theme }} />,
@@ -68,6 +70,7 @@ Object.assign(XP.screens, {
   NM10: () => <PhoneAdvanced sheet={<DnsSheet group={groupById('mine')} />} />,
   NM41: () => <PhoneAdvanced selected="work" rules={WORK_RULES} sheet={<AppliesToSheet group={groupById('work')} />} />,
   NM42: () => <PhoneAdvanced selected="example-vpn-rules" rules={PHONE_PROVIDER_RULES} sheet={<DnsSheet group={groupById('example-vpn-rules')} />} />,
+  NM93: () => <PhoneAdvanced selected="work" rules={WORK_RULES} filters={ruleFilters(WORK_RULES)} scrolled={24} sheet={<DnsSheet group={WORK_DNS} />} />,
   NM43: () => <PhoneAdvanced sheet={<GeoFilesSheet />} />,
   NM11: () => <PhoneAdvanced selected="work" rules={WORK_RULES} menu={{}} />,
   NM12: () => <PhoneAdvanced selected="work" rules={WORK_RULES} dialog={<DeleteGroupDialog />} />,

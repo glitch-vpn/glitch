@@ -52,6 +52,16 @@ the F6 sheet without × on the phone.
 - **Step 3.1 (AM37–AM41, AM44, AS28, AS30, AP17; TV189, TV190):** no servers came: what happened, the provider's
   own words, and the one step that works from there beside Later (K7, the reasons in K3). Closing keeps the subscription on
   Home and asks nothing, unless the kill switch refused the request and the link is not stored.
+- **An incoming link over work in progress** (AM45–AM50, AP18, AP19, TV209, TV210). Keep the work in
+  place under one F8 warning. «Open the link?» names what would go with Open — input, the running check,
+  the report, the previous addition, the TV connection or a received config. With only a question standing
+  or logs received, just «Open this link?». Only the last link is held, only while the toast stands. A press
+  already under way cannot choose Open. Open gives up the work without a second question and takes the
+  usual link path. Dismissal or timeout forgets the link. On the phone Open stands below the words, on
+  Windows beside them, 16 below the status bar or window header. On TV it holds the D-pad at the foot of
+  the main column until OK or Back. The Windows Kill switch question takes precedence (NS25, NS28).
+  A repeated config on its own confirmation changes nothing. An untouched panel or a completed summary
+  gives way at once. A provider address opened from inside the app is K48’s separate warning.
 - **Link opened from outside:** a `glitch://` link. No «Opened from another app» line. AS8 / AP7 /
   AM10 a subscription, AS14 / AM16 one server; the content is F19 blocks, a full-width secondary «Add»
   pinned to the bottom. A subscription is one block with the value row «Subscription»: its address

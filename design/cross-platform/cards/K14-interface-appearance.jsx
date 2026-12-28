@@ -208,10 +208,16 @@ function ThemeDesktopRow({ selected = 'dark' }) {
 }
 
 // A tap on a tile other than the active one asks first, since Android closes the app's window when the
-// launcher identity changes; the tunnel's service lives on in the same process. The strings are drafts.
-function MimicDialog({ to = 'weather', stacked = false }) {
+// launcher identity changes; the tunnel's service lives on in the same process.
+const MIMIC_BODY = {
+  off: 'The app closes.',
+  vpn: 'The app closes. The VPN stays on.',
+  proxy: 'The app closes. The proxy stays on.',
+};
+
+function MimicDialog({ to = 'weather', session = 'vpn', stacked = false }) {
   const app = MIMICS.find((mimic) => mimic.id === to);
-  return <Dialog tone="neutral" icon="visibility_off" title={`Switch to ${app.name}?`} body="The app closes. The VPN stays on." verb="Switch" stacked={stacked} />;
+  return <Dialog tone="neutral" icon="visibility_off" title={`Switch to ${app.name}?`} body={MIMIC_BODY[session]} verb="Switch" stacked={stacked} />;
 }
 
 function ScaleRow({ selected = '1', density, width = SETTINGS_COLUMN - 24 }) {

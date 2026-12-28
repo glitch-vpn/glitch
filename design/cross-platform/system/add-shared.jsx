@@ -142,17 +142,18 @@ const WIDE_CIDRS = ['0.0.0.0/0', '::/0'];
 const bypassesVpn = (rule) => rule.outcome === 'direct' || rule.type === 'app' || rule.type === 'process' || WIDE_CIDRS.includes(rule.value);
 
 // One rule of the profile, read-only: K16's rule row at the width of a sheet — 32, padding 0 12, radius 12,
-// surface2; the K16 kind chip, the value in code-s fg on one line with an ellipsis, the outcome in its
+// surface2; the K16 kind chip, the value in code-s fg (wrapped for files), the outcome in its
 // outbound's accent. A rule that bypasses the VPN has an accent-yellow ring and the `warning` 12 before
 // its outcome; the slot stays on every row so the outcomes share one edge.
-function ImportRuleRow({ rule }) {
-  const marked = bypassesVpn(rule);
+function ImportRuleRow({ rule, whole = false }) {
+  const record = rule.type === 'DNS';
+  const marked = record || bypassesVpn(rule);
   return (
     <div
       style={{
-        height: 32,
+        minHeight: 32,
         boxSizing: 'border-box',
-        padding: '0 12px',
+        padding: whole ? '4px 12px' : '0 12px',
         borderRadius: 12,
         background: 'var(--surface2)',
         boxShadow: marked ? ring('var(--warning-mark)') : 'none',
@@ -166,9 +167,14 @@ function ImportRuleRow({ rule }) {
       <span style={{ width: IMPORT_RULE_TYPE, flexShrink: 0, display: 'flex' }}>
         <KindChip kind={rule.type} />
       </span>
-      <span style={{ ...T.codeS, color: 'var(--fg)', flex: 1, ...CELL_LINE }}>{rule.value}</span>
-      <span style={{ width: 12, height: 12, flexShrink: 0, display: 'flex' }}>{marked && <Icon name="warning" size={12} color="var(--warning-mark)" />}</span>
-      <span style={{ ...T.codeS, color: OUTBOUND[rule.outcome].accent, width: 48, flexShrink: 0 }}>{rule.outcome}</span>
+      <div style={{ ...T.codeS, color: 'var(--fg)', flex: 1, minWidth: 0, ...(whole ? TOKEN_WRAP : CELL_LINE) }}>
+        {whole ? breakAtTokens(rule.value) : rule.value}
+        {record && rule.addresses.map(address => <div key={address} style={{ color: 'var(--warning-fg)' }}>{address}</div>)}
+      </div>
+      {!record && <>
+        <span style={{ width: 12, height: 12, flexShrink: 0, display: 'flex' }}>{marked && <Icon name="warning" size={12} color="var(--warning-mark)" />}</span>
+        <span style={{ ...T.codeS, color: OUTBOUND[rule.outcome].accent, width: 48, flexShrink: 0 }}>{rule.outcome}</span>
+      </>}
     </div>
   );
 }
@@ -179,37 +185,46 @@ const IMPORT_RULE_TYPE = 72;
 const outsideCount = (n) => `${n} ${n === 1 ? 'rule sends' : 'rules send'} traffic outside the VPN`;
 
 function RoutingImport({ profile = IMPORTED_PROFILE }) {
-  const outside = profile.rules.filter(bypassesVpn).length;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)', minWidth: 0 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', minWidth: 0 }}>
         <span style={{ ...T.label, color: 'var(--fg)' }}>Name</span>
         <Field type="app-input" state="filled" value={profile.name} message="" />
       </div>
-      <div
-        style={{
-          boxSizing: 'border-box',
-          padding: 'var(--spacing-sm)',
-          borderRadius: 'var(--round-card)',
-          background: 'var(--surface2)',
-          display: 'flex',
-          flexDirection: 'column',
-          minWidth: 0,
-        }}
-      >
-        {[['Rules', String(profile.rules.length)], ...profile.facts].map(([label, value]) => (
+      <RoutingContents profile={profile} />
+    </div>
+  );
+}
+
+// A file can also set local addresses. Its values wrap in full, with the records before the rules.
+function RoutingContents({ profile, file = false }) {
+  const outside = profile.rules.filter(bypassesVpn).length;
+  const facts = [['Rules', String(profile.rules.length)], ...profile.facts];
+  return (
+    <>
+      <div style={{ padding: 'var(--spacing-sm)', borderRadius: 'var(--round-card)', background: 'var(--surface2)', minWidth: 0 }}>
+        {facts.map(([label, value, warns], index) => file ? (
+          <div key={index} data-file-fact="" style={{ display: 'flex', alignItems: 'center', minHeight: 24, gap: 12, padding: '4px 0' }}>
+            <span style={{ ...T.labelS, color: 'var(--muted-fg)', flexShrink: 0 }}>{label}</span>
+            <span style={{ ...T.codeS, ...TOKEN_WRAP, textAlign: 'right', minWidth: 0, flex: 1, color: warns ? 'var(--warning-fg)' : 'var(--fg)' }}>
+              {breakAtTokens(value)}
+            </span>
+          </div>
+        ) : (
           <SummaryRow key={label} label={label}>
             <span style={{ ...T.codeS, color: 'var(--fg)', ...CELL_LINE }}>{value}</span>
           </SummaryRow>
         ))}
       </div>
+      {file && profile.off && <span style={SET_DESCRIPTION}>The group will be off</span>}
       {outside > 0 && <ContentWarning text={outsideCount(outside)} />}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', minWidth: 0 }}>
-        {profile.rules.map((rule, i) => (
-          <ImportRuleRow key={i} rule={rule} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', minWidth: 0,
+        ...(file && { maxHeight: 12 * (32 + 8), overflowY: 'auto' }) }}>
+        {[...(profile.records || []), ...profile.rules].map((rule, i) => (
+          <ImportRuleRow key={i} rule={rule} whole={file} />
         ))}
       </div>
-    </div>
+    </>
   );
 }
 
@@ -289,6 +304,7 @@ Object.assign(window, {
   DetailsSection,
   LinkConfirm,
   RoutingImport,
+  RoutingContents,
   ImportAction,
   REFRESH_INTERVALS,
   SubscriptionDetails,

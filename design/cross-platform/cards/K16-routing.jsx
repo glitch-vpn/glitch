@@ -188,6 +188,20 @@ XP.specs.K16 = () => (
           </div>
         ), 12)}
       </Specimen>
+      <Specimen caption="Import from file · what Create will keep, addresses and omissions in place">
+        {desktopStageFor(SET_DRAWER_BODY + 24, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <NewGroupForm name={FILE_PROFILE.name} source="file" file={FILE_PROFILE} nameState="filled" />
+            <NewGroupFooter valid />
+          </div>
+        ), 12)}
+      </Specimen>
+      <Specimen caption="Export · F13 before saving a partial group, F8 alone when no file can be saved">
+        <div style={{ position: 'relative', width: 448, height: 280 }}>
+          <ExportGroupDialog desktop count={4} />
+        </div>
+        {desktopStageFor(TOAST_MAX_WIDTH.desktop + 32, <Toast title={EXPORT_OMISSIONS} />, 16)}
+      </Specimen>
       <Specimen caption="Delete · F13 — the title names the group, the body says its rules go with it">
         <div style={{ position: 'relative', width: 448, height: 280 }}>
           <DeleteGroupDialog desktop />

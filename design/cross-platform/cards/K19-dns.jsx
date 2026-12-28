@@ -1,5 +1,5 @@
 // Area: settings | K19 · DNS: a routing group's DNS section (the servers through and bypassing the VPN, Domain Strategy, the
-// default group's own records), and Standard's DNS server section, a section of Standard's Routing. Its rules:
+// user's custom records), and Standard's DNS server section, a section of Standard's Routing. Its rules:
 // K19-dns.rules.md.
 
 const DOMAIN_STRATEGIES = [
@@ -44,7 +44,8 @@ function DnsServerFields({ value, error }) {
 }
 
 // dns-hosts: the label, then the records, each a domain and its addresses; JSON comes and goes only
-// through the group's Export and an import into a new group. Only the default group holds records.
+// through the group's Export and an import into a new group.
+const WORK_DNS = { ...groupById('work'), dns: { records: [{ domain: 'nas.home.example', addresses: ['192.168.1.9'] }] } };
 const HOSTS_LABEL = 'Custom DNS records';
 
 // One record: the domain in an F2 field in code, the icon-btn that removes the record on its first line
@@ -85,7 +86,7 @@ function DnsRecords({ records = SAMPLE_RECORDS, phone = false, editing = false }
 // (ListEditButton), `editing` its Edit mode.
 function DnsRecordsField({ records = SAMPLE_RECORDS, phone = false, editing = false }) {
   return (
-    <DnsPanelField label={HOSTS_LABEL} control={phone ? <ListEditButton editing={editing} /> : null}>
+    <DnsPanelField label={HOSTS_LABEL} control={phone && records.length ? <ListEditButton editing={editing} /> : null}>
       <DnsRecords records={records} phone={phone} editing={editing} />
     </DnsPanelField>
   );
@@ -97,8 +98,8 @@ const RECORD_REMOVED = 'Record removed';
 const DNS_SECTION = { icon: 'dns', title: 'DNS' };
 
 // What a group's DNS section holds: every group's DNS is edited — a provider's, like its rules, until the
-// subscription next updates (K16, the line under the group's header); only the default group has records.
-const dnsOf = (group) => ({ dns: group.dns || {}, records: group.own === 'default' });
+// subscription next updates (K16, the line under the group's header); all the user's groups can hold records.
+const dnsOf = (group) => ({ dns: group.dns || {}, records: group.own ? group.dns?.records || (group.own === 'default' ? SAMPLE_RECORDS : []) : null });
 
 // What the DNS row holds: the servers through the VPN as the group sets them, one line.
 const dnsValue = (group) => (dnsOf(group).dns.servers || '').split('\n').join(', ');
@@ -130,7 +131,7 @@ function DnsPanelField({ label, control, children }) {
 
 // The panel's body, 24 between the settings: the two servers (fields with their formats line and tags),
 // Domain Strategy — the K14 segmented row, across the panel on the phone (`phone`), the
-// engine note and the leak warning under it — and, in the default group alone, Custom DNS records.
+// engine note and the leak warning under it — and, in every group of the user's own, Custom DNS records.
 // `locked`: the engine is not Xray.
 function DnsBody({ group, phone = false, selected = 'asis', locked = false }) {
   const { dns, records } = dnsOf(group);
@@ -153,7 +154,7 @@ function DnsBody({ group, phone = false, selected = 'asis', locked = false }) {
           <span style={SET_WARNING}>{DOMAIN_STRATEGY_WARNING}</span>
         </div>
       </DnsPanelField>
-      {records && <DnsRecordsField phone={phone} />}
+      {records && <DnsRecordsField records={records} phone={phone} />}
     </div>
   );
 }
@@ -247,6 +248,9 @@ XP.specs.K19 = () => (
       <Specimen caption="DNS · drawer body 504 — My rules (the default group): servers, Domain Strategy, one's own records">
         {desktopStageFor(SET_DRAWER_BODY + 24, <DnsBody group={groupById('mine')} />, 12)}
       </Specimen>
+      <Specimen caption="Work · a group of your own — Custom DNS records, ready for the first record">
+        {desktopStageFor(SET_DRAWER_BODY + 24, <DnsBody group={groupById('work')} />, 12)}
+      </Specimen>
       <Specimen caption="a provider's group — DNS is edited as its rules are (reset when the subscription updates); no records">
         {desktopStageFor(SET_DRAWER_BODY + 24, <DnsBody group={groupById('example-vpn-rules')} />, 12)}
       </Specimen>
@@ -289,6 +293,7 @@ Object.assign(window, {
   DnsRecords,
   DnsRecordsField,
   DnsSectionRow,
+  WORK_DNS,
   DnsBody,
   DnsSheet,
   DnsDrawer,

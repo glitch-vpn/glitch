@@ -92,7 +92,12 @@ const NAMED_RULES = [
   SAMPLE_RULES[4],
 ];
 
+function NoRules() {
+  return <span style={{ ...SET_DESCRIPTION, padding: '8px 0' }}>No rules</span>;
+}
+
 function RulesTable({ rows = SAMPLE_RULES }) {
+  if (!rows.length) return <NoRules />;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
       <RulesTableHead />
@@ -169,7 +174,7 @@ function ToolbarSearch() {
 // 32 (--control) on the line's centre; a primary section, so no chevron. In the table, 8 under it, the F1
 // secondary «Add rule» across the column, 8 under it the filter chips or with a selection (no Add rule) «3 selected» and the four actions (each in its outbound's accent,
 // Delete in danger), compact at 24, wrapping at the column's edge.
-function RulesToolbar({ view = 'table', filter = 'all', selected = 0 }) {
+function RulesToolbar({ view = 'table', filter = 'all', selected = 0, filters = RULE_FILTERS }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
       <div style={{ height: 'var(--control)', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
@@ -188,7 +193,7 @@ function RulesToolbar({ view = 'table', filter = 'all', selected = 0 }) {
               ))}
             </>
           ) : (
-            RULE_FILTERS.map((f) => <Chip key={f.id} label={f.label} count={f.count} selected={f.id === filter} />)
+            filters.map((f) => <Chip key={f.id} label={f.label} count={f.count} selected={f.id === filter} />)
           )}
         </div>
       )}
@@ -233,10 +238,10 @@ function RulesTextEditor({ lines = TEXT_RULES, errors = TEXT_ERRORS, state = 'fo
 
 // The «Rules» section of Advanced, not a card: the rows lie on the page, as every list of the tab does.
 // The head line, then 12 under it the table, or the text editor.
-function RulesCard({ view = 'table', rows = SAMPLE_RULES, selected = 0 }) {
+function RulesCard({ view = 'table', rows = SAMPLE_RULES, selected = 0, filters }) {
   return (
     <section data-section="Rules" style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-      <RulesToolbar view={view} selected={selected} />
+      <RulesToolbar view={view} selected={selected} filters={filters} />
       {view === 'text' ? (
         <RulesTextEditor />
       ) : (
@@ -266,6 +271,7 @@ function AdvancedGroupHead({ group = groupById('mine'), menu = null, profile, ge
 }
 
 Object.assign(window, {
+  NoRules,
   RulesTableHead,
   RULE_LEFT_OUT,
   RuleRow,

@@ -477,9 +477,9 @@ XP.specs.K14 = () => (
         ))}
       </Specimen>
     </div>
-    <Specimen caption="Disguise as app · an F13 dialog before the look changes — the Fast Weather tile pressed (NM35)">
+    <Specimen caption="Disguise as app · an F13 dialog before the look changes — Fast Weather pressed with no session (NM60)">
       <Stage width={390} padding={0} style={{ position: 'relative', height: 320, overflow: 'hidden' }}>
-        <MimicDialog />
+        <MimicDialog session="off" />
       </Stage>
     </Specimen>
     <SpecRules columns={3} rules={rulesFrom('cards/K14-interface.rules.md')} />

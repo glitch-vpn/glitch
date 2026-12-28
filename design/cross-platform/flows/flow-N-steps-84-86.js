@@ -1,0 +1,7 @@
+// Area: settings | N-84–86 · Export, New group from a file and custom DNS records.
+
+XP.flows.N.steps.push(
+  { n: '84', name: 'Export a group', rule: 'K16. From ⋮ choose Export. A file with everything in it goes straight to Save. When rules to servers, Auto or chains would stay out, the neutral F13 names their count before Save (NM90, NP55). Cancel keeps the group as it is. Export continues without those rules. With nothing left to write, a warning toast explains the omission (NM91, NP56) or says «No rules» for an empty group (NM92, NP57). No file opens.' },
+  { n: '85', name: 'New group from a file', rule: 'K16. Choose Import from file in New group (NM13, NP11). Cancel keeps the draft. A group can come back with just a DNS record and zero rules (NM97, NP61). A refused file leaves it in place under the warning (NM95, NP60). Read the proposed name, Applies to and Priority (NM88, NP53), then the full geo and DNS addresses (NM96). Values in the warning colour show exceptions and omissions. Scroll on to the switch state if off, the warning about traffic outside the VPN, DNS records and rules (NM89, NP54). Create stays in the footer. A name in use keeps the preview and marks Name (NM94, NP59). Change it and press Create. The new group goes last, independent of the source.' },
+  { n: '86', name: 'Custom records in a group of your own', rule: 'K19. Open Work › DNS (NM93, NP58). Edit the name or its addresses just as in My rules (NM10, NP6). A file restores these pairs here. A provider’s own group has no record editor (NM42, NP34).' },
+);

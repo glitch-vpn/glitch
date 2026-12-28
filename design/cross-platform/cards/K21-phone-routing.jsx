@@ -103,7 +103,7 @@ function PhoneRuleRow({ type, value, outcome, target, message, unsupported = nul
 // Above the phone's rows: at rest the F1 secondary «Add rule» across the column and under it the filter
 // chips; with a selection, the count and «Cancel» (F1 secondary compact) on one line and under it the four
 // actions, wrapping at the column's edge, gap 8. Cancel, or unchecking the last row, leaves selection.
-function PhoneRulesBar({ filter = 'all', selected = 0 }) {
+function PhoneRulesBar({ filter = 'all', selected = 0, filters = RULE_FILTERS }) {
   if (selected > 0) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
@@ -123,7 +123,7 @@ function PhoneRulesBar({ filter = 'all', selected = 0 }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
       <BtnSecondary label="Add rule" icon="add" block />
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, minWidth: 0 }}>
-        {RULE_FILTERS.map((f) => <Chip key={f.id} label={f.label} count={f.count} selected={f.id === filter} />)}
+        {filters.map((f) => <Chip key={f.id} label={f.label} count={f.count} selected={f.id === filter} />)}
       </div>
     </div>
   );
@@ -213,7 +213,7 @@ function PhoneGroupSection({ group, menu = null, profile, geoFiles }) {
 // «RULES» with «Table | Text» on the overline's line. Table: «Add rule» and the filter chips, or the
 // selection bar, then the rows; adding and editing go through RuleSheet. Text: the editor. A long press
 // selects.
-function PhoneRoutingAdvanced({ view = 'table', rules = MOBILE_RULES, filter = 'all', groups = ROUTING_GROUPS, selected = 'mine', menu = null, profile, geoFiles }) {
+function PhoneRoutingAdvanced({ view = 'table', rules = MOBILE_RULES, filter = 'all', filters, groups = ROUTING_GROUPS, selected = 'mine', menu = null, profile, geoFiles }) {
   const picked = rules.filter((r) => r.checked).length;
   return (
     <Sections>
@@ -225,7 +225,8 @@ function PhoneRoutingAdvanced({ view = 'table', rules = MOBILE_RULES, filter = '
           <RulesTextEditor />
         ) : (
           <>
-            <PhoneRulesBar filter={filter} selected={picked} />
+            <PhoneRulesBar filter={filter} selected={picked} filters={filters} />
+            {!rules.length && <NoRules />}
             {rules.map((r, i) => (
               <PhoneRuleRow key={i} {...r} selecting={picked > 0} />
             ))}

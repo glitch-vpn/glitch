@@ -270,6 +270,7 @@ it runs the info files K22 needs.
 | `cards/K7-add-stepper.jsx` | K7, the stepper's seven steps: the config editor per step, Paste and QR, the fetch and its failure, the added subscription, the exit dialog |
 | `system/add-shared.jsx` | What flow A's frames share on both platforms: the titles, a subscription's address row, a section of the details, a link's confirmation, the routing import, a subscription's details |
 | `screens/A-desktop-add.jsx`, `screens/A-phone-add.jsx` | AS0–AS7, AP0–AP3, AP5, AP6 and AM0–AM7: the empty home and the steps |
+| `screens/A-incoming-link.jsx`, `flows/flow-A-incoming-link.js` | AM45–AM50, AP18–AP19, TV209–TV210, a link over work in progress |
 | `screens/A-no-servers.jsx` | AM37–AM44, AS28–AS30, AP17, TV189, TV190: a subscription that brings no servers, and a text step 1 cannot take |
 | `screens/A-desktop-links-details.jsx`, `screens/A-phone-links-details.jsx` | AS8–AS17, AS27, AP7–AP12, AM10–AM20 and AM36: a link from outside, a routing link, a subscription's details |
 | `screens/A-phone-scanner.jsx` | AM8, AM9, AM19, AM32, the «Scan QR code» sheet |
@@ -307,7 +308,8 @@ Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM2
 | `cards/K20-about.jsx` | K20, About: the versions, Support, Receive from TV, the open-source licences |
 | `cards/K21-phone-routing.jsx` | K21, the phone's Routing screen: the link rows, the CONNECTION page, Advanced with its rule rows, bar and form |
 | `system/settings-pages.jsx` | The settings window and page every frame over Settings stands on — here and in the diagnostics flow — on the desktop and the phone, the frames' samples and the cuts their scrolled pages stand at |
-| `screens/N-desktop-settings.jsx`, `screens/N-phone-settings.jsx` | NS1–NS15, NP1–NP36 and NM1–NM50 |
+| `screens/N-desktop-settings.jsx`, `screens/N-phone-settings.jsx` | Settings on desktop and phone, including Disguise as app (NM60, NM86, NM87) and custom DNS records (NP58, NM93) |
+| `screens/N-routing-files.jsx`, `flows/flow-N-steps-84-86.js` | NM88–NM92, NM94–NM97, NP53–NP57, NP59–NP61, exporting and importing groups |
 | `flows/flow-N.js` | Flow N's head, labels and rows of frames (its Android TV and tablet rows are the views `#tv`'s and the tablet's) |
 | `flows/flow-N-steps-1-12.js`, `-13-43.js`, `-44-74.js` | Flow N's steps by number: the desktop's tabs; the phone's screens, Routing's groups, Download updates; the settings added after |
 | `cards/K47-app-update.jsx` | K47, app updates (approved 2026-12-04, B-0149): the «new version» window by the install's source and its security variant, the GitHub build updating itself on Android — the leave to install, the download, Android's installer and the failures, the TV's screen, About's update row and its states, where the switch lives (K46); its rules in `K47-app-update.rules.md` |
