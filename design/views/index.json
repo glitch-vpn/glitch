@@ -49,6 +49,7 @@
     "flows/flow-Q.js",
     "flows/flow-S-steps-no-servers.js",
     "flows/flow-S-steps-causes.js",
+    "flows/flow-S-steps-bypass-kill-switch.js",
     "flows/flow-L-long-lists.js"
   ],
   "menu": [
@@ -225,7 +226,8 @@
         "cards/K36-tablet-stage.jsx",
         "cards/K42-play-home.jsx",
         "cards/K43-home-style.jsx",
-        "screens/A-no-servers.jsx"
+        "screens/A-no-servers.jsx",
+        "screens/S-bypass-kill-switch.jsx"
       ]
     },
     "servers": {
@@ -326,6 +328,7 @@
         "screens/S-geo-files.jsx",
         "cards/K45-permissions.jsx",
         "screens/S-no-servers.jsx",
+        "screens/S-bypass-kill-switch.jsx",
         "cards/K46-notification-history.jsx",
         "cards/K47-app-update.jsx",
         "screens/S-causes.jsx",

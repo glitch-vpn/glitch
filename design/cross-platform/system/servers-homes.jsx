@@ -58,11 +58,11 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
 // its scrim over the table, as AdvancedHome places it. Between Connect and the details there is no gap: the 16
 // F4 keeps under the dog is the room between them (K5).
 // favourites: the Favourites group's lines, after Auto. switchingTo: the server the
-// `switching` state goes to, which the details name. rows: the footer's rows, where not K4's sample. ipv6: the exit's address, where the frame's is not K5's sample. session: K5's.
-function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo, session, ipv6, cause, tableBody, toTop, rows }) {
+// `switching` state goes to, which the details name. rows: the footer's rows, where not K4's sample. dialog: as in SimpleServerHome. ipv6: the exit's address, where the frame's is not K5's sample. session: K5's.
+function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo, session, ipv6, cause, tableBody, toTop, rows, dialog }) {
   return (
     <div style={FILL}>
-      <WinHeader unread={unread} />
+      <WinHeader unread={unread} blocked={Boolean(dialog)} />
       <DesktopBody rail={<Rail active="home" />} drawer={drawer}>
         <div style={{ flex: 1, minWidth: 0, display: 'flex' }}>
           <div style={{ position: 'relative', width: SERVERS_TABLE, flexShrink: 0, boxSizing: 'border-box', padding: `${CONTENT_INSET} ${CONTENT_INSET} 0`, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', boxShadow: TABLE_RULE }}>
@@ -83,6 +83,7 @@ function AdvancedServerHome({ connected = false, state = connected ? 'connected'
           </div>
         </div>
       </DesktopBody>
+      {dialog && <div style={DESKTOP_DIALOG_BOX}>{dialog}</div>}
     </div>
   );
 }

@@ -54,6 +54,25 @@
   out one download. The app's own tries never ask and never go past the block.
 - Rejected: Turn off and load, which opened the whole computer for one download; a question over the page, which a press on Update did not ask for.
 
+## The question before an update goes round the kill switch (Windows, proposal #1355)
+
+- Once approved it takes the place of the section above where a press on Update, Update all or Add meets the block with no VPN up. The press asks: a
+  neutral F13 dialog, `block` on surface2, Cancel in focus and the press's own word as the verb, Update, Update all or Add. The title names what is passed,
+  «Update "Example VPN" bypassing Kill switch?»; the body names the host and that the request goes without the VPN, over http «or encryption».
+- One question, one consent: over all subscriptions it is asked once (SP55, LS34) and covers each address once, http ones named in the body. With one
+  subscription in, Update all asks the question of one, by its name (SP54).
+- An update that has its way through the VPN asks nothing. The app's own tries never ask and never go past the block.
+- Yes: the fetch looks as any other, the loader in the button that was pressed, the drawer at step 3. Cancel, Esc: everything as it was, no toast.
+- What stays of today's words is the reason, once: on a Home with a subscription that has no servers «Download blocked by Kill switch» over Update, its one
+  button, which asks (SS67, LS35; the table SP56, Update at the line's end and no Refresh in the head; the first run's row too).
+- What goes: the host and «once without the VPN» under the reason, and Allow (SS58, LS23, SP38); the toast after Update and Update all (SP39, SS38); the add
+  step that only asked (AS29, AS31).
+- What stays as it is, since it is no answer to a press or has no yes to offer: a redirect to a host that was not named, over Allow (AS32); «Kill switch
+  blocked the download» and «Download interrupted» over Try again, which asks anew (AS33, AS34); the service that does not start (AS36); a
+  download that cannot be let through, «Connect or turn off Kill switch» over Kill switch, asked nothing (AS35), after an Update in its toast.
+- Rejected: Refresh in the table's head in place of the line's Update — an icon away from the reason it answers. The danger tone — nothing is lost. The
+  provider's name on a row of its own in the dialog — the title then no longer says what is updated. The hosts of all in the body — it grows with the list.
+
 ## The subscription itself (approved 2026-12-24, #1060)
 
 - Its name is its address's host until the first answer names it, as in the first run (TV194).
