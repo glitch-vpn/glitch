@@ -357,6 +357,32 @@ void main() {
       expect(passes.refusedForAnother, 0);
     });
 
+    test(
+      'a permanent redirect reports the move without asking its host',
+      () async {
+        SecurityContext.defaultContext.setTrustedCertificatesBytes(
+          utf8.encode(providerCertificate),
+        );
+        final secure = await HttpServer.bindSecure(
+          InternetAddress.loopbackIPv4,
+          0,
+          providerServerContext(),
+        );
+        addTearDown(() => secure.close(force: true));
+        final target = at('new.test', scheme: 'https', path: '/next');
+        secure.listen((request) {
+          request.response
+            ..statusCode = HttpStatus.permanentRedirect
+            ..headers.set(HttpHeaders.locationHeader, '$target')
+            ..close();
+        });
+        final url = at('provider.test', scheme: 'https', port: secure.port);
+        final response = await fetch(url, leaveFor([url]));
+        expect(response.movedTo, target);
+        expect(passes.asked, ['provider.test:${secure.port}']);
+      },
+    );
+
     test('from https to http is neither followed nor asked about', () async {
       SecurityContext.defaultContext.setTrustedCertificatesBytes(
         utf8.encode(providerCertificate),

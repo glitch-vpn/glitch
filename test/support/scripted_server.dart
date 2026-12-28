@@ -7,6 +7,8 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
+import 'localhost_certificate.dart';
+
 /// One response the test scripts for the next request the client makes. Headers
 /// are written raw so a test controls exact casing and can send the parameters
 /// panels put on the wire — `subscription-userinfo`, `profile-title`, `ETag`,
@@ -81,13 +83,28 @@ class CapturedRequest {
 /// real 304 / Retry-After / chunked / empty bodies — the things a fake
 /// transport cannot reproduce.
 class ScriptedServer {
-  ScriptedServer._(this._server) {
+  ScriptedServer._(this._server, {bool secure = false}) : _secure = secure {
     _server.listen(_handle);
   }
 
   static Future<ScriptedServer> start() async =>
       ScriptedServer._(await HttpServer.bind(InternetAddress.loopbackIPv4, 0));
 
+  static Future<ScriptedServer> secure() async {
+    SecurityContext.defaultContext.setTrustedCertificatesBytes(
+      utf8.encode(localhostCertificate),
+    );
+    return ScriptedServer._(
+      await HttpServer.bindSecure(
+        InternetAddress.loopbackIPv4,
+        0,
+        localhostServerContext(),
+      ),
+      secure: true,
+    );
+  }
+
+  final bool _secure;
   final HttpServer _server;
   final Queue<ScriptedResponse> _scripted = Queue<ScriptedResponse>();
   final List<CapturedRequest> requests = <CapturedRequest>[];
@@ -99,10 +116,13 @@ class ScriptedServer {
   /// How long each answer takes, as one from far away does.
   Duration delay = Duration.zero;
 
+  /// Holds an individual response while another engine refreshes.
+  Future<void> Function(String path)? beforeReply;
+
   int get port => _server.port;
 
   Uri url([String path = '/sub']) => Uri(
-    scheme: 'http',
+    scheme: _secure ? 'https' : 'http',
     host: InternetAddress.loopbackIPv4.address,
     port: port,
     path: path,
@@ -131,6 +151,7 @@ class ScriptedServer {
 
     final response =
         _scripted.isEmpty ? whenExhausted : _scripted.removeFirst();
+    await beforeReply?.call(request.uri.path);
     if (response.stall) return;
 
     final http = request.response;

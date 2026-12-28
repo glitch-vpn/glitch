@@ -388,6 +388,23 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   and `fallback-url` addresses for that provider. So does a target whose scheme the fetch's security
   would not follow, such as `http` under `https`, an address equal to the stored one, and anything the
   transport would refuse.
+- **A subscription moves when the new address delivers servers.** A refresh reads the two headers
+  on any answer, including a refusal, a backup and the first redirect. In their absence the leading
+  run of `301` and `308` redirects from the primary or a proposed address can name another host.
+  A temporary hop ends that run. A permanent redirect that already supplied the list costs no second
+  request. One without servers cannot displace an earlier name.
+- `subscriptions.move_url` holds the pending address across restarts, separately from the backup.
+  Only a primary list with servers that names no move withdraws it. The refresh follows up to five
+  distinct addresses, even after a `304`. It commits one move per update. A further name in the new
+  list waits for the next update. A pending move keeps an empty list from clearing servers, a refusal
+  from stopping retries and a missing backup header from withdrawing the backup.
+- `SubscriptionRepository.whileAt` checks the address, pending move and last success and fetch times
+  in the transaction that writes each answer. A pasted link, a deletion or a newer answer can stop
+  the refresh before another download. The scheduler ignores an overtaken result. An error rolls back
+  the whole write, with selection and update route changes announced only after commit.
+  The move and the list land together, with validators, backup, profile address and fetch time cleared.
+  A stop before the remaining details land leaves a full update due immediately. After a move the
+  refresher asks `joinSameAddress` to join any copies and returns the surviving group to Home.
 - A provider's text reaches the user in one place: its `announce` appears in the notification centre
   (F8's inbox) as plain text, marked as the provider's, at most 300 characters (`Subscriptions.announceLimit`).
   A link in it is the markup's `[text](address)` with an http or https address and opens only through the
@@ -632,8 +649,8 @@ break device counting when a provider moves domains.
   subscription holds, the page is asked once more within the same time, and what both answers lack is removed. A
   download let past the kill switch is not asked again and removes nothing. A link that a cut shortened goes when the
   whole one comes.
-  One subscription refresh has five minutes, including route selection, connecting, redirects and reading; with a fallback
-  address each of the two has half. At each address, once the second route has begun, no other begins after thirty
+  One subscription refresh has five minutes for route selection, connecting, redirects and reading.
+  Each request gets an equal share of the time left among the known addresses still to ask. At each address, once the second route has begun, no other begins after thirty
   seconds.
   `DownloadRoutes` reads the stored choice at
   each download, so a change reaches the next one. `directly` dials the network as it is, ignoring the
@@ -720,8 +737,10 @@ break device counting when a provider moves domains.
   `addSubscription`, `replaceSubscriptionLink` and `refreshSubscription` take `letThrough`. The block itself stays as
   it is. Nothing scheduled carries a leave, nor does Update all over several.
 - A leave names origins: scheme, host and port. `HttpSubscriptionTransport` sends nothing to an origin it does not
-  name, a redirect's included: that ends the fetch as `NeedsOrigin`, which is the one place where an origin leaves the
-  transport, since the person is asked about it.
+  name. A redirect to another origin ends the fetch as `NeedsOrigin`. When a move is known and the
+  primary brought no servers, `NeedsNewAddress` asks for a separate Allow even on the same origin.
+  That press lets only the new address through. Try again after a missing service keeps that choice.
+  When the primary brought servers the move waits for the next ordinary update.
 - One Allow is one download, a redirect within the same origin included: every press makes a leave, and it goes with one
   request. The retry after a second Allow may ask the first host again. After `NoServiceAnswer`, when nothing was
   sent, Try again makes a leave for the same origins without showing them anew. One cancelled before it asks for a pass
@@ -741,7 +760,7 @@ break device counting when a provider moves domains.
   ends the pass. `FetchLeave.cancel` closes the socket at once, in the middle of the SOCKS or the TLS handshake as well:
   one left open would hold the only pass for up to two minutes. `SecureSocket` lets nobody close the socket it was given
   before TLS is done, so `connectThroughSocks5(closesDuringTls: true)` puts a loopback connection between.
-- One request is all that is made: no fallback, no `autorouting` profile, no geo file, no retry, no validators. The
+- One request is all that is made: no second address, no `autorouting` profile, no geo file, no retry, no validators. The
   routing profile of the answer waits too, so a landed one leaves neither `lastFetchAt` nor validators, and the next
   refresh, at the connect, is due and full. A `410` beside a fallback that was not asked ends nothing.
 - That empty `lastFetchAt` is the mark of rules still owed. An ordinary try that ends `Transient` leaves it empty while
@@ -780,14 +799,14 @@ break device counting when a provider moves domains.
 - `401`, `403` and `404` leave the subscription `rejected`: its refresh slows to once a day
   (`rejectedRetryInterval`, or the subscription's own interval when that is longer) and never stops,
   since a `403` is often a middlebox and a block outlasts any window. Only `410` ends the automatic
-  refresh.
+  refresh, and only when no move waits.
 - One address is one subscription: `createSubscription` answers with the row that asks it already (host case, the
   default port and the name after `#` aside), and `addSubscription` fetches that one anew. A new link for a
   subscription that still has no servers replaces its address (`replaceSubscriptionLink`; one whose old address brought
   some meanwhile keeps both, and the link is added on its own): the name goes back to the host, and the plan, the
   expiry, the provider's addresses, the routing rules it delivered and its standing notices go with
   the old link, since the new one may be another provider's. The user's interval, announcement switch and rule group
-  switch stay. A provider's own move keeps all of it.
+  switch stay. A provider's move keeps the subscription and applies the new list as an ordinary update.
 - `storedAt` returns the lowest provider id at an address. While a session runs or starts, every copy stays.
   Once idle, `ConfigRepository.joinSameAddress` keeps that oldest id, place and fold. Each pair joins in one
   transaction. The latest successful row supplies the provider's details. The older row's interval and fingerprint
@@ -808,7 +827,7 @@ break device counting when a provider moves domains.
   the subscription worse than the answer the primary gave. A fallback that cannot be reached leaves the
   primary's answer standing, and one that fails too does not lift the primary's `Retry-After`. A `410` beside a
   fallback that cannot be reached is told but ends nothing: both are asked again at the ordinary time.
-  Only an applied answer from the primary sets, replaces or withdraws `fallback-url`. A backup's own
+  Only an applied primary answer changes `fallback-url`. Silence withdraws it unless a move waits. A backup's own
   header or its absence leaves that address available for the next update.
 
 ### A subscription with no servers: why, and when it is tried again
@@ -844,8 +863,8 @@ break device counting when a provider moves domains.
   the saved list only when the answer is signed or the subscription's address is `https`; otherwise anybody on the way could have written it, and the list stands.
   The names are the provider's words, after its `announce` and before the text of its refusal, which a `402` has too. A page of markup is the web server's
   and is never shown as the provider's.
-- A subscription that had servers keeps what the contract says: a provider's own empty list clears them, but for one
-  the session runs on; an unreadable list, a refusal and a failed fetch leave them standing. Any line that is no
+- A provider's own empty list clears saved servers unless a move waits. A server carrying the session
+  always stays until release. An unreadable list, a refusal and a failed fetch leave the list standing. Any line that is no
   readable server makes a list unreadable, a broken link of a known kind (`vless://example.com`) as much as a kind the
   app does not know, and so does a `#` line that sets nothing. Only an answer that says it as a whole is empty: nothing in the body or
   only lines that set something, a Clash list that stands once and is empty with no `proxy-providers` beside it, or a list of notes with the

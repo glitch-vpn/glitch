@@ -25,10 +25,12 @@ import 'scripted_server.dart';
 /// and the real repositories over an in-memory database, opened before each
 /// test and closed after it. Constructed once in a suite's `main`.
 class SubscriptionHarness {
-  SubscriptionHarness() {
+  SubscriptionHarness({this.secure = false}) {
     setUp(_open);
     tearDown(_close);
   }
+
+  final bool secure;
 
   static const version = '9.9.9';
   static const platform = 'testos';
@@ -68,7 +70,7 @@ class SubscriptionHarness {
     );
     now = DateTime.utc(2026, 8, 8, 12);
     geoFetcher = null;
-    server = await ScriptedServer.start();
+    server = await (secure ? ScriptedServer.secure() : ScriptedServer.start());
   }
 
   Future<void> _close() async {
@@ -83,7 +85,8 @@ class SubscriptionHarness {
 
   /// A second host, closed with the rest.
   Future<ScriptedServer> extraServer() async {
-    final extra = await ScriptedServer.start();
+    final extra =
+        await (secure ? ScriptedServer.secure() : ScriptedServer.start());
     _extraServers.add(extra);
     return extra;
   }

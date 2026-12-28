@@ -7,7 +7,7 @@ import '../sources/link_parser.dart';
 import '../sources/link_syntax.dart';
 import 'address_policy.dart';
 
-/// A subscription asking to relocate: `new-url` moves the whole address,
+/// A provider naming a new subscription address: `new-url` moves the whole address,
 /// `new-domain` only its host. No `toString`: [newUrl] authorises a fetch the
 /// way the stored address does.
 class PendingMove {
@@ -54,7 +54,9 @@ String? judgeMove({
     (_, final String domain) => _withHost(stored, domain),
     _ => null,
   };
-  if (target == null || target.toString() == stored.toString()) return null;
+  if (target == null || target.removeFragment() == stored.removeFragment()) {
+    return null;
+  }
 
   if (isLocalHost(target.host) &&
       !(source.onUsersNetwork && held.onUsersNetwork)) {

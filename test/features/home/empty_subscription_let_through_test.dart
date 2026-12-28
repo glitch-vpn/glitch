@@ -127,6 +127,25 @@ void main() {
     }, variant: windows);
   }
 
+  testWidgets(
+    'a move from an empty group needs leave for the new host alone',
+    (tester) async {
+      final (:controller, store: _) = await pump(
+        tester,
+        answers: [failedUpdateEndedBy(NeedsNewAddress(cdn))],
+      );
+      await tester.tap(allow);
+      await pumpFrames(tester);
+      await tester.tap(
+        find.descendant(of: find.byType(GlitchToast), matching: allow),
+      );
+      await pumpFrames(tester);
+      expect(controller.leaves.last!.origins, {cdn});
+      expect(controller.leaves.last!.forMove, isTrue);
+    },
+    variant: windows,
+  );
+
   testWidgets('what the download ended on is said, and the offer stays', (
     tester,
   ) async {

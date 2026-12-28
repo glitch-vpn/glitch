@@ -736,9 +736,15 @@ class ConfigRepository {
     addedAt: addedAt,
   );
 
+  /// A server diff can be one part of a larger transaction.
+  Future<Result<T, RepositoryFailure>> announcingMoves<T>(
+    Future<Result<T, RepositoryFailure>> Function() write,
+  ) => _announcingMoves(write);
+
   Future<Result<T, RepositoryFailure>> _announcingMoves<T>(
     Future<Result<T, RepositoryFailure>> Function() write,
   ) async {
+    if (_announcement != null) return write();
     final announcement = _Announcement();
     final result = await runZoned(
       () => guardedWrite(() async {

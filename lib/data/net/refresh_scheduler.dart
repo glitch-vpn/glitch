@@ -274,10 +274,11 @@ class RefreshScheduler {
           held: await _holds.standing(providerId, now: _nowUtc()),
           letThrough: letThrough,
         );
-        if (result case Ok(:final value)) {
+        if (result case Ok(:final value) when !value.isOvertaken) {
+          final owner = value.providerId ?? providerId;
           wasCutOff = value.wasCutOff;
-          _refused[providerId] = value.refused;
-          await _holds.replace(providerId, value.held, now: _nowUtc());
+          _refused[owner] = value.refused;
+          await _holds.replace(owner, value.held, now: _nowUtc());
         }
         return result;
       } on Object {

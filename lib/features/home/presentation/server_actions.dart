@@ -304,11 +304,8 @@ _heldToast(BuildContext context) {
           openKillSwitchSetting(container, navigator);
           return;
         }
-        final origins = held.origins;
         onAgain?.call(
-          origins != null && container.read(letThroughOfferedProvider)
-              ? FetchLeave(origins)
-              : null,
+          container.read(letThroughOfferedProvider) ? held.leave() : null,
         );
       },
     );

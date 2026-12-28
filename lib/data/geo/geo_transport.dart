@@ -229,7 +229,7 @@ class GeoTransport {
                     ? AttemptEnd.refused
                     : AttemptEnd.answered,
           ),
-      failed: (error) {
+      failed: (error, _) {
         if (error is _GeoTooLarge) {
           return (
             outcome: GeoHttpTooLarge(error.bytes),

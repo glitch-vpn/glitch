@@ -32,7 +32,9 @@ import 'fetch_leave.dart';
 import 'no_servers.dart';
 import 'response_policy.dart';
 import 'retry_holds.dart';
+import 'routed_http_client.dart' show maximumRedirects;
 import 'subscription_client.dart';
+import 'subscription_move.dart';
 import 'update_routes.dart' show ProviderOwner;
 
 /// The success payload of a refresh. [retryAfter] carries a transient
@@ -55,6 +57,8 @@ class RefreshOutcome {
     this.refused = const [],
     this.routingRefused,
     this.wasCutOff = false,
+    this.isOvertaken = false,
+    this.providerId,
   });
 
   final Duration? retryAfter;
@@ -65,6 +69,21 @@ class RefreshOutcome {
   final List<ParseFailure> refused;
   final RoutingLinkRefusal? routingRefused;
   final bool wasCutOff;
+  final bool isOvertaken;
+  final int? providerId;
+
+  RefreshOutcome _forProvider(int id) => RefreshOutcome(
+    providerId: id,
+    isOvertaken: isOvertaken,
+    retryAfter: retryAfter,
+    held: held,
+    failure: failure,
+    createdRefusalNotice: createdRefusalNotice,
+    noServers: noServers,
+    refused: refused,
+    routingRefused: routingRefused,
+    wasCutOff: wasCutOff,
+  );
 }
 
 /// Runs one subscription's refresh end to end: fetch, classify, and hand the
@@ -136,8 +155,8 @@ class SubscriptionRefresher {
   /// [held] is the `Retry-After` still standing from an earlier answer: an answer
   /// replaces it, and a try that got none leaves it.
   ///
-  /// With [letThrough] the subscription's own address is asked past the kill
-  /// switch and nothing else is: no fallback, no routing profile, no geo file.
+  /// With [letThrough] the primary or the pending address gets one download
+  /// past the kill switch. The backup, profile and geo files wait.
   /// The rules its answer brought wait, so a landed one leaves no validators and
   /// no time of a fetch, and the next refresh is due at once and answered in full.
   Future<Result<RefreshOutcome, RepositoryFailure>> refresh(
@@ -149,141 +168,338 @@ class SubscriptionRefresher {
   }) async {
     final isLetThrough = letThrough != null;
     final startedIn = _trafficSpell();
+    String? address;
     try {
-      final row = await _subscriptions.read(providerId);
-      if (row == null) return Err(ProviderMissing(providerId));
-
-      final url = await _subscriptions.subscriptionUrl(providerId);
+      final initial = await _subscriptions.read(providerId);
+      if (initial == null) return Err(ProviderMissing(providerId));
+      var row = initial;
+      address = row.url;
       final empty = (await _subscriptions.withoutServers()).any(
         (subscription) => subscription.providerId == providerId,
       );
       final hwid = await _hwid();
       await _active.restored;
 
-      final owner = ProviderOwner(providerId);
-      var origin = Uri.parse(url);
-      final fallbackUrl = row.fallbackUrl;
-      var fromFallback = false;
-      var asking = Stopwatch()..start();
-      var response = await _transport.get(
-        origin,
-        owner: owner,
-        sharesTime: fallbackUrl != null,
-        // A `304` says that the list stands, which is no answer to a
-        // subscription that holds none.
-        etag: empty || isLetThrough ? null : row.etag,
-        lastModified: empty || isLetThrough ? null : row.lastModified,
-        hwid: hwid,
-        letThrough: letThrough,
-      );
-      if (letThrough?.end != null) {
-        return Ok(
-          RefreshOutcome(held: held, failure: fetchFailureOf(response.status)),
+      Future<T> guarded<T>(
+        Future<Result<T, RepositoryFailure>> Function() write,
+      ) async {
+        final result = await _configs.announcingMoves(
+          () => _subscriptions.whileAt(row, write),
         );
-      }
-      var read = await _interpret(response, origin);
-
-      if (isLetThrough) {
-        // Nothing is over while the provider's second address is unheard.
-        if (read.outcome case Rejected(
-          stopsImmediately: true,
-        ) when fallbackUrl != null) {
-          read = read.passing;
+        switch (result) {
+          case Err(:final failure):
+            throw failure;
+          case Ok(value: null):
+            throw const _Overtaken();
+          case Ok(value: final applied?):
+            row = applied.row;
+            address = row.url;
+            return applied.value;
         }
-      } else if (fallbackUrl != null &&
-          shouldTryFallback(outcome: read.outcome, triedFallback: false)) {
-        // The stored validators belong to the primary host, so the fallback is
-        // fetched fresh: a 304 to headers it never set would read as an answer.
-        origin = Uri.parse(fallbackUrl);
-        asking = Stopwatch()..start();
-        final fallbackResponse = await _transport.get(
+      }
+
+      final owner = ProviderOwner(providerId);
+      final elapsed = Stopwatch()..start();
+      Duration timeLeft() => _transport.totalTimeout - elapsed.elapsed;
+      final asked = <Uri>{};
+      final fetched = SubscriptionRepository.fetchedAddress;
+      final primary = fetched(row.url)!;
+      final backup = row.fallbackUrl;
+      final onlyMove = letThrough?.forMove ?? false;
+      var pending = row.moveUrl;
+      final first = onlyMove ? pending : row.url;
+      if (first == null) {
+        letThrough!.end = const BrokenOff();
+        throw const _Overtaken();
+      }
+
+      Future<_Answer> ask(
+        String url, {
+        bool fromFallback = false,
+        bool destination = false,
+      }) async {
+        final origin = Uri.parse(url);
+        asked.add(fetched(url)!);
+        final remaining = {
+          if (!isLetThrough && !fromFallback && !destination && backup != null)
+            fetched(backup),
+          if (!isLetThrough && pending != null) fetched(pending!),
+        }..removeAll(asked);
+        final direct = !destination && !fromFallback && !empty && !isLetThrough;
+        final response = await _transport.get(
           origin,
           owner: owner,
-          sharesTime: true,
+          within: timeLeft() ~/ (1 + remaining.length),
+          etag: direct ? row.etag : null,
+          lastModified: direct ? row.lastModified : null,
           hwid: hwid,
+          letThrough: letThrough,
         );
-        final fallbackRead = await _interpret(fallbackResponse, origin);
-        if (_primaryStands(
+        final read = await _interpret(response, origin);
+        final source = NamingSource(
+          origin,
+          everyHopOnUsersNetwork: response.everyHopOnUsersNetwork,
+          anyHopHttps: response.anyHopHttps,
+        );
+        String? judge(PendingMove move) {
+          final target = judgeMove(
+            storedUrl: destination ? url : row.url,
+            move: move,
+            source: source,
+          );
+          if (target == null || fetched(target) == primary) return null;
+          return target;
+        }
+
+        final redirect = response.redirectMove;
+        final header =
+            judge(
+              PendingMove(
+                newUrl: read.metadata.newUrl,
+                newDomain: read.metadata.newDomain,
+              ),
+            ) ??
+            (redirect == null ? null : judge(redirect));
+        final permanent =
+            fromFallback || response.movedTo == null
+                ? null
+                : judge(PendingMove(newUrl: response.movedTo.toString()));
+        final servers = read.hasServers;
+        if (permanent != null) asked.add(fetched(permanent)!);
+        final reached =
+            permanent != null &&
+            (header == null || fetched(header) == fetched(permanent));
+        if (header != null) {
+          pending = header;
+        } else if (permanent != null) {
+          // A closed panel can redirect every path to its home page.
+          if (servers || pending == null) pending = permanent;
+        } else if (!fromFallback && !destination && servers) {
+          pending = null;
+        }
+        return _Answer(
           response,
-          read.outcome,
-          fallbackResponse,
-          fallbackRead.outcome,
-        )) {
-          origin = Uri.parse(url);
-          // Nothing is over while the provider's second address is unheard.
-          if (read.outcome case Rejected(stopsImmediately: true)) {
-            read = read.passing;
+          read,
+          source,
+          fromFallback: fromFallback,
+          destination:
+              reached
+                  ? permanent
+                  : destination
+                  ? url
+                  : null,
+        );
+      }
+
+      Future<void> checkpoint() =>
+          guarded(() => _subscriptions.nameMove(row, pending));
+      if (onlyMove) await checkpoint();
+      var answer = await ask(first, destination: onlyMove);
+      if (isLetThrough) {
+        final end = letThrough.end;
+        if ((end == null || end is NeedsOrigin) &&
+            !answer.read.hasServers &&
+            pending != null &&
+            (!onlyMove || pending != first)) {
+          await checkpoint();
+          letThrough.end = NeedsNewAddress(fetchOriginOf(Uri.parse(pending!)));
+        }
+        if (letThrough.end != null) {
+          return Ok(
+            RefreshOutcome(
+              held: held,
+              failure: fetchFailureOf(answer.response.status),
+            ),
+          );
+        }
+      } else {
+        if (backup != null &&
+            !asked.contains(fetched(backup)) &&
+            shouldTryFallback(
+              outcome: answer.read.outcome,
+              triedFallback: false,
+            )) {
+          await checkpoint();
+          final isDestination =
+              pending != null && fetched(backup) == fetched(pending!);
+          final fallback = await ask(
+            backup,
+            fromFallback: !isDestination,
+            destination: isDestination,
+          );
+          if (_primaryStands(answer, fallback)) {
+            if (answer.read.outcome case Rejected(stopsImmediately: true)) {
+              answer.read = answer.read.passing;
+            }
+          } else {
+            answer = fallback;
           }
-        } else {
-          fromFallback = true;
-          response = fallbackResponse;
-          read = fallbackRead;
+        }
+        while (!(answer.destination != null && answer.read.hasServers) &&
+            pending != null &&
+            asked.length < maximumRedirects &&
+            !asked.contains(fetched(pending!))) {
+          await checkpoint();
+          final candidate = await ask(pending!, destination: true);
+          if (candidate.read.hasServers ||
+              (!answer.read.hasServers && !_primaryStands(answer, candidate))) {
+            answer = candidate;
+          }
         }
       }
 
-      // The host that answered, not the primary: what a response may name is
-      // measured against where it came from, and the two differ on a fallback.
-      // The hops the answer took count too, so a local host that redirects out
-      // does not lend the host it lands on its own freedom.
-      final source = NamingSource(
-        origin,
-        everyHopOnUsersNetwork: response.everyHopOnUsersNetwork,
-        anyHopHttps: response.anyHopHttps,
-      );
-      final secondList =
-          isLetThrough || !await _missesServers(providerId, response, read)
-              ? null
-              : await _listAgain(
-                () => _transport.get(
-                  origin,
-                  owner: owner,
-                  sharesTime: fallbackUrl != null,
-                  spent: asking.elapsed,
-                  hwid: hwid,
-                ),
-                origin,
-              );
+      final response = answer.response;
+      final source = answer.source;
+      var read = answer.read;
+      final moved = answer.destination != null && read.hasServers;
+      final failedMove = answer.destination != null && !moved;
+      final nextMove =
+          moved &&
+                  pending != null &&
+                  fetched(pending!) != fetched(answer.destination!)
+              ? pending
+              : null;
+      if (moved) pending = answer.destination;
+      if (pending != row.moveUrl ||
+          pending != null && row.state == SubscriptionState.ended) {
+        await checkpoint();
+      }
+      if (failedMove && read.outcome is! Transient) {
+        read = read.passing;
+      } else if (pending != null) {
+        read = read.keepingServers;
+      } else if (isLetThrough && backup != null) {
+        if (read.outcome case Rejected(stopsImmediately: true)) {
+          read = read.passing;
+        }
+      }
+
+      _SecondList? secondList;
+      if (!isLetThrough && await _missesServers(providerId, response, read)) {
+        await checkpoint();
+        final origin =
+            answer.destination == null
+                ? source.origin
+                : Uri.parse(answer.destination!);
+        secondList = await _listAgain(
+          () => _transport.get(
+            origin,
+            owner: owner,
+            within: timeLeft(),
+            hwid: hwid,
+          ),
+          origin,
+        );
+      }
+      if (moved) {
+        final target = answer.destination!;
+        await guarded(() async {
+          await _subscriptions.moveTo(
+            providerId,
+            target,
+            _nowUtc(),
+            next: nextMove,
+          );
+          return _writeList(providerId, response, read, secondList);
+        });
+        pending = row.moveUrl;
+      }
+      final profileUrl = read.profileUrl(row);
+      _Profile? profile;
+      if (!isLetThrough && profileUrl != null) {
+        await checkpoint();
+        profile = await _profileAt(providerId, profileUrl, source, timeLeft());
+      }
       final now = _nowUtc();
       final heldNext = _holdAfter(response, read.outcome, held, now);
-      final applied = await _apply(
-        providerId,
+      final noServers = await _noServersFor(
         row,
         response,
         read,
-        secondList,
-        source,
         now,
-        heldNext,
-        await _noServersFor(
+        empty: empty,
+        scheduledTries: scheduledTries,
+        heldUntil: heldNext?.until,
+        isLetThrough: isLetThrough,
+      );
+      final applied = await guarded(
+        () => _apply(
+          providerId,
           row,
           response,
           read,
+          secondList,
+          source,
           now,
-          empty: empty,
-          scheduledTries: scheduledTries,
-          heldUntil: heldNext?.until,
+          heldNext,
+          noServers,
+          moved: moved,
+          profile: profile,
+          failedMove: failedMove,
           isLetThrough: isLetThrough,
+          fromFallback: answer.fromFallback,
+          wasCutOff:
+              !isLetThrough &&
+              response.status is TransportFailed &&
+              (startedIn == null || startedIn != _trafficSpell()),
+          owesRules: !empty && row.lastFetchAt == null,
         ),
-        isLetThrough: isLetThrough,
-        fromFallback: fromFallback,
-        wasCutOff:
-            !isLetThrough &&
-            response.status is TransportFailed &&
-            (startedIn == null || startedIn != _trafficSpell()),
-        owesRules: !empty && row.lastFetchAt == null,
       );
-      if (isLetThrough) return applied;
-      // Whatever the response, the group's files are revalidated on this
-      // refresh's cadence, off the refresh; a group switched off fetches nothing.
-      _geoFetcher?.scheduleProvider(
-        providerId,
-        background: background,
-        allowed: (url) => _urlAllowed(url, source),
-      );
-      return applied;
+      if (moved) await _configs.joinSameAddress();
+      final survivor =
+          moved && await _subscriptions.read(providerId) == null
+              ? (await _subscriptions.storedAt(row.url))?.providerId
+              : providerId;
+      if (survivor == null) return Err(ProviderMissing(providerId));
+      if (!isLetThrough) {
+        _geoFetcher?.scheduleProvider(
+          survivor,
+          background: background,
+          allowed: (url) => _urlAllowed(url, source),
+        );
+      }
+      return Ok(applied._forProvider(survivor));
+    } on _Overtaken {
+      return const Ok(RefreshOutcome(isOvertaken: true));
+    } on ProviderMissing catch (failure) {
+      try {
+        final survivor =
+            address == null ? null : await _subscriptions.storedAt(address!);
+        if (survivor == null) return Err(failure);
+        return Ok(
+          RefreshOutcome(isOvertaken: true, providerId: survivor.providerId),
+        );
+      } on StoreFailure catch (failure) {
+        return Err(StoreUnavailable(failure));
+      }
+    } on RepositoryFailure catch (failure) {
+      return Err(failure);
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
     }
+  }
+
+  Future<Result<void, RepositoryFailure>> _writeList(
+    int providerId,
+    FetchResponse response,
+    _Read read,
+    _SecondList? secondList,
+  ) async {
+    final servers = read.parsed!.servers;
+    final written = await _configs.refreshServers(
+      providerId,
+      servers,
+      isConnected: _active.carries,
+      mayBeCut: response.mayBeCut,
+    );
+    if (written is Err || secondList == null) return written;
+    return _configs.refreshServers(
+      providerId,
+      secondList.servers,
+      isConnected: _active.carries,
+      mayBeCut: secondList.mayBeCut,
+      askedBefore: servers,
+    );
   }
 
   /// Whether a list that may be cut lacks a server the subscription holds. One
@@ -325,22 +541,18 @@ class SubscriptionRefresher {
   /// must not leave the subscription worse than the primary did: a stub page
   /// followed by a `404` stays transient. A `410` is the provider saying it is
   /// over.
-  static bool _primaryStands(
-    FetchResponse primary,
-    FetchOutcome primaryOutcome,
-    FetchResponse fallback,
-    FetchOutcome fallbackOutcome,
-  ) =>
-      primary.status is StatusCode &&
-      switch (fallbackOutcome) {
-        Transient() =>
-          fallback.status is TransportFailed ||
-              (primaryOutcome is Transient &&
-                  primaryOutcome.retryAfter != null),
-        Rejected(:final stopsImmediately) =>
-          !stopsImmediately && primaryOutcome is Transient,
-        ApplyBody() || ClearServers() || NotModified() => false,
-      };
+  static bool _primaryStands(_Answer primary, _Answer fallback) {
+    final outcome = primary.read.outcome;
+    return primary.response.status is StatusCode &&
+        switch (fallback.read.outcome) {
+          Transient() =>
+            fallback.response.status is TransportFailed ||
+                (outcome is Transient && outcome.retryAfter != null),
+          Rejected(:final stopsImmediately) =>
+            !stopsImmediately && outcome is Transient,
+          ApplyBody() || ClearServers() || NotModified() => false,
+        };
+  }
 
   static RetryHold? _holdAfter(
     FetchResponse response,
@@ -369,8 +581,7 @@ class SubscriptionRefresher {
     required bool isLetThrough,
   }) async {
     final outcome = read.outcome;
-    if ((outcome is NotModified && !empty) ||
-        (outcome is ApplyBody && read.parsed!.servers.isNotEmpty)) {
+    if ((outcome is NotModified && !empty) || read.hasServers) {
       return null;
     }
     final offline = response.status is TransportFailed && await _isOffline();
@@ -419,33 +630,25 @@ class SubscriptionRefresher {
     required bool fromFallback,
     required bool wasCutOff,
     required bool owesRules,
+    required bool moved,
+    required bool failedMove,
+    required _Profile? profile,
   }) async {
     final outcome = read.outcome;
-    final parsed = read.parsed;
     final metadata = read.metadata;
 
     switch (outcome) {
       case ApplyBody(:final paymentRequired):
         // A body that parses to no servers and still applies is one the app
         // cannot read or one that may be cut; the previous list stands there.
-        if (parsed!.servers.isNotEmpty) {
-          final written = await _configs.refreshServers(
+        if (read.hasServers && !moved) {
+          final written = await _writeList(
             providerId,
-            parsed.servers,
-            isConnected: _active.carries,
-            mayBeCut: response.mayBeCut,
+            response,
+            read,
+            secondList,
           );
           if (written case Err(:final failure)) return Err(failure);
-          if (secondList != null) {
-            final confirmed = await _configs.refreshServers(
-              providerId,
-              secondList.servers,
-              isConnected: _active.carries,
-              mayBeCut: secondList.mayBeCut,
-              askedBefore: parsed.servers,
-            );
-            if (confirmed case Err(:final failure)) return Err(failure);
-          }
         }
         return _then(
           await _applySuccess(
@@ -456,7 +659,8 @@ class SubscriptionRefresher {
             metadata,
             source,
             fromFallback: fromFallback,
-            listUpdated: parsed.servers.isNotEmpty,
+            profile: profile,
+            listUpdated: read.hasServers,
             paymentRequired: paymentRequired,
             noServers: noServers,
             isLetThrough: isLetThrough,
@@ -484,6 +688,7 @@ class SubscriptionRefresher {
             metadata,
             source,
             fromFallback: fromFallback,
+            profile: profile,
             listUpdated: true,
             paymentRequired: paymentRequired,
             noServers: noServers,
@@ -500,11 +705,14 @@ class SubscriptionRefresher {
         // The subscription is unchanged, but the rules at the address it named
         // are the provider's to change on their own: a `304` reads no headers,
         // so the address comes from the row.
-        final kept = isLetThrough ? null : row.autoroutingUrl;
         final attached =
-            kept == null
+            profile == null
                 ? null
-                : await _applyProfileAt(providerId, kept, source);
+                : await _attachProfile(
+                  providerId,
+                  profile.json,
+                  profile.source,
+                );
 
         return _then(
           await _subscriptions.touchFetched(
@@ -534,7 +742,10 @@ class SubscriptionRefresher {
           await _subscriptions.applyFailure(
             providerId,
             at: now,
-            state: SubscriptionState.transient,
+            state:
+                failedMove && _statusOf(response) == 402
+                    ? SubscriptionState.paymentRequired
+                    : SubscriptionState.transient,
             // Rules a let-through answer left are still owed.
             dueAgain: owesRules,
             countsAsFetch: !wasCutOff,
@@ -593,6 +804,7 @@ class SubscriptionRefresher {
     NamingSource source, {
     required bool fromFallback,
     required bool listUpdated,
+    required _Profile? profile,
     required bool paymentRequired,
     required NoServers? noServers,
     required bool isLetThrough,
@@ -600,7 +812,7 @@ class SubscriptionRefresher {
     final applied =
         isLetThrough
             ? _AppliedCarrier(autoroutingUrl: row.autoroutingUrl)
-            : await _applyRoutingCarrier(providerId, metadata, source);
+            : await _applyRoutingCarrier(providerId, metadata, source, profile);
     final appList = await _applyAppList(providerId, metadata);
     final setAside = applied.setAside || appList.setAside;
     final traffic = metadata.userinfo;
@@ -634,7 +846,8 @@ class SubscriptionRefresher {
       fallbackUrl:
           fromFallback
               ? row.fallbackUrl
-              : _allowedFallback(metadata.fallbackUrl, source),
+              : _allowedFallback(metadata.fallbackUrl, source) ??
+                  (row.moveUrl == null ? null : row.fallbackUrl),
       autoroutingUrl: applied.autoroutingUrl,
       updateIntervalHours: metadata.updateIntervalHours,
       trafficUp: hidden ? null : traffic?.up,
@@ -681,6 +894,7 @@ class SubscriptionRefresher {
     int providerId,
     SubscriptionMetadata metadata,
     NamingSource source,
+    _Profile? profile,
   ) async {
     if (metadata.routingEnabled == false) return _withdrawProfile(providerId);
 
@@ -696,7 +910,14 @@ class SubscriptionRefresher {
       case RoutingProfileDelivered(:final json):
         return _attachProfile(providerId, json, source);
       case RoutingProfileAt(:final url):
-        final attached = await _applyProfileAt(providerId, url, source);
+        final attached =
+            profile == null
+                ? const _AppliedCarrier()
+                : await _attachProfile(
+                  providerId,
+                  profile.json,
+                  profile.source,
+                );
         return _AppliedCarrier(
           autoroutingUrl: _urlAllowed(url, source) ? url : null,
           refusal: attached.refusal,
@@ -731,16 +952,6 @@ class SubscriptionRefresher {
               : RoutingLinkRuleRefused(list.refused.first),
       setAside: written is Err,
     );
-  }
-
-  Future<_AppliedCarrier> _applyProfileAt(
-    int providerId,
-    String url,
-    NamingSource source,
-  ) async {
-    final fetched = await _profileAt(providerId, url, source);
-    if (fetched == null) return const _AppliedCarrier();
-    return _attachProfile(providerId, fetched.json, fetched.source);
   }
 
   Future<_AppliedCarrier> _attachProfile(
@@ -865,16 +1076,18 @@ class SubscriptionRefresher {
   /// live rather than a stranger choosing what this app dials — but it is held
   /// to the same bar as every other address a response names, and a body that
   /// names another address is not followed: one hop, or nothing.
-  Future<({String json, NamingSource source})?> _profileAt(
+  Future<_Profile?> _profileAt(
     int providerId,
     String url,
     NamingSource source,
+    Duration within,
   ) async {
     if (!isFetchableUrl(url) || !_urlAllowed(url, source)) return null;
 
     final response = await _transport.get(
       Uri.parse(url),
       owner: ProviderOwner(providerId),
+      within: within,
     );
     final status = response.status;
     if (status is! StatusCode || status.value != 200) return null;
@@ -1070,6 +1283,27 @@ Result<RefreshOutcome, RepositoryFailure> _then<T>(
   Err(:final failure) => Err(failure),
 };
 
+class _Overtaken implements Exception {
+  const _Overtaken();
+}
+
+class _Answer {
+  _Answer(
+    this.response,
+    this.read,
+    this.source, {
+    required this.fromFallback,
+    required this.destination,
+  });
+  final FetchResponse response;
+  _Read read;
+  final NamingSource source;
+  final bool fromFallback;
+  final String? destination;
+}
+
+typedef _Profile = ({String json, NamingSource source});
+
 typedef _SecondList = ({List<ParsedServer> servers, bool mayBeCut});
 
 typedef _Read =
@@ -1082,6 +1316,31 @@ typedef _Read =
 
 extension on _Read {
   SubscriptionBody? get parsed => document?.body;
+
+  bool get hasServers =>
+      outcome is ApplyBody && (parsed?.servers.isNotEmpty ?? false);
+
+  String? profileUrl(Subscription row) {
+    if (outcome is NotModified) return row.autoroutingUrl;
+    if (outcome is! ApplyBody && outcome is! ClearServers) return null;
+    final carrier = metadata.routing;
+    if (metadata.routingEnabled == false || carrier == null) return null;
+    return switch (routingDeliveryFrom(carrier)) {
+      RoutingProfileAt(:final url) => url,
+      _ => null,
+    };
+  }
+
+  _Read get keepingServers => switch (outcome) {
+    ClearServers(:final paymentRequired) => (
+      outcome: ApplyBody(paymentRequired: paymentRequired),
+      document: document,
+      refusalText: refusalText,
+      metadata: metadata,
+    ),
+    Rejected() => passing,
+    _ => this,
+  };
 
   List<ParseFailure> get refused => switch ((outcome, document)) {
     (ApplyBody(paymentRequired: true), SubscriptionDocument(:final body))

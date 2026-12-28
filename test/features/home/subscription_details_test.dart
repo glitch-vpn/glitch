@@ -213,6 +213,22 @@ void main() {
       expect(find.text(_masked), findsOneWidget);
     });
 
+    testWidgets('a revealed address follows a move on the same host', (
+      tester,
+    ) async {
+      await pumpBody(tester, await overrides());
+      await tester.tap(findIconButton(_labels.accessibility.showAddress));
+      await pumpFrames(tester);
+      expect(find.text(_address), findsOneWidget);
+      const changed = 'https://spellbox.io/next';
+      await db
+          .update(db.subscriptions)
+          .write(const SubscriptionsCompanion(url: Value(changed)));
+      await pumpFrames(tester);
+      expect(find.text(_address), findsNothing);
+      expect(find.text(changed), findsOneWidget);
+    });
+
     testWidgets('copy the whole address while it is masked, and the button '
         'confirms it', (tester) async {
       await pumpBody(tester, await overrides());

@@ -1,0 +1,705 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/net/refresh_scheduler.dart';
+import 'package:glitch/data/net/subscription_client.dart';
+import 'package:glitch/data/net/subscription_refresher.dart';
+import 'package:glitch/data/repositories/active_connection.dart';
+import 'package:glitch/data/repositories/carried_servers.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
+
+import '../../support/fake_vpn_service.dart';
+import '../../support/fixtures.dart';
+import '../../support/results.dart';
+import '../../support/routing_fixtures.dart';
+import '../../support/scripted_server.dart';
+import '../../support/subscription_harness.dart';
+
+void main() {
+  final provider = SubscriptionHarness(secure: true);
+  late RefreshScheduler scheduler;
+  late FakeVpnService vpn;
+  setUp(() {
+    vpn = FakeVpnService();
+    provider.active = ActiveConnection(vpn, provider.settings);
+    provider.configs = ConfigRepository(provider.db, provider.active);
+    scheduler = RefreshScheduler(
+      subscriptions: provider.subscriptions,
+      refresher: provider.refresher(),
+      nowUtc: () => provider.now,
+    );
+  });
+  tearDown(() => scheduler.stop());
+
+  for (final header in ['new-url', 'new-domain']) {
+    test(
+      '$header keeps the chosen server and updates only at the new address',
+      () async {
+        final original = provider.server.url('/plan').replace(query: 'slot=1');
+        final changesHostOnly = header == 'new-domain';
+        final destination =
+            changesHostOnly ? provider.server : await provider.extraServer();
+        final address =
+            changesHostOnly
+                ? original.replace(host: 'localhost')
+                : destination.url('/next');
+        final id = await provider.create(original);
+        valueOf(await provider.settings.setShareHwid(true));
+        provider.server.script(
+          ScriptedResponse.text(
+            200,
+            oneServerLink,
+            headers: {
+              header: changesHostOnly ? address.host : address.toString(),
+              'profile-title': 'North',
+              'routing': routingProfile(
+                '{"name":"Plan","proxy":["one.example.com"]}',
+              ),
+              'etag': '"old"',
+              'fallback-url': provider.server.url('/spare').toString(),
+            },
+          ),
+        );
+        destination.script(ScriptedResponse.empty(503));
+        await scheduler.refreshDueNow();
+        expect((await provider.rowOf(id)).url, original.toString());
+        expect((await provider.rowOf(id)).moveUrl, address.toString());
+        final server = (await provider.serversOf(id)).single;
+        final selection = SelectedServer(server.id);
+        valueOf(await provider.settings.setSelection(selection));
+        expect(
+          valueOf(await provider.configs.toggleServerFavourite(server.id)),
+          isTrue,
+        );
+        valueOf(
+          await provider.active.started([server.id], selection: selection),
+        );
+        vpn.emit(VpnStatus.connected);
+        provider.active.settled();
+        final rules = await provider.db.select(provider.db.rules).get();
+        expect(rules, isNotEmpty);
+
+        provider.server.script(ScriptedResponse.empty(304));
+        destination.whenExhausted = ScriptedResponse.text(200, oneServerLink);
+        valueOf(await scheduler.refreshNow(id));
+        final moved = await provider.rowOf(id);
+        expect(moved.url, address.toString());
+        expect(moved.etag, isNull);
+        expect(moved.fallbackUrl, isNull);
+        provider.now = provider.now.add(const Duration(days: 1));
+        await scheduler.refreshDueNow();
+
+        final requests =
+            destination == provider.server
+                ? provider.server.requests
+                : [
+                  provider.server.requests.first,
+                  destination.requests.first,
+                  provider.server.requests.last,
+                  ...destination.requests.skip(1),
+                ];
+        expect(requests.map((request) => request.header('host')), [
+          original.authority,
+          address.authority,
+          original.authority,
+          address.authority,
+          address.authority,
+        ]);
+        final nextPath = changesHostOnly ? '/plan?slot=1' : '/next';
+        expect(requests.map((request) => request.uri.toString()), [
+          '/plan?slot=1',
+          nextPath,
+          '/plan?slot=1',
+          nextPath,
+          nextPath,
+        ]);
+        final device = await provider.settings.hwid();
+        expect(
+          requests.map((request) => request.header('x-hwid')),
+          everyElement(device),
+        );
+        expect(requests[1].header('if-none-match'), isNull);
+        expect(await provider.nameOf(id), 'North');
+        final saved = (await provider.serversOf(id)).single;
+        expect(saved.id, server.id);
+        expect(saved.favourite, isTrue);
+        expect(await provider.settings.readSelection(), selection);
+        expect(provider.active.handedOver, [server.id]);
+        expect(await provider.db.select(provider.db.rules).get(), rules);
+      },
+    );
+  }
+  group('the pending address', () {
+    late Uri original;
+    late Uri next;
+    late Uri third;
+    late int id;
+    setUp(() async {
+      original = provider.server.url();
+      next = provider.server.url('/next').replace(host: 'localhost');
+      third = provider.server.url('/third');
+      id = await provider.create(original);
+    });
+
+    ScriptedResponse names(Uri target, {int status = 410, String body = ''}) =>
+        ScriptedResponse.text(
+          status,
+          body,
+          headers: {'new-url': target.toString()},
+        );
+    final list = ScriptedResponse.text(200, oneServerLink);
+    final unavailable = ScriptedResponse.empty(503);
+    Future<Subscription> update(List<ScriptedResponse> responses) async {
+      provider.server.scriptAll(responses);
+      valueOf(await scheduler.refreshNow(id));
+      return provider.rowOf(id);
+    }
+
+    for (final code in [301, 308]) {
+      test('$code moves once through a temporary final hop', () async {
+        final row = await update([
+          ScriptedResponse.redirect(code, next.toString()),
+          ScriptedResponse.redirect(302, '/temporary'),
+          list,
+        ]);
+        expect(row.url, next.toString());
+        expect(provider.server.requests.map((r) => r.path), [
+          '/sub',
+          '/next',
+          '/temporary',
+        ]);
+      });
+      test(
+        '$code remembers a silent last hop before a backup answers',
+        () async {
+          await provider.setColumns(
+            id,
+            SubscriptionsCompanion(fallbackUrl: Value(third.toString())),
+          );
+          final row = await update([
+            ScriptedResponse.redirect(code, next.toString()),
+            ScriptedResponse.stalled(),
+            list,
+          ]);
+          expect(row.moveUrl, next.toString());
+          expect(provider.server.requests.map((r) => r.path), [
+            '/sub',
+            '/next',
+            '/third',
+          ]);
+        },
+      );
+    }
+    test('the total timeout preserves the permanent destination', () async {
+      final client = HttpSubscriptionTransport(
+        version: 'test',
+        totalTimeout: const Duration(seconds: 1),
+      );
+      addTearDown(client.close);
+      provider.server.scriptAll([
+        ScriptedResponse.redirect(308, next.toString()),
+        ScriptedResponse.stalled(),
+      ]);
+      valueOf(await provider.refresher(over: client).refresh(id));
+      expect((await provider.rowOf(id)).moveUrl, next.toString());
+      expect(provider.server.requests, hasLength(2));
+    });
+    test('a closed destination survives for the next update', () async {
+      final closed = await ScriptedServer.secure();
+      final missing = closed.url().replace(host: 'localhost');
+      await closed.close();
+      final row = await update([
+        ScriptedResponse.redirect(301, missing.toString()),
+      ]);
+      expect(row.moveUrl, missing.toString());
+      expect(row.url, original.toString());
+    });
+    test(
+      'a chain of permanent redirects remembers the last host change',
+      () async {
+        final last = next.replace(path: '/last');
+        final row = await update([
+          ScriptedResponse.redirect(301, next.toString()),
+          ScriptedResponse.redirect(308, last.toString()),
+          list,
+        ]);
+        expect(row.url, last.toString());
+        expect(provider.server.requests, hasLength(3));
+      },
+    );
+    test('the first redirect can name a different address', () async {
+      final row = await update([
+        ScriptedResponse.empty(
+          301,
+          headers: {'location': next.toString(), 'new-url': third.toString()},
+        ),
+        unavailable,
+        list,
+      ]);
+      expect(row.url, third.toString());
+    });
+    test('a backup survives silence while a move waits', () async {
+      await provider.setColumns(
+        id,
+        SubscriptionsCompanion(fallbackUrl: Value(third.toString())),
+      );
+      final row = await update([
+        names(next, status: 200, body: oneServerLink),
+        unavailable,
+      ]);
+      expect(row.fallbackUrl, third.toString());
+      expect((await update([unavailable, list, list])).url, next.toString());
+      expect(provider.server.requests.map((r) => r.path), [
+        '/sub',
+        '/next',
+        '/sub',
+        '/third',
+        '/next',
+      ]);
+    });
+    for (final code in [204, 402, 410]) {
+      test('$code keeps a list while the new address waits', () async {
+        await update([
+          names(next, status: 200, body: oneServerLink),
+          unavailable,
+        ]);
+        final row = await update([
+          ScriptedResponse.empty(code, headers: {'profile-title': 'North'}),
+          unavailable,
+        ]);
+        expect(await provider.serversOf(id), isNotEmpty);
+        expect(row.moveUrl, next.toString());
+        expect(row.state, isNot(SubscriptionState.ended));
+      });
+    }
+    test('a full primary list alone can withdraw a pending move', () async {
+      await update([names(next), unavailable]);
+      expect((await provider.rowOf(id)).moveUrl, next.toString());
+      expect((await update([list])).moveUrl, isNull);
+      expect(provider.server.requests, hasLength(3));
+    });
+    test(
+      'a later redirect to a dead page cannot replace a remembered address',
+      () async {
+        await update([names(third), unavailable]);
+        final row = await update([
+          ScriptedResponse.redirect(301, next.toString()),
+          unavailable,
+          list,
+        ]);
+        expect(row.url, third.toString());
+      },
+    );
+    test('the first destination with servers can name the next move', () async {
+      final row = await update([
+        names(next),
+        names(third, status: 200, body: oneServerLink),
+      ]);
+      expect(row.url, next.toString());
+      expect(row.moveUrl, third.toString());
+      expect(
+        (await update([ScriptedResponse.empty(304), list])).url,
+        third.toString(),
+      );
+    });
+    test(
+      'downloading a profile after moving leaves no pending move back to itself',
+      () async {
+        final row = await update([
+          names(next),
+          ScriptedResponse.text(
+            200,
+            oneServerLink,
+            headers: {'routing': 'incy://autorouting/add/$third'},
+          ),
+          ScriptedResponse.text(
+            200,
+            routingProfile(
+              '{"name":"Current","proxy":["current.example.com"]}',
+            ),
+          ),
+        ]);
+        expect(row.url, next.toString());
+        expect(row.moveUrl, isNull);
+        expect(row.autoroutingUrl, third.toString());
+        expect(await provider.db.select(provider.db.rules).get(), isNotEmpty);
+      },
+    );
+
+    test('follows names through a closed address', () async {
+      expect(
+        (await update([names(next), names(third), list])).url,
+        third.toString(),
+      );
+    });
+    test('a loop stops without ending the subscription', () async {
+      final row = await update([names(next), names(original)]);
+      expect(provider.server.requests, hasLength(2));
+      expect(row.state, SubscriptionState.transient);
+    });
+    test('a move takes at most five addresses', () async {
+      await update([
+        for (var i = 1; i <= 6; i++) names(provider.server.url('/$i')),
+      ]);
+      expect(provider.server.requests, hasLength(5));
+      expect(
+        (await provider.rowOf(id)).moveUrl,
+        provider.server.url('/5').toString(),
+      );
+    });
+    test(
+      'a destination that needs payment supplies support but no list',
+      () async {
+        final row = await update([
+          names(next),
+          ScriptedResponse.empty(
+            402,
+            headers: {'support-url': 'https://help.test/'},
+          ),
+        ]);
+        expect(row.url, original.toString());
+        expect(row.state, SubscriptionState.paymentRequired);
+        expect(row.supportUrl, 'https://help.test/');
+      },
+    );
+    test(
+      'an occupied destination joins only after delivering servers',
+      () async {
+        final other = await provider.create(next);
+        await update([names(next), unavailable]);
+        expect(await provider.subscriptions.read(other), isNotNull);
+        expect((await update([unavailable, list])).url, next.toString());
+        expect(await provider.subscriptions.read(other), isNull);
+      },
+    );
+    test(
+      'a failed server write leaves the old address and pending move',
+      () async {
+        await provider.db.customStatement(
+          "CREATE TRIGGER refuse BEFORE INSERT ON servers BEGIN SELECT RAISE(ABORT, 'test'); END",
+        );
+        provider.server.scriptAll([names(next), list]);
+        expect(await scheduler.refreshNow(id), isA<Err>());
+        final row = await provider.rowOf(id);
+        expect(row.url, original.toString());
+        expect(row.moveUrl, next.toString());
+        expect(await provider.serversOf(id), isEmpty);
+      },
+    );
+    test(
+      'the pending host is redacted and an ended subscription retries',
+      () async {
+        await provider.setColumns(
+          id,
+          const SubscriptionsCompanion(state: Value(SubscriptionState.ended)),
+        );
+        final row = await update([names(next), unavailable]);
+        expect(row.state, SubscriptionState.transient);
+        expect(
+          await provider.subscriptions.watchHosts().first,
+          contains(next.host),
+        );
+      },
+    );
+
+    test('a backup can name the next address on a refusal', () async {
+      await provider.setColumns(
+        id,
+        SubscriptionsCompanion(fallbackUrl: Value(third.toString())),
+      );
+      final row = await update([unavailable, names(next), list]);
+      expect(row.url, next.toString());
+      expect(row.fallbackUrl, isNull);
+    });
+
+    test('a backup that is also the destination is asked once', () async {
+      await provider.setColumns(
+        id,
+        SubscriptionsCompanion(fallbackUrl: Value(next.toString())),
+      );
+      final row = await update([names(next), list]);
+      expect(row.url, next.toString());
+      expect(provider.server.requests, hasLength(2));
+    });
+
+    test(
+      'a pasted link stops an earlier answer before the next dial',
+      () async {
+        provider.server.beforeReply = (_) async {
+          valueOf(
+            await provider.subscriptions.replaceAddress(id, third.toString()),
+          );
+        };
+        provider.server.script(names(next));
+        expect(valueOf(await scheduler.refreshNow(id)).isOvertaken, isTrue);
+        expect(provider.server.requests, hasLength(1));
+        expect((await provider.rowOf(id)).url, third.toString());
+      },
+    );
+    test(
+      'a successful move overtakes a late empty answer at the surviving address',
+      () async {
+        final fresh = await provider.create(next);
+        final waiting = Completer<void>();
+        final deliver = Completer<void>();
+        provider.server.beforeReply = (path) async {
+          if (path != '/sub' || waiting.isCompleted) return;
+          waiting.complete();
+          await deliver.future;
+        };
+        provider.server.scriptAll([
+          ScriptedResponse.empty(204, headers: {'profile-title': 'Empty'}),
+          names(original),
+          list,
+        ]);
+        final old = provider.refresher().refresh(id);
+        await waiting.future;
+        final moved = valueOf(await scheduler.refreshNow(fresh));
+        deliver.complete();
+        expect(moved.providerId, id);
+        expect(valueOf(await old).isOvertaken, isTrue);
+        expect(await provider.serversOf(id), isNotEmpty);
+      },
+    );
+
+    test('a backup redirect alone cannot replace the primary', () async {
+      await provider.setColumns(
+        id,
+        SubscriptionsCompanion(fallbackUrl: Value(third.toString())),
+      );
+      final row = await update([
+        unavailable,
+        ScriptedResponse.redirect(308, next.toString()),
+        list,
+      ]);
+      expect(row.url, original.toString());
+      expect(row.moveUrl, isNull);
+    });
+
+    for (final code in [302, 303, 307]) {
+      test('a $code before a permanent redirect keeps the address', () async {
+        final row = await update([
+          ScriptedResponse.redirect(code, third.toString()),
+          ScriptedResponse.redirect(301, next.toString()),
+          list,
+        ]);
+        expect(row.url, original.toString());
+        expect(row.moveUrl, isNull);
+      });
+    }
+    test('a permanent redirect within a host keeps the address', () async {
+      final row = await update([
+        ScriptedResponse.redirect(301, third.toString()),
+        list,
+      ]);
+      expect(row.url, original.toString());
+      expect(row.moveUrl, isNull);
+    });
+    test('a list rolled back with its metadata announces no change', () async {
+      var announced = false;
+      final listener = provider.configs.selectionInputChanges.listen(
+        (_) => announced = true,
+      );
+      addTearDown(listener.cancel);
+      await provider.db.customStatement(
+        "CREATE TRIGGER fail_answer BEFORE UPDATE OF last_fetch_at ON subscriptions BEGIN SELECT RAISE(ABORT, 'test'); END",
+      );
+      provider.server.script(list);
+      expect(await scheduler.refreshNow(id), isA<Err>());
+      await pumpEventQueue();
+      expect(await provider.serversOf(id), isEmpty);
+      expect(announced, isFalse);
+    });
+
+    test(
+      'a stop after the move leaves a complete list due immediately',
+      () async {
+        await provider.db.customStatement(
+          "CREATE TRIGGER fail_answer BEFORE UPDATE OF traffic_up ON subscriptions BEGIN SELECT RAISE(ABORT, 'test'); END",
+        );
+        provider.server.scriptAll([names(next), list]);
+        expect(await scheduler.refreshNow(id), isA<Err>());
+        final row = await provider.rowOf(id);
+        expect(row.url, next.toString());
+        expect(row.lastFetchAt, isNull);
+        expect(row.etag, isNull);
+        expect(row.moveUrl, isNull);
+        expect(await provider.serversOf(id), hasLength(1));
+      },
+    );
+
+    test('a live session keeps both subscriptions after a move', () async {
+      final other = await provider.create(next);
+      await update([list]);
+      final server = (await provider.serversOf(id)).single;
+      valueOf(
+        await provider.active.started([
+          server.id,
+        ], selection: SelectedServer(server.id)),
+      );
+      vpn.emit(VpnStatus.connected);
+      provider.active.settled();
+      expect((await update([names(next), list])).url, next.toString());
+      expect(await provider.subscriptions.read(other), isNotNull);
+      expect(provider.active.handedOver, [server.id]);
+    });
+
+    group('two engines', () {
+      setUp(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+      tearDown(
+        () => driftRuntimeOptions.dontWarnAboutMultipleDatabases = false,
+      );
+      late AppDatabase app;
+      late AppDatabase job;
+      late SubscriptionRepository subscriptions;
+      late int groupId;
+      late Completer<void> waiting;
+      late Completer<void> deliver;
+      void hold(String path) {
+        provider.server.beforeReply = (requested) async {
+          if (requested != path || waiting.isCompleted) return;
+          waiting.complete();
+          await deliver.future;
+        };
+      }
+
+      SubscriptionRefresher engine(AppDatabase store) {
+        final settings = SettingsRepository(store);
+        final active = StoredCarriedServers(settings);
+        return SubscriptionRefresher(
+          transport: provider.transport,
+          subscriptions: SubscriptionRepository(store),
+          configs: ConfigRepository(store, active),
+          settings: settings,
+          active: active,
+          rules: RuleRepository(store),
+          nowUtc: () => provider.now,
+          recordsNoAnswer: store == app,
+        );
+      }
+
+      setUp(() async {
+        final folder = await Directory.systemTemp.createTemp('glitch_moves');
+        final file = File('${folder.path}${Platform.pathSeparator}glitch.db');
+        app = AppDatabase(NativeDatabase(file));
+        job = AppDatabase(NativeDatabase(file));
+        subscriptions = SubscriptionRepository(app);
+        groupId =
+            valueOf(
+              await subscriptions.createSubscription(original.toString()),
+            ).providerId;
+        waiting = Completer<void>();
+        deliver = Completer<void>();
+        addTearDown(() async {
+          if (!deliver.isCompleted) deliver.complete();
+          await app.close();
+          await job.close();
+          await folder.delete(recursive: true);
+        });
+      });
+
+      for (final status in [204, 304, 410]) {
+        test(
+          'a late $status cannot undo a move from the other engine',
+          () async {
+            hold('/sub');
+            provider.server.scriptAll([
+              ScriptedResponse.empty(status, headers: {'profile-title': 'old'}),
+              names(next),
+              list,
+            ]);
+            final old = engine(app).refresh(groupId);
+            await waiting.future;
+            valueOf(await engine(job).refresh(groupId, background: true));
+            deliver.complete();
+            expect(valueOf(await old).isOvertaken, isTrue);
+            expect((await subscriptions.read(groupId))!.url, next.toString());
+            expect(await app.select(app.servers).get(), hasLength(1));
+            expect(await app.select(app.notices).get(), isEmpty);
+          },
+        );
+      }
+      test('a late new list cannot replace a newer pending name', () async {
+        hold('/next');
+        provider.server.scriptAll([
+          names(next),
+          list,
+          names(third),
+          unavailable,
+        ]);
+        final old = engine(app).refresh(groupId);
+        await waiting.future;
+        valueOf(await engine(job).refresh(groupId, background: true));
+        deliver.complete();
+        expect(valueOf(await old).isOvertaken, isTrue);
+        expect((await subscriptions.read(groupId))!.moveUrl, third.toString());
+        expect(await app.select(app.servers).get(), isEmpty);
+      });
+      test('a late profile cannot restore the old rules', () async {
+        hold('/third');
+        provider.server.scriptAll([
+          ScriptedResponse.text(
+            200,
+            oneServerLink,
+            headers: {'routing': 'incy://autorouting/add/$third'},
+          ),
+          ScriptedResponse.text(
+            200,
+            routingProfile('{"name":"Old","proxy":["old.example.com"]}'),
+          ),
+          names(next),
+          list,
+        ]);
+        final old = engine(app).refresh(groupId);
+        await waiting.future.timeout(const Duration(seconds: 3));
+        valueOf(await engine(job).refresh(groupId, background: true));
+        deliver.complete();
+        expect(valueOf(await old).isOvertaken, isTrue);
+        expect(await app.select(app.rules).get(), isEmpty);
+      });
+      test('a headless answer saves a name alongside its validators', () async {
+        provider.server.scriptAll([
+          ScriptedResponse.text(
+            200,
+            oneServerLink,
+            headers: {'new-url': next.toString(), 'etag': 'old'},
+          ),
+          unavailable,
+          ScriptedResponse.empty(304),
+          list,
+        ]);
+        valueOf(await engine(job).refresh(groupId, background: true));
+        expect((await subscriptions.read(groupId))!.moveUrl, next.toString());
+        valueOf(await engine(app).refresh(groupId));
+        expect(provider.server.requests[2].header('if-none-match'), 'old');
+        expect((await subscriptions.read(groupId))!.url, next.toString());
+      });
+      test('deletion stops the next request', () async {
+        hold('/sub');
+        provider.server.script(names(next));
+        final old = engine(app).refresh(groupId);
+        await waiting.future;
+        await job.delete(job.providers).go();
+        deliver.complete();
+        expect(failureOf(await old), isA<ProviderMissing>());
+        expect(provider.server.requests, hasLength(1));
+      });
+    });
+  });
+}

@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:io' show HttpStatus;
+import 'dart:io' show HttpHeaders, HttpStatus;
 
 import '../../core/utils/untrusted_input.dart';
 
@@ -42,7 +42,7 @@ bool localTargetAllowed(Uri origin, Uri to) =>
 bool _hostAllowed(String host, {required bool onUsersNetwork}) =>
     isAsciiHost(host) && (!isLocalHost(host) || onUsersNetwork);
 
-/// The addresses a fetch asked, and the two facts [NamingSource] is judged by.
+/// The addresses a fetch asked, with its trust limits and permanent redirects.
 /// Every hop is added, the first included.
 class HopTrail {
   final List<Uri> asked = [];
@@ -50,6 +50,24 @@ class HopTrail {
 
   bool everyHopOnUsersNetwork = true;
   bool anyHopHttps = false;
+
+  bool _permanent = true;
+  Uri? movedTo;
+  String? newUrl;
+  String? newDomain;
+
+  void redirect(int status, HttpHeaders headers, Uri? next) {
+    if (!redirected) {
+      newUrl = headers['new-url']?.singleOrNull;
+      newDomain = headers['new-domain']?.singleOrNull;
+    }
+    _permanent &=
+        status == HttpStatus.movedPermanently ||
+        status == HttpStatus.permanentRedirect;
+    if (_permanent && next != null) {
+      movedTo = next.host == asked.firstOrNull?.host ? null : next;
+    }
+  }
 
   void add(Uri hop) {
     asked.add(hop);
@@ -59,9 +77,7 @@ class HopTrail {
 }
 
 /// Where the addresses a response names came from: the subscription's address
-/// and what the fetch did on the way. Of the hops it holds two facts and no
-/// address: the one a redirect ends on is a credential's neighbour, and nothing
-/// is named or stored by it.
+/// and what the fetch did on the way.
 ///
 /// What a response names is judged against the strictest of the origin and the
 /// hops. It may name the user's own network only when the origin and every hop
