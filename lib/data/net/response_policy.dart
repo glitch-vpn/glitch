@@ -53,6 +53,11 @@ enum ResponseBody {
 
 sealed class FetchOutcome {
   const FetchOutcome();
+
+  bool get accepted => switch (this) {
+    ApplyBody() || ClearServers() || NotModified() => true,
+    Transient() || Rejected() => false,
+  };
 }
 
 /// Store what the body parsed to. A body that parses to no servers keeps the
@@ -202,12 +207,7 @@ Duration? firstFetchRetryDelay(
 bool shouldTryFallback({
   required FetchOutcome outcome,
   required bool triedFallback,
-}) =>
-    !triedFallback &&
-    switch (outcome) {
-      Transient() || Rejected() => true,
-      ApplyBody() || ClearServers() || NotModified() => false,
-    };
+}) => !triedFallback && !outcome.accepted;
 
 FetchOutcome _bodyOutcome(ResponseBody body, {required bool paymentRequired}) =>
     switch (body) {

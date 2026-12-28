@@ -315,24 +315,14 @@ class SubscriptionRefresher {
             fromFallback: !isDestination,
             destination: isDestination,
           );
-          if (_primaryStands(answer, fallback)) {
-            if (answer.read.outcome case Rejected(stopsImmediately: true)) {
-              answer.read = answer.read.passing;
-            }
-          } else {
-            answer = fallback;
-          }
+          answer = answer.or(fallback);
         }
         while (!(answer.destination != null && answer.read.hasServers) &&
             pending != null &&
             asked.length < maximumRedirects &&
             !asked.contains(fetched(pending!))) {
           await checkpoint();
-          final candidate = await ask(pending!, destination: true);
-          if (candidate.read.hasServers ||
-              (!answer.read.hasServers && !_primaryStands(answer, candidate))) {
-            answer = candidate;
-          }
+          answer = answer.or(await ask(pending!, destination: true));
         }
       }
 
@@ -356,7 +346,7 @@ class SubscriptionRefresher {
         read = read.passing;
       } else if (pending != null) {
         read = read.keepingServers;
-      } else if (isLetThrough && backup != null) {
+      } else if (backup != null && !answer.fromFallback) {
         if (read.outcome case Rejected(stopsImmediately: true)) {
           read = read.passing;
         }
@@ -428,9 +418,8 @@ class SubscriptionRefresher {
         ),
       );
       // A later delivery can resolve a conflict between provider rule groups.
-      if (read.outcome case ApplyBody() || ClearServers() || NotModified()) {
-        final joined = await _configs.joinSameAddress(at: row.url);
-        if (joined case Err(:final failure)) return Err(failure);
+      if (read.outcome.accepted) {
+        await _configs.joinSameAddress(at: row.url);
       }
       final survivor =
           await _subscriptions.read(providerId) ??
@@ -517,25 +506,6 @@ class SubscriptionRefresher {
     return read.outcome is ApplyBody && servers.isNotEmpty
         ? (servers: servers, mayBeCut: response.mayBeCut)
         : null;
-  }
-
-  /// Whether the answer of a primary that failed counts rather than the one of
-  /// a [fallback] that failed as well. An answer goes before none, and one that
-  /// asked to wait before another failure. A fallback's `401`, `403` or `404`
-  /// must not leave the subscription worse than the primary did: a stub page
-  /// followed by a `404` stays transient. A `410` is the provider saying it is
-  /// over.
-  static bool _primaryStands(_Answer primary, _Answer fallback) {
-    final outcome = primary.read.outcome;
-    return primary.response.status is StatusCode &&
-        switch (fallback.read.outcome) {
-          Transient() =>
-            fallback.response.status is TransportFailed ||
-                (outcome is Transient && outcome.retryAfter != null),
-          Rejected(:final stopsImmediately) =>
-            !stopsImmediately && outcome is Transient,
-          ApplyBody() || ClearServers() || NotModified() => false,
-        };
   }
 
   static RetryHold? _holdAfter(
@@ -1258,10 +1228,28 @@ class _Answer {
     required this.destination,
   });
   final FetchResponse response;
-  _Read read;
+  final _Read read;
   final NamingSource source;
   final bool fromFallback;
   final String? destination;
+
+  /// Only a new list can supersede an accepted answer. Of two failures,
+  /// prefer an actual response and respect a request to wait. A backup's
+  /// ordinary refusal cannot turn a transient failure into a rejection.
+  _Answer or(_Answer next) {
+    if (next.read.hasServers) return next;
+    final outcome = read.outcome;
+    if (outcome.accepted) return this;
+    if (response.status is TransportFailed) return next;
+    return switch (next.read.outcome) {
+      Transient()
+          when next.response.status is TransportFailed ||
+              outcome is Transient && outcome.retryAfter != null =>
+        this,
+      Rejected(stopsImmediately: false) when outcome is Transient => this,
+      _ => next,
+    };
+  }
 }
 
 typedef _Profile = ({String json, NamingSource source});

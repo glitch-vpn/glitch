@@ -178,6 +178,43 @@ void main() {
       return provider.rowOf(id);
     }
 
+    for (final code in [503, 404, 410, 402, 200]) {
+      test('a pending $code cannot undo a validated list', () async {
+        await update([list]);
+        await provider.setColumns(
+          id,
+          SubscriptionsCompanion(
+            moveUrl: Value(next.toString()),
+            autoroutingUrl: Value(third.toString()),
+          ),
+        );
+        provider.server.scriptAll([
+          ScriptedResponse.empty(304),
+          ScriptedResponse.text(code, 'stub', headers: {'retry-after': '60'}),
+          ScriptedResponse.text(
+            200,
+            routingProfile('{"name":"Plan","proxy":["one.example.com"]}'),
+          ),
+        ]);
+        final outcome = valueOf(await scheduler.refreshNow(id));
+        expect(outcome.failure, isNull);
+        expect(outcome.noServers, isNull);
+        expect(outcome.held, isNull);
+        expect(outcome.createdRefusalNotice, isFalse);
+        expect((await provider.rowOf(id)).moveUrl, next.toString());
+        expect(await provider.db.select(provider.db.rules).get(), isNotEmpty);
+      });
+    }
+    test(
+      'an unavailable destination keeps the primary payment status',
+      () async {
+        await update([list]);
+        final row = await update([names(next, status: 402), unavailable]);
+        expect(row.state, SubscriptionState.paymentRequired);
+        expect(await provider.serversOf(id), isNotEmpty);
+      },
+    );
+
     for (final code in [301, 308]) {
       test('$code moves once through a temporary final hop', () async {
         final row = await update([
