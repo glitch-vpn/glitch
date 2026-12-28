@@ -59,6 +59,8 @@ over the button that leads to the switch, and «Restart the computer» where Win
 
 ### Terms
 
+- German uses «Abo» for a subscription, including in the message about a link with none.
+
 The field's own words, the same everywhere: Routing mode, Bypass VPN, Domain / IP / Country,
 «Overridden by …» and «Not set by provider». A changed setting says nothing of a connection: the app reconnects by
 itself (`docs/map/vpn.md`, *A reconnect is one replace*). The
