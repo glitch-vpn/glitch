@@ -2534,6 +2534,7 @@ class _Translations$settings$mimic$confirm$tr extends Translations$settings$mimi
 	@override String get body => 'Uygulama kapanır. VPN açık kalır.';
 	@override String get action => 'Geç';
 	@override String get proxyBody => 'Uygulama kapanır. Proxy açık kalır.';
+	@override String get offBody => 'Uygulama kapanır.';
 }
 
 // Path: settings.about.licences
@@ -3302,6 +3303,7 @@ extension on TranslationsTr {
 			'settings.mimic.confirm.body' => 'Uygulama kapanır. VPN açık kalır.',
 			'settings.mimic.confirm.action' => 'Geç',
 			'settings.mimic.confirm.proxyBody' => 'Uygulama kapanır. Proxy açık kalır.',
+			'settings.mimic.confirm.offBody' => 'Uygulama kapanır.',
 			'settings.updates.title' => 'Güncellemeleri indir',
 			'settings.updates.description' => 'Abonelikler ve geo dosyaları',
 			'settings.updates.direct' => 'Doğrudan',

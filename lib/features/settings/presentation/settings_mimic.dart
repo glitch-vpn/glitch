@@ -102,21 +102,32 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
     // Taken before the question: the row can go from under it.
     final select = widget.selectIdentity;
     final labels = context.t.settings.mimic.confirm;
-    final confirmed = await showGlitchDialog(
+    final mode = context.shellMode;
+    final confirmed = await showGlitchDialogWidget<bool>(
       context,
-      title: labels.title(identity: name),
-      body:
-          ref.read(sessionReadsAsProxyProvider)
-              ? labels.proxyBody
-              : labels.body,
-      cancel: context.t.common.cancel,
-      verb: labels.action,
-      icon: context.tokens.icons.disguise,
-      tone: GlitchDialogTone.neutral,
-      mode: context.shellMode,
+      mode: mode,
+      // A session can start or end while the question stands.
+      child: Consumer(
+        builder:
+            (context, ref, _) => GlitchDialog(
+              title: labels.title(identity: name),
+              body: switch (ref.watch(connectionPhaseProvider)) {
+                final phase when !phase.carriesSession => labels.offBody,
+                _ when ref.watch(sessionReadsAsProxyProvider) =>
+                  labels.proxyBody,
+                _ => labels.body,
+              },
+              cancel: context.t.common.cancel,
+              verb: labels.action,
+              icon: context.tokens.icons.disguise,
+              tone: GlitchDialogTone.neutral,
+              desktop: mode.isDesktopScope,
+              tablet: mode == ShellMode.tablet,
+            ),
+      ),
     );
     _asking = false;
-    if (!confirmed || _busy) return;
+    if (confirmed != true || _busy) return;
     final switching = _apply(() => select(identity));
     // The disabled tiles let go of the keyboard's focus. A failed switch puts
     // it on Refresh, unless the person has moved it since.

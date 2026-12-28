@@ -7,6 +7,9 @@ import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart' show StateProvider;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/launcher_identity.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
@@ -29,7 +32,9 @@ void main() {
     required Future<LauncherIdentity> Function(LauncherIdentity) select,
     bool settle = true,
     ConnectionMode? runningMode,
+    ConnectionPhase? phase,
     double? width,
+    List<Override> overrides = const [],
   }) => pumpScreen(
     tester,
     Align(
@@ -45,8 +50,12 @@ void main() {
     tickersEnabled: true,
     settle: settle,
     overrides: [
+      if (phase ?? (runningMode == null ? null : ConnectionPhase.connected)
+          case final phase?)
+        connectionPhaseProvider.overrideWithValue(phase),
       if (runningMode != null)
         runningSessionModeProvider.overrideWithValue(runningMode),
+      ...overrides,
     ],
   );
 
@@ -201,6 +210,7 @@ void main() {
         changes++;
         return identity;
       },
+      runningMode: ConnectionMode.vpn,
     );
 
     await tester.tap(find.text(labels.weather));
@@ -230,6 +240,54 @@ void main() {
 
     expect(find.text(labels.confirm.proxyBody), findsOneWidget);
     expect(find.text(labels.confirm.body), findsNothing);
+  });
+
+  for (final (phase, body) in [
+    (ConnectionPhase.disconnected, labels.confirm.offBody),
+    (ConnectionPhase.error, labels.confirm.offBody),
+    (ConnectionPhase.connecting, labels.confirm.offBody),
+    (ConnectionPhase.switching, labels.confirm.body),
+  ]) {
+    testWidgets('while ${phase.name} the question says «$body»', (
+      tester,
+    ) async {
+      await pumpControl(
+        tester,
+        read: () async => LauncherIdentity.glitch,
+        select: (identity) async => identity,
+        phase: phase,
+      );
+      await tester.tap(find.text(labels.weather));
+      await tester.pumpAndSettle();
+
+      expect(find.text(body), findsOneWidget);
+    });
+  }
+
+  testWidgets('the open question follows the session', (tester) async {
+    final phase = StateProvider((_) => ConnectionPhase.connecting);
+    await pumpControl(
+      tester,
+      read: () async => LauncherIdentity.glitch,
+      select: (identity) async => identity,
+      overrides: [
+        connectionPhaseProvider.overrideWith((ref) => ref.watch(phase)),
+      ],
+    );
+    await tester.tap(find.text(labels.weather));
+    await tester.pumpAndSettle();
+    expect(find.text(labels.confirm.offBody), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SettingsMimic)),
+    );
+    container.read(phase.notifier).state = ConnectionPhase.connected;
+    await tester.pumpAndSettle();
+    expect(find.text(labels.confirm.body), findsOneWidget);
+
+    container.read(phase.notifier).state = ConnectionPhase.disconnected;
+    await tester.pumpAndSettle();
+    expect(find.text(labels.confirm.offBody), findsOneWidget);
   });
 
   testWidgets('the tile in use asks nothing', (tester) async {

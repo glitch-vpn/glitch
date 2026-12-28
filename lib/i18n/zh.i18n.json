@@ -822,7 +822,8 @@
         "title": "切换为 $identity？",
         "body": "应用将关闭，VPN 保持开启。",
         "action": "切换",
-        "proxyBody": "应用将关闭，代理保持开启。"
+        "proxyBody": "应用将关闭，代理保持开启。",
+        "offBody": "应用将关闭。"
       }
     },
     "updates": {
