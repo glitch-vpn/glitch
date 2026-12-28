@@ -32,7 +32,13 @@ void main() {
       document:
           read == null
               ? null
-              : SubscriptionDocument(body!, read, signed: headers.isNotEmpty),
+              : SubscriptionDocument(
+                body!,
+                read,
+                signed: headers.isNotEmpty,
+                paymentRequired: false,
+                asked: const [],
+              ),
       storedExpiry: storedExpiry,
     );
   }
@@ -210,24 +216,26 @@ void main() {
   });
 
   group('what the body of a refusal says', () {
+    String? wordsOf(String body) => refusalWords(body, asked: const []);
+
     test('plain text, or the message of a JSON answer', () {
-      expect(refusalWords('No such user\n'), 'No such user');
+      expect(wordsOf('No such user\n'), 'No such user');
       expect(
-        refusalWords('{"detail":"Device limit reached"}'),
+        wordsOf('{"detail":"Device limit reached"}'),
         'Device limit reached',
       );
     });
 
     test('up to three hundred characters', () {
-      expect(refusalWords('a' * 300), 'a' * 300);
-      expect(refusalWords('a' * 301), hasLength(300));
+      expect(wordsOf('a' * 300), 'a' * 300);
+      expect(wordsOf('a' * 301), hasLength(300));
     });
 
     test("nothing when it is the web server's page or holds no message", () {
-      expect(refusalWords('<html><h1>404 Not Found</h1></html>'), isNull);
-      expect(refusalWords('{"status":404}'), isNull);
-      expect(refusalWords('{"detail":'), isNull);
-      expect(refusalWords(' '), isNull);
+      expect(wordsOf('<html><h1>404 Not Found</h1></html>'), isNull);
+      expect(wordsOf('{"status":404}'), isNull);
+      expect(wordsOf('{"detail":'), isNull);
+      expect(wordsOf(' '), isNull);
     });
   });
 

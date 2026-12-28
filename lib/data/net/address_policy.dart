@@ -42,26 +42,26 @@ bool localTargetAllowed(Uri origin, Uri to) =>
 bool _hostAllowed(String host, {required bool onUsersNetwork}) =>
     isAsciiHost(host) && (!isLocalHost(host) || onUsersNetwork);
 
-/// What a fetch's hops add up to, the two facts [NamingSource] is judged by.
+/// The addresses a fetch asked, and the two facts [NamingSource] is judged by.
 /// Every hop is added, the first included.
 class HopTrail {
-  int _hops = 0;
-  bool get redirected => _hops > 1;
+  final List<Uri> asked = [];
+  bool get redirected => asked.length > 1;
 
   bool everyHopOnUsersNetwork = true;
   bool anyHopHttps = false;
 
   void add(Uri hop) {
-    _hops++;
+    asked.add(hop);
     everyHopOnUsersNetwork &= isLocalHost(hop.host);
     anyHopHttps |= hop.scheme == 'https';
   }
 }
 
 /// Where the addresses a response names came from: the subscription's address
-/// and what the fetch did on the way. The two facts about the hops are all the
-/// transport reports, never an address, because the address a redirect ends on
-/// is a credential's neighbour and stays inside the transport.
+/// and what the fetch did on the way. Of the hops it holds two facts and no
+/// address: the one a redirect ends on is a credential's neighbour, and nothing
+/// is named or stored by it.
 ///
 /// What a response names is judged against the strictest of the origin and the
 /// hops. It may name the user's own network only when the origin and every hop

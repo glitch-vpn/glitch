@@ -178,8 +178,10 @@ FetchResponse fetchResponse(
   Map<String, String> headers = const {},
   bool everyHopOnUsersNetwork = true,
   bool anyHopHttps = false,
+  List<Uri> asked = const [],
 }) => FetchResponse(
   status: StatusCode(status),
+  asked: asked,
   everyHopOnUsersNetwork: everyHopOnUsersNetwork,
   anyHopHttps: anyHopHttps,
   etag: etag,

@@ -230,6 +230,7 @@ class NoticeRepository {
 
   /// The latest answer belongs to the same notice until [clearUpdateRefused],
   /// also where that was dismissed. Returns whether this one made a new notice.
+  /// [responseText] is what `refusalWords` let through.
   Future<bool> recordUpdateRefused(
     int providerId, {
     required int statusCode,
@@ -458,22 +459,15 @@ class NoticeRepository {
 /// Plain words only. A whole page of markup carries no provider message.
 String refusalPlainText(String text, {required int maximum}) {
   if (text.trimLeft().startsWith('<')) return '';
-  final words = clampedForDisplay(
+  return clampedForDisplay(
     text.replaceAll(_scriptOrStyle, ' ').replaceAll(_tag, ' '),
     maximum: maximum,
   );
-  // A server can echo the request target alone, including after a redirect.
-  return _requestTarget.hasMatch(words) ? '' : words;
 }
 
-final _requestTarget = RegExp(
-  r'://|%2f|(?:^|[^a-z0-9])(?:/|\?\S+=)\S+',
-  caseSensitive: false,
-);
-
 final _scriptOrStyle = RegExp(
-  r'<(script|style)\b[^>]*>.*?</\1\s*>',
+  r'<(script|style)\b[^<>]*>.*?(?:</\1\s*>|$)',
   caseSensitive: false,
   dotAll: true,
 );
-final _tag = RegExp(r'<[^>]*>');
+final _tag = RegExp(r'<[^<>]*>');

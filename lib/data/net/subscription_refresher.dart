@@ -936,6 +936,7 @@ class SubscriptionRefresher {
           response.headers,
           now: _nowUtc(),
           paymentRequired: status.value == 402,
+          asked: response.asked,
         ),
         allowMalformed: true,
       );
@@ -1001,7 +1002,7 @@ class SubscriptionRefresher {
     }
     return parseBytesOnWorker<String?>(
       response.body,
-      refusalWords,
+      _refusalReaderFor(response.asked),
       allowMalformed: true,
     );
   }
@@ -1009,21 +1010,29 @@ class SubscriptionRefresher {
 
 Future<bool> _neverOffline() async => false;
 
+String? Function(String) _refusalReaderFor(List<Uri> asked) =>
+    (text) => refusalWords(text, asked: asked);
+
 /// Reads a body that came with [headers]. Top-level, so the function sent to the
 /// worker holds the headers alone and not the refresher.
 SubscriptionDocument Function(String) _bodyReaderFor(
   Map<String, String> headers, {
   required DateTime now,
   required bool paymentRequired,
+  required List<Uri> asked,
 }) => (text) {
   final read = parseSubscriptionBody(
     text,
     headers: parseMetadataHeaders(headers),
     now: now,
   );
-  final signed = _signed(headers, read.metadata);
-  final body = signed ? read : withoutSignedOnlyServers(read);
-  return SubscriptionDocument(text, body, signed: signed || paymentRequired);
+  return SubscriptionDocument(
+    text,
+    read,
+    signed: _signed(headers, read.metadata),
+    paymentRequired: paymentRequired,
+    asked: asked,
+  );
 };
 
 /// Whether a provider vouches for the answer: a subscription header, or a

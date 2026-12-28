@@ -40,6 +40,7 @@ import 'package:glitch/data/sources/routing_link_import.dart';
 import 'package:glitch/data/sources/routing_profile.dart';
 import 'package:glitch/data/sources/rule_content.dart';
 
+import '../../support/base64_text.dart';
 import '../../support/console.dart';
 import '../../support/ended_leave.dart';
 import '../../support/fake_fetch_passes.dart';
@@ -1099,22 +1100,179 @@ Endpoint = awg.example.invalid:51820
 
     for (final message in [
       'Cannot GET /sub/token',
-      'Invalid $_moveStored',
       'Expired /sub/token?retry=1',
       'Cannot GET `/sub/token`',
-      'Invalid [%2Fsub%2Ftoken]',
+      'Route GET:/sub/token not found',
+      '${'Please wait. ' * 22}/sub/token',
     ]) {
       test('a refusal omits the requested address in $message', () async {
         final id = await create(_moveStored);
         valueOf(
           await refresherWith([
-            fetchResponse(404, body: jsonEncode({'message': message})),
+            fetchResponse(
+              404,
+              body: jsonEncode({'message': message}),
+              asked: [Uri.parse(_moveStored)],
+            ),
           ]).refresh(id),
         );
         expect((await storedNotices(db)).single.body, isNull);
         expect(subscriptions.noServersOf(id)!.providerText, isNull);
       });
     }
+
+    test('a refusal omits the address it was redirected to', () async {
+      final host = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => host.close(force: true));
+      host.listen((request) async {
+        final response = request.response;
+        if (request.uri.path == '/sub/token') {
+          response
+            ..statusCode = HttpStatus.found
+            ..headers.set(HttpHeaders.locationHeader, '/u/4c1d77e0a9b2');
+        } else {
+          response
+            ..statusCode = HttpStatus.notFound
+            ..write('Cannot GET /u/4c1d77e0a9b2');
+        }
+        await response.close();
+      });
+      final id = await create('http://127.0.0.1:${host.port}/sub/token');
+      valueOf(await overHttp().refresh(id));
+      expect((await storedNotices(db)).single.body, isNull);
+      expect(subscriptions.noServersOf(id)!.providerText, isNull);
+    });
+
+    test('a body and an address at their limits are read in time', () async {
+      final id = await create();
+      valueOf(
+        await refresherWith([
+          fetchResponse(
+            403,
+            body: 'a' * maximumPayloadBytes,
+            asked: [Uri.parse('https://panel.example.com/${'a' * 32 * 1024}')],
+          ),
+        ]).refresh(id),
+      );
+      expect(subscriptions.noServersOf(id)!.providerText, hasLength(300));
+    });
+
+    for (final message in [
+      'Renew at https://pay.example/plan',
+      'Напишите в https://t.me/support',
+      'Неверный логин/пароль',
+      'и/или',
+      '200 ₽/мес',
+      'Send /start to the bot',
+      '套餐已过期/未付款',
+      'Your subscription has expired, renew at https://panel.example.com/pay',
+      'Подписка истекла.\nhttps://pay.example/plan\ntg://resolve?domain=help',
+      'https://pay.example/plan?key=9f3kQz71LmXw04Bt',
+      'Renew at https://panel.example.com/subscription/9f3kQz71LmXw04Bt',
+      'Unknown user 9f3kQz71LmXw04Bt',
+      'Send /subscriptions to the bot',
+      '[403] Bitte verlängern',
+      '#403 Ödeme gerekli',
+    ]) {
+      test('a provider is quoted whole in $message', () async {
+        final whole = message.replaceAll('\n', ' ');
+        const address =
+            'https://panel.example.com/subscription/9f3kQz71LmXw04Bt';
+        final asked = [
+          Uri.parse(address),
+          Uri.parse('https://backup.example.com/subscription?token=1'),
+        ];
+        final id = await create(address);
+        for (final body in [
+          message,
+          jsonEncode({'message': message}),
+        ]) {
+          valueOf(
+            await refresherWith([
+              fetchResponse(403, body: body, asked: asked),
+            ]).refresh(id),
+          );
+          final bodies = (await storedNotices(db)).map((notice) => notice.body);
+          expect(bodies, isNotEmpty);
+          expect(bodies, everyElement(whole));
+          expect(subscriptions.noServersOf(id)!.providerText, whole);
+
+          for (final code in [200, 402]) {
+            valueOf(
+              await refresherWith([
+                fetchResponse(
+                  code,
+                  body: body,
+                  headers: const {'profile-title': 'Panel'},
+                  asked: asked,
+                ),
+              ]).refresh(id),
+            );
+            expect(subscriptions.noServersOf(id)!.providerText, whole);
+          }
+        }
+      });
+    }
+
+    final unreadList = [
+      for (var index = 0; index < 4; index++)
+        'newproxy://secret$index@$index.example.com:443#Server',
+    ].join('\n');
+    final brokenClash =
+        'proxies:\n  - {name: A, type: ss, server: a.example.com\n'
+        '    password: secret: x\n   - "';
+    const brokenWireguard = '[Interface]\nPrivateKey = secret';
+    for (final (name, body) in [
+      ('a list of a scheme the app does not know', unreadList),
+      ('the same list in base64', base64Text(unreadList)),
+      ('a broken Clash configuration', brokenClash),
+      ('the same configuration in base64', base64Text(brokenClash)),
+      ('a broken WireGuard configuration', brokenWireguard),
+      ('the same WireGuard one in base64', base64Text(brokenWireguard)),
+    ]) {
+      test(
+        '$name is an unsupported format, and none of it is quoted',
+        () async {
+          final id = await create();
+          for (final headers in [
+            const <String, String>{},
+            const {'profile-title': 'Panel'},
+          ]) {
+            for (final code in [200, 402, 403]) {
+              valueOf(
+                await refresherWith([
+                  fetchResponse(code, body: body, headers: headers),
+                ]).refresh(id),
+              );
+              final why = subscriptions.noServersOf(id)!;
+              expect(why.providerText, isNull, reason: '$code $headers');
+              if (code == 200) {
+                expect(why.reason, NoServersReason.unreadable);
+              }
+            }
+          }
+          final bodies = (await storedNotices(db)).map((notice) => notice.body);
+          expect(bodies, isNotEmpty);
+          expect(bodies, everyElement(isNull));
+        },
+      );
+    }
+
+    test('a list of HTTP proxies is not quoted, encoded or not', () async {
+      final id = await create();
+      const proxies =
+          'http://user:secret@a.example.com:8080\n'
+          'http://user:secret@b.example.com:8080';
+      for (final code in [402, 403]) {
+        for (final body in [proxies, base64Text(proxies)]) {
+          valueOf(
+            await refresherWith([fetchResponse(code, body: body)]).refresh(id),
+          );
+          expect(subscriptions.noServersOf(id)!.providerText, isNull);
+        }
+      }
+      expect((await storedNotices(db)).last.body, isNull);
+    });
 
     test('a transient page is not kept', () async {
       final id = await create();
@@ -3398,7 +3556,7 @@ Endpoint = awg.example.invalid:51820
         '# comment',
         const {'support-url': 'https://example.com/help'},
         NoServersReason.empty,
-        null,
+        '# comment',
       ),
       (
         200,
