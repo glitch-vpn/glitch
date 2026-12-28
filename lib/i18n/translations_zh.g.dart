@@ -1234,9 +1234,12 @@ class _Translations$subscription$bypassKillSwitch$zh extends Translations$subscr
 
 	// Translations
 	@override String update({required Object name}) => '绕过断网保护更新“${name}”？';
+	@override String get updateAll => '绕过断网保护更新所有订阅？';
 	@override String get add => '绕过断网保护添加订阅？';
 	@override String request({required Object host}) => '对 ${host} 的请求将不经过 VPN。';
 	@override String requestUnencrypted({required Object host}) => '对 ${host} 的请求将不经过 VPN，也不加密。';
+	@override String get requests => '对各提供商的请求将不经过 VPN。';
+	@override String get requestsPartlyUnencrypted => '对各提供商的请求将不经过 VPN，且并非全部加密。';
 	@override String connectToUpdate({required Object request}) => '${request}如需通过 VPN 更新，请先连接。';
 	@override String connectToLoad({required Object request}) => '${request}如需通过 VPN 加载，请先连接。';
 }
@@ -2957,9 +2960,12 @@ extension on TranslationsZh {
 			'subscription.noServers.letThrough.notLetThrough' => '断网保护未放行下载',
 			'subscription.noServers.letThrough.interrupted' => '下载已中断',
 			'subscription.bypassKillSwitch.update' => ({required Object name}) => '绕过断网保护更新“${name}”？',
+			'subscription.bypassKillSwitch.updateAll' => '绕过断网保护更新所有订阅？',
 			'subscription.bypassKillSwitch.add' => '绕过断网保护添加订阅？',
 			'subscription.bypassKillSwitch.request' => ({required Object host}) => '对 ${host} 的请求将不经过 VPN。',
 			'subscription.bypassKillSwitch.requestUnencrypted' => ({required Object host}) => '对 ${host} 的请求将不经过 VPN，也不加密。',
+			'subscription.bypassKillSwitch.requests' => '对各提供商的请求将不经过 VPN。',
+			'subscription.bypassKillSwitch.requestsPartlyUnencrypted' => '对各提供商的请求将不经过 VPN，且并非全部加密。',
 			'subscription.bypassKillSwitch.connectToUpdate' => ({required Object request}) => '${request}如需通过 VPN 更新，请先连接。',
 			'subscription.bypassKillSwitch.connectToLoad' => ({required Object request}) => '${request}如需通过 VPN 加载，请先连接。',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => '上次尝试 ${time}，下次 ${next}',
@@ -3223,11 +3229,11 @@ extension on TranslationsZh {
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条指向服务器的规则在“表格”中', ), 
 			'settings.routing.adsPreset' => '广告和跟踪器',
 			'settings.routing.ownServers' => '仅其服务器',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.outOfForce.everyProviderAuto' => '在通用“自动”下不生效',
 			'settings.routing.outOfForce.chosenServers' => '对所选服务器不生效',
 			'settings.routing.outOfForce.providerAuto' => '此提供商的自动',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.priority' => '优先级',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已移除 ${n} 条规则', ), 
 			'settings.routing.splitTunneling' => '分流',

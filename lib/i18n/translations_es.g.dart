@@ -1249,9 +1249,12 @@ class _Translations$subscription$bypassKillSwitch$es extends Translations$subscr
 
 	// Translations
 	@override String update({required Object name}) => '¿Actualizar «${name}» omitiendo el kill switch?';
+	@override String get updateAll => '¿Actualizar todas las suscripciones omitiendo el kill switch?';
 	@override String get add => '¿Añadir la suscripción omitiendo el kill switch?';
 	@override String request({required Object host}) => 'La solicitud a ${host} se envía sin VPN.';
 	@override String requestUnencrypted({required Object host}) => 'La solicitud a ${host} se envía sin VPN ni cifrado.';
+	@override String get requests => 'Las solicitudes a los proveedores se envían sin VPN.';
+	@override String get requestsPartlyUnencrypted => 'Las solicitudes a los proveedores se envían sin VPN, no todas cifradas.';
 	@override String connectToUpdate({required Object request}) => '${request} Para actualizar a través de la VPN, conéctate primero.';
 	@override String connectToLoad({required Object request}) => '${request} Para cargar la suscripción a través de la VPN, conéctate primero.';
 }
@@ -2979,9 +2982,12 @@ extension on TranslationsEs {
 			'subscription.noServers.letThrough.notLetThrough' => 'El kill switch bloqueó la descarga',
 			'subscription.noServers.letThrough.interrupted' => 'Descarga interrumpida',
 			'subscription.bypassKillSwitch.update' => ({required Object name}) => '¿Actualizar «${name}» omitiendo el kill switch?',
+			'subscription.bypassKillSwitch.updateAll' => '¿Actualizar todas las suscripciones omitiendo el kill switch?',
 			'subscription.bypassKillSwitch.add' => '¿Añadir la suscripción omitiendo el kill switch?',
 			'subscription.bypassKillSwitch.request' => ({required Object host}) => 'La solicitud a ${host} se envía sin VPN.',
 			'subscription.bypassKillSwitch.requestUnencrypted' => ({required Object host}) => 'La solicitud a ${host} se envía sin VPN ni cifrado.',
+			'subscription.bypassKillSwitch.requests' => 'Las solicitudes a los proveedores se envían sin VPN.',
+			'subscription.bypassKillSwitch.requestsPartlyUnencrypted' => 'Las solicitudes a los proveedores se envían sin VPN, no todas cifradas.',
 			'subscription.bypassKillSwitch.connectToUpdate' => ({required Object request}) => '${request} Para actualizar a través de la VPN, conéctate primero.',
 			'subscription.bypassKillSwitch.connectToLoad' => ({required Object request}) => '${request} Para cargar la suscripción a través de la VPN, conéctate primero.',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Último intento ${time}, próximo ${next}',
@@ -3245,11 +3251,11 @@ extension on TranslationsEs {
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla con servidor está en «Tabla»', other: '${n} reglas con servidor están en «Tabla»', ), 
 			'settings.routing.adsPreset' => 'Anuncios y rastreadores',
 			'settings.routing.ownServers' => 'Solo sus servidores',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Sin efecto con el Auto general',
 			'settings.routing.outOfForce.chosenServers' => 'Sin efecto en los servidores elegidos',
 			'settings.routing.outOfForce.providerAuto' => 'Auto de este proveedor',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.priority' => 'Prioridad',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Regla eliminada', other: '${n} reglas eliminadas', ), 
 			'settings.routing.splitTunneling' => 'Túnel dividido',

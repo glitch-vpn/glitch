@@ -24,7 +24,7 @@ import '../support/home_harness.dart';
 import '../support/kill_switch_hold.dart';
 import '../support/pump_screen.dart';
 
-/// The question a press on Update asks while the kill switch
+/// The question a press on Update or Update all asks while the kill switch
 /// holds (K15), over the table and over the List.
 void main() {
   setUpAll(loadAppFonts);
@@ -86,12 +86,19 @@ void main() {
 
   void askOne(BypassKillSwitch question) =>
       unawaited(question.askToUpdate(secure, name: 'Example VPN'));
+  void askAll(BypassKillSwitch question) =>
+      unawaited(question.askToUpdateAll({1: secure, 2: secure}));
+
   for (final variant in goldenVariants.entries) {
     // Design golden: SP54 goldens/bypass_kill_switch_sp54
+    // Design golden: SP55 goldens/bypass_kill_switch_sp55
     // Design golden: LS33 goldens/bypass_kill_switch_ls33
+    // Design golden: LS34 goldens/bypass_kill_switch_ls34
     for (final (id, mode, style, ask) in [
       ('sp54', ShellMode.desktopAdvanced, HomeStyle.button, askOne),
+      ('sp55', ShellMode.desktopAdvanced, HomeStyle.button, askAll),
       ('ls33', ShellMode.desktopSimple, HomeStyle.list, askOne),
+      ('ls34', ShellMode.desktopSimple, HomeStyle.list, askAll),
     ]) {
       testWidgets('${id.toUpperCase()} in ${variant.key}', (tester) async {
         await asks(tester, variant.value, mode: mode, style: style, ask: ask);
@@ -104,8 +111,8 @@ void main() {
       }, variant: windows);
     }
 
-    // The card by itself: the longest question, and
-    // the longest again in the language with the longest words.
+    // The card by itself: the longest question, all of them over http, and the
+    // longest again in the language with the longest words.
     for (final (name, locale, ask)
         in <(String, AppLocale, void Function(BypassKillSwitch))>[
           (
@@ -119,6 +126,12 @@ void main() {
             AppLocale.de,
             (question) =>
                 unawaited(question.askToUpdate(long.url, name: long.name)),
+          ),
+          (
+            'all_unencrypted',
+            AppLocale.en,
+            (question) =>
+                unawaited(question.askToUpdateAll({1: secure, 2: long.url})),
           ),
         ]) {
       testWidgets('$name in ${variant.key}', (tester) async {

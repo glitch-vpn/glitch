@@ -2558,6 +2558,13 @@
         "light": "test/golden/goldens/bypass_kill_switch_ls33_light.png"
       }
     },
+    "LS34": {
+      "status": "built test/golden/goldens/bypass_kill_switch_ls34_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/bypass_kill_switch_ls34_dark.png",
+        "light": "test/golden/goldens/bypass_kill_switch_ls34_light.png"
+      }
+    },
     "LS35": {
       "status": "built test/golden/goldens/no_servers_home_ls35_dark.png",
       "images": {
@@ -4264,6 +4271,13 @@
       "images": {
         "dark": "test/golden/goldens/bypass_kill_switch_sp54_dark.png",
         "light": "test/golden/goldens/bypass_kill_switch_sp54_light.png"
+      }
+    },
+    "SP55": {
+      "status": "built test/golden/goldens/bypass_kill_switch_sp55_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/bypass_kill_switch_sp55_dark.png",
+        "light": "test/golden/goldens/bypass_kill_switch_sp55_light.png"
       }
     },
     "SP56": {

@@ -44,12 +44,14 @@ removes it.
 
 Every site that receives a request sees the IP address it came from, the time and the address requested.
 
-On Windows, while the kill switch blocks the internet, you can allow one download of a subscription without the VPN.
-Your network then sees the site's address, and the site sees your network's IP address. The site's name is looked up
+On Windows, while the kill switch blocks the internet, Glitch asks before it updates a subscription, all of them or adds
+one without the VPN. If you agree, your network sees the addresses of the sites the download goes to, those a provider
+redirects to included, and the sites see your network's IP address. Over an address that starts with http your network
+can read the request and the answer too, and the question says so. The sites' names are looked up
 outside the VPN too, by your device's DNS server. If that has no answer, the DNS setting in use decides
 who is asked: only the DNS servers it names, whether you, your provider or an imported routing profile set them, or
 Cloudflare and Google where it names none. The download goes directly even if **Download updates** is set to use a
-proxy or a server. Nothing else is let through, and the next download needs your permission again.
+proxy or a server. Nothing else is let through, and the next update asks again.
 
 On Android, Glitch's own requests for subscriptions, routing profiles, geo files and app updates go outside the VPN,
 even while it is connected, so the recipient sees your network's IP address. On Windows they are routed like those of

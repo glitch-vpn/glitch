@@ -112,7 +112,8 @@ abstract interface class SubscriptionTransport {
   ///
   /// With [letThrough] the request passes the Windows kill switch, straight to
   /// the addresses it allows, whatever route the user chose. It is made once and
-  /// sends no validators. [within] is this request's share of the update.
+  /// sends no validators. The turn it takes is the leave's until that is
+  /// cancelled. [within] is this request's share of the update.
   Future<FetchResponse> get(
     Uri url, {
     required UpdateOwner owner,
@@ -158,9 +159,22 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
   /// Null where nothing can be let past a kill switch.
   final FetchPassOpener? _openFetchPass;
 
-  /// The last download asked past the kill switch. The service carries one
-  /// connection at a time, so the next waits for it.
+  /// Completes once every download asked past the kill switch has ended. The
+  /// service carries one connection at a time, so the next waits for them.
   Future<void> _lastLetThrough = Future.value();
+
+  /// The wait of each leave for its turn, which lasts until the leave is
+  /// cancelled: another download between two addresses of one would keep the
+  /// servers it has in hand from the store.
+  final _turns = Expando<Future<void>>();
+
+  Future<void> _turnOf(FetchLeave leave) => _turns[leave] ??= _takeTurn(leave);
+
+  Future<void> _takeTurn(FetchLeave leave) {
+    final previous = _lastLetThrough;
+    _lastLetThrough = previous.then((_) => leave.cancelled);
+    return previous;
+  }
 
   /// A fetch that has produced nothing for this long is abandoned.
   final Duration _stallTimeout;
@@ -280,9 +294,6 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     Duration timeLimit, {
     required String? hwid,
   }) async {
-    final previous = _lastLetThrough;
-    final done = Completer<void>();
-    _lastLetThrough = done.future;
     HttpClient? client;
     unawaited(leave.cancelled.then((_) => client?.close(force: true)));
     var expired = false;
@@ -312,7 +323,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       TransportFailure failure = TransportFailure.unreachable,
     ]) => FetchResponse.failed(TransportFailed(failure), trail: trail);
     try {
-      await previous;
+      await _turnOf(leave);
       // The wait for a turn spends none of the download's own time.
       leave.taken.start();
       deadline = Timer(timeLimit, () {
@@ -364,7 +375,6 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       leave.taken.stop();
       deadline?.cancel();
       client?.close(force: true);
-      done.complete();
     }
   }
 

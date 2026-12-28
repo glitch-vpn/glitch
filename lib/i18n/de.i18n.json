@@ -332,9 +332,12 @@
     },
     "bypassKillSwitch": {
       "update": "„$name“ am Kill Switch vorbei aktualisieren?",
+      "updateAll": "Alle Abos am Kill Switch vorbei aktualisieren?",
       "add": "Abo am Kill Switch vorbei hinzufügen?",
       "request": "Die Anfrage an $host läuft ohne VPN.",
       "requestUnencrypted": "Die Anfrage an $host läuft ohne VPN und Verschlüsselung.",
+      "requests": "Die Anfragen an die Anbieter laufen ohne VPN.",
+      "requestsPartlyUnencrypted": "Die Anfragen an die Anbieter laufen ohne VPN, nicht alle verschlüsselt.",
       "connectToUpdate": "$request Zum Aktualisieren über das VPN zuerst verbinden.",
       "connectToLoad": "$request Zum Laden über das VPN zuerst verbinden."
     },

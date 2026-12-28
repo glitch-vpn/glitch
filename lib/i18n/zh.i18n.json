@@ -326,9 +326,12 @@
     },
     "bypassKillSwitch": {
       "update": "绕过断网保护更新“$name”？",
+      "updateAll": "绕过断网保护更新所有订阅？",
       "add": "绕过断网保护添加订阅？",
       "request": "对 $host 的请求将不经过 VPN。",
       "requestUnencrypted": "对 $host 的请求将不经过 VPN，也不加密。",
+      "requests": "对各提供商的请求将不经过 VPN。",
+      "requestsPartlyUnencrypted": "对各提供商的请求将不经过 VPN，且并非全部加密。",
       "connectToUpdate": "${request}如需通过 VPN 更新，请先连接。",
       "connectToLoad": "${request}如需通过 VPN 加载，请先连接。"
     },

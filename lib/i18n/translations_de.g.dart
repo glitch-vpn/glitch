@@ -1249,9 +1249,12 @@ class _Translations$subscription$bypassKillSwitch$de extends Translations$subscr
 
 	// Translations
 	@override String update({required Object name}) => '„${name}“ am Kill Switch vorbei aktualisieren?';
+	@override String get updateAll => 'Alle Abos am Kill Switch vorbei aktualisieren?';
 	@override String get add => 'Abo am Kill Switch vorbei hinzufügen?';
 	@override String request({required Object host}) => 'Die Anfrage an ${host} läuft ohne VPN.';
 	@override String requestUnencrypted({required Object host}) => 'Die Anfrage an ${host} läuft ohne VPN und Verschlüsselung.';
+	@override String get requests => 'Die Anfragen an die Anbieter laufen ohne VPN.';
+	@override String get requestsPartlyUnencrypted => 'Die Anfragen an die Anbieter laufen ohne VPN, nicht alle verschlüsselt.';
 	@override String connectToUpdate({required Object request}) => '${request} Zum Aktualisieren über das VPN zuerst verbinden.';
 	@override String connectToLoad({required Object request}) => '${request} Zum Laden über das VPN zuerst verbinden.';
 }
@@ -2979,9 +2982,12 @@ extension on TranslationsDe {
 			'subscription.noServers.letThrough.notLetThrough' => 'Kill Switch hat den Download blockiert',
 			'subscription.noServers.letThrough.interrupted' => 'Download abgebrochen',
 			'subscription.bypassKillSwitch.update' => ({required Object name}) => '„${name}“ am Kill Switch vorbei aktualisieren?',
+			'subscription.bypassKillSwitch.updateAll' => 'Alle Abos am Kill Switch vorbei aktualisieren?',
 			'subscription.bypassKillSwitch.add' => 'Abo am Kill Switch vorbei hinzufügen?',
 			'subscription.bypassKillSwitch.request' => ({required Object host}) => 'Die Anfrage an ${host} läuft ohne VPN.',
 			'subscription.bypassKillSwitch.requestUnencrypted' => ({required Object host}) => 'Die Anfrage an ${host} läuft ohne VPN und Verschlüsselung.',
+			'subscription.bypassKillSwitch.requests' => 'Die Anfragen an die Anbieter laufen ohne VPN.',
+			'subscription.bypassKillSwitch.requestsPartlyUnencrypted' => 'Die Anfragen an die Anbieter laufen ohne VPN, nicht alle verschlüsselt.',
 			'subscription.bypassKillSwitch.connectToUpdate' => ({required Object request}) => '${request} Zum Aktualisieren über das VPN zuerst verbinden.',
 			'subscription.bypassKillSwitch.connectToLoad' => ({required Object request}) => '${request} Zum Laden über das VPN zuerst verbinden.',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Versucht ${time}, erneut ${next}',
@@ -3245,11 +3251,11 @@ extension on TranslationsDe {
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel mit Server steht in „Tabelle“', other: '${n} Regeln mit Server stehen in „Tabelle“', ), 
 			'settings.routing.adsPreset' => 'Werbung und Tracker',
 			'settings.routing.ownServers' => 'Nur seine Server',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Unter dem allgemeinen Auto nicht aktiv',
 			'settings.routing.outOfForce.chosenServers' => 'Für die gewählten Server nicht aktiv',
 			'settings.routing.outOfForce.providerAuto' => 'Auto dieses Anbieters',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.priority' => 'Priorität',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Regel entfernt', other: '${n} Regeln entfernt', ), 
 			'settings.routing.splitTunneling' => 'Split-Tunneling',

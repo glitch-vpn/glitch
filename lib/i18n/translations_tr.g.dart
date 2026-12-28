@@ -1234,9 +1234,12 @@ class _Translations$subscription$bypassKillSwitch$tr extends Translations$subscr
 
 	// Translations
 	@override String update({required Object name}) => '“${name}” Kill switch atlanarak güncellensin mi?';
+	@override String get updateAll => 'Tüm abonelikler Kill switch atlanarak güncellensin mi?';
 	@override String get add => 'Abonelik Kill switch atlanarak eklensin mi?';
 	@override String request({required Object host}) => '${host} adresine istek VPN olmadan gönderilir.';
 	@override String requestUnencrypted({required Object host}) => '${host} adresine istek VPN ve şifreleme olmadan gönderilir.';
+	@override String get requests => 'Sağlayıcılara istekler VPN olmadan gönderilir.';
+	@override String get requestsPartlyUnencrypted => 'Sağlayıcılara istekler VPN olmadan, bazıları şifrelenmeden gönderilir.';
 	@override String connectToUpdate({required Object request}) => '${request} VPN üzerinden güncellemek için önce bağlanın.';
 	@override String connectToLoad({required Object request}) => '${request} VPN üzerinden yüklemek için önce bağlanın.';
 }
@@ -2958,9 +2961,12 @@ extension on TranslationsTr {
 			'subscription.noServers.letThrough.notLetThrough' => 'Kill switch indirmeyi engelledi',
 			'subscription.noServers.letThrough.interrupted' => 'İndirme kesildi',
 			'subscription.bypassKillSwitch.update' => ({required Object name}) => '“${name}” Kill switch atlanarak güncellensin mi?',
+			'subscription.bypassKillSwitch.updateAll' => 'Tüm abonelikler Kill switch atlanarak güncellensin mi?',
 			'subscription.bypassKillSwitch.add' => 'Abonelik Kill switch atlanarak eklensin mi?',
 			'subscription.bypassKillSwitch.request' => ({required Object host}) => '${host} adresine istek VPN olmadan gönderilir.',
 			'subscription.bypassKillSwitch.requestUnencrypted' => ({required Object host}) => '${host} adresine istek VPN ve şifreleme olmadan gönderilir.',
+			'subscription.bypassKillSwitch.requests' => 'Sağlayıcılara istekler VPN olmadan gönderilir.',
+			'subscription.bypassKillSwitch.requestsPartlyUnencrypted' => 'Sağlayıcılara istekler VPN olmadan, bazıları şifrelenmeden gönderilir.',
 			'subscription.bypassKillSwitch.connectToUpdate' => ({required Object request}) => '${request} VPN üzerinden güncellemek için önce bağlanın.',
 			'subscription.bypassKillSwitch.connectToLoad' => ({required Object request}) => '${request} VPN üzerinden yüklemek için önce bağlanın.',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Son deneme ${time}, sonraki ${next}',
@@ -3224,11 +3230,11 @@ extension on TranslationsTr {
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Sunucuya yönlendiren ${n} kural Tablo görünümünde', ), 
 			'settings.routing.adsPreset' => 'Reklamlar ve izleyiciler',
 			'settings.routing.ownServers' => 'Yalnızca kendi sunucuları',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Genel Otomatik\'te geçerli değil',
 			'settings.routing.outOfForce.chosenServers' => 'Seçilen sunucularda geçerli değil',
 			'settings.routing.outOfForce.providerAuto' => 'Bu sağlayıcının Otomatik\'i',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.priority' => 'Öncelik',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural kaldırıldı', ), 
 			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',

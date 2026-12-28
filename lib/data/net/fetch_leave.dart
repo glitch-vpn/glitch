@@ -25,11 +25,14 @@ Uri? letThroughOriginOf(String url) {
 /// kill switch: to [origins], and wherever its provider leads it over `https`.
 /// Every press makes a new one, and it is void once that download has ended.
 class FetchLeave {
-  FetchLeave(this.origins);
+  FetchLeave(this.origins, {this.reachesAnyHttp = false});
 
-  /// What the person was asked about, the only origins it may reach over plain
-  /// `http`.
+  /// What the person was asked about.
   final Set<Uri> origins;
+
+  /// Whether they were told that not all is encrypted, of every subscription at
+  /// once. Otherwise [origins] are the only ones it may reach over plain `http`.
+  final bool reachesAnyHttp;
 
   /// The time this download has had, without its waits for a turn.
   final taken = Stopwatch();
@@ -44,7 +47,9 @@ class FetchLeave {
   final _cancelled = Completer<void>();
 
   bool allows(Uri address) =>
-      address.isScheme('https') || origins.contains(fetchOriginOf(address));
+      address.isScheme('https') ||
+      reachesAnyHttp ||
+      origins.contains(fetchOriginOf(address));
 
   bool get isCancelled => _cancelled.isCompleted;
   Future<void> get cancelled => _cancelled.future;

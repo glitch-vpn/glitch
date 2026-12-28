@@ -261,8 +261,9 @@ class CountingRefresh extends HomeController {
   }
 
   @override
-  Future<Result<EveryRefresh, RepositoryFailure>>
-  refreshEverySubscription() async {
+  Future<Result<EveryRefresh, RepositoryFailure>> refreshEverySubscription({
+    Map<int, FetchLeave>? letThrough,
+  }) async {
     refreshedEvery++;
     return Ok({
       for (var id = 1; id <= failedToUpdate; id++)

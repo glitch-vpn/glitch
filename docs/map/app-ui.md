@@ -1867,13 +1867,12 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
     subscription link opens the add stepper instead: another saved subscription is never written over.
   - The kill switch (Windows) goes before any reason but that of a download the person let past it (`NoServers.letThrough`),
     over Update alone: `heldDownload` (`held_download.dart`) gives the words and the button for every place.
-  - Every Update asks first (SP54, LS33): `refreshProvider`, and Update all where one subscription is in, through
+  - Every Update asks first (SP54, SP55, LS33, LS34): `refreshProvider` and `refreshEverySubscription` through
     `BypassKillSwitch` (`bypass_question.dart`), which asks where `letThroughOffered` stands and the address has an origin, and
     makes the leave from the answer. It is the store's address, read at the press. Cancel says nothing, and a return
     from the provider's page, which nobody pressed for, neither asks nor updates. A connected session that lost its link
     asks at once too. The question names Connect only where a press of it would start the VPN, and one question stands at a
-    time (`BypassQuestionOpen`).
-  - Update all over several leads to the kill switch's row.
+    time (`BypassQuestionOpen`). A connect begun under the question is waited for before the answer is acted on.
   - A let-through update that its leave ended says so in a toast, and so does one nothing can let past, whose button is Kill switch.
     That button closes what stands over the page, from any of its steps, down to a container that asks before it closes (`openKillSwitchSetting`,
     `SteppedRoute.asksBeforeClosing`).

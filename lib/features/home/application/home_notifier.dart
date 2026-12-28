@@ -24,6 +24,7 @@ import '../../../data/net/fetch_leave.dart';
 import '../../../data/net/first_fetch.dart';
 import '../../../data/net/no_servers.dart';
 import '../../../data/net/response_policy.dart';
+import '../../../data/net/subscription_refresher.dart' show RefreshOutcome;
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
@@ -53,6 +54,7 @@ import '../../../data/server_choice.dart' show usageOf;
 import '../../../data/server_display_name.dart';
 import '../../settings/application/routing_reconnect.dart'
     show GeoFilesReconnect;
+import 'let_through_offer.dart';
 
 part 'home_notifier.g.dart';
 
@@ -229,6 +231,11 @@ class RefreshRefusals {
 
 /// Each completed update keeps its provider, including the entries it refused.
 typedef EveryRefresh = Map<int, RefreshRefusals>;
+
+/// The provider an update ended at, what it came to, and the scheduler's last
+/// answer of it by then.
+typedef _ProviderAnswer =
+    (int, Result<RefreshRefusals, RepositoryFailure>, RefreshOutcome?);
 
 /// What a server picked from the list of [group] records as its origin: the
 /// built-in group's key, and null for a provider's, whose list is the server's
@@ -1195,51 +1202,65 @@ class HomeController extends _$HomeController {
 
     state = state.copyWith(refreshing: {...state.refreshing, providerId});
     try {
-      final refreshed = await ref
-          .read(refreshSchedulerProvider)
-          .refreshNow(providerId, letThrough: letThrough);
-      return switch (refreshed) {
-        Ok(:final value) when value.isOvertaken => const Ok(
-          RefreshRefusals(skipped: true),
-        ),
-        Ok(:final value) => Ok(
-          RefreshRefusals(
-            providerId: value.providerId,
-            offline: value.noServers?.reason == NoServersReason.offline,
-            definitive: switch (value.failure?.status) {
-              final status? => SubscriptionRepository.isDefinitiveRefusal(
-                status,
-              ),
-              null => false,
-            },
-            refused: value.refused,
-            routingRefused: value.routingRefused,
-            fetchFailed: value.failure != null,
-            createdRefusalNotice: value.createdRefusalNotice,
-            refusalReason: value.noServers?.refusalReason,
-            chosenRoute:
-                value.noServers?.reason == NoServersReason.unreachable
-                    ? value.failure?.chosenRoute
-                    : null,
-          ),
-        ),
-        Err(:final failure) => Err(failure),
-      };
+      return await _askProvider(providerId, letThrough: letThrough);
     } finally {
-      if (ref.mounted) {
-        state = state.copyWith(
-          refreshing: {...state.refreshing}..remove(providerId),
-        );
-      }
+      if (ref.mounted) _endRefreshing({providerId});
     }
+  }
+
+  void _endRefreshing(Set<int> providerIds) =>
+      state = state.copyWith(
+        refreshing: state.refreshing.difference(providerIds),
+      );
+
+  Future<Result<RefreshRefusals, RepositoryFailure>> _askProvider(
+    int providerId, {
+    required FetchLeave? letThrough,
+  }) async {
+    final refreshed = await ref
+        .read(refreshSchedulerProvider)
+        .refreshNow(providerId, letThrough: letThrough);
+    return switch (refreshed) {
+      Ok(:final value) when value.isOvertaken => const Ok(
+        RefreshRefusals(skipped: true),
+      ),
+      Ok(:final value) => Ok(
+        RefreshRefusals(
+          providerId: value.providerId,
+          offline: value.noServers?.reason == NoServersReason.offline,
+          definitive: switch (value.failure?.status) {
+            final status? => SubscriptionRepository.isDefinitiveRefusal(status),
+            null => false,
+          },
+          refused: value.refused,
+          routingRefused: value.routingRefused,
+          fetchFailed: value.failure != null,
+          createdRefusalNotice: value.createdRefusalNotice,
+          refusalReason: value.noServers?.refusalReason,
+          chosenRoute:
+              value.noServers?.reason == NoServersReason.unreachable
+                  ? value.failure?.chosenRoute
+                  : null,
+        ),
+      ),
+      Err(:final failure) => Err(failure),
+    };
   }
 
   /// Fetches every subscription now, all together: they are different hosts,
   /// so one slow provider does not hold up the rest. Only completed updates
   /// contribute an answer. An open fetch is not started again.
-  Future<Result<EveryRefresh, RepositoryFailure>>
-  refreshEverySubscription() async {
-    if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
+  ///
+  /// With [letThrough], the person's one answer made into a leave for each
+  /// subscription that can have one, they go past the kill switch in turn, and
+  /// no geo file with them. The first to find no service ends the round: the
+  /// leave says so, and it and those behind it have no answer.
+  Future<Result<EveryRefresh, RepositoryFailure>> refreshEverySubscription({
+    Map<int, FetchLeave>? letThrough,
+  }) async {
+    if (letThrough == null && _windowsKillSwitchHolds) {
+      return const Err(KillSwitchHolding());
+    }
     final List<ProviderWithServers> groups;
     try {
       groups = await ref.read(configRepositoryProvider).loadProviders();
@@ -1251,24 +1272,21 @@ class HomeController extends _$HomeController {
       for (final group in groups)
         if (group.provider.kind == ProviderKind.subscription) group.provider.id,
     };
-    _fetchAwaitedGeoFiles(providerIds);
+    final List<_ProviderAnswer> results;
+    if (letThrough == null) {
+      _fetchAwaitedGeoFiles(providerIds);
+      results = await _refreshTogether(providerIds);
+    } else {
+      results = await _refreshInTurn(providerIds, letThrough);
+    }
+    if (!ref.mounted) return const Ok({});
     final scheduler = ref.read(refreshSchedulerProvider);
-    final results = await Future.wait([
-      for (final providerId in providerIds)
-        _refreshSubscription(providerId).then((result) {
-          final owner = switch (result) {
-            Ok(:final value) => value.providerId ?? providerId,
-            Err() => providerId,
-          };
-          return (owner, result, scheduler.lastAnswer(owner));
-        }),
-    ]);
     final answers = <int, RefreshRefusals>{};
     for (final (id, result, answer) in results) {
       // A faster provider may already have answered a retry.
       if (scheduler.lastAnswer(id) != answer) continue;
       switch (result) {
-        case Err(failure: KillSwitchHolding()):
+        case Err(failure: KillSwitchHolding()) when letThrough == null:
           return const Err(KillSwitchHolding());
         case Err(failure: ProviderMissing()):
           continue;
@@ -1279,6 +1297,95 @@ class HomeController extends _$HomeController {
       }
     }
     return Ok(answers);
+  }
+
+  Future<List<_ProviderAnswer>> _refreshTogether(Iterable<int> providerIds) =>
+      Future.wait([
+        for (final providerId in providerIds)
+          _refreshSubscription(
+            providerId,
+          ).then((result) => _answerOf(providerId, result)),
+      ]);
+
+  _ProviderAnswer _answerOf(
+    int providerId,
+    Result<RefreshRefusals, RepositoryFailure> result,
+  ) {
+    final owner = switch (result) {
+      Ok(:final value) => value.providerId ?? providerId,
+      Err() => providerId,
+    };
+    return (
+      owner,
+      result,
+      ref.mounted ? ref.read(refreshSchedulerProvider).lastAnswer(owner) : null,
+    );
+  }
+
+  /// One after another past the kill switch, each with its leave. Whatever has
+  /// none, and what is left once a VPN is up, goes the ordinary way.
+  Future<List<_ProviderAnswer>> _refreshInTurn(
+    Set<int> providerIds,
+    Map<int, FetchLeave> letThrough,
+  ) async {
+    final waiting = providerIds.difference(state.refreshing);
+    state = state.copyWith(refreshing: {...state.refreshing, ...waiting});
+    final offer = ref.container.listen(letThroughOfferedProvider, (_, _) {});
+    final results = <_ProviderAnswer>[];
+    final ordinary = <int>{};
+    Future<bool> goesPast() async {
+      await connectionSettled();
+      return ref.mounted && offer.read();
+    }
+
+    try {
+      for (final providerId in waiting) {
+        final leave = letThrough[providerId];
+        if (leave == null || !await goesPast()) {
+          ordinary.add(providerId);
+          continue;
+        }
+        final result = await _askProvider(providerId, letThrough: leave);
+        if (!ref.mounted) return results;
+        switch (leave.end) {
+          case NoServiceAnswer():
+            return results;
+          // A connect cuts the download it finds under way.
+          case BrokenOff() || NotLetThrough() when !await goesPast():
+            ordinary.add(providerId);
+          case _:
+            results.add(_answerOf(providerId, result));
+            _endRefreshing({providerId});
+        }
+      }
+    } finally {
+      offer.close();
+      if (ref.mounted) _endRefreshing(waiting);
+    }
+    if (!ref.mounted) return results;
+    return [...results, ...await _refreshTogether(ordinary)];
+  }
+
+  /// Completes once no connect or disconnect is under way.
+  Future<void> connectionSettled() async {
+    final settled = Completer<void>();
+    final watch = ref.container.listen(connectionPhaseProvider, (_, phase) {
+      switch (phase) {
+        case ConnectionPhase.connecting ||
+            ConnectionPhase.disconnecting ||
+            ConnectionPhase.switching:
+          break;
+        case ConnectionPhase.disconnected ||
+            ConnectionPhase.connected ||
+            ConnectionPhase.error:
+          if (!settled.isCompleted) settled.complete();
+      }
+    }, fireImmediately: true);
+    try {
+      await settled.future;
+    } finally {
+      watch.close();
+    }
   }
 
   Future<Result<SavedServer, RepositoryFailure>> deleteServer(
