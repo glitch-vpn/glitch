@@ -76,6 +76,70 @@ void main() {
   );
 
   group('the pending-removal sweeper', () {
+    for (final moment in ['launch', 'manual stop', 'drop', 'replacement']) {
+      test('joins duplicate subscriptions at $moment only once idle', () async {
+        final older = await seedProvider();
+        final younger = await seedProvider();
+        for (final id in [older, younger]) {
+          await db
+              .into(db.subscriptions)
+              .insert(
+                SubscriptionsCompanion.insert(
+                  providerId: Value(id),
+                  url: 'https://panel.example/sub',
+                ),
+              );
+          await seedServer(
+            id,
+            link: 'vless://uuid@host.example:443#Node',
+            name: 'Node',
+            pendingRemoval: id == younger,
+          );
+        }
+        final nodes = await db.select(db.servers).get();
+        await SettingsRepository(
+          db,
+        ).setSelection(SelectedServer(nodes.last.id));
+        final app = container();
+        final active = app.read(activeConnectionProvider);
+        await active.restored;
+        if (moment != 'launch') {
+          await active.started([nodes.last.id]);
+          fake.emit(VpnStatus.connected);
+          active.settled();
+        }
+        app.read(pendingRemovalSweeperProvider);
+        await pumpEventQueue(times: 60);
+        if (moment == 'replacement') {
+          await active.started([nodes.last.id], replacing: true);
+          fake.emit(VpnStatus.connecting);
+          fake.emit(VpnStatus.connected);
+          active.settled();
+          await pumpEventQueue(times: 60);
+        }
+        if (moment != 'launch') {
+          expect(await db.select(db.subscriptions).get(), hasLength(2));
+          fake.emit(VpnStatus.disconnected);
+          if (moment == 'manual stop') {
+            active.stoppedByUser();
+          } else {
+            active.dropped();
+          }
+          await active.recorded;
+          await pumpEventQueue(times: 80);
+        }
+        expect(
+          (await db.select(db.subscriptions).getSingle()).providerId,
+          older,
+        );
+        expect(
+          await SettingsRepository(db).readSelection(),
+          SelectedServer(nodes.first.id),
+        );
+        expect((await db.select(db.servers).getSingle()).pendingRemoval, false);
+      });
+    }
+
     test(
       'sweeps a pending row once a live session ends, keeping the rest',
       () async {

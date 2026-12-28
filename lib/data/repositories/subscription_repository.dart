@@ -463,7 +463,9 @@ class SubscriptionRepository {
       () => _db.transaction<Result<void, RepositoryFailure>>(() async {
         final row = await _find(providerId);
         if (row == null) return Err(ProviderMissing(providerId));
-        if (_fetched(row.url) == _fetched(address)) return const Ok(null);
+        if (fetchedAddress(row.url) == fetchedAddress(address)) {
+          return const Ok(null);
+        }
 
         // First, so that a refused write leaves the rest as it was.
         final cleared = await _rules.clearProviderGroup(providerId);
@@ -552,9 +554,12 @@ class SubscriptionRepository {
       guardedRead(() => _storedAt(url.trim()));
 
   Future<Subscription?> _storedAt(String address) async {
-    final wanted = _fetched(address);
-    for (final row in await _db.select(_db.subscriptions).get()) {
-      if (_fetched(row.url) == wanted) return row;
+    final wanted = fetchedAddress(address);
+    if (wanted == null) return null;
+    final rows = _db.select(_db.subscriptions)
+      ..orderBy([(row) => OrderingTerm.asc(row.providerId)]);
+    for (final row in await rows.get()) {
+      if (fetchedAddress(row.url) == wanted) return row;
     }
     return null;
   }
@@ -562,7 +567,7 @@ class SubscriptionRepository {
   /// The address as the request spells it: two links that ask the same server
   /// for the same thing are one, whatever the case of the host or the name
   /// after `#`.
-  static Uri? _fetched(String url) {
+  static Uri? fetchedAddress(String url) {
     final address = Uri.tryParse(url)?.removeFragment();
     return address == null || address.path.isNotEmpty
         ? address

@@ -12,25 +12,36 @@ import 'geo/geo_defaults.dart';
 
 part 'pending_removal_sweeper.g.dart';
 
-/// Runs `ConfigRepository.dropPendingRemovals` when a session ends, and when one
-/// has taken another's place, which the status shows as connected, connecting
-/// and connected again. At launch it settles a session whose end nothing saw.
-/// Watched from the composition root; nothing else reads it.
+/// The core can report a disconnect before the session releases its servers,
+/// or without a record at all. Settle once both say the session is over.
 @Riverpod(keepAlive: true)
 void pendingRemovalSweeper(Ref ref) {
   final service = ref.watch(vpnServiceProvider);
   final configs = ref.watch(configRepositoryProvider);
+  final active = ref.watch(activeConnectionProvider);
 
   var last = service.status.status;
   var live = _sessionLive(last);
   var replaced = false;
   unawaited(configs.settleUnseenSessionEnd());
+  final records = active.changes.listen((servers) {
+    if (servers == null && !active.isLive) {
+      unawaited(configs.settleUnseenSessionEnd());
+    }
+  });
+  ref.onDispose(records.cancel);
   final subscription = service.onStatusChanged.listen((update) {
     final nowLive = _sessionLive(update.status);
     // A store that will not answer is not surfaced out of a status listener;
     // the next session end sweeps again.
     if (live && !nowLive) {
-      unawaited(configs.dropPendingRemovals());
+      if (!active.isLive) {
+        unawaited(configs.settleUnseenSessionEnd());
+      } else if (service.serverSelection != null) {
+        // A stale pool report can outlive the disconnect. It prevents a join,
+        // but the ended session no longer needs its pending rows.
+        unawaited(configs.dropPendingRemovals());
+      }
     } else if (replaced && update.status == VpnStatus.connected) {
       unawaited(configs.dropPendingRemovals(sessionEnded: false));
     }
