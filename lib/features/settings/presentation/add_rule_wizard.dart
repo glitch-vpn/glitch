@@ -33,6 +33,7 @@ import '../application/process_picker_controller.dart';
 import '../application/standard_routing.dart';
 import 'app_choice_row.dart';
 import 'app_search_line.dart';
+import 'discard_changes.dart';
 import 'process_picker_parts.dart';
 import '../../../core/ui/standard_choice_row.dart';
 import 'standard_routing_rows.dart';
@@ -68,6 +69,10 @@ Future<void> showAddRuleWizard(
     context,
     mode: context.shellMode,
     rebuildOn: flow,
+    beforeReplaced:
+        (panelContext) async =>
+            flow.step == AddRuleStep.type ||
+            await confirmDiscardChanges(panelContext),
     builder: (panelContext) {
       final t = panelContext.t;
       final second = flow.step == AddRuleStep.value;

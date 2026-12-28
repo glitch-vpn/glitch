@@ -53,6 +53,7 @@ import '../support/send_to_tv_options.dart';
 final _translations = AppLocale.en.translations;
 final _labels = _translations.addConfig;
 final _confirm = _translations.linkConfirm;
+final _notOpened = _translations.configImport.linkNotOpened;
 
 const _subscription = 'https://sub.example.invalid/api/token123';
 final _subscriptionLink = 'glitch://import/${base64Text(_subscription)}';
@@ -423,9 +424,12 @@ void main() {
 
       expect(find.text(_translations.routingImport.title), findsOneWidget);
       expect(_fieldText(tester), 'My rules');
+      expect(find.text(_notOpened), findsOneWidget);
     });
 
-    testWidgets('opens over an address typed in the stepper', (tester) async {
+    testWidgets('is left out over an address typed in the stepper', (
+      tester,
+    ) async {
       final source = FakeOsLinkSource();
       await _pump(tester, source);
       await tester.tap(find.byIcon(GlitchIcons.add).first);
@@ -436,11 +440,14 @@ void main() {
       source.controller.add(_routingLink);
       await _awaitWorkers(tester);
 
-      expect(find.text(_translations.routingImport.title), findsOneWidget);
-      expect(find.text('typed by hand'), findsNothing);
+      expect(find.text(_translations.routingImport.title), findsNothing);
+      expect(find.text('typed by hand'), findsOneWidget);
+      expect(find.text(_notOpened), findsOneWidget);
     });
 
-    testWidgets('opens over the type picked for a new rule', (tester) async {
+    testWidgets('asks before the type picked for a new rule goes', (
+      tester,
+    ) async {
       final source = FakeOsLinkSource();
       await _pump(tester, source);
       final shell = tester.element(find.byType(HomeShell));
@@ -463,8 +470,23 @@ void main() {
       source.controller.add(_routingLink);
       await _awaitWorkers(tester);
 
-      expect(find.text(_translations.routingImport.title), findsOneWidget);
+      final question = _translations.editConfig.discard;
+      expect(find.text(question.title), findsOneWidget);
+      await tester.tap(find.text(_translations.common.cancel));
+      await pumpFrames(tester);
+      expect(find.text(routing.wizard.domain), findsOneWidget);
+      expect(find.text(_translations.routingImport.title), findsNothing);
+
+      source.controller
+        ..add(_routingLink)
+        ..add(_subscriptionLink);
+      await _awaitWorkers(tester);
+      expect(find.text(question.title), findsOneWidget);
+      await tester.tap(find.text(question.verb));
+      await pumpFrames(tester);
+
       expect(find.text(routing.wizard.domain), findsNothing);
+      expect(find.text(question.title), findsNothing);
     });
 
     testWidgets('opens over the port the proxy panel shows', (tester) async {

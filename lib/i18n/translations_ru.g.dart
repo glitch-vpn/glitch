@@ -361,6 +361,7 @@ class _Translations$configImport$ru extends Translations$configImport$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get linkNotOpened => 'Ссылка не открыта. Закончите здесь и откройте её снова.';
 	@override String get fullAccessAmneziaKey => 'Ключ AmneziaVPN с полным доступом';
 	@override String unsupportedScheme({required Object scheme}) => 'Схема «${scheme}» не поддерживается';
 	@override String get notAConfigLink => 'Это не ссылка на конфигурацию';
@@ -2999,6 +3000,7 @@ extension on TranslationsRu {
 			'editConfig.discard.title' => 'Отбросить изменения?',
 			'editConfig.discard.body' => 'Сервер сохранит прежний конфиг.',
 			'editConfig.discard.verb' => 'Отбросить',
+			'configImport.linkNotOpened' => 'Ссылка не открыта. Закончите здесь и откройте её снова.',
 			'configImport.fullAccessAmneziaKey' => 'Ключ AmneziaVPN с полным доступом',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема «${scheme}» не поддерживается',
 			'configImport.notAConfigLink' => 'Это не ссылка на конфигурацию',
@@ -3318,9 +3320,9 @@ extension on TranslationsRu {
 			'settings.routing.entryLeftOut.geoMissing' => 'Нет geo-файла',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Ещё ${n} правил в расширенном режиме', one: 'Ещё ${n} правило в расширенном режиме', few: 'Ещё ${n} правила в расширенном режиме', many: 'Ещё ${n} правил в расширенном режиме', other: 'Ещё ${n} правила в расширенном режиме', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил с сервером — в таблице', one: '${n} правило с сервером — в таблице', few: '${n} правила с сервером — в таблице', many: '${n} правил с сервером — в таблице', other: '${n} правила с сервером — в таблице', ), 
-			'settings.routing.adsPreset' => 'Реклама и трекеры',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.adsPreset' => 'Реклама и трекеры',
 			'settings.routing.ownServers' => 'Только его серверы',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Не действуют под общим Авто',
 			'settings.routing.outOfForce.chosenServers' => 'Не действуют для выбранных серверов',

@@ -70,6 +70,26 @@ class PressHandoverTest {
     }
 
     @Test
+    fun theFirstLinkOfSeveralBeforeDartListensFollowsTheLast() {
+        val activity = started(LINK)
+        listOf(LINK, "glitch://second", "glitch://third").forEach(activity::pressed)
+        assertEquals("glitch://third", activity.takeWaiting())
+        assertEquals(emptyList<String>(), sent)
+        activity.sendOvertaken()
+        activity.sendOvertaken()
+        assertEquals(listOf(LINK), sent)
+    }
+
+    @Test
+    fun aLinkPressedTwiceBeforeDartListensComesOnce() {
+        val activity = started(LINK)
+        activity.pressed(LINK)
+        assertEquals(LINK, activity.takeWaiting())
+        activity.sendOvertaken()
+        assertEquals(emptyList<String>(), sent)
+    }
+
+    @Test
     fun aLinkDartHadNoTimeToTakeOutlivesTheActivity() {
         val pressedAtStart = started(LINK)
         assertEquals(LINK, started(LINK, restoredFrom = pressedAtStart).takeWaiting())

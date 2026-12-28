@@ -196,7 +196,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   the steps open (`openAddConfigProvider`'s Send to TV step and `openReceiveFromTvProvider`'s flow; the latter
   is a holder like the former, hand-written):
   - any open step that is connecting (its scanner too, AM33), holds a link (choose, sending, receiving, an arrived report) or whose
-    fields were typed in or filled makes the link ignored, and so does the top bar's «Scan QR code» sheet while it is
+    fields were typed in or filled leaves the link out, and so does the top bar's «Scan QR code» sheet while it is
     connecting (`QrScanHost.topBarScan`), and every other link from outside with it (an
     import, several servers, a routing profile: `openIncomingLink` asks before it dispatches, since their panels
     would close the step's container): nothing on screen changes and nothing open closes;
@@ -214,6 +214,15 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   The link is ignored, as over any stepper in use, while something stands over the summary, such as «Stop adding?», and
   while the Stop chosen there is deleting the subscription. A routing profile and a device link are ignored over the
   summary too: the routing import holds no input, so a press meant for Done could reach its Add.
+- A link from outside that is ignored or left out is never dropped in silence: one toast (`configImport.linkNotOpened`)
+  says that it was not opened and what to do, and a later one takes its place, so a page that sends many shows
+  one. That holds over an add stepper with another link or typed text, a device-link step in use, the summary, an open
+  routing import and the television's flow. The link whose confirmation is on screen says nothing when pressed again,
+  and the television still ignores a device link. Links are not queued: a press meant for the old sheet could act on
+  what came.
+- A rule form, the Add rule wizard and New group close by the person's own × or swipe with no question, but ask
+  «Discard changes?» (`confirmDiscardChanges`, `showGlitchPanel`'s `beforeReplaced`) before another panel, one a link
+  opens among them, takes the place of what was chosen in them.
 - A step opened or filled from outside takes no pointer or key input until its transition has ended and
   `GlitchContainerMotion.externalInputGuard` after it (`ExternalInputHold`, which the container's route releases
   through `GlitchPanelContent.onInputTransitionEnded`, and `GlitchPanelContent.inputHeld`). The transition is the

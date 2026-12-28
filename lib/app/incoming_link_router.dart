@@ -40,10 +40,12 @@ import 'receive_from_tv/receive_from_tv_panel.dart';
 /// servers from outside close the stepper and open in a container of their own
 /// ([OpenAddConfig.closeSummary]).
 ///
-/// A link from outside of any kind is ignored while an open device-link step
+/// A link from outside of any kind is left out while an open device-link step
 /// is connecting, holds a link or has typed fields, and while the top bar's
 /// scanner is opening a TV's link: opening its panel would close the container
-/// the step is in, and with it the person's link to a TV.
+/// the step is in, and with it the person's link to a TV. It is left out too
+/// over an add stepper or a routing import that is not done with. A toast then
+/// says so, one at a time however many links come.
 Future<void> openIncomingLink(
   BuildContext context,
   WidgetRef ref,
@@ -53,42 +55,77 @@ Future<void> openIncomingLink(
   final toasts = GlitchToastMessenger.maybeOf(context);
   final translations = context.t;
   final fromScanner = connectNow != null;
-  if (!fromScanner && _linksHeldOff(ref)) return;
+  void leftOut() {
+    if (fromScanner) return;
+    toasts?.dismissTopic(_leftOutTopic);
+    toasts?.show(
+      type: GlitchToastType.warning,
+      message: translations.configImport.linkNotOpened,
+      topic: _leftOutTopic,
+    );
+  }
+
   final openAddConfig = ref.read(openAddConfigProvider);
+  if (!fromScanner) {
+    if (incoming is IncomingConfig &&
+        _isShown(incoming, openAddConfig.flow?.confirming)) {
+      return;
+    }
+    if (_linksHeldOff(ref) || ref.read(openRoutingImportProvider).open) {
+      return leftOut();
+    }
+  }
 
   switch (incoming) {
     case final IncomingImport link:
       if (!fromScanner) openAddConfig.closeSummary();
       if (context.shellMode.isTelevision) {
-        await pushTvIncomingConfig(context, ref, incoming: link);
+        if (!await pushTvIncomingConfig(context, ref, incoming: link)) {
+          leftOut();
+        }
         break;
       }
-      await showAddConfig(context, ref, incoming: link, replacing: fromScanner);
+      final taken = await showAddConfig(
+        context,
+        ref,
+        incoming: link,
+        replacing: fromScanner,
+      );
+      if (!taken) leftOut();
     case final IncomingConfigs servers:
       if (!fromScanner) openAddConfig.closeSummary();
       if (context.shellMode.isTelevision) {
-        await pushTvIncomingConfig(context, ref, incoming: servers);
+        if (!await pushTvIncomingConfig(context, ref, incoming: servers)) {
+          leftOut();
+        }
         break;
       }
-      await showAddConfig(
+      final taken = await showAddConfig(
         context,
         ref,
         incomingServers: servers,
         replacing: fromScanner,
       );
+      if (!taken) leftOut();
     case IncomingRoutingProfile(:final json):
-      // Its drawer takes the stepper's place, and closing a stepper in use asks
-      // first.
-      if (!fromScanner && _addStepperInUse(ref)) break;
-      await openRoutingLink(context, ref, json);
+      // Its drawer takes the stepper's place, and another link may have opened
+      // one while the profile was read.
+      bool mayOpen() =>
+          fromScanner ||
+          !(_addStepperInUse(ref) || _addStepperHoldsInput(ref)) &&
+              !_linksHeldOff(ref);
+      if (!mayOpen() ||
+          !await openRoutingLink(context, ref, json, mayOpen: mayOpen)) {
+        leftOut();
+      }
     case IncomingDeviceLink(:final invitation):
       // The television is always the listener and has no Send to TV, so it
       // answers neither direction.
       if (context.shellMode.isTelevision) break;
       if (connectNow != null) {
         await connectNow(invitation);
-      } else {
-        await _openDeviceLink(context, ref, invitation);
+      } else if (!await _openDeviceLink(context, ref, invitation)) {
+        leftOut();
       }
     case final IncomingRefused refused:
       toasts?.show(
@@ -98,9 +135,26 @@ Future<void> openIncomingLink(
   }
 }
 
+const _leftOutTopic = 'link-left-out';
+
+/// A second press of the link whose confirmation is on screen.
+bool _isShown(IncomingConfig link, IncomingConfig? confirming) => switch ((
+  link,
+  confirming,
+)) {
+  (IncomingSubscription(:final url), IncomingSubscription(url: final shown)) =>
+    url == shown,
+  (IncomingServer(:final blob), IncomingServer(blob: final shown)) =>
+    blob == shown,
+  (IncomingConfigs(:final blob), IncomingConfigs(blob: final shown)) =>
+    blob == shown,
+  _ => false,
+};
+
 /// Fills the open Send to TV or Receive from TV with [invitation], or opens the
-/// one its direction names. Nothing connects until the person taps.
-Future<void> _openDeviceLink(
+/// one its direction names. Nothing connects until the person taps. False where
+/// what is open left it out.
+Future<bool> _openDeviceLink(
   BuildContext context,
   WidgetRef ref,
   LinkInvitation invitation,
@@ -108,12 +162,16 @@ Future<void> _openDeviceLink(
   final route = routeDeviceLink(
     invitation.direction,
     _openSteps(ref),
-    addStepperInUse: _addStepperInUse(ref),
+    addStepperInUse:
+        _addStepperInUse(ref) ||
+        // Receive from TV takes the stepper's place; Send to TV is a step of it.
+        invitation.direction == LinkDirection.fromListener &&
+            _addStepperHoldsInput(ref),
   );
 
   switch (route) {
     case DeviceLinkIgnored():
-      return;
+      return false;
     case DeviceLinkFillsStep(:final step):
       step.fillFromLink(invitation);
     case DeviceLinkOpensStep():
@@ -124,6 +182,7 @@ Future<void> _openDeviceLink(
           await showReceiveFromTv(context, invitation: invitation);
       }
   }
+  return true;
 }
 
 /// Whether a notice opened now would take the place of a stepper or a link to a

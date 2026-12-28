@@ -355,6 +355,7 @@ class _Translations$configImport$de extends Translations$configImport$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override String get linkNotOpened => 'Link nicht geöffnet. Hier abschließen, dann erneut öffnen.';
 	@override String get fullAccessAmneziaKey => 'AmneziaVPN-Schlüssel mit Vollzugriff';
 	@override String unsupportedScheme({required Object scheme}) => 'Schema „${scheme}“ wird nicht unterstützt';
 	@override String get notAConfigLink => 'Das ist kein Konfigurationslink';
@@ -2933,6 +2934,7 @@ extension on TranslationsDe {
 			'editConfig.discard.title' => 'Änderungen verwerfen?',
 			'editConfig.discard.body' => 'Der Server behält seine Konfiguration.',
 			'editConfig.discard.verb' => 'Verwerfen',
+			'configImport.linkNotOpened' => 'Link nicht geöffnet. Hier abschließen, dann erneut öffnen.',
 			'configImport.fullAccessAmneziaKey' => 'AmneziaVPN-Schlüssel mit Vollzugriff',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Schema „${scheme}“ wird nicht unterstützt',
 			'configImport.notAConfigLink' => 'Das ist kein Konfigurationslink',
@@ -3252,9 +3254,9 @@ extension on TranslationsDe {
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo-Datei fehlt',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} weitere Regel im erweiterten Modus', other: '${n} weitere Regeln im erweiterten Modus', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel mit Server steht in „Tabelle“', other: '${n} Regeln mit Server stehen in „Tabelle“', ), 
-			'settings.routing.adsPreset' => 'Werbung und Tracker',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.adsPreset' => 'Werbung und Tracker',
 			'settings.routing.ownServers' => 'Nur seine Server',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Unter dem allgemeinen Auto nicht aktiv',
 			'settings.routing.outOfForce.chosenServers' => 'Für die gewählten Server nicht aktiv',

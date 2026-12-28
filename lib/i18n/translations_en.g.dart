@@ -615,6 +615,9 @@ class Translations$configImport$en {
 
 	// Translations
 
+	/// en: 'Link not opened. Finish here, then open it again.'
+	String get linkNotOpened => 'Link not opened. Finish here, then open it again.';
+
 	/// en: 'AmneziaVPN key with full access'
 	String get fullAccessAmneziaKey => 'AmneziaVPN key with full access';
 
@@ -4840,6 +4843,7 @@ extension on Translations {
 			'editConfig.discard.title' => 'Discard changes?',
 			'editConfig.discard.body' => 'The server keeps its config.',
 			'editConfig.discard.verb' => 'Discard',
+			'configImport.linkNotOpened' => 'Link not opened. Finish here, then open it again.',
 			'configImport.fullAccessAmneziaKey' => 'AmneziaVPN key with full access',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Unsupported scheme "${scheme}"',
 			'configImport.notAConfigLink' => 'Not a config link',
@@ -5159,9 +5163,9 @@ extension on Translations {
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo file missing',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} more rule in Advanced mode', other: '${n} more rules in Advanced mode', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule with a server is in Table', other: '${n} rules with a server are in Table', ), 
-			'settings.routing.adsPreset' => 'Ads and trackers',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.adsPreset' => 'Ads and trackers',
 			'settings.routing.ownServers' => 'Its servers only',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Not in force under the general Auto',
 			'settings.routing.outOfForce.chosenServers' => 'Not in force for the chosen servers',

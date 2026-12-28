@@ -353,6 +353,7 @@ class _Translations$configImport$zh extends Translations$configImport$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get linkNotOpened => '链接未打开。请先完成此处的操作，再重新打开链接。';
 	@override String get fullAccessAmneziaKey => '具有完全访问权限的 AmneziaVPN 密钥';
 	@override String unsupportedScheme({required Object scheme}) => '不支持的协议“${scheme}”';
 	@override String get notAConfigLink => '这不是配置链接';
@@ -2911,6 +2912,7 @@ extension on TranslationsZh {
 			'editConfig.discard.title' => '放弃更改？',
 			'editConfig.discard.body' => '服务器将保留原有配置。',
 			'editConfig.discard.verb' => '放弃',
+			'configImport.linkNotOpened' => '链接未打开。请先完成此处的操作，再重新打开链接。',
 			'configImport.fullAccessAmneziaKey' => '具有完全访问权限的 AmneziaVPN 密钥',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议“${scheme}”',
 			'configImport.notAConfigLink' => '这不是配置链接',
@@ -3230,9 +3232,9 @@ extension on TranslationsZh {
 			'settings.routing.entryLeftOut.geoMissing' => '缺少 geo 文件',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '高级模式中还有 ${n} 条规则', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条指向服务器的规则在“表格”中', ), 
-			'settings.routing.adsPreset' => '广告和跟踪器',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.adsPreset' => '广告和跟踪器',
 			'settings.routing.ownServers' => '仅其服务器',
 			'settings.routing.outOfForce.everyProviderAuto' => '在通用“自动”下不生效',
 			'settings.routing.outOfForce.chosenServers' => '对所选服务器不生效',

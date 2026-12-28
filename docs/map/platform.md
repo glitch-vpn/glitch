@@ -51,7 +51,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   with the task's. So the launch intent's link counts only without a saved state and without
   `FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`. Until Dart asks with `takeInitialLink` a link waits in the activity, and
   in its saved state: the engine drops what is sent to it before Dart runs, and the link pressed after Android ended
-  the app arrives just then, as a new intent.
+  the app arrives just then, as a new intent. Of several links pressed before that the last one is taken, and the first
+  goes to Dart right after it as a link that arrives while the app runs, so it opens or its toast says that it did not
+  (`WaitingLink` does the same on Windows). Nothing more is held, however many come.
 - **The camera is the one permission the QR scanner adds.** The camera plugin's own manifest also
   declares `RECORD_AUDIO`, `WRITE_EXTERNAL_STORAGE` and a required camera feature, and the merger adds
   `READ_EXTERNAL_STORAGE` for a library that asks to write and names no target SDK. The app manifest

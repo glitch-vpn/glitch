@@ -90,8 +90,8 @@ final routingLinkHandlerProvider = Provider<RoutingLinkHandler>(
 /// the stepper opens on it, at the choice of what to send. With
 /// [replacedProviderId] the link in [incomingServers] takes the place of that
 /// subscription's own. Opened with none of these, the stepper holds the
-/// [OpenAddConfig.keptLink].
-Future<void> showAddConfig(
+/// [OpenAddConfig.keptLink]. False where an open stepper left what it was handed.
+Future<bool> showAddConfig(
   BuildContext context,
   WidgetRef ref, {
   IncomingConfigs? incomingServers,
@@ -110,22 +110,23 @@ Future<void> showAddConfig(
   final replacingSummary = plainAdd && open.closeSummary();
   final existing = open.flow;
   if (existing != null && !existing.isDisposed) {
-    if (incomingServers != null &&
-        existing.fillIncomingServers(
-          incomingServers.blob,
-          replacing: replacing,
-        )) {
-      existing.holdInput();
+    var taken = true;
+    if (incomingServers != null) {
+      taken = existing.fillIncomingServers(
+        incomingServers.blob,
+        replacing: replacing,
+      );
+      if (taken) existing.holdInput();
     }
-    if (incoming != null &&
-        existing.confirmIncoming(incoming, replacing: replacing)) {
-      existing.holdInput();
+    if (incoming != null) {
+      taken = existing.confirmIncoming(incoming, replacing: replacing);
+      if (taken) existing.holdInput();
     }
     if (sendToTvInvitation != null) {
       existing.openSendToTvFor(sendToTvInvitation);
     }
     if (connectedSendToTv != null) existing.adoptSendToTv(connectedSendToTv);
-    return;
+    return taken;
   }
 
   final kept = open.keptLink;
@@ -155,6 +156,7 @@ Future<void> showAddConfig(
     flow.holdInput();
   }
   await showAddConfigPanel(context, flow: flow);
+  return true;
 }
 
 /// A flow wired to the app: the home controller stores what it adds, the

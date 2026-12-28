@@ -355,6 +355,7 @@ class _Translations$configImport$es extends Translations$configImport$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
+	@override String get linkNotOpened => 'No se abrió el enlace. Termina aquí y ábrelo de nuevo.';
 	@override String get fullAccessAmneziaKey => 'Clave de AmneziaVPN con acceso completo';
 	@override String unsupportedScheme({required Object scheme}) => 'Esquema «${scheme}» no admitido';
 	@override String get notAConfigLink => 'Esto no es un enlace de configuración';
@@ -2933,6 +2934,7 @@ extension on TranslationsEs {
 			'editConfig.discard.title' => '¿Descartar los cambios?',
 			'editConfig.discard.body' => 'El servidor conserva su configuración.',
 			'editConfig.discard.verb' => 'Descartar',
+			'configImport.linkNotOpened' => 'No se abrió el enlace. Termina aquí y ábrelo de nuevo.',
 			'configImport.fullAccessAmneziaKey' => 'Clave de AmneziaVPN con acceso completo',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Esquema «${scheme}» no admitido',
 			'configImport.notAConfigLink' => 'Esto no es un enlace de configuración',
@@ -3252,9 +3254,9 @@ extension on TranslationsEs {
 			'settings.routing.entryLeftOut.geoMissing' => 'Falta el archivo geo',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla más en modo Avanzado', other: '${n} reglas más en modo Avanzado', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla con servidor está en «Tabla»', other: '${n} reglas con servidor están en «Tabla»', ), 
-			'settings.routing.adsPreset' => 'Anuncios y rastreadores',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.adsPreset' => 'Anuncios y rastreadores',
 			'settings.routing.ownServers' => 'Solo sus servidores',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Sin efecto con el Auto general',
 			'settings.routing.outOfForce.chosenServers' => 'Sin efecto en los servidores elegidos',

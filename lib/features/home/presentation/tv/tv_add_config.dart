@@ -84,8 +84,9 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
 /// (`AddConfigFlow.isInUse`): TV18 goes on to the confirmation. With
 /// TV19, the typing overlay, the file picker or TV21 over TV18 the person is
 /// handing the flow something of their own, so the link is left out, as it is
-/// from a flow in use; any app or web page can send a link.
-Future<void> pushTvIncomingConfig(
+/// from a flow in use; any app or web page can send a link. False where it was
+/// left out.
+Future<bool> pushTvIncomingConfig(
   BuildContext context,
   WidgetRef ref, {
   required IncomingConfig incoming,
@@ -94,12 +95,11 @@ Future<void> pushTvIncomingConfig(
   final existing = open.flow;
   if (existing != null && !existing.isDisposed) {
     if (existing.isInUse || !(open.takesLinkFromOutside?.call() ?? false)) {
-      return;
+      return false;
     }
-    if (existing.confirmIncoming(incoming, replacing: false)) {
-      existing.holdInput();
-    }
-    return;
+    final taken = existing.confirmIncoming(incoming, replacing: false);
+    if (taken) existing.holdInput();
+    return taken;
   }
 
   await _runTvAddFlow(
@@ -111,6 +111,7 @@ Future<void> pushTvIncomingConfig(
       return _TvAddConfigReadStep(flow: flow, actions: actions);
     },
   );
+  return true;
 }
 
 /// A transfer is handed to the flow only while the link screen is still open.

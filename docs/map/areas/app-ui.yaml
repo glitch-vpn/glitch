@@ -30,6 +30,7 @@ areas:
       - test/app/os_link_listener_test.dart
       - test/app/link_from_outside_hold_test.dart
       - test/app/link_from_outside_focus_test.dart
+      - test/app/link_left_out_test.dart
       - test/app/link_over_summary_test.dart
       - test/support/fake_os_link_source.dart
       - test/support/fake_tapped_notice_source.dart
@@ -38,7 +39,7 @@ areas:
       - test/app/update_route_reset_listener_test.dart
       - test/app/system_bars_test.dart
     tests:
-      - flutter test test/app/glitch_app_test.dart test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/link_from_outside_hold_test.dart test/app/link_from_outside_focus_test.dart test/app/link_over_summary_test.dart test/app/qr_scanner_test.dart test/app/update_route_reset_listener_test.dart test/app/system_bars_test.dart
+      - flutter test test/app/glitch_app_test.dart test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/link_from_outside_hold_test.dart test/app/link_from_outside_focus_test.dart test/app/link_left_out_test.dart test/app/link_over_summary_test.dart test/app/qr_scanner_test.dart test/app/update_route_reset_listener_test.dart test/app/system_bars_test.dart
 
   - id: app-ui/shell
     what: The shell — top bar, rail, bottom bar, destinations, the shell mode and its controller
@@ -303,6 +304,7 @@ areas:
       - lib/features/settings/presentation/group_dns_section.dart
       - lib/features/settings/presentation/group_out_of_force.dart
       - lib/features/settings/presentation/group_setting_panels.dart
+      - lib/features/settings/presentation/discard_changes.dart
       - lib/features/settings/presentation/new_group_panel.dart
       - lib/features/settings/presentation/routing_*
       - lib/features/settings/presentation/rule_*

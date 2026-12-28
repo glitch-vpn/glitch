@@ -268,6 +268,7 @@
     }
   },
   "configImport": {
+    "linkNotOpened": "Ссылка не открыта. Закончите здесь и откройте её снова.",
     "fullAccessAmneziaKey": "Ключ AmneziaVPN с полным доступом",
     "unsupportedScheme": "Схема «$scheme» не поддерживается",
     "notAConfigLink": "Это не ссылка на конфигурацию",

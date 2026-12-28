@@ -158,6 +158,10 @@ class GlitchPanelContent {
 
 typedef GlitchPanelBuilder = GlitchPanelContent Function(BuildContext context);
 
+/// Answers whether an open panel may give its place to another one, asking the
+/// person first where that loses something.
+typedef PanelReplacementQuestion = Future<bool> Function(BuildContext context);
+
 /// Shows a sheet on the phone and a drawer on the desktop, the container the
 /// shell draws for reading, a form, a choice and steps. [mode] is the shell's:
 /// `core/ui` never reads it.
@@ -173,6 +177,8 @@ typedef GlitchPanelBuilder = GlitchPanelContent Function(BuildContext context);
 /// when it never opened: it ends what must not outlast the close, such as an
 /// open link. [onGone] runs after [onClosed], once the route has finished
 /// leaving: it frees what the content was still drawing.
+/// [beforeReplaced] is for a panel that the person's own close ends without a
+/// question: another panel, which a link from outside may open, asks it.
 Future<T?> showGlitchPanel<T>(
   BuildContext context, {
   required ShellMode mode,
@@ -181,6 +187,7 @@ Future<T?> showGlitchPanel<T>(
   VoidCallback? onOpened,
   VoidCallback? onClosed,
   VoidCallback? onGone,
+  PanelReplacementQuestion? beforeReplaced,
 }) =>
     mode.isWide
         ? showGlitchDrawer<T>(
@@ -190,6 +197,7 @@ Future<T?> showGlitchPanel<T>(
           onOpened: onOpened,
           onClosed: onClosed,
           onGone: onGone,
+          beforeReplaced: beforeReplaced,
         )
         : showGlitchSheet<T>(
           context,
@@ -198,6 +206,7 @@ Future<T?> showGlitchPanel<T>(
           onOpened: onOpened,
           onClosed: onClosed,
           onGone: onGone,
+          beforeReplaced: beforeReplaced,
         );
 
 /// F6. A phone's sheet has no ×: it closes by swipe, back or the scrim.
@@ -213,6 +222,7 @@ Future<T?> showGlitchSheet<T>(
   VoidCallback? onOpened,
   VoidCallback? onClosed,
   VoidCallback? onGone,
+  PanelReplacementQuestion? beforeReplaced,
 }) => _pushPanel(
   context,
   _SheetRoute<T>(
@@ -220,6 +230,7 @@ Future<T?> showGlitchSheet<T>(
     rebuildOn: rebuildOn,
     showClose: showClose,
     reducedMotion: MediaQuery.disableAnimationsOf(context),
+    beforeReplaced: beforeReplaced,
   ),
   onOpened: onOpened,
   onClosed: onClosed,
@@ -237,6 +248,7 @@ Future<T?> showGlitchDrawer<T>(
   VoidCallback? onOpened,
   VoidCallback? onClosed,
   VoidCallback? onGone,
+  PanelReplacementQuestion? beforeReplaced,
 }) => _pushPanel(
   context,
   _DrawerRoute<T>(
@@ -245,6 +257,7 @@ Future<T?> showGlitchDrawer<T>(
     rebuildOn: rebuildOn,
     reducedMotion: MediaQuery.disableAnimationsOf(context),
     regions: ContainerRegions.maybeOf(context),
+    beforeReplaced: beforeReplaced,
   ),
   onOpened: onOpened,
   onClosed: onClosed,
@@ -534,11 +547,13 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T>
   _PanelRoute({
     required this.builder,
     required this.rebuildOn,
+    required this.beforeReplaced,
     required super.reducedMotion,
   });
 
   final GlitchPanelBuilder builder;
   final Listenable? rebuildOn;
+  final PanelReplacementQuestion? beforeReplaced;
 
   GlitchPanelContent? _shown;
   final _stepBack = _StepBack();
@@ -634,7 +649,15 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T>
 
   Future<bool> closeForReplacement() async {
     final request = ++_replacement;
-    if (_closing == null) await askToClose();
+    if (_closing == null) {
+      final ask = beforeReplaced;
+      final context = subtreeContext;
+      if (ask != null && context != null && isActive) {
+        _confirmClose(context, ask);
+      } else {
+        await askToClose();
+      }
+    }
     // maybePop reports the veto before the person answers the guard.
     if (_closing case final closing?) await closing;
     return request == _replacement && !isActive;
@@ -872,6 +895,7 @@ class _SheetRoute<T> extends _PanelRoute<T> {
     required super.builder,
     required super.rebuildOn,
     required super.reducedMotion,
+    required super.beforeReplaced,
     required this.showClose,
   });
 
@@ -1142,6 +1166,7 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
     required super.builder,
     required super.rebuildOn,
     required super.reducedMotion,
+    required super.beforeReplaced,
     required this.regions,
     required this.fullWidth,
   });

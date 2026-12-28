@@ -309,6 +309,10 @@ void main() {
         expect(find.text(_labels.addedTitle), findsOneWidget);
         expect(find.text(_t.routingImport.title), findsNothing);
         expect(find.text(_t.deviceLink.connect), findsNothing);
+        // A television answers no device link at all.
+        if (link == _routing || !mode.isTelevision) {
+          expect(find.text(_t.configImport.linkNotOpened), findsOneWidget);
+        }
       }
     });
 

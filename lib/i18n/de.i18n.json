@@ -259,6 +259,7 @@
     }
   },
   "configImport": {
+    "linkNotOpened": "Link nicht geöffnet. Hier abschließen, dann erneut öffnen.",
     "fullAccessAmneziaKey": "AmneziaVPN-Schlüssel mit Vollzugriff",
     "unsupportedScheme": "Schema „$scheme“ wird nicht unterstützt",
     "notAConfigLink": "Das ist kein Konfigurationslink",

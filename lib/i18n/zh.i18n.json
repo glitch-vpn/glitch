@@ -256,6 +256,7 @@
     }
   },
   "configImport": {
+    "linkNotOpened": "链接未打开。请先完成此处的操作，再重新打开链接。",
     "fullAccessAmneziaKey": "具有完全访问权限的 AmneziaVPN 密钥",
     "unsupportedScheme": "不支持的协议“$scheme”",
     "notAConfigLink": "这不是配置链接",

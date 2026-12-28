@@ -30,6 +30,7 @@ import '../application/routing_notifier.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../i18n/translations.g.dart';
+import 'discard_changes.dart';
 
 enum _Source { empty, group, file, link }
 
@@ -64,6 +65,9 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
     context,
     mode: context.shellMode,
     rebuildOn: draft,
+    beforeReplaced:
+        (panelContext) async =>
+            !draft.holdsInput || await confirmDiscardChanges(panelContext),
     builder:
         (panelContext) => GlitchPanelContent(
           title: labels.group.kNew,
@@ -221,6 +225,11 @@ class _NewGroupDraft extends ChangeNotifier {
   bool creating = false;
   bool nameTaken = false;
   String _lastName = '';
+
+  bool get holdsInput =>
+      name.text.trim().isNotEmpty ||
+      link.text.trim().isNotEmpty ||
+      source != _Source.empty;
 
   bool get canCreate =>
       name.text.trim().isNotEmpty &&
