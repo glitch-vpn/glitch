@@ -1316,7 +1316,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   then the provider's other servers in their order to fill the sample (`diagnosticsServersOf`, chosen once
   by the controller and handed to `startDiagnostics`; the step's caption is arithmetic). The report says the provider's whole count (`serversTotal`) and how many the run
   checked (`serversChecked`); servers outside the run are not listed.
-- It pings every server of the run in one `measurePings` call, with no connection; each answer stands in its
+- It pings every server of the run together, each on the engine that carries it (`measurePingsOnEngines`), with no connection; each answer stands in its
   server's state as it comes. Then it takes the servers one at a time: a relay on the engine that carries the
   server, and, through it, every check address at once (each waits at most `CheckClient.defaultTimeout`, 10 s,
   so a silent server costs about that, a living one about a second). By default these are the no-content pages of

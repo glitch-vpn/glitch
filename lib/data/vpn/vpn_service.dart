@@ -1570,6 +1570,36 @@ class VpnService {
     Map<String, Set<String>> linksByFingerprint,
   ) => _verdictCache.ensureBatches(linksByFingerprint);
 
+  /// The engine that carries each of [links] on its own under [mode], chosen as
+  /// for a connect. A link that no engine allowed here carries is left out, one
+  /// that the pinned engine does not carry among them, and so is every link
+  /// where the core refuses the check.
+  Future<Map<String, VpnEngine>> enginesCarrying(
+    Iterable<String> links,
+    EngineMode mode,
+  ) async {
+    final poolLinks = {for (final link in links) link: poolLinkOf(link)};
+    if (poolLinks.isEmpty) return const {};
+    final available = candidateEngines(await availableEngines());
+    switch (await ensureLinkVerdicts(poolLinks.values)) {
+      case Err():
+        return const {};
+      case Ok(value: final verdicts):
+        final engines = <String, VpnEngine>{};
+        for (final MapEntry(key: link, value: poolLink) in poolLinks.entries) {
+          final engine = selectEngine(
+            available: available,
+            carriesAll: (engine) => verdicts.carries(engine, poolLink) ?? false,
+            mode: mode,
+          );
+          if (engine != null && (verdicts.carries(engine, poolLink) ?? false)) {
+            engines[link] = engine;
+          }
+        }
+        return engines;
+    }
+  }
+
   /// Each link's result arrives as it is measured. A link that fails carries
   /// its own error, and one that says nothing of its server is not
   /// [PingMeasured.wasMeasured]. A run the core refuses as a whole is a
@@ -1597,16 +1627,68 @@ class VpnService {
     ),
   );
 
+  /// [measurePings] with every server on its own engine, as one run. A result's
+  /// index is the server's place in [servers].
+  Stream<PingResult> measurePingsOnEngines(
+    List<(String link, VpnEngine engine)> servers, {
+    required String probeUrl,
+  }) {
+    final runs = [
+      for (final MapEntry(key: engine, value: places)
+          in groupBy(
+            Iterable<int>.generate(servers.length),
+            (place) => servers[place].$2,
+          ).entries)
+        measurePings(
+          [for (final place in places) servers[place].$1],
+          engine: engine,
+          probeUrl: probeUrl,
+        ).map(
+          (ping) => PingResult(
+            index: places.elementAtOrNull(ping.index) ?? -1,
+            engine: ping.engine,
+            alive: ping.alive,
+            delayMs: ping.delayMs,
+            error: ping.error,
+          ),
+        ),
+    ];
+    if (runs.length < 2) return runs.firstOrNull ?? const Stream.empty();
+
+    final started = <StreamSubscription<PingResult>>[];
+    late final StreamController<PingResult> all;
+    all = StreamController(
+      onListen: () {
+        var running = runs.length;
+        for (final run in runs) {
+          started.add(
+            run.listen(
+              all.add,
+              onError: all.addError,
+              onDone: () {
+                if (--running == 0) all.close();
+              },
+            ),
+          );
+        }
+      },
+      onCancel: () => Future.wait([for (final run in started) run.cancel()]),
+    );
+    return all.stream;
+  }
+
   /// Opens a relay whose connections leave through [link], on the pinned
   /// [engine] alone when one is given. It starts no tunnel and changes no
   /// status, so it is safe beside a connection, a proxy-mode session or none.
+  /// A server of the running session is reached through the session, and the
+  /// core knows it by the link [poolLinkOf] gives.
   Future<Result<ServerRelay, RelayFailure>> openRelay(
     String link, {
     VpnEngine? engine,
   }) async {
     try {
       final relay = await GlitchVpnCore.openLinkRelay(
-        link,
+        poolLinkOf(link),
         engine: engine,
         idleSec: ServerRelay.idle.inSeconds,
       );

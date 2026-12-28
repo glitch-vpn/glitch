@@ -241,6 +241,34 @@ void main() {
     });
   });
 
+  test('each server is pinged on the engine its relay opens on', () {
+    fakeAsync((async) {
+      final harness = _Harness(servers: 3);
+      harness.vpn.verdictAnswer =
+          (link, _) => linkVerdictResult(
+            xray: link != harness.linkOf(2),
+            mihomo: link == harness.linkOf(2),
+          );
+      harness.vpn.pingDelays = {
+        for (var id = 1; id <= 3; id++) harness.linkOf(id): id * 10,
+      };
+      harness.start();
+      _settle(async);
+
+      expect(
+        Map.fromIterables(harness.vpn.pingedEngines, harness.vpn.pingedLinks),
+        {
+          VpnEngine.xray: [harness.linkOf(1), harness.linkOf(3)],
+          VpnEngine.mihomo: [harness.linkOf(2)],
+        },
+      );
+      expect(
+        [for (final server in harness.latest.servers) server.pingMilliseconds],
+        [10, 20, 30],
+      );
+    });
+  });
+
   test('a failed link check fails the server rather than falling back', () {
     fakeAsync((async) {
       final harness = _Harness(servers: 1);

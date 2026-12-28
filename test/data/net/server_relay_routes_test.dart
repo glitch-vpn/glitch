@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/net/server_relay_routes.dart';
 import 'package:glitch/data/net/update_route.dart';
-import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/server_relay.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
@@ -42,7 +41,7 @@ void main() {
   test('goes through the relay the core opened, at its address', () async {
     vpn.relayAddresses[_first] = 'socks5://me:secret@127.0.0.1:41000';
 
-    final route = await routes.routeThrough(_first, EngineMode.auto);
+    final route = await routes.routeThrough(_first, VpnEngine.xray);
 
     expect(vpn.relayLinks, [_first]);
     expect(proxyOf(route).scheme, ProxyScheme.socks5);
@@ -55,27 +54,25 @@ void main() {
   test('shows none of the login of a relay when it is printed', () async {
     vpn.relayAddresses[_first] = 'socks5://me:secret@127.0.0.1:41000';
 
-    final route = await routes.routeThrough(_first, EngineMode.auto);
+    final route = await routes.routeThrough(_first, VpnEngine.xray);
 
     expect(proxyOf(route).toString(), isNot(contains('secret')));
     expect(proxyOf(route).toString(), isNot(contains('me:')));
   });
 
-  test(
-    'asks the core for the engine the user pinned, and none for Auto',
-    () async {
-      await routes.routeThrough(_first, EngineMode.mihomo);
-      await routes.routeThrough(_second, EngineMode.auto);
+  test('asks the core for the engine it is given', () async {
+    await routes.routeThrough(_first, VpnEngine.mihomo);
+    await routes.routeThrough(_second, VpnEngine.xray);
 
-      expect(vpn.relayEngines, [VpnEngine.mihomo, null]);
-    },
-  );
+    expect(vpn.relayEngines, [VpnEngine.mihomo, VpnEngine.xray]);
+  });
 
   group('a relay kept for the next download', () {
     test('is reused until the window is over', () async {
-      final first = await routes.routeThrough(_first, EngineMode.auto);
+      final first = await routes.routeThrough(_first, VpnEngine.xray);
+      routes.letGo(first);
       now = now.add(ServerRelayRoutes.reuseWindow - const Duration(seconds: 1));
-      final again = await routes.routeThrough(_first, EngineMode.auto);
+      final again = await routes.routeThrough(_first, VpnEngine.xray);
 
       expect(again, first);
       expect(vpn.relayLinks, hasLength(1));
@@ -86,118 +83,52 @@ void main() {
     });
 
     test('is replaced when the window is over', () async {
-      final first = await routes.routeThrough(_first, EngineMode.auto);
+      final first = await routes.routeThrough(_first, VpnEngine.xray);
+      routes.letGo(first);
       now = now.add(ServerRelayRoutes.reuseWindow);
-      final replaced = await routes.routeThrough(_first, EngineMode.auto);
+      final replaced = await routes.routeThrough(_first, VpnEngine.xray);
 
       expect(replaced, isNot(first));
       expect(vpn.relayLinks, hasLength(2));
+      expect(vpn.openRelays, [proxyOf(replaced).toStringWithLogin()]);
     });
 
-    test(
-      'is left open when it is replaced, for a download still on it',
-      () async {
-        final first = await routes.routeThrough(_first, EngineMode.auto);
-        now = now.add(ServerRelayRoutes.reuseWindow);
-        final replaced = await routes.routeThrough(_first, EngineMode.auto);
-        await pumpEventQueue();
+    test('is shared for as long as a download is on it, then for the window '
+        'after', () async {
+      final long = await routes.routeThrough(_first, VpnEngine.xray);
+      now = now.add(ServerRelayRoutes.reuseWindow * 3);
+      final beside = await routes.routeThrough(_first, VpnEngine.xray);
 
-        expect(vpn.openRelays, [
-          proxyOf(first).toStringWithLogin(),
-          proxyOf(replaced).toStringWithLogin(),
-        ]);
-      },
-    );
+      expect(beside, same(long));
+      routes.letGo(beside);
+      now = now.add(ServerRelayRoutes.reuseWindow);
+      routes.letGo(long);
+      now = now.add(ServerRelayRoutes.reuseWindow - const Duration(seconds: 1));
 
-    test(
-      'is closed once it has been retired as long as the core keeps an idle one',
-      () async {
-        final first = await routes.routeThrough(_first, EngineMode.auto);
-        now = now.add(ServerRelayRoutes.reuseWindow);
-        final second = await routes.routeThrough(_first, EngineMode.auto);
-
-        now = now.add(ServerRelay.idle - const Duration(seconds: 1));
-        await routes.routeThrough(_second, EngineMode.auto);
-        await pumpEventQueue();
-
-        expect(vpn.openRelays, contains(proxyOf(first).toStringWithLogin()));
-
-        now = now.add(const Duration(seconds: 1));
-        await routes.routeThrough(_second, EngineMode.auto);
-        await pumpEventQueue();
-
-        expect(
-          vpn.openRelays,
-          isNot(contains(proxyOf(first).toStringWithLogin())),
-        );
-        expect(vpn.openRelays, contains(proxyOf(second).toStringWithLogin()));
-      },
-    );
-
-    test(
-      'is left alone while it is younger than that, others closed around it',
-      () async {
-        final old = await routes.routeThrough(_first, EngineMode.auto);
-        now = now.add(ServerRelayRoutes.reuseWindow);
-        await routes.routeThrough(_first, EngineMode.auto);
-        now = now.add(ServerRelay.idle);
-        final young = await routes.routeThrough(_first, EngineMode.auto);
-        now = now.add(const Duration(seconds: 1));
-        await routes.routeThrough(_first, EngineMode.auto);
-        await pumpEventQueue();
-
-        expect(
-          vpn.openRelays,
-          isNot(contains(proxyOf(old).toStringWithLogin())),
-        );
-        expect(vpn.openRelays, contains(proxyOf(young).toStringWithLogin()));
-      },
-    );
-
-    test('keeps few relays open over many reuse windows', () async {
-      for (var window = 0; window < 50; window++) {
-        await routes.routeThrough(_first, EngineMode.auto);
-        now = now.add(ServerRelayRoutes.reuseWindow);
-      }
-      await routes.routeThrough(_first, EngineMode.auto);
-      await pumpEventQueue();
-
-      expect(vpn.openRelays.length, lessThanOrEqualTo(3));
+      expect(await routes.routeThrough(_first, VpnEngine.xray), same(long));
+      expect(vpn.relayLinks, hasLength(1));
     });
-
-    test(
-      'is closed with the rest, once replaced, when the routes are',
-      () async {
-        await routes.routeThrough(_first, EngineMode.auto);
-        now = now.add(ServerRelayRoutes.reuseWindow);
-        await routes.routeThrough(_first, EngineMode.auto);
-
-        await routes.close();
-
-        expect(vpn.openRelays, isEmpty);
-      },
-    );
 
     test('is one for each server', () async {
-      final first = await routes.routeThrough(_first, EngineMode.auto);
-      final second = await routes.routeThrough(_second, EngineMode.auto);
+      final first = await routes.routeThrough(_first, VpnEngine.xray);
+      final second = await routes.routeThrough(_second, VpnEngine.xray);
 
       expect(second, isNot(first));
       expect(vpn.openRelays, hasLength(2));
     });
 
     test('is one for each engine', () async {
-      await routes.routeThrough(_first, EngineMode.xray);
-      await routes.routeThrough(_first, EngineMode.mihomo);
+      await routes.routeThrough(_first, VpnEngine.xray);
+      await routes.routeThrough(_first, VpnEngine.mihomo);
 
       expect(vpn.relayEngines, [VpnEngine.xray, VpnEngine.mihomo]);
     });
 
     test('is opened once for requests made together', () async {
       final routesAsked = await Future.wait([
-        routes.routeThrough(_first, EngineMode.auto),
-        routes.routeThrough(_first, EngineMode.auto),
-        routes.routeThrough(_first, EngineMode.auto),
+        routes.routeThrough(_first, VpnEngine.xray),
+        routes.routeThrough(_first, VpnEngine.xray),
+        routes.routeThrough(_first, VpnEngine.xray),
       ]);
 
       expect(vpn.relayLinks, hasLength(1));
@@ -205,50 +136,40 @@ void main() {
     });
 
     test('is replaced once a download through it did not connect', () async {
-      final first = await routes.routeThrough(_first, EngineMode.auto);
+      final first = await routes.routeThrough(_first, VpnEngine.xray);
 
-      routes.discard(first);
-      final next = await routes.routeThrough(_first, EngineMode.auto);
+      routes.letGo(first, failed: true);
+      final next = await routes.routeThrough(_first, VpnEngine.xray);
 
       expect(next, isNot(first));
       expect(vpn.relayLinks, hasLength(2));
+      expect(vpn.openRelays, [proxyOf(next).toStringWithLogin()]);
     });
 
-    test('is left open when a download through it did not connect', () async {
-      final first = await routes.routeThrough(_first, EngineMode.auto);
+    test('stays with the download still on it when another through it '
+        'failed', () async {
+      final carrying = await routes.routeThrough(_first, VpnEngine.xray);
+      await routes.routeThrough(_first, VpnEngine.xray);
 
-      routes.discard(first);
+      routes.letGo(carrying, failed: true);
       await pumpEventQueue();
 
-      expect(vpn.openRelays, [proxyOf(first).toStringWithLogin()]);
+      expect(vpn.openRelays, [proxyOf(carrying).toStringWithLogin()]);
+      expect(await routes.routeThrough(_first, VpnEngine.xray), carrying);
     });
-
-    test(
-      'is the newer one that stays when an older one is discarded',
-      () async {
-        final older = await routes.routeThrough(_first, EngineMode.auto);
-        now = now.add(ServerRelayRoutes.reuseWindow);
-        final newer = await routes.routeThrough(_first, EngineMode.auto);
-
-        routes.discard(older);
-
-        expect(await routes.routeThrough(_first, EngineMode.auto), same(newer));
-        expect(vpn.relayLinks, hasLength(2));
-      },
-    );
 
     test('is handed to requests made together as one route', () async {
       final asked = await Future.wait([
-        routes.routeThrough(_first, EngineMode.auto),
-        routes.routeThrough(_first, EngineMode.auto),
+        routes.routeThrough(_first, VpnEngine.xray),
+        routes.routeThrough(_first, VpnEngine.xray),
       ]);
 
       expect(asked.first, same(asked.last));
     });
 
     test('is closed with the rest when the routes are', () async {
-      await routes.routeThrough(_first, EngineMode.auto);
-      await routes.routeThrough(_second, EngineMode.auto);
+      await routes.routeThrough(_first, VpnEngine.xray);
+      await routes.routeThrough(_second, VpnEngine.xray);
 
       await routes.close();
 
@@ -261,7 +182,7 @@ void main() {
       vpn.relayRefusals[_first] = const RelaysNotInBuild();
 
       expect(
-        await routes.routeThrough(_first, EngineMode.auto),
+        await routes.routeThrough(_first, VpnEngine.xray),
         isA<UnusableUpdateRoute>(),
       );
     });
@@ -270,17 +191,17 @@ void main() {
       vpn.relayRefusals[_first] = const RelayRefused();
 
       expect(
-        await routes.routeThrough(_first, EngineMode.auto),
+        await routes.routeThrough(_first, VpnEngine.xray),
         isA<UnusableUpdateRoute>(),
       );
     });
 
     test('is asked for again at the next download', () async {
       vpn.relayRefusals[_first] = const RelayRefused();
-      await routes.routeThrough(_first, EngineMode.auto);
+      await routes.routeThrough(_first, VpnEngine.xray);
 
       vpn.relayRefusals.clear();
-      final route = await routes.routeThrough(_first, EngineMode.auto);
+      final route = await routes.routeThrough(_first, VpnEngine.xray);
 
       expect(route, isA<RelayedUpdates>());
       expect(vpn.relayLinks, hasLength(2));
@@ -296,7 +217,7 @@ void main() {
         addTearDown(failing.close);
 
         expect(
-          await failing.routeThrough(_first, EngineMode.auto),
+          await failing.routeThrough(_first, VpnEngine.xray),
           isA<UnusableUpdateRoute>(),
         );
       },
@@ -305,7 +226,7 @@ void main() {
     test('is closed and no route when its address reads as none', () async {
       vpn.relayAddresses[_first] = 'not an address';
 
-      final route = await routes.routeThrough(_first, EngineMode.auto);
+      final route = await routes.routeThrough(_first, VpnEngine.xray);
 
       expect(route, isA<UnusableUpdateRoute>());
       expect(vpn.openRelays, isEmpty);

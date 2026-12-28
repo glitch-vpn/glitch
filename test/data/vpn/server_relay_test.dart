@@ -6,6 +6,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/vpn/server_relay.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
@@ -56,6 +57,30 @@ void main() {
         );
       },
     );
+
+    test('asks for a server stored as a config by the link a session holds '
+        'for it', () async {
+      const stored = '''
+[Interface]
+PrivateKey = AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=
+Address = 10.8.0.2/32
+
+[Peer]
+PublicKey = IB8eHRwbGhkYFxYVFBMSERAPDg0MCwoJCAcGBQQDAgE=
+Endpoint = h.example.com:51820
+AllowedIPs = 0.0.0.0/0
+''';
+      Map<String, dynamic>? request;
+      GlitchVpnCore.debugOpenLinkRelayJsonProvider = (json) async {
+        request = jsonDecode(json) as Map<String, dynamic>;
+        return _answer;
+      };
+
+      await VpnService().openRelay(stored);
+
+      expect(request!['link'], startsWith('awg://'));
+      expect(request!['link'], poolLinkOf(stored));
+    });
 
     test('leaves the engine to the link when none is pinned', () async {
       Map<String, dynamic>? request;
