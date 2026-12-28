@@ -4,9 +4,11 @@
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/app_icons.dart';
+import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -52,6 +54,7 @@ void main() {
     RefreshInterval interval = RefreshInterval.auto,
     bool withProfile = true,
     int? port,
+    int? duplicate,
   }) async {
     db = inMemoryStore();
     await db
@@ -82,6 +85,11 @@ void main() {
         vpn: FakeVpnService(),
         db: db,
         groups: [
+          if (duplicate != null)
+            ProviderWithServers(
+              provider: subscriptionProvider(duplicate, 'Original'),
+              servers: [savedServer(4, 'Original', providerId: duplicate)],
+            ),
           ProviderWithServers(
             provider: subscriptionProvider(
               _providerId,
@@ -91,6 +99,12 @@ void main() {
           ),
         ],
         subscriptions: {
+          if (duplicate != null)
+            duplicate: subscriptionWithProvider(
+              providerId: duplicate,
+              providerName: 'Original',
+              subscriptionHost: 'spellbox.io',
+            ),
           _providerId: subscriptionWithProvider(
             providerId: _providerId,
             providerName: 'Spellbox VPN',
@@ -245,6 +259,44 @@ void main() {
       );
       await tester.pumpAndSettle(const Duration(seconds: 2));
     });
+
+    testWidgets(
+      'a joined subscription keeps its open details on the remaining provider',
+      (tester) async {
+        const remaining = 41;
+        final setup = await overrides(duplicate: remaining);
+        await db
+            .into(db.providers)
+            .insert(
+              ProvidersCompanion.insert(
+                id: const Value(remaining),
+                name: 'Original',
+                kind: ProviderKind.subscription,
+              ),
+            );
+        await db
+            .into(db.subscriptions)
+            .insert(
+              SubscriptionsCompanion.insert(
+                providerId: const Value(remaining),
+                url: _address,
+              ),
+            );
+        await pumpBody(tester, setup);
+        expect(find.text('2'), findsOneWidget);
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(SubscriptionDetailsBody)),
+          listen: false,
+        );
+        await container.read(configRepositoryProvider).joinSameAddress();
+        await pumpFrames(tester);
+        expect(find.text('1'), findsOneWidget);
+        CountingRefresh.refreshed.clear();
+        await tester.tap(findIconButton(_labels.accessibility.update));
+        await pumpFrames(tester);
+        expect(CountingRefresh.refreshed, [remaining]);
+      },
+    );
 
     testWidgets('refresh the subscription from the Updated row', (
       tester,

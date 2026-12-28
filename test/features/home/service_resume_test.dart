@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +14,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
-import 'package:glitch/data/db/tables.dart' show ConnectionMode;
+import 'package:glitch/data/db/tables.dart' show ConnectionMode, ProviderKind;
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
@@ -836,6 +837,65 @@ void main() {
       expect(session.phase, ConnectionPhase.connected);
     });
   }
+
+  sessionTest('a joined subscription keeps the resume after a failed attempt', (
+    session,
+  ) {
+    final gate = session.loseAndHoldTheAttempt();
+    session.vpn.reportsSteps = false;
+    session.presence.running = false;
+    session.vpn.failure = const ServiceNotRunning();
+    session.lose();
+    gate.complete();
+    session.pass();
+    final twins = <int>[];
+    Future<void> join() async {
+      final first = (await db.select(db.servers).get()).first;
+      for (final name in ['Original', 'Copy']) {
+        final id = await db
+            .into(db.providers)
+            .insert(
+              ProvidersCompanion.insert(
+                name: name,
+                kind: ProviderKind.subscription,
+              ),
+            );
+        await db
+            .into(db.subscriptions)
+            .insert(
+              SubscriptionsCompanion.insert(
+                providerId: Value(id),
+                url: 'https://panel.example/key',
+              ),
+            );
+        twins.add(
+          await db
+              .into(db.servers)
+              .insert(
+                first
+                    .toCompanion(false)
+                    .copyWith(id: const Value.absent(), providerId: Value(id)),
+              ),
+        );
+      }
+      await session.home.selectServer(twins.last);
+      await session.container.read(configRepositoryProvider).joinSameAddress();
+    }
+
+    unawaited(join());
+    session.pass();
+    expect(
+      session.container.read(homeControllerProvider).selection,
+      SelectedServer(twins.first),
+    );
+    session.vpn
+      ..failure = null
+      ..reportsSteps = true;
+    session.presence.running = true;
+    session.pass(const Duration(seconds: 1));
+    expect(session.connects, [false, false]);
+    expect(session.connectedNames, ['A']);
+  });
 
   sessionTest('a question that is never answered does not hold the wait', (
     session,

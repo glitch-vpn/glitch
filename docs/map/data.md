@@ -1045,7 +1045,8 @@ since the engine keeps the pool it was given (`ActiveConnection.isLive`, read af
 session is live, at launch, at the session's end, or at the write that took the last favourite away (a toggle, a
 refresh, a delete), `ConfigRepository.settleUnseenSessionEnd` and the writers move it to Auto across all and fire
 `selectionInputChanges`. That announcement belongs to the write that made it (it travels in the write's zone),
-so overlapping writes cannot take one another's. A refresh that drops the chosen server leaves its provider's
+so overlapping writes cannot take one another's. A committed join first reports the two provider ids and
+the server pairs on `subscriptionJoins` so Home can follow the same choice through a change of id. A refresh that drops the chosen server leaves its provider's
 Auto and clears the Favourites mark with it. Route to and Download updates do not take a group whose kind is not
 `isOfferedAsRouteTarget`, Favourites among them: `setUpdateServer` throws `ArgumentError`. Auto across every
 provider and a group that pools several providers (`poolsAcrossProviders`) pool every member's servers, the user's

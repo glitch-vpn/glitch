@@ -1944,6 +1944,110 @@ void main() {
     );
   });
 
+  group('a joined subscription', () {
+    late int older;
+    late int younger;
+    late int kept;
+    late int removed;
+    late ConfigRepository configs;
+
+    setUp(() async {
+      configs = container.read(configRepositoryProvider);
+      older = (await _insertSubscription(db)).id;
+      younger = (await _insertSubscription(db)).id;
+      for (final id in [older, younger]) {
+        await db
+            .into(db.subscriptions)
+            .insert(
+              SubscriptionsCompanion.insert(
+                providerId: Value(id),
+                url: 'https://panel.example/key',
+              ),
+            );
+        valueOf(
+          await configs.refreshServers(id, [
+            vlessServer(
+              'vless://uuid@a.example.com:443#A',
+              name: 'A',
+              host: 'a.example.com',
+            ),
+          ], isConnected: (_) => false),
+        );
+      }
+      final servers = await db.select(db.servers).get();
+      kept = servers.first.id;
+      removed = servers.last.id;
+      await controller().selectionRestored;
+    });
+
+    for (final auto in [false, true]) {
+      test('Connect follows the chosen ${auto ? "Auto" : "server"}', () async {
+        if (auto) {
+          valueOf(
+            await controller().selectGroupAuto(ProviderGroupKey(younger)),
+          );
+        } else {
+          valueOf(await controller().selectServer(removed));
+        }
+        valueOf(await configs.joinSameAddress());
+        valueOf(await controller().connect());
+        expect(
+          container.read(homeControllerProvider).selection,
+          auto ? SelectedBalancer.ofProvider(older) : SelectedServer(kept),
+        );
+        expect(container.read(activeConnectionProvider).handedOver, [kept]);
+      });
+    }
+
+    test('Connect waiting for a stop follows the twin', () async {
+      valueOf(await controller().selectServer(removed));
+      final gate = vpn.stopGate = Completer<void>();
+      final stopping = controller().disconnect();
+      final starting = controller().connect();
+      valueOf(await configs.joinSameAddress());
+      await pumpEventQueue();
+      gate.complete();
+      await stopping;
+      valueOf(await starting);
+      expect(container.read(activeConnectionProvider).handedOver, [kept]);
+    });
+
+    test(
+      'Connect pressed before restore follows Auto through a join during preparation',
+      () async {
+        valueOf(
+          await settings().setSelection(SelectedBalancer.ofProvider(younger)),
+        );
+        container.invalidate(homeControllerProvider);
+        final gate = vpn.linkCheckGate = Completer<void>();
+        final starting = controller().connect();
+        await pumpEventQueue();
+        expect(
+          container.read(homeControllerProvider).selection,
+          SelectedBalancer.ofProvider(younger),
+        );
+        valueOf(await configs.joinSameAddress());
+        gate.complete();
+        valueOf(await starting);
+        expect(container.read(activeConnectionProvider).handedOver, [kept]);
+      },
+    );
+
+    test(
+      'Connect rebuilds the pool when a join commits during preparation',
+      () async {
+        valueOf(await controller().selectGroupAuto(ProviderGroupKey(younger)));
+        final gate = vpn.linkCheckGate = Completer<void>();
+        final starting = controller().connect();
+        await pumpEventQueue();
+        valueOf(await configs.joinSameAddress());
+        gate.complete();
+        valueOf(await starting);
+        expect(container.read(activeConnectionProvider).handedOver, [kept]);
+      },
+    );
+  });
+
   test('a refresh the scheduler ran that removes the selected server moves the '
       'selection to its provider Auto', () async {
     ParsedServer server(String name) => ParsedServer(
