@@ -456,9 +456,10 @@ app's own `newVersion`.
   limit, and the standing one is never pruned. A provider switched off still records; its notices are hidden,
   and `unpushed` decides them as not pushed, so an old text does not push when the switch comes back on.
 - A definitive refusal of an update (a 4xx but 402, 408 and 429; a 402 is the subscription's state, not a notice) is `recordUpdateRefused`:
-  the status code and the same plain message the provider page can quote, cut to `Notices.refusedTextLimit`.
+  the status code, the reason where one is known (`refusalReason`: a device limit, spent traffic, a past end)
+  and the same plain message the provider page can quote, cut to `Notices.refusedTextLimit`.
   The body decides even under an HTML content type. Markup contributes no message. A JSON object contributes
-  only a string in `message`, `detail` or `error`. Each refusal replaces only the code and text of the standing notice,
+  only a string in `message`, `detail` or `error`. Each refusal replaces only the code, the reason and the text of the standing notice,
   preserving its arrival, read, dismissal and push times. A success (`applySuccess`, `touchFetched`) clears the run, so a later failure is new. A
   network error or a temporary code notes nothing.
 - What a provider wrote is quoted whole (`refusalWords`, `SubscriptionDocument`), in the notice as on the provider page, for a
@@ -901,7 +902,8 @@ break device counting when a provider moves domains.
 - With servers, schema 55 keeps the device limit, the past end or the spent allowance on the subscription and, for spent
   traffic, the answer's expiry and reset instants. The same write replaces or clears them with the outcome.
   After a restart and a background fetch the row supplies those facts even when a `410` stops the schedule.
-  No provider text or address is part of that record.
+  No provider text or address is part of that record. The refusal's notice keeps the same reason in its own row
+  (`Notices.refusalReason`), so it says why after the update recovers.
 - `SubscriptionState.ended` is the end of the automatic updates, not of the plan: a `410` reads as a refused update,
   and as expired only once the plan's date has passed. The end a definitive refusal names, past or ahead, replaces the
   saved one (`applyFailure`), so what the provider said last is what every place reads.

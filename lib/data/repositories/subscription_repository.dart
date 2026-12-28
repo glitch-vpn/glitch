@@ -483,6 +483,7 @@ class SubscriptionRepository {
             providerId,
             statusCode: statusCode,
             responseText: responseText,
+            reason: noServers?.refusalReason,
             at: at,
           );
           return Ok(created);
@@ -626,16 +627,9 @@ class SubscriptionRepository {
       );
 
   SubscriptionsCompanion _withAnswer(Subscription row, NoServers? answer) {
-    final reason = switch (answer) {
-      NoServers(keepsServers: true, reason: NoServersReason.deviceLimit) =>
-        KeptListReason.deviceLimit,
-      NoServers(keepsServers: true, reason: NoServersReason.trafficUsed) =>
-        KeptListReason.trafficUsed,
-      NoServers(keepsServers: true, reason: NoServersReason.ended) =>
-        KeptListReason.ended,
-      _ => null,
-    };
-    final spent = reason == KeptListReason.trafficUsed;
+    final reason =
+        answer != null && answer.keepsServers ? answer.refusalReason : null;
+    final spent = reason == RefusalReason.trafficUsed;
     return SubscriptionsCompanion(
       revision: Value(row.revision + 1),
       keptListReason: Value(reason),
@@ -645,17 +639,17 @@ class SubscriptionRepository {
   }
 
   NoServers? _answerOf(Subscription row) => switch (row.keptListReason) {
-    KeptListReason.deviceLimit => const NoServers(
+    RefusalReason.deviceLimit => const NoServers(
       NoServersReason.deviceLimit,
       keepsServers: true,
     ),
-    KeptListReason.trafficUsed => NoServers(
+    RefusalReason.trafficUsed => NoServers(
       NoServersReason.trafficUsed,
       keepsServers: true,
       expiresAt: row.refusalExpiresAt,
       refillAt: row.refusalRefillAt,
     ),
-    KeptListReason.ended => const NoServers(
+    RefusalReason.ended => const NoServers(
       NoServersReason.ended,
       keepsServers: true,
     ),

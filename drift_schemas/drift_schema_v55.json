@@ -1355,8 +1355,8 @@
             "default_client_dart": null,
             "dsl_features": [],
             "type_converter": {
-              "dart_expr": "const EnumNameConverter<KeptListReason>(KeptListReason.values)",
-              "dart_type_name": "KeptListReason"
+              "dart_expr": "const EnumNameConverter<RefusalReason>(RefusalReason.values)",
+              "dart_type_name": "RefusalReason"
             }
           },
           {
@@ -2561,6 +2561,20 @@
             "dsl_features": []
           },
           {
+            "name": "refusal_reason",
+            "getter_name": "refusalReason",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<RefusalReason>(RefusalReason.values)",
+              "dart_type_name": "RefusalReason"
+            }
+          },
+          {
             "name": "dedupe_key",
             "getter_name": "dedupeKey",
             "moor_type": "string",
@@ -2906,7 +2920,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"notices\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"kind\" TEXT NOT NULL, \"provider_id\" INTEGER NULL REFERENCES providers (id) ON DELETE CASCADE, \"body\" TEXT NULL, \"ends_at\" INTEGER NULL, \"version\" TEXT NULL, \"security\" INTEGER NOT NULL DEFAULT 0 CHECK (\"security\" IN (0, 1)), \"status_code\" INTEGER NULL, \"dedupe_key\" TEXT NOT NULL, \"arrived_at\" INTEGER NOT NULL, \"withdrawn_at\" INTEGER NULL, \"read_at\" INTEGER NULL, \"dismissed_at\" INTEGER NULL, \"pushed_at\" INTEGER NULL);"
+          "sql": "CREATE TABLE IF NOT EXISTS \"notices\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"kind\" TEXT NOT NULL, \"provider_id\" INTEGER NULL REFERENCES providers (id) ON DELETE CASCADE, \"body\" TEXT NULL, \"ends_at\" INTEGER NULL, \"version\" TEXT NULL, \"security\" INTEGER NOT NULL DEFAULT 0 CHECK (\"security\" IN (0, 1)), \"status_code\" INTEGER NULL, \"refusal_reason\" TEXT NULL, \"dedupe_key\" TEXT NOT NULL, \"arrived_at\" INTEGER NOT NULL, \"withdrawn_at\" INTEGER NULL, \"read_at\" INTEGER NULL, \"dismissed_at\" INTEGER NULL, \"pushed_at\" INTEGER NULL);"
         }
       ]
     },

@@ -200,6 +200,7 @@ class RefreshRefusals {
     this.routingRefused,
     this.fetchFailed = false,
     this.createdRefusalNotice = false,
+    this.refusalReason,
     this.unanswered = false,
     this.chosenRoute,
   });
@@ -217,6 +218,7 @@ class RefreshRefusals {
   final RoutingLinkRefusal? routingRefused;
   final bool fetchFailed;
   final bool createdRefusalNotice;
+  final RefusalReason? refusalReason;
 
   /// The fetch failed with no answer from the address, while there was a network
   /// to ask over.
@@ -1218,6 +1220,7 @@ class HomeController extends _$HomeController {
             routingRefused: value.routingRefused,
             fetchFailed: value.failure != null,
             createdRefusalNotice: value.createdRefusalNotice,
+            refusalReason: value.noServers?.refusalReason,
             unanswered: value.noServers?.reason == NoServersReason.unreachable,
             chosenRoute:
                 value.noServers?.reason == NoServersReason.unreachable

@@ -126,6 +126,14 @@ class NoServers {
           ? reasonOnceRefilled ?? reason
           : reason;
 
+  /// [reason] where it is one a provider refuses for.
+  RefusalReason? get refusalReason => switch (reason) {
+    NoServersReason.deviceLimit => RefusalReason.deviceLimit,
+    NoServersReason.trafficUsed => RefusalReason.trafficUsed,
+    NoServersReason.ended => RefusalReason.ended,
+    _ => null,
+  };
+
   NoServers scheduled({
     required int tries,
     required DateTime? nextTryAt,

@@ -7,11 +7,13 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../../core/format/notice_markup.dart';
+import '../../../core/l10n/no_servers_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/measure_line_width.dart';
 import '../../../core/utils/untrusted_input.dart';
+import '../../../data/db/tables.dart' show RefusalReason;
 import '../../../i18n/translations.g.dart';
 
 String updateFailureTopic(int providerId) => 'subscription-update-$providerId';
@@ -130,10 +132,12 @@ ToastContent noticeToast({
 
 /// The toast for several notices that arrived in one update: how many, with the
 /// providers' names as its text. Notices of the app's own have no provider, and
-/// with no name to say the toast has no text line.
+/// with no name to say the toast has no text line. [reason] is why the only one
+/// was refused, whose provider's name is too long for a title.
 ToastContent severalNoticesToast(
   BuildContext context, {
   bool refused = false,
+  RefusalReason? reason,
   required List<String> providerNames,
   required int count,
   required VoidCallback openCentre,
@@ -142,7 +146,9 @@ ToastContent severalNoticesToast(
   return ToastContent(
     type: refused ? GlitchToastType.error : GlitchToastType.info,
     title:
-        refused
+        reason != null
+            ? refusedUpdateText(context.t, reason)
+            : refused
             ? context.t.serverSelection.updateAllFailed(n: count)
             : context.t.notificationCentre.several(n: count),
     body: [if (names.isNotEmpty) NoticeSpan(names)],

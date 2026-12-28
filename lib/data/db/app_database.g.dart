@@ -5365,14 +5365,14 @@ class $SubscriptionsTable extends Subscriptions
         defaultValue: const Constant('ok'),
       ).withConverter<SubscriptionState>($SubscriptionsTable.$converterstate);
   @override
-  late final GeneratedColumnWithTypeConverter<KeptListReason?, String>
+  late final GeneratedColumnWithTypeConverter<RefusalReason?, String>
   keptListReason = GeneratedColumn<String>(
     'kept_list_reason',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-  ).withConverter<KeptListReason?>(
+  ).withConverter<RefusalReason?>(
     $SubscriptionsTable.$converterkeptListReasonn,
   );
   static const VerificationMeta _refusalExpiresAtMeta = const VerificationMeta(
@@ -5882,11 +5882,11 @@ class $SubscriptionsTable extends Subscriptions
 
   static JsonTypeConverter2<SubscriptionState, String, String> $converterstate =
       const EnumNameConverter<SubscriptionState>(SubscriptionState.values);
-  static JsonTypeConverter2<KeptListReason, String, String>
-  $converterkeptListReason = const EnumNameConverter<KeptListReason>(
-    KeptListReason.values,
+  static JsonTypeConverter2<RefusalReason, String, String>
+  $converterkeptListReason = const EnumNameConverter<RefusalReason>(
+    RefusalReason.values,
   );
-  static JsonTypeConverter2<KeptListReason?, String?, String?>
+  static JsonTypeConverter2<RefusalReason?, String?, String?>
   $converterkeptListReasonn = JsonTypeConverter2.asNullable(
     $converterkeptListReason,
   );
@@ -5921,7 +5921,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
   final DateTime? lastFetchAt;
   final DateTime? lastSuccessAt;
   final SubscriptionState state;
-  final KeptListReason? keptListReason;
+  final RefusalReason? keptListReason;
   final DateTime? refusalExpiresAt;
   final DateTime? refusalRefillAt;
   final String? supportUrl;
@@ -6228,7 +6228,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     Value<DateTime?> lastFetchAt = const Value.absent(),
     Value<DateTime?> lastSuccessAt = const Value.absent(),
     SubscriptionState? state,
-    Value<KeptListReason?> keptListReason = const Value.absent(),
+    Value<RefusalReason?> keptListReason = const Value.absent(),
     Value<DateTime?> refusalExpiresAt = const Value.absent(),
     Value<DateTime?> refusalRefillAt = const Value.absent(),
     Value<String?> supportUrl = const Value.absent(),
@@ -6462,7 +6462,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
   final Value<DateTime?> lastFetchAt;
   final Value<DateTime?> lastSuccessAt;
   final Value<SubscriptionState> state;
-  final Value<KeptListReason?> keptListReason;
+  final Value<RefusalReason?> keptListReason;
   final Value<DateTime?> refusalExpiresAt;
   final Value<DateTime?> refusalRefillAt;
   final Value<String?> supportUrl;
@@ -6605,7 +6605,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Value<DateTime?>? lastFetchAt,
     Value<DateTime?>? lastSuccessAt,
     Value<SubscriptionState>? state,
-    Value<KeptListReason?>? keptListReason,
+    Value<RefusalReason?>? keptListReason,
     Value<DateTime?>? refusalExpiresAt,
     Value<DateTime?>? refusalRefillAt,
     Value<String?>? supportUrl,
@@ -10754,6 +10754,15 @@ class $NoticesTable extends Notices with TableInfo<$NoticesTable, Notice> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<RefusalReason?, String>
+  refusalReason = GeneratedColumn<String>(
+    'refusal_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<RefusalReason?>($NoticesTable.$converterrefusalReasonn);
   static const VerificationMeta _dedupeKeyMeta = const VerificationMeta(
     'dedupeKey',
   );
@@ -10828,6 +10837,7 @@ class $NoticesTable extends Notices with TableInfo<$NoticesTable, Notice> {
     version,
     security,
     statusCode,
+    refusalReason,
     dedupeKey,
     arrivedAt,
     withdrawnAt,
@@ -10977,6 +10987,12 @@ class $NoticesTable extends Notices with TableInfo<$NoticesTable, Notice> {
         DriftSqlType.int,
         data['${effectivePrefix}status_code'],
       ),
+      refusalReason: $NoticesTable.$converterrefusalReasonn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}refusal_reason'],
+        ),
+      ),
       dedupeKey:
           attachedDatabase.typeMapping.read(
             DriftSqlType.string,
@@ -11013,6 +11029,14 @@ class $NoticesTable extends Notices with TableInfo<$NoticesTable, Notice> {
 
   static JsonTypeConverter2<NoticeKind, String, String> $converterkind =
       const EnumNameConverter<NoticeKind>(NoticeKind.values);
+  static JsonTypeConverter2<RefusalReason, String, String>
+  $converterrefusalReason = const EnumNameConverter<RefusalReason>(
+    RefusalReason.values,
+  );
+  static JsonTypeConverter2<RefusalReason?, String?, String?>
+  $converterrefusalReasonn = JsonTypeConverter2.asNullable(
+    $converterrefusalReason,
+  );
 }
 
 class Notice extends DataClass implements Insertable<Notice> {
@@ -11036,6 +11060,9 @@ class Notice extends DataClass implements Insertable<Notice> {
 
   /// The status of the refusal an [NoticeKind.updateRefused] reports.
   final int? statusCode;
+
+  /// Null where the refusal gave none.
+  final RefusalReason? refusalReason;
   final String dedupeKey;
   final DateTime arrivedAt;
 
@@ -11056,6 +11083,7 @@ class Notice extends DataClass implements Insertable<Notice> {
     this.version,
     required this.security,
     this.statusCode,
+    this.refusalReason,
     required this.dedupeKey,
     required this.arrivedAt,
     this.withdrawnAt,
@@ -11085,6 +11113,11 @@ class Notice extends DataClass implements Insertable<Notice> {
     map['security'] = Variable<bool>(security);
     if (!nullToAbsent || statusCode != null) {
       map['status_code'] = Variable<int>(statusCode);
+    }
+    if (!nullToAbsent || refusalReason != null) {
+      map['refusal_reason'] = Variable<String>(
+        $NoticesTable.$converterrefusalReasonn.toSql(refusalReason),
+      );
     }
     map['dedupe_key'] = Variable<String>(dedupeKey);
     map['arrived_at'] = Variable<DateTime>(arrivedAt);
@@ -11123,6 +11156,10 @@ class Notice extends DataClass implements Insertable<Notice> {
           statusCode == null && nullToAbsent
               ? const Value.absent()
               : Value(statusCode),
+      refusalReason:
+          refusalReason == null && nullToAbsent
+              ? const Value.absent()
+              : Value(refusalReason),
       dedupeKey: Value(dedupeKey),
       arrivedAt: Value(arrivedAt),
       withdrawnAt:
@@ -11158,6 +11195,9 @@ class Notice extends DataClass implements Insertable<Notice> {
       version: serializer.fromJson<String?>(json['version']),
       security: serializer.fromJson<bool>(json['security']),
       statusCode: serializer.fromJson<int?>(json['statusCode']),
+      refusalReason: $NoticesTable.$converterrefusalReasonn.fromJson(
+        serializer.fromJson<String?>(json['refusalReason']),
+      ),
       dedupeKey: serializer.fromJson<String>(json['dedupeKey']),
       arrivedAt: serializer.fromJson<DateTime>(json['arrivedAt']),
       withdrawnAt: serializer.fromJson<DateTime?>(json['withdrawnAt']),
@@ -11180,6 +11220,9 @@ class Notice extends DataClass implements Insertable<Notice> {
       'version': serializer.toJson<String?>(version),
       'security': serializer.toJson<bool>(security),
       'statusCode': serializer.toJson<int?>(statusCode),
+      'refusalReason': serializer.toJson<String?>(
+        $NoticesTable.$converterrefusalReasonn.toJson(refusalReason),
+      ),
       'dedupeKey': serializer.toJson<String>(dedupeKey),
       'arrivedAt': serializer.toJson<DateTime>(arrivedAt),
       'withdrawnAt': serializer.toJson<DateTime?>(withdrawnAt),
@@ -11198,6 +11241,7 @@ class Notice extends DataClass implements Insertable<Notice> {
     Value<String?> version = const Value.absent(),
     bool? security,
     Value<int?> statusCode = const Value.absent(),
+    Value<RefusalReason?> refusalReason = const Value.absent(),
     String? dedupeKey,
     DateTime? arrivedAt,
     Value<DateTime?> withdrawnAt = const Value.absent(),
@@ -11213,6 +11257,8 @@ class Notice extends DataClass implements Insertable<Notice> {
     version: version.present ? version.value : this.version,
     security: security ?? this.security,
     statusCode: statusCode.present ? statusCode.value : this.statusCode,
+    refusalReason:
+        refusalReason.present ? refusalReason.value : this.refusalReason,
     dedupeKey: dedupeKey ?? this.dedupeKey,
     arrivedAt: arrivedAt ?? this.arrivedAt,
     withdrawnAt: withdrawnAt.present ? withdrawnAt.value : this.withdrawnAt,
@@ -11232,6 +11278,10 @@ class Notice extends DataClass implements Insertable<Notice> {
       security: data.security.present ? data.security.value : this.security,
       statusCode:
           data.statusCode.present ? data.statusCode.value : this.statusCode,
+      refusalReason:
+          data.refusalReason.present
+              ? data.refusalReason.value
+              : this.refusalReason,
       dedupeKey: data.dedupeKey.present ? data.dedupeKey.value : this.dedupeKey,
       arrivedAt: data.arrivedAt.present ? data.arrivedAt.value : this.arrivedAt,
       withdrawnAt:
@@ -11254,6 +11304,7 @@ class Notice extends DataClass implements Insertable<Notice> {
           ..write('version: $version, ')
           ..write('security: $security, ')
           ..write('statusCode: $statusCode, ')
+          ..write('refusalReason: $refusalReason, ')
           ..write('dedupeKey: $dedupeKey, ')
           ..write('arrivedAt: $arrivedAt, ')
           ..write('withdrawnAt: $withdrawnAt, ')
@@ -11274,6 +11325,7 @@ class Notice extends DataClass implements Insertable<Notice> {
     version,
     security,
     statusCode,
+    refusalReason,
     dedupeKey,
     arrivedAt,
     withdrawnAt,
@@ -11293,6 +11345,7 @@ class Notice extends DataClass implements Insertable<Notice> {
           other.version == this.version &&
           other.security == this.security &&
           other.statusCode == this.statusCode &&
+          other.refusalReason == this.refusalReason &&
           other.dedupeKey == this.dedupeKey &&
           other.arrivedAt == this.arrivedAt &&
           other.withdrawnAt == this.withdrawnAt &&
@@ -11310,6 +11363,7 @@ class NoticesCompanion extends UpdateCompanion<Notice> {
   final Value<String?> version;
   final Value<bool> security;
   final Value<int?> statusCode;
+  final Value<RefusalReason?> refusalReason;
   final Value<String> dedupeKey;
   final Value<DateTime> arrivedAt;
   final Value<DateTime?> withdrawnAt;
@@ -11325,6 +11379,7 @@ class NoticesCompanion extends UpdateCompanion<Notice> {
     this.version = const Value.absent(),
     this.security = const Value.absent(),
     this.statusCode = const Value.absent(),
+    this.refusalReason = const Value.absent(),
     this.dedupeKey = const Value.absent(),
     this.arrivedAt = const Value.absent(),
     this.withdrawnAt = const Value.absent(),
@@ -11341,6 +11396,7 @@ class NoticesCompanion extends UpdateCompanion<Notice> {
     this.version = const Value.absent(),
     this.security = const Value.absent(),
     this.statusCode = const Value.absent(),
+    this.refusalReason = const Value.absent(),
     required String dedupeKey,
     required DateTime arrivedAt,
     this.withdrawnAt = const Value.absent(),
@@ -11359,6 +11415,7 @@ class NoticesCompanion extends UpdateCompanion<Notice> {
     Expression<String>? version,
     Expression<bool>? security,
     Expression<int>? statusCode,
+    Expression<String>? refusalReason,
     Expression<String>? dedupeKey,
     Expression<DateTime>? arrivedAt,
     Expression<DateTime>? withdrawnAt,
@@ -11375,6 +11432,7 @@ class NoticesCompanion extends UpdateCompanion<Notice> {
       if (version != null) 'version': version,
       if (security != null) 'security': security,
       if (statusCode != null) 'status_code': statusCode,
+      if (refusalReason != null) 'refusal_reason': refusalReason,
       if (dedupeKey != null) 'dedupe_key': dedupeKey,
       if (arrivedAt != null) 'arrived_at': arrivedAt,
       if (withdrawnAt != null) 'withdrawn_at': withdrawnAt,
@@ -11393,6 +11451,7 @@ class NoticesCompanion extends UpdateCompanion<Notice> {
     Value<String?>? version,
     Value<bool>? security,
     Value<int?>? statusCode,
+    Value<RefusalReason?>? refusalReason,
     Value<String>? dedupeKey,
     Value<DateTime>? arrivedAt,
     Value<DateTime?>? withdrawnAt,
@@ -11409,6 +11468,7 @@ class NoticesCompanion extends UpdateCompanion<Notice> {
       version: version ?? this.version,
       security: security ?? this.security,
       statusCode: statusCode ?? this.statusCode,
+      refusalReason: refusalReason ?? this.refusalReason,
       dedupeKey: dedupeKey ?? this.dedupeKey,
       arrivedAt: arrivedAt ?? this.arrivedAt,
       withdrawnAt: withdrawnAt ?? this.withdrawnAt,
@@ -11447,6 +11507,11 @@ class NoticesCompanion extends UpdateCompanion<Notice> {
     if (statusCode.present) {
       map['status_code'] = Variable<int>(statusCode.value);
     }
+    if (refusalReason.present) {
+      map['refusal_reason'] = Variable<String>(
+        $NoticesTable.$converterrefusalReasonn.toSql(refusalReason.value),
+      );
+    }
     if (dedupeKey.present) {
       map['dedupe_key'] = Variable<String>(dedupeKey.value);
     }
@@ -11479,6 +11544,7 @@ class NoticesCompanion extends UpdateCompanion<Notice> {
           ..write('version: $version, ')
           ..write('security: $security, ')
           ..write('statusCode: $statusCode, ')
+          ..write('refusalReason: $refusalReason, ')
           ..write('dedupeKey: $dedupeKey, ')
           ..write('arrivedAt: $arrivedAt, ')
           ..write('withdrawnAt: $withdrawnAt, ')
@@ -15981,7 +16047,7 @@ typedef $$SubscriptionsTableCreateCompanionBuilder =
       Value<DateTime?> lastFetchAt,
       Value<DateTime?> lastSuccessAt,
       Value<SubscriptionState> state,
-      Value<KeptListReason?> keptListReason,
+      Value<RefusalReason?> keptListReason,
       Value<DateTime?> refusalExpiresAt,
       Value<DateTime?> refusalRefillAt,
       Value<String?> supportUrl,
@@ -16010,7 +16076,7 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder =
       Value<DateTime?> lastFetchAt,
       Value<DateTime?> lastSuccessAt,
       Value<SubscriptionState> state,
-      Value<KeptListReason?> keptListReason,
+      Value<RefusalReason?> keptListReason,
       Value<DateTime?> refusalExpiresAt,
       Value<DateTime?> refusalRefillAt,
       Value<String?> supportUrl,
@@ -16121,7 +16187,7 @@ class $$SubscriptionsTableFilterComposer
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<KeptListReason?, KeptListReason, String>
+  ColumnWithTypeConverterFilters<RefusalReason?, RefusalReason, String>
   get keptListReason => $composableBuilder(
     column: $table.keptListReason,
     builder: (column) => ColumnWithTypeConverterFilters(column),
@@ -16428,11 +16494,11 @@ class $$SubscriptionsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<SubscriptionState, String> get state =>
       $composableBuilder(column: $table.state, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<KeptListReason?, String>
-  get keptListReason => $composableBuilder(
-    column: $table.keptListReason,
-    builder: (column) => column,
-  );
+  GeneratedColumnWithTypeConverter<RefusalReason?, String> get keptListReason =>
+      $composableBuilder(
+        column: $table.keptListReason,
+        builder: (column) => column,
+      );
 
   GeneratedColumn<DateTime> get refusalExpiresAt => $composableBuilder(
     column: $table.refusalExpiresAt,
@@ -16557,7 +16623,7 @@ class $$SubscriptionsTableTableManager
                 Value<DateTime?> lastFetchAt = const Value.absent(),
                 Value<DateTime?> lastSuccessAt = const Value.absent(),
                 Value<SubscriptionState> state = const Value.absent(),
-                Value<KeptListReason?> keptListReason = const Value.absent(),
+                Value<RefusalReason?> keptListReason = const Value.absent(),
                 Value<DateTime?> refusalExpiresAt = const Value.absent(),
                 Value<DateTime?> refusalRefillAt = const Value.absent(),
                 Value<String?> supportUrl = const Value.absent(),
@@ -16613,7 +16679,7 @@ class $$SubscriptionsTableTableManager
                 Value<DateTime?> lastFetchAt = const Value.absent(),
                 Value<DateTime?> lastSuccessAt = const Value.absent(),
                 Value<SubscriptionState> state = const Value.absent(),
-                Value<KeptListReason?> keptListReason = const Value.absent(),
+                Value<RefusalReason?> keptListReason = const Value.absent(),
                 Value<DateTime?> refusalExpiresAt = const Value.absent(),
                 Value<DateTime?> refusalRefillAt = const Value.absent(),
                 Value<String?> supportUrl = const Value.absent(),
@@ -20262,6 +20328,7 @@ typedef $$NoticesTableCreateCompanionBuilder =
       Value<String?> version,
       Value<bool> security,
       Value<int?> statusCode,
+      Value<RefusalReason?> refusalReason,
       required String dedupeKey,
       required DateTime arrivedAt,
       Value<DateTime?> withdrawnAt,
@@ -20279,6 +20346,7 @@ typedef $$NoticesTableUpdateCompanionBuilder =
       Value<String?> version,
       Value<bool> security,
       Value<int?> statusCode,
+      Value<RefusalReason?> refusalReason,
       Value<String> dedupeKey,
       Value<DateTime> arrivedAt,
       Value<DateTime?> withdrawnAt,
@@ -20352,6 +20420,12 @@ class $$NoticesTableFilterComposer
   ColumnFilters<int> get statusCode => $composableBuilder(
     column: $table.statusCode,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<RefusalReason?, RefusalReason, String>
+  get refusalReason => $composableBuilder(
+    column: $table.refusalReason,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   ColumnFilters<String> get dedupeKey => $composableBuilder(
@@ -20452,6 +20526,11 @@ class $$NoticesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get refusalReason => $composableBuilder(
+    column: $table.refusalReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get dedupeKey => $composableBuilder(
     column: $table.dedupeKey,
     builder: (column) => ColumnOrderings(column),
@@ -20538,6 +20617,12 @@ class $$NoticesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumnWithTypeConverter<RefusalReason?, String> get refusalReason =>
+      $composableBuilder(
+        column: $table.refusalReason,
+        builder: (column) => column,
+      );
+
   GeneratedColumn<String> get dedupeKey =>
       $composableBuilder(column: $table.dedupeKey, builder: (column) => column);
 
@@ -20620,6 +20705,7 @@ class $$NoticesTableTableManager
                 Value<String?> version = const Value.absent(),
                 Value<bool> security = const Value.absent(),
                 Value<int?> statusCode = const Value.absent(),
+                Value<RefusalReason?> refusalReason = const Value.absent(),
                 Value<String> dedupeKey = const Value.absent(),
                 Value<DateTime> arrivedAt = const Value.absent(),
                 Value<DateTime?> withdrawnAt = const Value.absent(),
@@ -20635,6 +20721,7 @@ class $$NoticesTableTableManager
                 version: version,
                 security: security,
                 statusCode: statusCode,
+                refusalReason: refusalReason,
                 dedupeKey: dedupeKey,
                 arrivedAt: arrivedAt,
                 withdrawnAt: withdrawnAt,
@@ -20652,6 +20739,7 @@ class $$NoticesTableTableManager
                 Value<String?> version = const Value.absent(),
                 Value<bool> security = const Value.absent(),
                 Value<int?> statusCode = const Value.absent(),
+                Value<RefusalReason?> refusalReason = const Value.absent(),
                 required String dedupeKey,
                 required DateTime arrivedAt,
                 Value<DateTime?> withdrawnAt = const Value.absent(),
@@ -20667,6 +20755,7 @@ class $$NoticesTableTableManager
                 version: version,
                 security: security,
                 statusCode: statusCode,
+                refusalReason: refusalReason,
                 dedupeKey: dedupeKey,
                 arrivedAt: arrivedAt,
                 withdrawnAt: withdrawnAt,

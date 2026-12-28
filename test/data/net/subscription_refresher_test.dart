@@ -27,6 +27,7 @@ import 'package:glitch/data/net/update_route.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
@@ -3401,6 +3402,10 @@ Endpoint = awg.example.invalid:51820
           final row = (await reader.watchAll().first).single;
           expect(row.noServers?.keepsServers, isTrue);
           expect(row.line(labels.subscription, now), 'Device limit reached');
+          final notices = await NoticeRepository(db).watchVisible().first;
+          expect(notices.map((notice) => notice.refusalReason), [
+            if (code != 200) RefusalReason.deviceLimit,
+          ]);
           expect(
             providerFactText(
               labels,
@@ -3588,6 +3593,9 @@ Endpoint = awg.example.invalid:51820
             'Traffic used up',
           );
           expect(row.answerWords(labels.subscription, now)?.detail, isNotNull);
+          final notice =
+              (await NoticeRepository(db).watchVisible().first).single;
+          expect(notice.refusalReason, RefusalReason.trafficUsed);
           expect(row.answerWords(labels.subscription, refill), isNull);
           expect(
             row.line(labels.subscription, refill),
