@@ -177,7 +177,6 @@ void pressHeldUpdate(
   unawaited(
     refreshProvider(
       context,
-      ref,
       providerId,
       letThrough: origins == null ? null : FetchLeave(origins),
       toastsFetchFailure: false,
@@ -241,12 +240,8 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
     super.dispose();
   }
 
-  Future<void> _update() => refreshProvider(
-    context,
-    ref,
-    widget.providerId,
-    toastsFetchFailure: false,
-  );
+  Future<void> _update() =>
+      refreshProvider(context, widget.providerId, toastsFetchFailure: false);
 
   Future<void> _openPage(String address) async {
     final page = openExternalUrl(address);

@@ -335,8 +335,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   meet, 8 on the desktop. While the update runs `reset` shows the loader in the icon's place; while the ping runs `pulse` is F1's stop,
   the ring gauge of the share measured, tip «Stop ping, 1,800 of 4,241», and a press ends it (K8 «Ping all runs», #725); the other stays available.
   The title «Choose a provider» stays on one line. A list where a provider is picked for something other than
-  Home (Route to, Download updates) has no such buttons. **Phone, pulled list:** pulling the list down
-  refreshes every subscription, as the header's `reset` does; the gesture's indicator is a circle, `fg` on
+  Home (Route to, Download updates) has no such buttons. **Phone, pulled list:** pulling down the provider list or its
+  search results refreshes every subscription, as the header's `reset` does; the gesture's indicator is a circle, `fg` on
   `surface2`, while the request runs. The outcome is a toast only on failure: «N subscriptions couldn’t be
   updated».
 - **K10 meta:** one fact, the most urgent, in the K4 colour: «traffic ended» `danger`; expiry under 4
@@ -361,9 +361,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   own result lands, the order holds, and a stopped run leaves the rows it did not reach as they were (K8 «Ping all runs», #725; SM10); the last
   line in body-s `muted-fg`: the provider's server count at the left («30 servers»), «Updated at 13:04
   26.08» at the right. `reset` refreshes the subscription here and in its details (the UPDATES section: AS12,
-  AP10, AM14, where Interval is too), with the same result toasts. **Phone, pulled list:** a list of servers
-  pulled down refreshes every subscription, as `reset` at the head of the provider list does (K10); the same
-  indicator. Summary states: normal — the scale and «Expires: …»; unlimited — only
+  AP10, AM14, where Interval is too), with the same result toasts. **Phone, pulled list:** pulling down a provider's servers
+  updates only that subscription, as the summary's `reset` does, with K10's indicator. My own servers and Favourites
+  have no pull to refresh. Summary states: normal — the scale and «Expires: …»; unlimited — only
   «Expires: …»; limit reached — the scale `danger`, «Limit (reached)» and «Expired» `danger`; with
   refill — as limit reached, the reset date in `warning-fg` at the right («Expired», «refill 12.08»); payment
   required — one `danger` line «Payment required. Contact the provider»; insecure — a `warning-fg` line over
@@ -556,6 +556,8 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
 
 ### The phone's list
 
+- On every layout with a pull gesture, pulling down updates the open subscription alone, even with no servers.
+  Auto updates all subscriptions. My own servers and Favourites have no pull to refresh.
 - K33's servers part in a narrow column, no shelf (the `phone` density: K33's touch density, the countries strip running the page's 16 to the screen's edge). It holds from 300 to 412.
 - **Provider in the head (q44, C; LM1, LM14, LM15).** The open provider's name with a `keyboard_arrow_down` — one button; a tap opens an F6 sheet «Choose a provider» with K10's choice rows (radio, the meta under the name: traffic, expiry, expired); a tap on a row shows
   the provider on the page and closes the sheet. The name in the head is up to two lines, in the sheet the full width: never cut at any width or length. The order in the sheet is the TV's: Auto, Favourites, the providers by last use. The price is two touches instead of one; providers are changed seldom (the person).

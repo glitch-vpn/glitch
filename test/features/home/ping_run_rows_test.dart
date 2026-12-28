@@ -510,7 +510,6 @@ class _ProviderListState extends ConsumerState<_ProviderList> {
                 .measureGroupPings(listed as GroupKey),
         pickAuto: (_) async {},
         pickServer: (_, _, {onPicked}) async {},
-        refreshEverySubscription: () async {},
         rename: (_) {},
         renamingServerId: null,
         failedUpdateId: null,

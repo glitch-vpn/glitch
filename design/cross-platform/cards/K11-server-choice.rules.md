@@ -42,8 +42,8 @@
   «Expires in 22 minutes» — the right one goes onto a line of its own, 4 under, at the left edge, whole. The last row does the same.
 - reset updates the subscription here and in its details (the UPDATES section: AS12, AP10, AM14, and Interval there): the same result
   toasts.
-- Phone: the server list pulls down — every subscription updates, as with the reset on the provider list's header (K10);
-  the indicator is the same.
+- Phone: pulling down a provider's servers updates that subscription alone, as with the summary's reset.
+  The indicator is the same as in K10. My own servers and Favourites have no subscription to refresh.
 
 ## One's own servers
 

@@ -1683,9 +1683,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   A row in an open run shows the loader
   until its result arrives, a result that is not
   alive clears it too, and stopping the run clears the rows still waiting. The choice row, the table row,
-  the provider list and the television each watch that waiting set for their own server. On the phone the sheet's body is pulled down
-  to refresh every subscription: `GlitchPanelContent.onRefresh`, drawn as a `RefreshIndicator` by
-  `GlitchSheet` alone.
+  the provider list and the television each watch that waiting set for their own server. In the sheet (`GlitchPanelContent.onRefresh` on `GlitchSheet`) and
+  on Home as List, a pull follows Update. K10 and Auto update every subscription. Inside a provider (K11, K36,
+  K42) it updates that subscription alone, even with no servers. My own servers and Favourites have no pull to refresh.
 - **An app's icon** is `AppIcon` (`core/ui/app_icon.dart`): the installed app's artwork clipped to a circle
   of 32 (the picker), 24 (Standard's rows) or 16 (before the value of an Advanced rule, in `RuleRow` on both
   shells). Without artwork it is a `surface3` disc with a `border` ring and the grid glyph, none at 16.

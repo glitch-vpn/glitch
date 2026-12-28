@@ -389,7 +389,16 @@ void main() {
     expect(tone('Finland'), isNot(tone('Germany')));
   });
 
-  group('a pull down updates every subscription', () {
+  group('a pull down follows the open tile', () {
+    setUp(CountingRefresh.reset);
+    Future<void> pumpList(WidgetTester tester) => pumpTabletHome(
+      tester,
+      selection: null,
+      extraOverrides: [
+        homeControllerProvider.overrideWith(CountingRefresh.new),
+      ],
+    );
+
     Future<void> expectPullRefreshes(WidgetTester tester) async {
       final area = tester.getTopLeft(find.byType(RefreshIndicator));
       final gesture = await tester.startGesture(area + const Offset(200, 40));
@@ -415,26 +424,36 @@ void main() {
       await pumpFrames(tester);
     }
 
-    testWidgets('on a list that fits', (tester) async {
-      await pumpTabletHome(tester);
-      await openTile(tester, _labels.serverSelection.myOwnServers);
-
-      await expectPullRefreshes(tester);
-    });
+    for (final name in [
+      _labels.serverSelection.myOwnServers,
+      _labels.serverSelection.favourites,
+    ]) {
+      testWidgets('no subscription to pull in $name', (tester) async {
+        await pumpList(tester);
+        await openTile(tester, name);
+        expect(find.byType(RefreshIndicator), findsNothing);
+      });
+    }
 
     testWidgets('on Auto', (tester) async {
-      await pumpTabletHome(tester);
+      await pumpList(tester);
       await openTile(tester, _labels.serverSelection.auto.title);
 
       await expectPullRefreshes(tester);
+      expect(CountingRefresh.refreshedEvery, 1);
+      expect(CountingRefresh.refreshed, isEmpty);
     });
 
-    testWidgets('on a provider with no server', (tester) async {
-      await pumpTabletHome(tester);
-      await openTile(tester, 'SecureNet VPN');
+    for (final (id, name) in [(2, 'Example VPN'), (3, 'SecureNet VPN')]) {
+      testWidgets('on $name', (tester) async {
+        await pumpList(tester);
+        await openTile(tester, name);
 
-      await expectPullRefreshes(tester);
-    });
+        await expectPullRefreshes(tester);
+        expect(CountingRefresh.refreshedEvery, 0);
+        expect(CountingRefresh.refreshed, [id]);
+      });
+    }
   });
 
   testWidgets('with no server the mascot rests and Add configuration stands '

@@ -94,12 +94,8 @@ CauseAction? connectCauseAction(
             .read(serverRecoveryUpdateProvider.notifier)
             .refresh(
               serverId,
-              (onUpdated) => refreshProvider(
-                context,
-                ref,
-                providerId,
-                onUpdated: onUpdated,
-              ),
+              (onUpdated) =>
+                  refreshProvider(context, providerId, onUpdated: onUpdated),
             ),
       );
     },

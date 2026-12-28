@@ -135,8 +135,7 @@ class _SubscriptionDetailsBodyState
                   icon: tokens.icons.refresh,
                   semanticLabel: translations.accessibility.update,
                   loading: refreshing,
-                  onPressed:
-                      () => refreshProvider(context, ref, widget.providerId),
+                  onPressed: () => refreshProvider(context, widget.providerId),
                 ),
               ],
               child: AddressValueText(

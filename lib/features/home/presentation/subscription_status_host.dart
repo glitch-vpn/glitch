@@ -80,7 +80,7 @@ GeoFilesNote geoFilesInUseNote(
       _ when !offersRefresh || ref.watch(windowsKillSwitchHoldsProvider) =>
         null,
       final provider? when ofProvider =>
-        () => refreshProvider(context, ref, provider.id),
+        () => refreshProvider(context, provider.id),
       _ => () => refreshOwnGeoFiles(context, ref),
     },
   );

@@ -62,10 +62,11 @@ class ProviderListArea extends ConsumerWidget {
     final id = model.openId;
     final group = model.openGroup;
     final room = SizedBox(height: bottomRoom);
+    final refresh = model.canRefresh ? () => handlers.update(id) : null;
 
     if (id == autoTileId) {
       return _PullToRefresh(
-        onRefresh: handlers.refreshEverySubscription,
+        onRefresh: refresh,
         child: CustomScrollView(
           controller: handlers.listScroll,
           physics: const AlwaysScrollableScrollPhysics(),
@@ -77,10 +78,7 @@ class ProviderListArea extends ConsumerWidget {
     final layout = model.layout;
     if (layout == null) {
       return _PullToRefresh(
-        onRefresh:
-            model.openEmptySubscription == null
-                ? handlers.refreshEverySubscription
-                : () => handlers.update(id),
+        onRefresh: refresh,
         child: Padding(
           padding: EdgeInsets.only(bottom: bottomRoom),
           child: EmptyListBody(model: model),
@@ -152,7 +150,7 @@ class ProviderListArea extends ConsumerWidget {
             child: NotificationListener<UserScrollNotification>(
               onNotification: handlers.onUserScroll,
               child: _PullToRefresh(
-                onRefresh: handlers.refreshEverySubscription,
+                onRefresh: refresh,
                 child: _PlacedServerList(
                   layout: layout,
                   provider: id,
@@ -226,19 +224,20 @@ class _PlacedServerList extends StatelessWidget {
   }
 }
 
-/// Pulling the list down updates every subscription, whatever the list holds.
 /// A [child] that is a list scrolls itself and must stay pullable when it fits;
 /// any other is laid in a scroll view that is.
 class _PullToRefresh extends StatelessWidget {
   const _PullToRefresh({required this.onRefresh, required this.child});
 
-  final Future<void> Function() onRefresh;
+  final Future<void> Function()? onRefresh;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final refresh = onRefresh;
+    if (refresh == null) return child;
     return GlitchRefreshIndicator(
-      onRefresh: onRefresh,
+      onRefresh: refresh,
       child:
           child is _PlacedServerList || child is ScrollView
               ? child
