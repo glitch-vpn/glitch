@@ -117,7 +117,7 @@ void main() {
         SubscriptionState.paymentRequired,
         _labels.serverSelection.meta.paymentRequired,
       ),
-      (3, SubscriptionState.ended, _labels.subscription.expired),
+      (3, SubscriptionState.ended, _labels.subscription.updateRejected),
     ];
     ProviderWithServers providerWithServer(int id) => ProviderWithServers(
       provider: subscriptionProvider(id, 'Provider $id'),
@@ -133,7 +133,7 @@ void main() {
         ('near end', null, 2),
         ('end this week', null, 6),
         ('distant end', null, 10),
-        if (state == SubscriptionState.paymentRequired) ('past end', 20, -1),
+        ('past end', 20, -1),
       ]) {
         final expected = switch ((days, used)) {
           (-1, _) => _labels.subscription.expired,
@@ -157,7 +157,7 @@ void main() {
           expect(fact, (
             text: expected,
             tone: DeadlineTone.danger,
-            wraps: false,
+            wraps: expected == _labels.subscription.updateRejected,
           ));
         });
       }
@@ -193,7 +193,10 @@ void main() {
           final caption = find.text(words);
           expect(caption, findsOneWidget);
           final text = tester.widget<Text>(caption);
-          expect(text.maxLines, 1);
+          expect(
+            text.maxLines,
+            words == _labels.subscription.updateRejected ? 2 : 1,
+          );
           expect(
             text.style?.color,
             tester.element(caption).tokens.colors.dangerFg,

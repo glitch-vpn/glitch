@@ -295,7 +295,6 @@
     "paymentRequired": "Pago requerido. Contacta con el proveedor",
     "updateFailed": "No se pudo actualizar, se reintentará",
     "updateRejected": "El proveedor rechazó la actualización",
-    "ended": "Esta suscripción ha finalizado",
     "expiresIn": {
       "days": {
         "one": "Vence en $n día",

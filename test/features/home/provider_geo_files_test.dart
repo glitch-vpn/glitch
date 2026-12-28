@@ -600,7 +600,7 @@ void main() {
         ),
       );
 
-      expect(find.text(labels.subscription.ended), findsOne);
+      expect(find.text(labels.subscription.updateRejected), findsOne);
       expect(note, findsNothing);
     });
 

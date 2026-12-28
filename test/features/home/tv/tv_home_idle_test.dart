@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart' show Text;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,29 +35,38 @@ Future<int> _framesDrawnInASecond(WidgetTester tester) async {
 void main() {
   setUpAll(loadAppFonts);
 
-  for (final (state, words) in [
+  for (final (state, lines) in [
     (
       SubscriptionState.paymentRequired,
-      AppLocale.en.translations.serverSelection.meta.paymentRequired,
+      [AppLocale.en.translations.serverSelection.meta.paymentRequired],
     ),
-    (SubscriptionState.ended, AppLocale.en.translations.subscription.expired),
+    (SubscriptionState.ended, ['The provider rejected the', 'update']),
   ]) {
-    testWidgets('the tile says $words while servers remain', (tester) async {
+    testWidgets('the tile says $lines while servers remain', (tester) async {
       await pumpHomeOver(
         tester,
         subscriptions: {
           2: subscriptionWithProvider(providerId: 2, state: state),
         },
       );
-      final caption = find.descendant(
-        of: find.byType(ShelfTileContent),
-        matching: find.text(words),
-      );
-      expect(caption, findsOneWidget);
-      final text = tester.widget<Text>(caption);
-      expect(text.maxLines, 1);
-      expect(text.style?.color, tester.element(caption).tokens.colors.dangerFg);
-      expect(tester.getSemantics(caption).label, contains(words));
+      for (final words in lines) {
+        final caption = find.descendant(
+          of: find.byType(ShelfTileContent),
+          matching: find.text(words),
+        );
+        expect(caption, findsOneWidget);
+        final text = tester.widget<Text>(caption);
+        expect(text.maxLines, 1);
+        expect(
+          tester.renderObject<RenderParagraph>(caption).didExceedMaxLines,
+          isFalse,
+        );
+        expect(
+          text.style?.color,
+          tester.element(caption).tokens.colors.dangerFg,
+        );
+        expect(tester.getSemantics(caption).label, contains(words));
+      }
     });
   }
 

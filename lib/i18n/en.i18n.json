@@ -295,7 +295,6 @@
     "paymentRequired": "Payment required. Contact the provider",
     "updateFailed": "Update failed, will retry",
     "updateRejected": "The provider rejected the update",
-    "ended": "This subscription has ended",
     "expiresIn": {
       "days": {
         "one": "Expires in $n day",

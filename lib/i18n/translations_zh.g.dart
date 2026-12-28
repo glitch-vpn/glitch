@@ -410,7 +410,6 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String get paymentRequired => '需要付款。请联系提供商';
 	@override String get updateFailed => '更新失败，将重试';
 	@override String get updateRejected => '提供商拒绝了此次更新';
-	@override String get ended => '此订阅已结束';
 	@override late final _Translations$subscription$expiresIn$zh expiresIn = _Translations$subscription$expiresIn$zh._(_root);
 	@override String refill({required Object date}) => '${date} 重置';
 	@override String resetsOn({required Object date}) => '重置于：${date}';
@@ -2927,7 +2926,6 @@ extension on TranslationsZh {
 			'subscription.paymentRequired' => '需要付款。请联系提供商',
 			'subscription.updateFailed' => '更新失败，将重试',
 			'subscription.updateRejected' => '提供商拒绝了此次更新',
-			'subscription.ended' => '此订阅已结束',
 			'subscription.expiresIn.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 天后到期', ), 
 			'subscription.expiresIn.hours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 小时后到期', ), 
 			'subscription.expiresIn.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 分钟后到期', ), 
@@ -3217,9 +3215,9 @@ extension on TranslationsZh {
 			'settings.routing.ownServers' => '仅其服务器',
 			'settings.routing.outOfForce.everyProviderAuto' => '在通用“自动”下不生效',
 			'settings.routing.outOfForce.chosenServers' => '对所选服务器不生效',
+			'settings.routing.outOfForce.providerAuto' => '此提供商的自动',
 			_ => null,
 		} ?? switch (path) {
-			'settings.routing.outOfForce.providerAuto' => '此提供商的自动',
 			'settings.routing.priority' => '优先级',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已移除 ${n} 条规则', ), 
 			'settings.routing.splitTunneling' => '分流',

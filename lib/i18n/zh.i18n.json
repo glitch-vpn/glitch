@@ -292,7 +292,6 @@
     "paymentRequired": "需要付款。请联系提供商",
     "updateFailed": "更新失败，将重试",
     "updateRejected": "提供商拒绝了此次更新",
-    "ended": "此订阅已结束",
     "expiresIn": {
       "days": {
         "other": "$n 天后到期"

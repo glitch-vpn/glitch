@@ -295,7 +295,6 @@
     "paymentRequired": "Zahlung erforderlich. Anbieter kontaktieren",
     "updateFailed": "Aktualisierung fehlgeschlagen, wird wiederholt",
     "updateRejected": "Der Anbieter hat die Aktualisierung abgelehnt",
-    "ended": "Dieses Abo ist abgelaufen",
     "expiresIn": {
       "days": {
         "one": "Läuft in $n Tag ab",

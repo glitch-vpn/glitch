@@ -13,7 +13,7 @@ import 'no_servers_text.dart';
 import 'subscription_text.dart';
 
 /// A fact's words and tone. One that [wraps] takes a second line in a place too
-/// narrow for it, as the count to a subscription's end does.
+/// narrow for it, as the count to a subscription's end and a refused update do.
 typedef ProviderFactWords = ({String text, DeadlineTone tone, bool wraps});
 
 /// K10's one fact about a provider, in the words and the tone of its rung. The
@@ -70,6 +70,11 @@ ProviderFactWords providerFactText(
       text: labels.meta.paymentRequired,
       tone: DeadlineTone.danger,
       wraps: false,
+    ),
+    ProviderUpdateRejected() => (
+      text: translations.subscription.updateRejected,
+      tone: DeadlineTone.danger,
+      wraps: true,
     ),
     ProviderTrafficEnded() => (
       text: labels.meta.trafficEnded,

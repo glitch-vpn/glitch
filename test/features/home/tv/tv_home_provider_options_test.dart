@@ -462,9 +462,7 @@ void main() {
       },
     );
 
-    testWidgets('Details reads an ended plan even on first opening', (
-      tester,
-    ) async {
+    testWidgets('Details reads a 410 even on first opening', (tester) async {
       final rows = NoServersStore(
         subscriptionWithProvider(
           providerId: 2,
@@ -474,7 +472,7 @@ void main() {
       );
       await pumpTvProviders(tester, rows: rows);
       await _openDetails(tester);
-      expect(find.text(_t.subscription.ended), findsOneWidget);
+      expect(find.text(_t.subscription.updateRejected), findsOneWidget);
       expect(find.text(_t.subscription.updateFailed), findsNothing);
     });
 
