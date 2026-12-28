@@ -151,6 +151,22 @@ void main() {
       expect(noServers.unreadKinds, ['ssr', 'snell']);
     });
 
+    test('a server with no name of its own has none to show', () {
+      for (final body in [
+        'proxies: [{type: ss, server: a.example.com}]',
+        'proxies: none',
+        '[{"outbounds": [{"protocol": "vless"}]}]',
+      ]) {
+        final failures = parseSubscriptionBody(body).failures;
+        expect(failures, isNotEmpty, reason: body);
+        expect(
+          failures.where((failure) => failure.hasEntryName),
+          isEmpty,
+          reason: body,
+        );
+      }
+    });
+
     test('a whole engine configuration is one it does not read', () {
       final noServers = why(200, body: '{\n"log": {},\n"outbounds": []\n}');
 
