@@ -221,20 +221,29 @@ class SubscriptionRepository {
     String address,
     DateTime at, {
     String? next,
-  }) => _update(
-    row.providerId,
-    _withAnswer(row, null).copyWith(
-      url: Value(address),
-      moveUrl: Value(next),
-      fallbackUrl: const Value(null),
-      autoroutingUrl: const Value(null),
-      etag: const Value(null),
-      lastModified: const Value(null),
-      lastFetchAt: const Value(null),
-      lastSuccessAt: Value(at),
-      state: const Value(SubscriptionState.ok),
-    ),
-  );
+  }) async {
+    if (await _storedAt(address) != null) {
+      final cleared = await _rules.clearProviderGroup(
+        row.providerId,
+        joining: true,
+      );
+      if (cleared case Err(:final failure)) throw failure;
+    }
+    await _update(
+      row.providerId,
+      _withAnswer(row, null).copyWith(
+        url: Value(address),
+        moveUrl: Value(next),
+        fallbackUrl: const Value(null),
+        autoroutingUrl: const Value(null),
+        etag: const Value(null),
+        lastModified: const Value(null),
+        lastFetchAt: const Value(null),
+        lastSuccessAt: Value(at),
+        state: const Value(SubscriptionState.ok),
+      ),
+    );
+  }
 
   /// Why the last try of [providerId] brought no servers; see
   /// [SubscriptionWithProvider.noServers].

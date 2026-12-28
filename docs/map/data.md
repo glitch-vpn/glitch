@@ -820,8 +820,11 @@ break device counting when a provider moves domains.
   keeps its own row until the next full list. A chain through both copies of a server keeps the pair separate.
   The latest successful subscription's announcement wins when two stand. Notice history moves too,
   and dismissing either copy of the same standing notice hides both.
-  A sole provider rule group follows the subscription. Of two, the latest successful subscription supplies
-  the profile, the older subscription keeps its place in the rule order and either switch being off keeps it off.
+  Moving to an occupied address clears the mover's unedited profile with the list write, even while
+  a session delays the join. Its switch stays. Until the new address delivers or withdraws a profile,
+  that empty group has no known delivery and the resident's profile takes precedence. Otherwise the
+  latest successful subscription supplies the profile. The older group keeps its place in the rule
+  order and either switch being off keeps it off.
   Schema 55 records whether the user edited the delivered rules or DNS. A new profile replaces those edits
   as usual. A join can discard an obsolete delivery even on an ended list, but waits if it would lose an edit.
   Where the origin is unknown, including groups from an earlier schema, differing existing rules or settings

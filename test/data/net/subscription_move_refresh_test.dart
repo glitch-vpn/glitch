@@ -12,6 +12,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/refresh_scheduler.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/subscription_refresher.dart';
@@ -29,6 +30,7 @@ import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
+import '../../support/fake_transport.dart';
 import '../../support/fixtures.dart';
 import '../../support/provider_container.dart';
 import '../../support/results.dart';
@@ -393,6 +395,105 @@ void main() {
         expect(await provider.subscriptions.read(other), isNull);
       },
     );
+    for (final delivery in [
+      'silent',
+      'resident',
+      'Allow',
+      'unreachable profile',
+    ]) {
+      test(
+        'a move keeps only routing from the shared address ($delivery)',
+        () async {
+          final other = await provider.create(next);
+          String profile(String name) => routingProfile(
+            '{"name":"$name","direct":["$name.example.com"],"dns":{"servers":["https://$name.example.com/q"]}}',
+          );
+          Future<void> deliver(int owner, String name) async {
+            provider.server.script(
+              ScriptedResponse.text(
+                200,
+                oneServerLink,
+                headers: {'routing': profile(name)},
+              ),
+            );
+            valueOf(await scheduler.refreshNow(owner));
+          }
+
+          if (delivery != 'silent') await deliver(other, 'resident');
+          await deliver(id, 'old');
+          provider.now = provider.now.add(const Duration(minutes: 1));
+          if (delivery == 'Allow') {
+            await provider.setColumns(
+              id,
+              SubscriptionsCompanion(moveUrl: Value(next.toString())),
+            );
+            final transport = FakeSubscriptionTransport([
+              fetchResponse(
+                200,
+                body: oneServerLink,
+                headers: {'routing': profile('later')},
+              ),
+            ]);
+            valueOf(
+              await provider
+                  .refresher(over: transport)
+                  .refresh(
+                    id,
+                    letThrough: FetchLeave({
+                      fetchOriginOf(next),
+                    }, forMove: true),
+                  ),
+            );
+          } else {
+            await update([
+              names(next),
+              if (delivery == 'unreachable profile') ...[
+                ScriptedResponse.text(
+                  200,
+                  oneServerLink,
+                  headers: {'routing': 'incy://autorouting/add/$third'},
+                ),
+                unavailable,
+              ] else
+                list,
+            ]);
+          }
+          expect(await provider.subscriptions.read(other), isNull);
+          final groups = (await provider.rules.loadGroups()).where(
+            (entry) => entry.group.providerId == id,
+          );
+          final resident = delivery != 'silent';
+          expect(
+            groups.expand((entry) => entry.rules).map((rule) => rule.value),
+            [if (resident) 'resident.example.com'],
+          );
+          expect(
+            groups.firstOrNull?.group.dnsServers,
+            resident ? '["https://resident.example.com/q"]' : null,
+          );
+        },
+      );
+    }
+
+    test(
+      'a refused join leaves the committed update and its refusals visible',
+      () async {
+        final other = await provider.create(next);
+        await provider.db.customStatement(
+          "CREATE TRIGGER refuse BEFORE DELETE ON providers BEGIN SELECT RAISE(ABORT, 'test'); END",
+        );
+        provider.server.scriptAll([
+          names(next),
+          ScriptedResponse.text(200, '$oneServerLink\nvless://bad'),
+        ]);
+        final outcome = valueOf(await scheduler.refreshNow(id));
+        expect(outcome.providerId, id);
+        expect(scheduler.refusedOf(id), isNotEmpty);
+        expect(await provider.serversOf(id), hasLength(1));
+        expect(await provider.subscriptions.read(other), isNotNull);
+      },
+    );
+
     test('a later profile resolves a join held for an edited rule', () async {
       final other = await provider.create(next);
       final profile = ScriptedResponse.text(
