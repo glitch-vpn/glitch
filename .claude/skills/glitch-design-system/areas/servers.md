@@ -345,6 +345,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   `muted-fg` below, or the server count in `muted-fg` without a cap. A date a week or more away and the refill date
   stay in K11. In a narrow list the countdown can wrap before the number, which stays with its unit.
   All other facts take one line.
+- **K11 refused update** (proposal #1348, SM103, SM104, SS68, TB58, TV212). With servers still in place,
+  show the provider's plain reply immediately below the refusal, gap 8, K3 plate without a heading.
+  It wraps even inside an address. No action or extra stop. Keep Update and the list available.
 - **K11 choose-server:** the F12 drawer with ← and the provider's name on desktop, the F6 sheet with ←
   on the phone (`ServerList`'s `summary` is null where a server is picked for something other than Home —
   the Route to choice of K16 — and `ProviderList`'s `auto` is false there: Auto across all providers is left

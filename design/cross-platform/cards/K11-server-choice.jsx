@@ -88,6 +88,7 @@ const SUMMARY_TEXT = (color) => ({ ...T.bodyS, color, whiteSpace: 'nowrap' });
 // The states of Figma's Subscription Header (1:1297). bar: the K4 traffic bar and its code-s value;
 // status / refill: the row under it, left and right; line: a single message in place of both.
 const SUMMARY = {
+  refused: {},
   normal: { bar: { fill: '62.5%', color: 'var(--accent-green)', value: '12.5 GB / 20 GB', valueColor: 'var(--muted-fg)' }, refill: { text: 'Expires: 01.08.2026', color: 'var(--muted-fg)' } },
   unlimited: { refill: { text: 'Expires: 01.08.2026', color: 'var(--muted-fg)' } },
   reached: { bar: { fill: '100%', color: 'var(--danger)', value: '20 GB / 20 GB', valueColor: 'var(--danger-fg)' }, status: { text: 'Limit (reached)', color: 'var(--danger-fg)' }, refill: { text: 'Expired', color: 'var(--danger-fg)' } },
@@ -96,6 +97,15 @@ const SUMMARY = {
   insecure: { warning: true, bar: { fill: '62.5%', color: 'var(--accent-green)', value: '12.5 GB / 20 GB', valueColor: 'var(--muted-fg)' }, refill: { text: 'Expires: 01.08.2026', color: 'var(--muted-fg)' } },
 };
 
+function UpdateRefusal({ text, raised = false }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0 }}>
+      <span style={{ ...T.bodyS, color: 'var(--danger-fg)' }}>The provider rejected the update</span>
+      {text && <ProviderSaid text={text} words={null} raised={raised} />}
+    </div>
+  );
+}
+
 // The summary's actions are F1 ghost icon-btns, 16 apart so the phone's 48 hit areas meet.
 const SUMMARY_ACTION_GAP = 16;
 
@@ -103,8 +113,8 @@ const SUMMARY_ACTION_GAP = 16;
 // and value · status and refill · F1 ghost icon-btns (Account, Support | refresh, ping) · the server count
 // at the left and «Updated at …» at the right. The icon-btns at the right are reset (refresh now; the
 // loader while the fetch runs) and pulse (measure ping; while the run goes, `pinging`, F1's stop at `run`, which ends
-// it: K8, proposal #725). state: normal | unlimited | reached | refill | payment | insecure.
-function SubscriptionSummary({ state = 'refill', count = '30 servers', updated = 'Updated at 13:04 26.08', refreshing = false, pinging = false, run }) {
+// it: K8, proposal #725). state: normal | unlimited | reached | refill | payment | insecure | refused.
+function SubscriptionSummary({ state = 'refill', refusal, count = '30 servers', updated = 'Updated at 13:04 26.08', refreshing = false, pinging = false, run }) {
   const s = SUMMARY[state];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flexShrink: 0 }}>
@@ -121,6 +131,7 @@ function SubscriptionSummary({ state = 'refill', count = '30 servers', updated =
           {s.refill && <span style={SUMMARY_TEXT(s.refill.color)}>{s.refill.text}</span>}
         </div>
       )}
+      {state === 'refused' && <UpdateRefusal text={refusal} raised />}
       {s.line && <span style={SUMMARY_TEXT(s.line.color)}>{s.line.text}</span>}
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: SUMMARY_ACTION_GAP }}>
         <div style={{ display: 'flex', gap: SUMMARY_ACTION_GAP }}>
@@ -166,17 +177,17 @@ const FAVOURITES = 'Favourites';
 // finger do not move and the same star undoes it. `hover`, `pinging` and `longPress` name the row in that state;
 // `menuUp` opens that row's options above it. `waiting`: Ping all runs (proposal #725) — the head's pulse is F1's stop,
 // its gauge at the rows measured of the list, and the rows it names, not measured yet, keep the loader in their ping slot; the order holds until the list is left.
-function ServerList({ provider = 'Example VPN', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, menuUp = false, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, waiting = null, longPress = null }) {
+function ServerList({ provider = 'Example VPN', summary = 'refill', refusal, count, updated, autoPing, servers = SERVERS, mine = false, selected = null, menu = null, menuUp = false, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, waiting = null, longPress = null }) {
   const favouriteList = provider === FAVOURITES;
   const own = (s) => mine || Boolean(s.own);
   const pingAll = Boolean(waiting);
   const run = pingAll ? { measured: servers.length - waiting.length, total: servers.length } : undefined;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-      {summary && (mine || favouriteList ? <ServerCountHead count={serverCount(servers.length)} pinging={pingAll} run={run} /> : <SubscriptionSummary state={summary} pinging={pingAll} run={run} />)}
+      {summary && (mine || favouriteList ? <ServerCountHead count={serverCount(servers.length)} pinging={pingAll} run={run} /> : <SubscriptionSummary state={summary} refusal={refusal} count={count} updated={updated} pinging={pingAll} run={run} />)}
       <Field type="search" placeholder={`Search in ${provider}`} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
-        <AutoRow ping={favouriteList ? Math.min(...servers.map((s) => s.ping ?? Infinity)) : undefined} lead={16} trailing={home ? rowActionsWidth(desktop) : mine} selected={selected === 'Auto'} />
+        <AutoRow ping={favouriteList ? Math.min(...servers.map((s) => s.ping ?? Infinity)) : autoPing} lead={16} trailing={home ? rowActionsWidth(desktop) : mine} selected={selected === 'Auto'} />
         {servers.map((s) => (
           <ServerRow
             key={s.name}
@@ -276,6 +287,7 @@ Object.assign(window, {
   UNENCRYPTED_SERVER,
   SUMMARY_ACTION_GAP,
   SubscriptionSummary,
+  UpdateRefusal,
   serverCount,
   FAVOURITES,
   ServerList,

@@ -254,7 +254,7 @@ function ChainHop({ index, hop, removable = true, phone = false }) {
       <span style={{ ...T.codeS, color: 'var(--muted-fg)', width: 12, textAlign: 'right', flexShrink: 0 }}>{index}</span>
       <div style={{ flex: 1, minWidth: 0 }}>
         {hop ? (
-          <SelectServerBtn variant={phone ? 'mobile' : 'desktop'} title={hop.name} flag={`${FLAG_DIR}${hop.flag}.png`} provider={hop.provider} ping={hop.ping} style={{ background: 'var(--surface2)' }} />
+          <SelectServerBtn variant={phone ? 'mobile' : 'desktop'} title={hop.name} flag={`${FLAG_DIR}${hop.flag}.png`} provider={hop.provider} hasPing={hop.ping !== undefined} style={{ background: 'var(--surface2)' }} />
         ) : (
           <div style={{ height: 56, boxSizing: 'border-box', padding: '8px 12px', borderRadius: 'var(--round-card)', background: 'var(--surface2)', display: 'flex', alignItems: 'center', gap: 12 }}>
             <span style={{ ...T.body, color: 'var(--muted-fg)', flex: 1 }}>Choose a server</span>
@@ -398,6 +398,7 @@ Object.assign(window, {
   ChainHop,
   ChainEditor,
   RouteTargetBody,
+  chainFooter,
   RouteTargetDrawer,
   RouteTargetSheet,
   CATCH_ALL,

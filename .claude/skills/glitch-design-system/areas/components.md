@@ -347,12 +347,13 @@ and `compact` 40.
   muted, as in list rows. desktop — F1 secondary «Change» 32 at the right; mobile — chevron
   (`arrow_forward_ios`) 12 in 32. Otherwise identical.
 - **The flag slot of select-server-btn** (replica `SelectServerBtn({ variant, title, flag, auto,
-  balancing, provider, ping })`, the K10–K12 rows through `Flag`): a server without a country — a
+  balancing, provider, ping, hasPing })`, the K10–K12 rows through `Flag`): a server without a country — a
   config of the user's own, a name with no flag — holds the slot with the neutral glyph `public` in
   `muted-fg`: 16 in the 24 × 16 slot here, 12 in the 16 × 12 slot of the rows (K10–K12). The slot keeps
   its width. `balancing` is a balancer before the core names a node: `vpn_lock` 16 in `fg` holds the
   flag's slot here, as on the Auto rows of K10 and K11. `balancing` is drawn in the replica only: the
-  UI-kit F5 card and the frames do not show it.
+  UI-kit F5 card and the frames do not show it. K16's draft hops without a ping field omit the slot
+  (`hasPing` false, NM98, NP62, TV211).
 - **Navigation:** a floating pill at the bottom, 16 from the edge: fill `bg`, 1px `border` ring,
   shadow `0 10px 14px overlay-inv`; 56 tall, padding 8, gap 12; items 40 tall, min-width 40, padding
   0 12, icon 24, gap 8. The active tab is an `accent-blue` pill with icon and label (label-s) in `bg`;

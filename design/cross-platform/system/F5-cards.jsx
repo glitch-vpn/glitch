@@ -107,7 +107,7 @@ const SELECT_SERVER_SUB = { ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'n
 // 12 in 32. `auto` marks a server Auto picked, on both: vpn_lock 12 before the provider, gap 4.
 // `balancing`: a balancer before the core names a node — vpn_lock 16 in fg holds the flag's slot, as
 // on the Auto rows of K10 and K11. A server without a country holds it with `public` 16 in muted-fg.
-function SelectServerBtn({ variant = 'desktop', title, flag, auto = false, balancing = false, provider, ping, style }) {
+function SelectServerBtn({ variant = 'desktop', title, flag, auto = false, balancing = false, provider, ping, hasPing = true, style }) {
   return (
     <div
       style={{
@@ -138,7 +138,7 @@ function SelectServerBtn({ variant = 'desktop', title, flag, auto = false, balan
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{provider}</span>
         </span>
       </div>
-      <Ping ms={ping} />
+      {hasPing && <Ping ms={ping} />}
       {variant === 'desktop' ? (
         <BtnSecondary label="Change" />
       ) : (

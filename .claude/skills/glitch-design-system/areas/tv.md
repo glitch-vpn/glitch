@@ -609,3 +609,9 @@ named in the rules of K32–K35.
   change nothing, OK picks); in main the apps by name, the ticked do not rise; OK ticks, the row stays; there is no
   search. A change takes hold by itself, with
   no toast: a choice once it has returned to the row, Split tunneling once its screen is left.
+
+- **TV211** (proposal #1292) shows Back from K16's chain editor if present. F13 opens on Cancel.
+  Back or OK keeps editing, Right then OK discards. K35's Standard routing has no entry to this editor.
+
+- **TV212** (proposal #1348). K11's refusal and plain reply sit below the open tile's head. Fold the
+  shelf for a long reply. Keep focus on Update and scroll the text out of the way as the list takes focus.

@@ -1,4 +1,5 @@
 # K11 · Choosing a server — rules under the card
+Status: proposal #1348
 
 ## Container
 
@@ -44,6 +45,16 @@
   toasts.
 - Phone: pulling down a provider's servers updates that subscription alone, as with the summary's reset.
   The indicator is the same as in K10. My own servers and Favourites have no subscription to refresh.
+
+## Refused update with servers (proposal #1348)
+- SM103, SM104 and SS68. Directly below the refusal in danger-fg, with gap 8, show the provider's
+  reply on K3's raised plate. The refusal names the provider already. No repeated heading, no link,
+  no tap target. Without text the line stands alone. Account, Support, Update and Ping all stay below.
+- TB58 and TV212. The same words on surface below the open provider's head. The shelf folds on TV
+  to keep Update and the list within reach. Let the reply scroll away with the head when space runs out.
+  Show all 300 characters even when an address wraps. Keep the list and the last successful update.
+- A trip to Notifications hides the reason for a refusal. Showing a provider's reply for a network
+  failure would attribute the wrong cause. A restored network leaves the retry schedule alone.
 
 ## One's own servers
 

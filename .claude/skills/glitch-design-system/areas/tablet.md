@@ -14,6 +14,7 @@ rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB2
 | row | size | frames |
 |---|---|---|
 | Home, landscape | 1280 × 800 | TB1–TB10 |
+| Home, refused update (proposal #1348) — K11's reply between the head and search | 1280 × 800 | TB58 |
 | Home, search (#69, approved 2026-12-23): under the head, inside the provider or across every server on Auto; over the keyboard the shelf and the head give way | 1280 × 800 | TB42, TB43 |
 | Settings, Info and containers | 1280 × 800 | TB11–TB15, TB24 |
 | portrait | 800 × 1280 | TB16 |
