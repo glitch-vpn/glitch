@@ -743,8 +743,9 @@ break device counting when a provider moves domains.
   `addSubscription`, `replaceSubscriptionLink` and `refreshSubscription` take `letThrough`. The block itself stays as
   it is. Nothing scheduled carries a leave, nor does Update all over several.
 - A leave names origins: scheme, host and port. `HttpSubscriptionTransport` sends nothing to an origin it does not
-  name. A redirect to another origin ends the fetch as `NeedsOrigin`. When a move is known and the
-  primary brought no servers, `NeedsNewAddress` asks for a separate Allow even on the same origin.
+  name. A redirect to another origin ends the fetch as `NeedsOrigin`, even with a move pending.
+  If the primary brings no servers and no further redirect needs approval, `NeedsNewAddress`
+  asks for a separate Allow for the pending address, even on the same origin.
   That press lets only the new address through. Try again after a missing service keeps that choice.
   When the primary brought servers the move waits for the next ordinary update.
 - One Allow is one download, a redirect within the same origin included: every press makes a leave, and it goes with one

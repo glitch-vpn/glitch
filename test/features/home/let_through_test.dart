@@ -139,6 +139,28 @@ void main() {
     },
   );
 
+  test(
+    'Allow asks about the current redirect before a remembered move',
+    () async {
+      final origin = Uri.parse('https://new.example.com');
+      final container = over([cutBy(NeedsOrigin(origin))]);
+      final id = await stored(container);
+      await (db.update(db.subscriptions)
+        ..where((row) => row.providerId.equals(id))).write(
+        const SubscriptionsCompanion(
+          moveUrl: Value('https://old.example.com/plan'),
+        ),
+      );
+      final given = leave();
+      valueOf(
+        await container
+            .read(homeControllerProvider.notifier)
+            .refreshSubscription(id, letThrough: given),
+      );
+      expect((given.end! as NeedsOrigin).origin, origin);
+    },
+  );
+
   group('an add while the kill switch holds', () {
     test('stores and asks nothing until it is let through', () async {
       final transport = FakeSubscriptionTransport([

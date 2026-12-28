@@ -283,8 +283,7 @@ class SubscriptionRefresher {
       if (onlyMove) await checkpoint();
       var answer = await ask(first, destination: onlyMove);
       if (isLetThrough) {
-        final end = letThrough.end;
-        if ((end == null || end is NeedsOrigin) &&
+        if (letThrough.end == null &&
             !answer.read.hasServers &&
             pending != null &&
             (!onlyMove || pending != first)) {
