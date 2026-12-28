@@ -819,6 +819,8 @@ break device counting when a provider moves domains.
   A header beside incoming servers gives no such reason.
 - When a refusal reports spent traffic, the answer carries its own refill and expiry dates. A past end wins.
   The saved allowance stays as it was. An earlier expiry fills in only when the refusal supplies no cause.
+- A `402` alone means `paymentRequired`. A past end in the answer takes precedence, followed by
+  spent traffic. With no servers, payment offers the same renewal and support steps as a past end.
 - The device limit is a header. Remnawave (an empty `200`) and 3x-ui (a `404`) send `x-hwid-max-devices-reached:
   true` with that refusal alone. `x-hwid-limit: true` counts only without `x-hwid-not-supported`, since
   Remnawave sends the two together when the request named no device, and 3x-ui sends it with a full list whose

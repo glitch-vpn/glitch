@@ -47,6 +47,13 @@ NoServersWords noServersWords(
     ),
     NoServersReason.deviceLimit => (title: words.deviceLimit, detail: null),
     NoServersReason.ended => (title: words.expired, detail: null),
+    NoServersReason.paymentRequired => (
+      title:
+          noServers.expiresAt != null && hasEnded(noServers.expiresAt!, now)
+              ? words.expired
+              : t.serverSelection.meta.paymentRequired,
+      detail: null,
+    ),
     NoServersReason.trafficUsed => _spent(t, noServers, now),
     NoServersReason.noSubscription => (
       title: words.noSubscription,

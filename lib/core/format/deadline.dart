@@ -245,9 +245,6 @@ ProviderFact providerFact({
   required DateTime now,
   required SubscriptionUsage usage,
 }) {
-  if (state == SubscriptionState.paymentRequired) {
-    return const ProviderPaymentRequired();
-  }
   final expiry =
       state == SubscriptionState.ended
           ? const DeadlineLapsed()
@@ -255,6 +252,8 @@ ProviderFact providerFact({
   return switch (expiry) {
     DeadlineLapsed() => ProviderExpiry(expiry),
     _ when usage.exhausted => const ProviderTrafficEnded(),
+    _ when state == SubscriptionState.paymentRequired =>
+      const ProviderPaymentRequired(),
     DeadlineCountdown() => ProviderExpiry(expiry),
     _ when usage.metered => ProviderTraffic(
       usage: usage,

@@ -172,11 +172,7 @@ class _SubscriptionsFooterHost extends ConsumerWidget {
         subscriptions.expand(deadlineMoments),
         (now) => SubscriptionsFooterRows.of([
           for (final subscription in subscriptions)
-            statusOf(
-              subscription,
-              labels,
-              deadlineOf(subscription, DeadlineSlot.note, now),
-            ),
+            statusOf(subscription, labels, DeadlineSlot.note, now),
         ]),
       ),
     );

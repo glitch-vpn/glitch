@@ -32,6 +32,14 @@ void main() {
     now: now,
   );
 
+  test('a payment request becomes expiry only when its date comes', () {
+    const reason = NoServersReason.paymentRequired;
+    final later = now.add(const Duration(hours: 1));
+    expect(wordsOf(reason).title, 'Payment required');
+    expect(wordsOf(reason, expiresAt: later).title, 'Payment required');
+    expect(wordsOf(reason, expiresAt: now).title, 'Subscription expired');
+  });
+
   test('an address that does not answer names its host and what is known', () {
     NoServersWords unreachable(FetchFailureKind kind) =>
         wordsOf(NoServersReason.unreachable, failure: FetchFailure(kind));

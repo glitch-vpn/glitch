@@ -110,7 +110,7 @@ void main() {
 
     test('an exhausted allowance differs from payment or expiry', () {
       final past = now.subtract(const Duration(days: 1));
-      expect(why(402, body: '').reason, NoServersReason.ended);
+      expect(why(402, body: '').reason, NoServersReason.paymentRequired);
       expect(
         why(
           200,

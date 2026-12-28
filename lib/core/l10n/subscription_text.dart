@@ -5,6 +5,7 @@
 import '../../data/db/tables.dart';
 import '../../data/net/no_servers.dart';
 import '../../data/repositories/subscription_repository.dart';
+import '../../data/server_choice.dart';
 import '../../i18n/translations.g.dart';
 import '../format/deadline.dart';
 
@@ -60,11 +61,20 @@ extension SubscriptionStateText on SubscriptionWithProvider {
     };
   }
 
-  String? line(Translations$subscription$en labels) =>
+  String? line(Translations$subscription$en labels, DateTime now) =>
       answerLine(labels) ??
       switch (state) {
         SubscriptionState.ok => null,
-        SubscriptionState.paymentRequired => labels.paymentRequired,
+        SubscriptionState.paymentRequired => switch (providerFact(
+          state: state,
+          expiresAt: expiresAt,
+          now: now,
+          usage: usageOf(this),
+        )) {
+          ProviderExpiry(deadline: DeadlineLapsed()) => labels.expired,
+          ProviderTrafficEnded() => labels.noServers.trafficUsed,
+          _ => labels.paymentRequired,
+        },
         SubscriptionState.transient => labels.updateFailed,
         SubscriptionState.rejected => labels.updateRejected,
         SubscriptionState.ended => labels.ended,

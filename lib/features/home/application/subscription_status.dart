@@ -21,21 +21,23 @@ import '../../../data/server_choice.dart';
 
 part 'subscription_status.g.dart';
 
-/// What K4 draws of one subscription, with its [deadline].
+/// What K4 draws of one subscription. A geo file note takes the deadline's
+/// place when [slot] is null.
 SubscriptionStatus statusOf(
   SubscriptionWithProvider subscription,
   Translations$subscription$en labels,
-  SubscriptionDeadline? deadline,
+  DeadlineSlot? slot,
+  DateTime now,
 ) => SubscriptionStatus(
   providerName: displayedText(subscription.providerName),
   usage: usageOf(subscription),
-  deadline: deadline,
-  stateLine: subscription.line(labels),
+  deadline: slot == null ? null : _deadlineOf(subscription, slot, now),
+  stateLine: subscription.line(labels, now),
 );
 
 /// The deadline K4 draws of [subscription] at [now], in the form of [slot]; null
 /// where its state is said in place of the figures.
-SubscriptionDeadline? deadlineOf(
+SubscriptionDeadline? _deadlineOf(
   SubscriptionWithProvider subscription,
   DeadlineSlot slot,
   DateTime now,
@@ -50,21 +52,23 @@ SubscriptionDeadline? deadlineOf(
   );
 }
 
-/// The moments [deadlineOf] is said of.
+/// The moments that can change a subscription's status.
 List<DateTime?> deadlineMoments(SubscriptionWithProvider subscription) =>
-    subscription.state == SubscriptionState.ok
-        ? [subscription.expiresAt, subscription.refillAt]
-        : const [];
+    switch (subscription.state) {
+      SubscriptionState.ok => [subscription.expiresAt, subscription.refillAt],
+      SubscriptionState.paymentRequired => [subscription.expiresAt],
+      _ => const [],
+    };
 
-/// A subscription's deadline in [slot], watched as the time goes.
-SubscriptionDeadline? watchDeadline(
+SubscriptionStatus watchStatus(
   WidgetRef ref,
   SubscriptionWithProvider subscription,
-  DeadlineSlot slot,
+  Translations$subscription$en labels,
+  DeadlineSlot? slot,
 ) => watchDated(
   ref,
   deadlineMoments(subscription),
-  (now) => deadlineOf(subscription, slot, now),
+  (now) => statusOf(subscription, labels, slot, now),
 );
 
 /// The subscription K4's bar speaks for: the one of the selection's provider,

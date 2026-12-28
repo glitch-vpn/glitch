@@ -3281,6 +3281,19 @@ Endpoint = awg.example.invalid:51820
 
     for (final (code, body, headers, title) in [
       (200, '', const <String, String>{}, 'No servers'),
+      (402, '', const <String, String>{}, 'Payment required'),
+      (
+        402,
+        '',
+        const {'subscription-userinfo': 'download=10; total=10'},
+        'Traffic used up',
+      ),
+      (
+        402,
+        '',
+        const {'subscription-userinfo': 'download=10; total=10; expire=1'},
+        'Subscription expired',
+      ),
       (200, 'ssr://bad', const <String, String>{}, 'Unsupported server format'),
       (
         200,
@@ -3514,7 +3527,7 @@ Endpoint = awg.example.invalid:51820
         expect(valueOf(result).refused, isEmpty);
 
         final noServers = subscriptions.noServersOf(id)!;
-        expect(noServers.reason, NoServersReason.ended);
+        expect(noServers.reason, NoServersReason.paymentRequired);
         expect(noServers.providerText, 'Renew your plan');
       }
     });

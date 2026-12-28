@@ -155,17 +155,16 @@ class _SubscriptionStatusHostState
                 widget.underProviderHead && _openHeadCarriesNote(ref)
             ? null
             : watchGeoFilesInUse(ref, context);
-    final status = statusOf(
+    final status = watchStatus(
+      ref,
       subscription,
       context.t.subscription,
       // The note stands in the deadline's place.
       geoFiles != null
           ? null
-          : watchDeadline(
-            ref,
-            subscription,
-            widget.mode.isDesktopScope ? DeadlineSlot.bar : DeadlineSlot.note,
-          ),
+          : widget.mode.isDesktopScope
+          ? DeadlineSlot.bar
+          : DeadlineSlot.note,
     );
     if (!widget.mode.isDesktopScope) {
       return SubscriptionStatusBar(
