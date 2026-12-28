@@ -20,6 +20,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/utils/open_url.dart';
+import '../../../core/utils/untrusted_input.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../data/repositories/server_group.dart';
@@ -32,6 +33,7 @@ import '../../../data/repositories/server_selection.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
+import '../application/subscription_details.dart';
 import 'connect_press.dart';
 import '../application/live_node.dart';
 import '../application/send_to_tv_flow.dart' show SendChoice;
@@ -65,6 +67,7 @@ typedef ChosenProvider = ({int id, String name});
 /// server closes it.
 Future<void> showServerSelection(BuildContext context) {
   final chosen = ValueNotifier<ChosenGroup?>(null);
+  ProviderSubscription<SubscriptionWithProvider?>? subscription;
   final allSearch = ServerChoiceSearch();
   var groupSearch = ServerChoiceSearch();
   final sharing = ValueNotifier<SavedServer?>(null);
@@ -149,7 +152,13 @@ Future<void> showServerSelection(BuildContext context) {
         focusesField: false,
         actions: group == null ? providerChoiceActions(panelContext) : null,
         onRefresh: group == null || group.kind.hasSubscription ? refresh : null,
-        onBack: group == null ? null : () => chosen.value = null,
+        onBack:
+            group == null
+                ? null
+                : () {
+                  subscription?.close();
+                  chosen.value = null;
+                },
         holdsChoice: false,
         slivers: [
           group == null
@@ -158,6 +167,19 @@ Future<void> showServerSelection(BuildContext context) {
                 onOpen: (opened) {
                   groupSearch = ServerChoiceSearch();
                   chosen.value = opened;
+                  if (!opened.kind.hasSubscription) return;
+                  final key = opened.key as ProviderGroupKey;
+                  subscription = ProviderScope.containerOf(
+                    panelContext,
+                    listen: false,
+                  ).listen(openSubscriptionProvider(key.providerId), (_, row) {
+                    if (row == null) return;
+                    chosen.value = (
+                      key: ProviderGroupKey(row.providerId),
+                      kind: opened.kind,
+                      name: displayedText(row.providerName),
+                    );
+                  });
                 },
                 onDetails: (opened) => detailed.value = opened,
                 onShare: (server) => sharing.value = server,
@@ -184,6 +206,7 @@ Future<void> showServerSelection(BuildContext context) {
     },
     onClosed: sendingToTv.close,
     onGone: () {
+      subscription?.close();
       chosen.dispose();
       sharing.dispose();
       editing.dispose();

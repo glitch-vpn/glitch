@@ -1477,8 +1477,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   stream keeps no last value, and a home that first listens after `initialize()` replayed a live session
   (Back and reopen, a disguise switch: the process outlives the activity) would read disconnected over a
   running tunnel, so once `initialize()` has returned with no event heard it emits the service's `status`.
-  When subscriptions join, Home follows the chosen server or provider Auto and an open details panel follows
-  the surviving subscription. A waiting Connect or Windows resume still has the same choice. A start that
+  When subscriptions join, Home follows the chosen server or provider Auto. Open details, the server picker
+  and Add follow the surviving subscription through `openSubscriptionProvider`, including on TV.
+  The fetch can still be running under the original id until the scheduler publishes its result.
+  A waiting Connect or Windows resume still has the same choice. A start that
   already read the servers rebuilds its pool and routing if the join committed during preparation.
   Stop in the add stepper only deletes the group it created. A join that already removed it counts as success.
   If the saved servers are visible before the saved selection is restored, Connect waits for that

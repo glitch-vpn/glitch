@@ -20,6 +20,28 @@ import '../../../data/vpn/link_verdicts.dart';
 
 part 'subscription_details.g.dart';
 
+/// Follows the subscription for as long as a screen has it open, including
+/// joins that happen while the store is still publishing the previous one.
+@riverpod
+class OpenSubscription extends _$OpenSubscription {
+  @override
+  SubscriptionWithProvider? build(int providerId) {
+    final joins = ref.watch(configRepositoryProvider).subscriptionJoins.listen((
+      change,
+    ) {
+      if (change.removed != providerId) return;
+      providerId = change.kept;
+      state = ref.read(subscriptionsProvider).value?[providerId];
+    });
+    ref.onDispose(joins.cancel);
+    ref.listen(
+      subscriptionsProvider,
+      (_, rows) => state = rows.value?[providerId],
+    );
+    return ref.read(subscriptionsProvider).value?[providerId];
+  }
+}
+
 /// What a subscription's details draw: the subscription's own facts, the
 /// routing profile its last response named and the provider's own TLS
 /// fingerprint. The subscription's address is not here: it is a credential, read
@@ -77,7 +99,9 @@ VpnEngine subscriptionPoolEngine(Ref ref, int providerId) {
 /// subscription.
 @riverpod
 SubscriptionDetails? subscriptionDetails(Ref ref, int providerId) {
-  final subscription = ref.watch(subscriptionsProvider).value?[providerId];
+  final subscription = ref.watch(openSubscriptionProvider(providerId));
+  if (subscription == null) return null;
+  providerId = subscription.providerId;
   final group = ref.watch(
     configGroupsProvider.select((groups) {
       final group = _providerGroup(groups.value, providerId);
@@ -91,7 +115,7 @@ SubscriptionDetails? subscriptionDetails(Ref ref, int providerId) {
     }),
   );
   final ruleGroups = ref.watch(ruleGroupsProvider).value;
-  if (subscription == null || group == null || ruleGroups == null) return null;
+  if (group == null || ruleGroups == null) return null;
 
   final profile =
       ruleGroups

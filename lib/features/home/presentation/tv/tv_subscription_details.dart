@@ -18,6 +18,7 @@ import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/utils/timestamp_format.dart';
+import '../../../../core/utils/untrusted_input.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/db/tables.dart';
 import '../../../../data/sources/incoming_link.dart';
@@ -106,7 +107,10 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
 
     return TvScreen(
       backLabel: context.t.navigation.home,
-      title: widget.name,
+      title:
+          details == null
+              ? widget.name
+              : displayedText(details.subscription.providerName),
       main: false,
       child:
           details == null
@@ -115,7 +119,6 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
                 scroll: _scroll,
                 lead: _Lead(details: details),
                 blocks: _Blocks(
-                  providerId: widget.providerId,
                   details: details,
                   clearBelow: TvLayout.moreBelowFade * scale,
                   updateFocus: _updateFocus,
@@ -209,7 +212,6 @@ class _TvAddedSubscriptionDetailsState
           details == null
               ? const Center(child: GlitchLoader())
               : _Blocks(
-                providerId: providerId,
                 details: details,
                 clearBelow: TvLayout.moreBelowFade * scale,
               ),
@@ -260,13 +262,11 @@ class _Lead extends StatelessWidget {
 /// Details and under step 4 of the add flow alike.
 class _Blocks extends ConsumerStatefulWidget {
   const _Blocks({
-    required this.providerId,
     required this.details,
     required this.clearBelow,
     this.updateFocus,
   });
 
-  final int providerId;
   final SubscriptionDetails details;
 
   /// What a reading stop keeps free under it once reached: the fade the
@@ -301,7 +301,7 @@ class _BlocksState extends ConsumerState<_Blocks> {
   Future<void> _update() async {
     final failed = await refreshProvider(
       context,
-      widget.providerId,
+      widget.details.subscription.providerId,
       toastsFetchFailure: false,
     );
     if (mounted) setState(() => _updateFailed = failed);
@@ -312,7 +312,7 @@ class _BlocksState extends ConsumerState<_Blocks> {
     report(
       await ref
           .read(subscriptionRepositoryProvider)
-          .setRefreshInterval(widget.providerId, interval),
+          .setRefreshInterval(widget.details.subscription.providerId, interval),
     );
   }
 
@@ -336,7 +336,6 @@ class _BlocksState extends ConsumerState<_Blocks> {
       spacing: tokens.metrics.spacingLg,
       children: [
         _Updates(
-          providerId: widget.providerId,
           details: details,
           updateFocus: _updateFocus,
           blockKey: _updatesKey,
@@ -401,7 +400,6 @@ const _absent = SubscriptionDetailsBody.absent;
 /// so a provider's refresh redraws this block and not the screen.
 class _Updates extends ConsumerWidget {
   const _Updates({
-    required this.providerId,
     required this.details,
     required this.updateFocus,
     required this.blockKey,
@@ -413,7 +411,6 @@ class _Updates extends ConsumerWidget {
   /// K14's segment of the interval, in the page's pixels.
   static const _segmentWidth = 52.0;
 
-  final int providerId;
   final SubscriptionDetails details;
   final FocusNode updateFocus;
 
@@ -435,7 +432,7 @@ class _Updates extends ConsumerWidget {
     final refreshing = ref
         .watch(homeControllerProvider)
         .refreshing
-        .contains(providerId);
+        .contains(subscription.providerId);
 
     return GlitchSection(
       key: blockKey,

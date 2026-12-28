@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -46,7 +44,7 @@ Future<void> showSubscriptionDetails(BuildContext context, int providerId) =>
 ///
 /// [showServers] leaves the Servers row out under the add stepper's step 4,
 /// whose facts above already give the count.
-class SubscriptionDetailsBody extends ConsumerStatefulWidget {
+class SubscriptionDetailsBody extends ConsumerWidget {
   const SubscriptionDetailsBody({
     required this.providerId,
     this.showServers = true,
@@ -60,74 +58,38 @@ class SubscriptionDetailsBody extends ConsumerStatefulWidget {
   final bool showServers;
 
   @override
-  ConsumerState<SubscriptionDetailsBody> createState() =>
-      _SubscriptionDetailsBodyState();
-}
-
-class _SubscriptionDetailsBodyState
-    extends ConsumerState<SubscriptionDetailsBody> {
-  late int _providerId;
-  late final StreamSubscription<void> _joins;
-
-  @override
-  void initState() {
-    super.initState();
-    _providerId = widget.providerId;
-    _joins = ref.read(configRepositoryProvider).subscriptionJoins.listen((
-      change,
-    ) {
-      if (change.removed == _providerId) {
-        setState(() => _providerId = change.kept);
-      }
-    });
-  }
-
-  @override
-  void didUpdateWidget(SubscriptionDetailsBody oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.providerId != oldWidget.providerId) {
-      _providerId = widget.providerId;
-    }
-  }
-
-  @override
-  void dispose() {
-    unawaited(_joins.cancel());
-    super.dispose();
-  }
-
-  Future<void> _setInterval(RefreshInterval interval) async {
-    final report = repositoryFailureReporter(context);
-    report(
-      await ref
-          .read(subscriptionRepositoryProvider)
-          .setRefreshInterval(_providerId, interval),
-    );
-  }
-
-  Future<void> _setFingerprint(String? fingerprint) async {
-    final report = repositoryFailureReporter(context);
-    report(
-      await ref
-          .read(configRepositoryProvider)
-          .setFingerprint(_providerId, fingerprint),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final translations = context.t;
     final labels = translations.subscriptionDetails;
-    final details = ref.watch(subscriptionDetailsProvider(_providerId));
+    final details = ref.watch(subscriptionDetailsProvider(providerId));
     if (details == null) return const Center(child: GlitchLoader());
 
     final subscription = details.subscription;
+    final id = subscription.providerId;
+    Future<void> setInterval(RefreshInterval interval) async {
+      final report = repositoryFailureReporter(context);
+      report(
+        await ref
+            .read(subscriptionRepositoryProvider)
+            .setRefreshInterval(id, interval),
+      );
+    }
+
+    Future<void> setFingerprint(String? fingerprint) async {
+      final report = repositoryFailureReporter(context);
+      report(
+        await ref
+            .read(configRepositoryProvider)
+            .setFingerprint(id, fingerprint),
+      );
+    }
+
     final updatedAt = subscription.lastSuccessAt?.toLocal();
     final refreshing = ref
         .watch(homeControllerProvider)
         .refreshing
-        .contains(_providerId);
+        .contains(id);
     final fingerprint =
         details.fingerprintChoices.contains(details.fingerprint)
             ? details.fingerprint
@@ -142,8 +104,8 @@ class _SubscriptionDetailsBodyState
           title: labels.section.subscription,
           rows: [
             StoredAddressRow(
-              key: ValueKey(_providerId),
-              providerId: _providerId,
+              key: ValueKey(id),
+              providerId: id,
               label: labels.row.address,
               maskedText: maskedSubscriptionAddress(
                 scheme: subscription.subscriptionScheme,
@@ -151,7 +113,7 @@ class _SubscriptionDetailsBodyState
                 port: subscription.subscriptionPort,
               ),
             ),
-            if (widget.showServers)
+            if (showServers)
               GlitchSettingsValueRow(
                 label: translations.addConfig.facts.servers,
                 child: AddressValueText(text: '${details.serverCount}'),
@@ -168,7 +130,7 @@ class _SubscriptionDetailsBodyState
                   icon: tokens.icons.refresh,
                   semanticLabel: translations.accessibility.update,
                   loading: refreshing,
-                  onPressed: () => refreshProvider(context, _providerId),
+                  onPressed: () => refreshProvider(context, id),
                 ),
               ],
               child: AddressValueText(
@@ -197,7 +159,7 @@ class _SubscriptionDetailsBodyState
                                   '${translations.duration.hours}',
                     ),
                 ],
-                onSelected: _setInterval,
+                onSelected: setInterval,
               ),
             ),
           ],
@@ -250,7 +212,7 @@ class _SubscriptionDetailsBodyState
             TlsFingerprintRow(
               value: fingerprint,
               names: details.fingerprintChoices,
-              onChanged: _setFingerprint,
+              onChanged: setFingerprint,
             ),
           ],
         ),

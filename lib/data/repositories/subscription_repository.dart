@@ -249,9 +249,9 @@ class SubscriptionRepository {
   /// [SubscriptionWithProvider.noServers].
   NoServers? noServersOf(int providerId) => _noServers[providerId];
 
-  /// Keeps why [providerId] has no servers when no try writes it: the row is as
-  /// it was, and [watchAll] is told all the same.
-  void noteNoServers(int providerId, NoServers noServers) {
+  /// Updates the in-memory reason outside a fetch write, including when a
+  /// joined list supplies this subscription's first servers.
+  void noteNoServers(int providerId, NoServers? noServers) {
     _setNoServers(providerId, noServers);
     _db.markTablesUpdated([_db.subscriptions]);
   }
