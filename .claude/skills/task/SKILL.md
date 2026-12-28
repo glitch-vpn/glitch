@@ -275,7 +275,9 @@ after that run reads success, job by job: `gh run list` without those filters mi
 CI, and a tag pushed in the same command as a glance at the Wiki's
 run left the core an empty `v0.2.50` on a red commit (2026-12-17). A release of the sing-tun fork starts by merging upstream's newest release into `glitch`;
 a fork patch that upstream now carries is dropped, not kept beside it (the person, 2026-11-23), in one release for everything it needed; a fix the checks turn up
-goes into the same local build, not a release of its own (the person, 2026-11-18).
+goes into the same local build, not a release of its own (the person, 2026-11-18). Several tasks that wait for one
+release go together: they are built side by side on the unreleased core and plugin, the two are released once when the
+last is ready, and one pull request brings them all (the person, 2026-12-28).
 
 ## 9. No walk by hand
 
@@ -297,7 +299,8 @@ holds a laptop's own sleep and SmartScreen's window (`docs/qa/by-the-person.md`)
 
 A device is taken only to look into a defect somebody has met (`qa`). What it finds becomes a test, at the cheapest level
 that fails on it, and the test is seen failing before the mend. A path that no check holds is a check to write in the
-task that brings the path.
+task that brings the path. Its author starts with the builder, from the same card, and not after them (the person,
+2026-12-28).
 
 ## 10. Design
 
