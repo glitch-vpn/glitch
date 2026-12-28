@@ -41,6 +41,7 @@ final _routing = RoutingState(
   groups: [
     RoutingGroupView(
       group: RuleGroup(
+        providerContentEdited: false,
         id: 1,
         isDefault: true,
         enabled: true,

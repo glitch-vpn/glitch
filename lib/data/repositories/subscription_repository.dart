@@ -214,21 +214,15 @@ class SubscriptionRepository {
     return const Ok(null);
   }
 
-  /// Written with the new list inside [whileAt]. Until its metadata lands the
-  /// next fetch is due immediately and asks for the full answer.
+  /// Written with the new list and app list inside [whileAt]. Until its metadata
+  /// lands the next fetch is due immediately and asks for the full answer.
   Future<void> moveTo(
     Subscription row,
     String address,
     DateTime at, {
     String? next,
   }) async {
-    if (await _storedAt(address) != null) {
-      final cleared = await _rules.clearProviderGroup(
-        row.providerId,
-        joining: true,
-      );
-      if (cleared case Err(:final failure)) throw failure;
-    }
+    await _rules.markProfileFromFormerAddress(row.providerId);
     await _update(
       row.providerId,
       _withAnswer(row, null).copyWith(

@@ -372,6 +372,11 @@ class SubscriptionRefresher {
         final target = answer.destination!;
         await guarded(() async {
           await _subscriptions.moveTo(row, target, _nowUtc(), next: nextMove);
+          final listed = await _writeAppList(
+            providerId,
+            _appListIn(read.metadata),
+          );
+          if (listed is Err) return listed;
           return _writeList(providerId, response, read, secondList);
         });
         pending = row.moveUrl;
@@ -859,24 +864,35 @@ class SubscriptionRefresher {
   }
 
   Future<_AppliedCarrier> _withdrawProfile(int providerId) async {
-    final written = await _rules.clearProviderGroup(providerId);
+    final written = await _rules.clearProviderGroup(
+      providerId,
+      withdrawn: true,
+    );
     return _AppliedCarrier(setAside: written is Err);
   }
+
+  static ProviderAppList _appListIn(SubscriptionMetadata metadata) =>
+      providerAppListFrom(
+        mode: metadata.perAppProxyMode,
+        list: metadata.perAppProxyList,
+      );
+
+  Future<Result<void, RepositoryFailure>> _writeAppList(
+    int providerId,
+    ProviderAppList list,
+  ) => _rules.replaceProviderAppList(
+    providerId,
+    list.apps,
+    outcome: list.outcome,
+  );
 
   /// The first dropped entry, and whether the list is set aside for a retry.
   Future<({RoutingLinkRefusal? refusal, bool setAside})> _applyAppList(
     int providerId,
     SubscriptionMetadata metadata,
   ) async {
-    final list = providerAppListFrom(
-      mode: metadata.perAppProxyMode,
-      list: metadata.perAppProxyList,
-    );
-    final written = await _rules.replaceProviderAppList(
-      providerId,
-      list.apps,
-      outcome: list.outcome,
-    );
+    final list = _appListIn(metadata);
+    final written = await _writeAppList(providerId, list);
     return (
       refusal:
           list.refused.isEmpty

@@ -571,6 +571,292 @@ void main() {
       );
     }
 
+    group('the rules of a server after a move', () {
+      late int other;
+      setUp(() async => other = await provider.create(next));
+
+      String profile(String name) => routingProfile(
+        '{"name":"$name","direct":["$name.example.com"],"dns":{"servers":["https://$name.example.com/q"]}}',
+      );
+      ScriptedResponse delivers(String name) => ScriptedResponse.text(
+        200,
+        oneServerLink,
+        headers: {'routing': profile(name)},
+      );
+      Future<int> refresh(int owner, List<ScriptedResponse> responses) async {
+        provider.now = provider.now.add(const Duration(minutes: 1));
+        provider.server.scriptAll(responses);
+        return valueOf(await scheduler.refreshNow(owner)).providerId;
+      }
+
+      Future<RuleGroupWithRules?> groupOf(int owner) async =>
+          (await provider.rules.loadGroups())
+              .where((entry) => entry.group.providerId == owner)
+              .firstOrNull;
+      Future<List<String>> rulesOf(int owner) async => [
+        for (final rule in (await groupOf(owner))?.rules ?? <RoutingRule>[])
+          rule.value,
+      ];
+      Future<String?> dnsOf(int owner) async =>
+          (await groupOf(owner))?.group.dnsServers;
+      String dns(String name) => '["https://$name.example.com/q"]';
+      Future<void> addRule(int owner, String value) async => valueOf(
+        await provider.rules.addRule(
+          groupId: (await groupOf(owner))!.group.id,
+          kind: RuleKind.domain,
+          value: value,
+          outcome: RuleOutcome.reject,
+        ),
+      );
+      Future<bool> stand(int owner) async =>
+          await provider.subscriptions.read(owner) != null;
+
+      test(
+        'two that arrive at a silent address keep neither profile',
+        () async {
+          final arriving = await provider.create(third);
+          await provider.configs.deleteProvider(other);
+          await refresh(id, [delivers('x')]);
+          await refresh(arriving, [delivers('y')]);
+          await refresh(id, [names(next), list]);
+          expect(await rulesOf(id), ['x.example.com']);
+          expect(await dnsOf(id), dns('x'));
+
+          expect(await refresh(arriving, [names(next), list]), id);
+          expect(await stand(arriving), isFalse);
+          expect(await rulesOf(id), isEmpty);
+          expect(await dnsOf(id), isNull);
+        },
+      );
+
+      for (final resident in [false, true]) {
+        for (final answer in ['silent', 'Allow', 'unreachable profile']) {
+          test(
+            'an edited profile stays with its own servers '
+            '($answer, resident ${resident ? "has rules" : "has none"})',
+            () async {
+              await refresh(other, [
+                if (resident) delivers('resident') else list,
+              ]);
+              await refresh(id, [delivers('old')]);
+              await addRule(id, 'mine.example.com');
+              if (answer == 'Allow') {
+                await provider.setColumns(
+                  id,
+                  SubscriptionsCompanion(moveUrl: Value(next.toString())),
+                );
+                final transport = FakeSubscriptionTransport([
+                  fetchResponse(
+                    200,
+                    body: oneServerLink,
+                    headers: {'routing': profile('later')},
+                  ),
+                ]);
+                valueOf(
+                  await provider
+                      .refresher(over: transport)
+                      .refresh(
+                        id,
+                        letThrough: FetchLeave({
+                          fetchOriginOf(next),
+                        }, forMove: true),
+                      ),
+                );
+              } else {
+                await refresh(id, [
+                  names(next),
+                  if (answer == 'silent')
+                    list
+                  else ...[
+                    ScriptedResponse.text(
+                      200,
+                      oneServerLink,
+                      headers: {'routing': 'incy://autorouting/add/$third'},
+                    ),
+                    unavailable,
+                  ],
+                ]);
+              }
+              expect((await provider.rowOf(id)).url, next.toString());
+              expect(await stand(other), isTrue);
+              expect(await rulesOf(id), [
+                'old.example.com',
+                'mine.example.com',
+              ]);
+              expect(await dnsOf(id), dns('old'));
+              expect(await rulesOf(other), [
+                if (resident) 'resident.example.com',
+              ]);
+              expect(await dnsOf(other), resident ? dns('resident') : null);
+            },
+          );
+        }
+      }
+
+      test(
+        'the new address resolves an edit by delivering a profile',
+        () async {
+          await refresh(id, [delivers('old')]);
+          await addRule(id, 'mine.example.com');
+          await refresh(id, [names(next), list]);
+          expect(await stand(other), isTrue);
+          await refresh(id, [delivers('new')]);
+          expect(await stand(other), isFalse);
+          expect(await rulesOf(id), ['new.example.com']);
+          expect(await dnsOf(id), dns('new'));
+        },
+      );
+
+      test('an edit of the resident survives with its profile', () async {
+        await refresh(other, [delivers('resident')]);
+        await addRule(other, 'mine.example.com');
+        await refresh(id, [delivers('old')]);
+        await refresh(id, [names(next), list]);
+        expect(await stand(other), isFalse);
+        expect(await rulesOf(id), ['resident.example.com', 'mine.example.com']);
+        expect(await dnsOf(id), dns('resident'));
+      });
+
+      test('edits on both sides keep the two apart', () async {
+        await refresh(other, [delivers('resident')]);
+        await addRule(other, 'theirs.example.com');
+        await refresh(id, [delivers('old')]);
+        await addRule(id, 'mine.example.com');
+        await refresh(id, [names(next), list]);
+        expect(await stand(other), isTrue);
+        expect(await rulesOf(id), ['old.example.com', 'mine.example.com']);
+        expect(await rulesOf(other), [
+          'resident.example.com',
+          'theirs.example.com',
+        ]);
+      });
+
+      for (final edited in [false, true]) {
+        test('a session delays the join of ${edited ? "an edited" : "a"} '
+            'profile without changing its outcome', () async {
+          await refresh(other, [delivers('resident')]);
+          await refresh(id, [delivers('old')]);
+          if (edited) await addRule(id, 'mine.example.com');
+          final server = (await provider.serversOf(id)).single;
+          valueOf(await provider.active.started([server.id]));
+          await refresh(id, [names(next), list]);
+          expect(await stand(other), isTrue);
+          expect(await rulesOf(id), [
+            'old.example.com',
+            if (edited) 'mine.example.com',
+          ]);
+
+          provider.active.ended();
+          await provider.active.recorded;
+          valueOf(await provider.configs.joinSameAddress());
+          expect(await stand(other), edited);
+          expect(await rulesOf(id), [
+            if (edited) ...[
+              'old.example.com',
+              'mine.example.com',
+            ] else
+              'resident.example.com',
+          ]);
+        });
+      }
+
+      for (final edited in [false, true]) {
+        test('a profile is a former one after a second and a third move '
+            '(${edited ? "edited" : "unedited"})', () async {
+          final second = next.replace(path: '/second');
+          final last = next.replace(path: '/last');
+          final resident = await provider.create(last);
+          await refresh(id, [delivers('old')]);
+          await provider.configs.deleteProvider(other);
+          await refresh(id, [names(next), delivers('first')]);
+          if (edited) await addRule(id, 'mine.example.com');
+          await refresh(id, [names(second), list]);
+          expect(await rulesOf(id), [
+            'first.example.com',
+            if (edited) 'mine.example.com',
+          ]);
+          await refresh(id, [names(last), list]);
+          expect((await provider.rowOf(id)).url, last.toString());
+          expect(await stand(resident), edited);
+          expect(await rulesOf(id), [
+            if (edited) ...['first.example.com', 'mine.example.com'],
+          ]);
+          expect(await dnsOf(id), edited ? dns('first') : null);
+        });
+      }
+
+      group('with an app list', () {
+        ScriptedResponse lists(String app, {String? routing}) =>
+            ScriptedResponse.text(
+              200,
+              oneServerLink,
+              headers: {
+                'per-app-proxy-mode': 'bypass',
+                'per-app-proxy-list': app,
+                if (routing != null) 'routing': routing,
+              },
+            );
+
+        test('only the former profile goes', () async {
+          await refresh(id, [lists('com.old', routing: profile('old'))]);
+          await refresh(id, [names(next), lists('com.fresh')]);
+          expect(await stand(other), isFalse);
+          expect(await rulesOf(id), ['com.fresh']);
+          expect(await dnsOf(id), isNull);
+        });
+
+        test('a stop after the move leaves no app of the former list', () async {
+          await refresh(id, [lists('com.old')]);
+          await provider.db.customStatement(
+            "CREATE TRIGGER fail_answer BEFORE UPDATE OF traffic_up ON subscriptions BEGIN SELECT RAISE(ABORT, 'test'); END",
+          );
+          provider.server.scriptAll([names(next), lists('com.fresh')]);
+          expect(await scheduler.refreshNow(id), isA<Err>());
+          await provider.db.customStatement('DROP TRIGGER fail_answer');
+          expect(await stand(other), isTrue);
+          valueOf(await provider.configs.settleUnseenSessionEnd());
+          expect(await stand(other), isFalse);
+          expect(await rulesOf(id), ['com.fresh']);
+        });
+
+        test('rules of the user alone follow the join', () async {
+          await refresh(id, [lists('com.old')]);
+          await addRule(id, 'mine.example.com');
+          await refresh(id, [names(next), lists('com.fresh')]);
+          expect(await stand(other), isFalse);
+          expect(
+            await rulesOf(id),
+            unorderedEquals(['mine.example.com', 'com.fresh']),
+          );
+        });
+
+        test('a delivered profile outranks a later list without one', () async {
+          await refresh(other, [delivers('resident')]);
+          await refresh(id, [lists('com.old')]);
+          await refresh(id, [names(next), lists('com.fresh')]);
+          expect(await stand(other), isFalse);
+          expect(await rulesOf(id), contains('resident.example.com'));
+          expect(await dnsOf(id), dns('resident'));
+        });
+      });
+
+      test('a withdrawal at the new address counts as its word', () async {
+        await refresh(other, [delivers('resident')]);
+        await refresh(id, [delivers('old')]);
+        await refresh(id, [
+          names(next),
+          ScriptedResponse.text(
+            200,
+            oneServerLink,
+            headers: {'routing-enable': '0'},
+          ),
+        ]);
+        expect(await stand(other), isFalse);
+        expect(await rulesOf(id), isEmpty);
+        expect(await dnsOf(id), isNull);
+      });
+    });
+
     test(
       'a refused join leaves the committed update and its refusals visible',
       () async {

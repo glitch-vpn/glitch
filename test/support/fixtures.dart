@@ -385,6 +385,7 @@ RuleGroupWithRules ruleGroupWithRules({
   targets: targets,
   serverGroupIds: serverGroupIds,
   group: RuleGroup(
+    providerContentEdited: false,
     droppedEntryCount: 0,
     scopedToServerGroups: serverGroupIds != null,
     position: position,

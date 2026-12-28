@@ -1647,16 +1647,30 @@
             "dsl_features": []
           },
           {
+            "name": "delivered_by_current_address",
+            "getter_name": "deliveredByCurrentAddress",
+            "moor_type": "bool",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"delivered_by_current_address\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"delivered_by_current_address\" IN (0, 1))"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "provider_content_edited",
             "getter_name": "providerContentEdited",
             "moor_type": "bool",
-            "nullable": true,
+            "nullable": false,
             "customConstraints": null,
             "defaultConstraints": "CHECK (\"provider_content_edited\" IN (0, 1))",
             "dialectAwareDefaultConstraints": {
               "sqlite": "CHECK (\"provider_content_edited\" IN (0, 1))"
             },
-            "default_dart": null,
+            "default_dart": "const CustomExpression('0')",
             "default_client_dart": null,
             "dsl_features": []
           },
@@ -2820,7 +2834,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"rule_groups\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"provider_id\" INTEGER NULL REFERENCES providers (id) ON DELETE CASCADE, \"enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"enabled\" IN (0, 1)), \"is_default\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_default\" IN (0, 1)), \"name\" TEXT NULL, \"geoip_url\" TEXT NULL, \"geosite_url\" TEXT NULL, \"domain_strategy\" TEXT NULL, \"dns_servers\" TEXT NULL, \"dns_direct_servers\" TEXT NULL, \"dns_hosts\" TEXT NULL, \"provider_content_edited\" INTEGER NULL CHECK (\"provider_content_edited\" IN (0, 1)), \"dropped_entry_count\" INTEGER NOT NULL DEFAULT 0, \"scoped_to_server_groups\" INTEGER NOT NULL DEFAULT 0 CHECK (\"scoped_to_server_groups\" IN (0, 1)), \"position\" INTEGER NOT NULL DEFAULT 0);"
+          "sql": "CREATE TABLE IF NOT EXISTS \"rule_groups\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"provider_id\" INTEGER NULL REFERENCES providers (id) ON DELETE CASCADE, \"enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"enabled\" IN (0, 1)), \"is_default\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_default\" IN (0, 1)), \"name\" TEXT NULL, \"geoip_url\" TEXT NULL, \"geosite_url\" TEXT NULL, \"domain_strategy\" TEXT NULL, \"dns_servers\" TEXT NULL, \"dns_direct_servers\" TEXT NULL, \"dns_hosts\" TEXT NULL, \"delivered_by_current_address\" INTEGER NULL CHECK (\"delivered_by_current_address\" IN (0, 1)), \"provider_content_edited\" INTEGER NOT NULL DEFAULT 0 CHECK (\"provider_content_edited\" IN (0, 1)), \"dropped_entry_count\" INTEGER NOT NULL DEFAULT 0, \"scoped_to_server_groups\" INTEGER NOT NULL DEFAULT 0 CHECK (\"scoped_to_server_groups\" IN (0, 1)), \"position\" INTEGER NOT NULL DEFAULT 0);"
         }
       ]
     },

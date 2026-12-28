@@ -330,6 +330,7 @@ RoutingGroupView routingGroup({
     providerName: providerName ?? (providerId == null ? null : label),
     serverGroupIds: serverGroupIds,
     group: RuleGroup(
+      providerContentEdited: false,
       droppedEntryCount: droppedEntries,
       dnsServers: dnsServers,
       dnsDirectServers: dnsDirectServers,

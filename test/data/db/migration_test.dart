@@ -3656,7 +3656,14 @@ void main() {
     addTearDown(db.close);
     await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
     final group = await db.select(db.ruleGroups).getSingle();
-    expect((group.providerContentEdited, group.position), (null, 7));
+    expect(
+      (
+        group.deliveredByCurrentAddress,
+        group.providerContentEdited,
+        group.position,
+      ),
+      (false, true, 7),
+    );
   });
 
   test('v55 keeps a rejected subscription without inventing a reason', () async {

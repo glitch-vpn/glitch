@@ -197,6 +197,7 @@ List<RoutingGroupView> _groups() => [
     serverGroupIds: const {_longProviderId, _shortProviderId},
     rules: const [],
     group: RuleGroup(
+      providerContentEdited: false,
       id: 1,
       enabled: true,
       isDefault: false,
@@ -210,6 +211,7 @@ List<RoutingGroupView> _groups() => [
     label: _shortTitle,
     rules: const [],
     group: RuleGroup(
+      providerContentEdited: false,
       id: 2,
       enabled: true,
       isDefault: false,
