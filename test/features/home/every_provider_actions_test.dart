@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/background_refresh_host.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/home_style.dart';
+import 'package:glitch/app/slang_notice_push_texts.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
@@ -22,6 +23,7 @@ import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/update_routes.dart';
+import 'package:glitch/data/notices/notice_push_texts.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/sources/parse_failure.dart';
@@ -97,6 +99,7 @@ void main() {
         bool causeHidden = false,
         NoServersStore? rows,
         Map<String, Future<void>> slow = const {},
+        NoticePushTexts? pushTexts,
       }) async {
         final store = inMemoryStore();
         for (final subscription in homeSubscriptions().values) {
@@ -122,7 +125,9 @@ void main() {
             subscriptionTransportProvider.overrideWithValue(
               _SlowTransport(answers, slow),
             ),
-            noticePushTextsProvider.overrideWithValue(FakeNoticePushTexts()),
+            noticePushTextsProvider.overrideWithValue(
+              pushTexts ?? FakeNoticePushTexts(),
+            ),
             postsNoticesToSystemProvider.overrideWithValue(false),
             appOnScreenProvider.overrideWithValue(() => true),
           ],
@@ -407,6 +412,44 @@ void main() {
           await close(tester);
         },
       );
+
+      testWidgets('each toast of a refusal says what the last answer gave', (
+        tester,
+      ) async {
+        const spent = {'subscription-userinfo': 'download=20; total=20'};
+        await open(tester, [
+          fetchResponse(
+            404,
+            headers: const {'x-hwid-max-devices-reached': 'true'},
+          ),
+          fetchResponse(403, headers: spent),
+          fetchResponse(403),
+          fetchResponse(403, headers: spent),
+        ], pushTexts: const SlangNoticePushTexts());
+        Future<String> toastOfUpdate() async {
+          refreshProvider(context, 2).ignore();
+          await waitForUpdate(tester);
+          final toast = tester.widget<GlitchToast>(find.byType(GlitchToast));
+          final text =
+              toast.message ?? toast.body!.map((span) => span.text).join();
+          expect(toast.title, 'Example VPN');
+          toast.onDismiss!();
+          await pumpFrames(tester);
+          return text;
+        }
+
+        expect(await toastOfUpdate(), 'Device limit reached');
+        expect(await toastOfUpdate(), 'Traffic used up');
+        expect(await toastOfUpdate(), "Couldn't update the subscription");
+        await tester.runAsync(() async {
+          final notices = container.read(noticeRepositoryProvider);
+          final visible = await notices.watchVisible().first;
+          await notices.dismiss([visible.single.id]);
+        });
+        await waitForUpdate(tester);
+        expect(await toastOfUpdate(), contains('Traffic used up'));
+        await close(tester);
+      });
 
       testWidgets('Update all names a single temporary failure', (
         tester,

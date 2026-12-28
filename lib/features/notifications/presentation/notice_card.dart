@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/notice_age.dart';
+import '../../../core/l10n/no_servers_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_inbox_card.dart';
@@ -76,7 +77,7 @@ class NoticeCard extends ConsumerWidget {
       ),
       NoticeKind.updateRefused => (
         title: entry.providerName,
-        body: Text(centre.kind.refused.text),
+        body: Text(refusedUpdateText(translations, entry.refusalReason)),
         detail: _Refusal(
           code: centre.kind.refused.code(code: entry.statusCode ?? 0),
           answer: entry.text,

@@ -2026,6 +2026,14 @@ class Notices extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<String> refusalReason = GeneratedColumn<String>(
+    'refusal_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   late final GeneratedColumn<String> dedupeKey = GeneratedColumn<String>(
     'dedupe_key',
     aliasedName,
@@ -2084,6 +2092,7 @@ class Notices extends Table with TableInfo {
     version,
     security,
     statusCode,
+    refusalReason,
     dedupeKey,
     arrivedAt,
     withdrawnAt,

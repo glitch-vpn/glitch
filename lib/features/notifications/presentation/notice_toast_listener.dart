@@ -85,6 +85,7 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
       return severalNoticesToast(
         context,
         refused: refused,
+        reason: arrived.length == 1 ? arrived.single.refusalReason : null,
         providerNames: [
           for (final notice in arrived)
             if (notice.providerName case final name?) name,

@@ -755,6 +755,7 @@ class AppDatabase extends _$AppDatabase {
             subscriptions.refusalExpiresAt,
           );
           await _addColumnOnce(m, subscriptions, subscriptions.refusalRefillAt);
+          await _addColumnOnce(m, notices, notices.refusalReason);
           await _addColumnOnce(m, subscriptions, subscriptions.moveUrl);
           await _addColumnOnce(m, subscriptions, subscriptions.revision);
           await _addColumnOnce(

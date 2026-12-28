@@ -3676,9 +3676,15 @@ void main() {
       'INSERT INTO subscriptions (provider_id, url, state) '
       "VALUES (1, 'https://p.test/sub', 'rejected')",
     );
+    await old.customStatement(
+      'INSERT INTO notices '
+      '(provider_id, kind, status_code, dedupe_key, arrived_at) '
+      "VALUES (1, 'updateRefused', 403, 'refused', 0)",
+    );
     await old.close();
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
+    expect((await db.select(db.notices).getSingle()).refusalReason, isNull);
     final row = await db.select(db.subscriptions).getSingle();
     expect(row.state.name, 'rejected');
     expect(row.revision, 0);

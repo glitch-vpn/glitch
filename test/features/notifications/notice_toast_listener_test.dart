@@ -95,6 +95,26 @@ void main() {
     );
   });
 
+  testWidgets('a solitary refusal with a wide name says why', (tester) async {
+    final container = await pump(tester);
+    container.read(noticeArrivalsProvider).add([
+      NoticeItem(
+        id: 4,
+        providerId: 2,
+        kind: NoticeKind.updateRefused,
+        providerName: List.filled(6, 'Provider').join(' '),
+        refusalReason: RefusalReason.deviceLimit,
+        arrivedAt: DateTime(2026, 8, 1),
+      ),
+    ]);
+    await tester.pump();
+    await tester.pump();
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).title,
+      'Device limit reached',
+    );
+  });
+
   final refused = NoticeItem(
     id: 4,
     kind: NoticeKind.updateRefused,
