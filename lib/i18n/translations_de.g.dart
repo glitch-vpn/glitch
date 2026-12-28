@@ -412,7 +412,6 @@ class _Translations$subscription$de extends Translations$subscription$en {
 	@override String get paymentRequired => 'Zahlung erforderlich. Anbieter kontaktieren';
 	@override String get updateFailed => 'Aktualisierung fehlgeschlagen, wird wiederholt';
 	@override String get updateRejected => 'Der Anbieter hat die Aktualisierung abgelehnt';
-	@override String get ended => 'Dieses Abo ist abgelaufen';
 	@override late final _Translations$subscription$expiresIn$de expiresIn = _Translations$subscription$expiresIn$de._(_root);
 	@override String refill({required Object date}) => 'Reset ${date}';
 	@override String resetsOn({required Object date}) => 'Reset am: ${date}';
@@ -2949,7 +2948,6 @@ extension on TranslationsDe {
 			'subscription.paymentRequired' => 'Zahlung erforderlich. Anbieter kontaktieren',
 			'subscription.updateFailed' => 'Aktualisierung fehlgeschlagen, wird wiederholt',
 			'subscription.updateRejected' => 'Der Anbieter hat die Aktualisierung abgelehnt',
-			'subscription.ended' => 'Dieses Abo ist abgelaufen',
 			'subscription.expiresIn.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Läuft in ${n} Tag ab', other: 'Läuft in ${n} Tagen ab', ), 
 			'subscription.expiresIn.hours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Läuft in ${n} Stunde ab', other: 'Läuft in ${n} Stunden ab', ), 
 			'subscription.expiresIn.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Läuft in ${n} Minute ab', other: 'Läuft in ${n} Minuten ab', ), 
@@ -3239,9 +3237,9 @@ extension on TranslationsDe {
 			'settings.routing.ownServers' => 'Nur seine Server',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Unter dem allgemeinen Auto nicht aktiv',
 			'settings.routing.outOfForce.chosenServers' => 'Für die gewählten Server nicht aktiv',
+			'settings.routing.outOfForce.providerAuto' => 'Auto dieses Anbieters',
 			_ => null,
 		} ?? switch (path) {
-			'settings.routing.outOfForce.providerAuto' => 'Auto dieses Anbieters',
 			'settings.routing.priority' => 'Priorität',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Regel entfernt', other: '${n} Regeln entfernt', ), 
 			'settings.routing.splitTunneling' => 'Split-Tunneling',

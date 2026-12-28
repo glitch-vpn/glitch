@@ -688,6 +688,7 @@ class SubscriptionRefresher {
             responseText: read.refusalText,
             supportUrl: metadata.supportUrl,
             webPageUrl: metadata.webPageUrl,
+            expiresAt: metadata.userinfo?.expiresAt,
             noServers: noServers,
           ),
           (owner, createdRefusalNotice) => RefreshOutcome(
@@ -715,6 +716,7 @@ class SubscriptionRefresher {
             responseText: read.refusalText,
             supportUrl: metadata.supportUrl,
             webPageUrl: metadata.webPageUrl,
+            expiresAt: metadata.userinfo?.expiresAt,
             noServers: noServers,
           ),
           (owner, createdRefusalNotice) => RefreshOutcome(
@@ -1097,9 +1099,9 @@ class SubscriptionRefresher {
         );
       }
       final parsed = answer.body;
+      final metadata = mergeMetadata(header, parsed.metadata);
       final outcome = outcomeFor(
         status: status,
-      final metadata = mergeMetadata(header, parsed.metadata);
         body:
             // The web server that sends a page can add the panel's headers to it.
             answer.isPage

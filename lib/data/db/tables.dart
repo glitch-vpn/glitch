@@ -13,7 +13,7 @@ enum ProviderKind { manual, subscription }
 enum SubscriptionState { ok, transient, paymentRequired, rejected, ended }
 
 /// A provider's explanation over a list that stays selectable.
-enum KeptListReason { deviceLimit, trafficUsed }
+enum KeptListReason { deviceLimit, trafficUsed, ended }
 
 /// What a notice says. An announcement is the provider's own text; the rest
 /// are the client's: an update the provider refused for good, and a release of

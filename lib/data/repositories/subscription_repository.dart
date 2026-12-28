@@ -428,7 +428,8 @@ class SubscriptionRepository {
   /// answered. A definitive refusal, a 4xx other than 402, 408 and 429, notes
   /// `updateRefused` with them; a network error, a 5xx and the two temporary
   /// 4xx note nothing. 402 is the subscription's own end. A refusal may name
-  /// where to turn, so [supportUrl] and [webPageUrl] are kept when it does.
+  /// where to turn, so [supportUrl] and [webPageUrl] are kept when it does, and
+  /// the end of the plan, so [expiresAt] of a definitive one replaces the saved.
   /// [dueAgain] is [applySuccess]'s. One that does not [countsAsFetch], cut off
   /// by the Windows kill switch, leaves the time of the fetch before it, so what
   /// was due stays due, and [SubscriptionWithProvider.lastTryAt] tells of it.
@@ -441,6 +442,7 @@ class SubscriptionRepository {
     String? responseText,
     String? supportUrl,
     String? webPageUrl,
+    DateTime? expiresAt,
     NoServers? noServers,
     bool dueAgain = false,
     bool countsAsFetch = true,
@@ -459,6 +461,7 @@ class SubscriptionRepository {
         );
         final support = _openableUrl(supportUrl);
         final webPage = _openableUrl(webPageUrl);
+        final refused = statusCode != null && isDefinitiveRefusal(statusCode);
         await _update(
           providerId,
           _withAnswer(row, noServers).copyWith(
@@ -469,9 +472,13 @@ class SubscriptionRepository {
                     : const Value.absent(),
             supportUrl: support == null ? const Value.absent() : Value(support),
             webPageUrl: webPage == null ? const Value.absent() : Value(webPage),
+            expiresAt:
+                refused && expiresAt != null
+                    ? Value(expiresAt)
+                    : const Value.absent(),
           ),
         );
-        if (statusCode != null && isDefinitiveRefusal(statusCode)) {
+        if (refused) {
           final created = await _notices.recordUpdateRefused(
             providerId,
             statusCode: statusCode,
@@ -624,6 +631,8 @@ class SubscriptionRepository {
         KeptListReason.deviceLimit,
       NoServers(keepsServers: true, reason: NoServersReason.trafficUsed) =>
         KeptListReason.trafficUsed,
+      NoServers(keepsServers: true, reason: NoServersReason.ended) =>
+        KeptListReason.ended,
       _ => null,
     };
     final spent = reason == KeptListReason.trafficUsed;
@@ -645,6 +654,10 @@ class SubscriptionRepository {
       keepsServers: true,
       expiresAt: row.refusalExpiresAt,
       refillAt: row.refusalRefillAt,
+    ),
+    KeptListReason.ended => const NoServers(
+      NoServersReason.ended,
+      keepsServers: true,
     ),
     null => switch (_noServers[row.providerId]) {
       NoServers(keepsServers: true) => null,

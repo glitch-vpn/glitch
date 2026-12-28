@@ -3419,6 +3419,126 @@ Endpoint = awg.example.invalid:51820
       });
     }
 
+    test('a 410 refuses the update of a plan that still runs', () async {
+      final id = await create();
+      final end = now.add(const Duration(days: 60));
+      final update = refresherWith([
+        fetchResponse(
+          200,
+          body: servers,
+          headers: {
+            'subscription-userinfo':
+                'download=5; total=20; expire=${end.millisecondsSinceEpoch ~/ 1000}',
+          },
+        ),
+        fetchResponse(410),
+      ]);
+      valueOf(await update.refresh(id));
+      valueOf(await update.refresh(id));
+      final labels = AppLocale.en.buildSync();
+      final group = (await configs.loadProvider(id))!;
+      for (final reader in [subscriptions, SubscriptionRepository(db)]) {
+        final row = (await reader.watchAll().first).single;
+        String fact(DateTime at) =>
+            providerFactText(
+              labels,
+              group: group,
+              subscription: row,
+              now: at,
+            ).text;
+        for (final (at, words) in [
+          (now, 'The provider rejected the update'),
+          (end, 'Expired'),
+        ]) {
+          expect(row.line(labels.subscription, at), words);
+          expect(fact(at), words);
+        }
+        expect(row.trafficDown, 5);
+        expect(row.expiresAt, isNotNull);
+      }
+    });
+
+    for (final code in [403, 410]) {
+      test('a $code that names a past end is an expired plan', () async {
+        final id = await create();
+        final past = now.subtract(const Duration(days: 1));
+        final update = refresherWith([
+          fetchResponse(200, body: servers),
+          fetchResponse(
+            code,
+            headers: {
+              'subscription-userinfo':
+                  'download=5; total=20; expire=${past.millisecondsSinceEpoch ~/ 1000}',
+            },
+          ),
+        ]);
+        valueOf(await update.refresh(id));
+        valueOf(await update.refresh(id));
+        final labels = AppLocale.en.buildSync();
+        final group = (await configs.loadProvider(id))!;
+        for (final reader in [subscriptions, SubscriptionRepository(db)]) {
+          final row = (await reader.watchAll().first).single;
+          expect(row.line(labels.subscription, now), 'Expired');
+          expect(
+            providerFactText(
+              labels,
+              group: group,
+              subscription: row,
+              now: now,
+            ).text,
+            'Expired',
+          );
+        }
+      });
+    }
+
+    for (final code in [403, 410]) {
+      test('a $code that names a later end stands over a saved past one', () async {
+        final id = await create();
+        Map<String, String> endingAt(DateTime end) => {
+          'subscription-userinfo':
+              'download=5; total=20; expire=${end.millisecondsSinceEpoch ~/ 1000}',
+        };
+        final update = refresherWith([
+          fetchResponse(
+            200,
+            body: servers,
+            headers: endingAt(now.subtract(const Duration(days: 1))),
+          ),
+          fetchResponse(
+            code,
+            headers: endingAt(now.add(const Duration(days: 60))),
+          ),
+          fetchResponse(code),
+        ]);
+        valueOf(await update.refresh(id));
+        final labels = AppLocale.en.buildSync();
+        final group = (await configs.loadProvider(id))!;
+        // The second refusal names no end, which leaves the one named before it.
+        for (var refusal = 0; refusal < 2; refusal++) {
+          valueOf(await update.refresh(id));
+          for (final reader in [subscriptions, SubscriptionRepository(db)]) {
+            final row = (await reader.watchAll().first).single;
+            expect(
+              row.line(labels.subscription, now),
+              'The provider rejected the update',
+            );
+            expect(
+              providerFactText(
+                labels,
+                group: group,
+                subscription: row,
+                now: now,
+              ).text,
+              isNot('Expired'),
+            );
+          }
+          final notices = await NoticeRepository(db).watchVisible().first;
+          expect(notices.single.refusalReason, isNull);
+        }
+      });
+    }
+
     test('a background refusal replaces an earlier reason on disk', () async {
       final folder = await Directory.systemTemp.createTemp('glitch_answers');
       final file = File('${folder.path}${Platform.pathSeparator}glitch.db');
@@ -3471,7 +3591,7 @@ Endpoint = awg.example.invalid:51820
           expect(row.answerWords(labels.subscription, refill), isNull);
           expect(
             row.line(labels.subscription, refill),
-            'This subscription has ended',
+            'The provider rejected the update',
           );
           expect(row.line(labels.subscription, end), 'Subscription expired');
         }
@@ -3491,53 +3611,6 @@ Endpoint = awg.example.invalid:51820
       }
     });
 
-    test('a passing page over servers keeps the count and retry', () async {
-      final id = await create();
-      final update = refresherWith([
-        fetchResponse(200, body: servers),
-        fetchResponse(200, body: '<html>Login</html>'),
-      ]);
-      valueOf(await update.refresh(id));
-      valueOf(await update.refresh(id));
-      final labels = AppLocale.en.buildSync();
-      final group = (await configs.loadProvider(id))!;
-      for (final reader in [subscriptions, SubscriptionRepository(db)]) {
-        final row = (await reader.watchAll().first).single;
-        expect(
-          row.line(labels.subscription, now),
-          labels.subscription.updateFailed,
-        );
-        expect(
-          providerFactText(
-            labels,
-            group: group,
-            subscription: row,
-            now: now,
-          ).text,
-          labels.serverSelection.serverCount(n: 1),
-        );
-      }
-    });
-
-    test(
-      'a refusal dates spent traffic without replacing the saved plan',
-      () async {
-        final id = await create();
-        final refill = DateTime.utc(2026, 9, 12, 12);
-        final refresher = refresherWith([
-          fetchResponse(
-            200,
-            body: servers,
-            headers: const {'subscription-userinfo': 'download=1; total=100'},
-          ),
-          fetchResponse(
-            403,
-            headers: {
-              'subscription-userinfo': 'download=100; total=100',
-              'subscription-refill-date':
-                  '${refill.millisecondsSinceEpoch ~/ 1000}',
-            },
-          ),
     for (final headers in const [
       {
         'subscription-userinfo': 'download=20; total=20',
@@ -3590,6 +3663,53 @@ Endpoint = awg.example.invalid:51820
       });
     }
 
+    test('a passing page over servers keeps the count and retry', () async {
+      final id = await create();
+      final update = refresherWith([
+        fetchResponse(200, body: servers),
+        fetchResponse(200, body: '<html>Login</html>'),
+      ]);
+      valueOf(await update.refresh(id));
+      valueOf(await update.refresh(id));
+      final labels = AppLocale.en.buildSync();
+      final group = (await configs.loadProvider(id))!;
+      for (final reader in [subscriptions, SubscriptionRepository(db)]) {
+        final row = (await reader.watchAll().first).single;
+        expect(
+          row.line(labels.subscription, now),
+          labels.subscription.updateFailed,
+        );
+        expect(
+          providerFactText(
+            labels,
+            group: group,
+            subscription: row,
+            now: now,
+          ).text,
+          labels.serverSelection.serverCount(n: 1),
+        );
+      }
+    });
+
+    test(
+      'a refusal dates spent traffic without replacing the saved plan',
+      () async {
+        final id = await create();
+        final refill = DateTime.utc(2026, 9, 12, 12);
+        final refresher = refresherWith([
+          fetchResponse(
+            200,
+            body: servers,
+            headers: const {'subscription-userinfo': 'download=1; total=100'},
+          ),
+          fetchResponse(
+            403,
+            headers: {
+              'subscription-userinfo': 'download=100; total=100',
+              'subscription-refill-date':
+                  '${refill.millisecondsSinceEpoch ~/ 1000}',
+            },
+          ),
         ]);
         valueOf(await refresher.refresh(id));
         valueOf(await refresher.refresh(id));

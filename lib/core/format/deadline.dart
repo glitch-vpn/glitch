@@ -217,6 +217,11 @@ final class ProviderPaymentRequired extends ProviderFact {
   const ProviderPaymentRequired();
 }
 
+/// The provider ended the updates (`410`) of a plan that still runs.
+final class ProviderUpdateRejected extends ProviderFact {
+  const ProviderUpdateRejected();
+}
+
 /// `traffic ended`.
 final class ProviderTrafficEnded extends ProviderFact {
   const ProviderTrafficEnded();
@@ -251,12 +256,10 @@ ProviderFact providerFact({
   required SubscriptionUsage usage,
   bool isRefilled = false,
 }) {
-  final expiry =
-      state == SubscriptionState.ended
-          ? const DeadlineLapsed()
-          : expiryDeadline(expiresAt: expiresAt, now: now);
+  final expiry = expiryDeadline(expiresAt: expiresAt, now: now);
   return switch (expiry) {
     DeadlineLapsed() => ProviderExpiry(expiry),
+    _ when state == SubscriptionState.ended => const ProviderUpdateRejected(),
     _ when usage.exhausted && !isRefilled => const ProviderTrafficEnded(),
     _ when state == SubscriptionState.paymentRequired =>
       const ProviderPaymentRequired(),

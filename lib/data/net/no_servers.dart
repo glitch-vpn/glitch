@@ -86,7 +86,7 @@ class NoServers {
   /// [Subscriptions.announceLimit] characters.
   final String? providerText;
 
-  /// A refusal can date the spent allowance without replacing the saved plan.
+  /// The end of the plan as this answer named it.
   final DateTime? expiresAt;
 
   /// When the allowance comes back, a time still ahead as the answer came.

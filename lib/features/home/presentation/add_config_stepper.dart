@@ -523,6 +523,7 @@ class AddedSummary extends ConsumerWidget {
           translations.serverSelection.meta.paymentRequired,
         ProviderExpiry(deadline: DeadlineLapsed()) =>
           translations.subscription.expired,
+        ProviderUpdateRejected() => translations.subscription.updateRejected,
         ProviderTrafficEnded() =>
           translations.subscription.noServers.trafficUsed,
         ProviderExpiry() || ProviderTraffic() || ProviderServerCount() => null,

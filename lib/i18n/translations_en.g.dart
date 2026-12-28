@@ -732,9 +732,6 @@ class Translations$subscription$en {
 	/// en: 'The provider rejected the update'
 	String get updateRejected => 'The provider rejected the update';
 
-	/// en: 'This subscription has ended'
-	String get ended => 'This subscription has ended';
-
 	late final Translations$subscription$expiresIn$en expiresIn = Translations$subscription$expiresIn$en.internal(_root);
 
 	/// en: 'refill $date'
@@ -4848,7 +4845,6 @@ extension on Translations {
 			'subscription.paymentRequired' => 'Payment required. Contact the provider',
 			'subscription.updateFailed' => 'Update failed, will retry',
 			'subscription.updateRejected' => 'The provider rejected the update',
-			'subscription.ended' => 'This subscription has ended',
 			'subscription.expiresIn.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Expires in ${n} day', other: 'Expires in ${n} days', ), 
 			'subscription.expiresIn.hours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Expires in ${n} hour', other: 'Expires in ${n} hours', ), 
 			'subscription.expiresIn.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Expires in ${n} minute', other: 'Expires in ${n} minutes', ), 
@@ -5138,9 +5134,9 @@ extension on Translations {
 			'settings.routing.ownServers' => 'Its servers only',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Not in force under the general Auto',
 			'settings.routing.outOfForce.chosenServers' => 'Not in force for the chosen servers',
+			'settings.routing.outOfForce.providerAuto' => 'This provider\'s Auto',
 			_ => null,
 		} ?? switch (path) {
-			'settings.routing.outOfForce.providerAuto' => 'This provider\'s Auto',
 			'settings.routing.priority' => 'Priority',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Rule removed', other: '${n} rules removed', ), 
 			'settings.routing.splitTunneling' => 'Split tunneling',
