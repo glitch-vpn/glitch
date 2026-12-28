@@ -311,7 +311,18 @@ Stream<UpdateRouteReset> updateRouteResets(Ref ref) =>
 
 @Riverpod(keepAlive: true)
 ServerRelayRoutes serverRelayRoutes(Ref ref) {
-  final relays = ServerRelayRoutes(vpn: ref.watch(vpnServiceProvider));
+  final vpn = ref.watch(vpnServiceProvider);
+  final relays = ServerRelayRoutes(vpn: vpn);
+  // The service ends its relays with every change of the kill switch and at a
+  // start, and one the app opened stops working as the switch goes on. Over a
+  // tunnel the app's own carry on.
+  final reports = vpn.onTrafficBlockChanged.listen(
+    (_) => relays.dropAll(
+      butInUse: ref.read(windowsDownloadsOutProvider) == DownloadsOut.freely,
+    ),
+  );
+  ref.onDispose(reports.cancel);
+  whenDownloadsChangeWay(ref, relays.dropAll);
   ref.onDispose(relays.close);
   return relays;
 }
@@ -326,13 +337,14 @@ UpdateRoutes updateRoutes(Ref ref) {
     resetter: ref.watch(updateRouteResetterProvider),
     relays: ref.watch(serverRelayRoutesProvider),
     vpn: ref.watch(vpnServiceProvider),
-    mayDial:
-        () => ref.mounted && ref.read(windowsAutomaticTrafficAllowedProvider),
-    mayPassTunnel:
-        () => ref.mounted && ref.read(windowsTrafficPastTunnelAllowedProvider),
+    downloadsOut:
+        () =>
+            ref.mounted
+                ? ref.read(windowsDownloadsOutProvider)
+                : DownloadsOut.none,
     newStopwatch: ref.watch(newStopwatchProvider),
   );
-  whenTrafficPastTunnelEnds(ref, routes.stopPinging);
+  whenDownloadsChangeWay(ref, routes.stopPinging);
   return routes;
 }
 
@@ -395,7 +407,7 @@ SubscriptionTransport subscriptionTransport(Ref ref) {
 SubscriptionRefresher subscriptionRefresher(Ref ref) {
   final clock = ref.watch(clockProvider);
   var spell = 0;
-  whenTrafficPastTunnelEnds(ref, () => spell++);
+  whenDownloadsChangeWay(ref, () => spell++);
   return SubscriptionRefresher(
     transport: ref.watch(subscriptionTransportProvider),
     subscriptions: ref.watch(subscriptionRepositoryProvider),
@@ -408,7 +420,9 @@ SubscriptionRefresher subscriptionRefresher(Ref ref) {
     isOffline: ref.watch(deviceNetworkProvider).isOffline,
     trafficSpell:
         () =>
-            ref.mounted && ref.read(windowsTrafficPastTunnelAllowedProvider)
+            ref.mounted &&
+                    (ref.read(windowsTrafficPastTunnelAllowedProvider) ||
+                        ref.read(windowsChosenServerCarriesProvider))
                 ? spell
                 : null,
   );
@@ -433,7 +447,7 @@ RefreshScheduler refreshScheduler(Ref ref) {
     network: ref.watch(deviceNetworkProvider),
     holds: ref.watch(retryHoldsProvider),
     windowsAutomaticTrafficAllowed:
-        () => ref.mounted && ref.read(windowsAutomaticTrafficAllowedProvider),
+        () => ref.mounted && ref.read(windowsDownloadsAllowedProvider),
   );
   ref.onDispose(scheduler.stop);
   return scheduler;
@@ -509,7 +523,7 @@ BuiltInGeoRenewal builtInGeoRenewal(Ref ref) => BuiltInGeoRenewal(
   nowUtc: () => DateTime.now().toUtc(),
   backgroundAllowed: ref.watch(backgroundGateProvider),
   windowsAutomaticTrafficAllowed:
-      () => ref.mounted && ref.read(windowsAutomaticTrafficAllowedProvider),
+      () => ref.mounted && ref.read(windowsDownloadsAllowedProvider),
 );
 
 @Riverpod(keepAlive: true)
@@ -521,7 +535,7 @@ GeoGroupFetcher geoGroupFetcher(Ref ref) => GeoGroupFetcher(
   nowUtc: () => DateTime.now().toUtc(),
   backgroundAllowed: ref.watch(backgroundGateProvider),
   windowsAutomaticTrafficAllowed:
-      () => ref.mounted && ref.read(windowsAutomaticTrafficAllowedProvider),
+      () => ref.mounted && ref.read(windowsDownloadsAllowedProvider),
 );
 
 /// The rules that wait for a geo file and where each file stands, for every

@@ -201,7 +201,7 @@ class GeoSettingsController extends _$GeoSettingsController {
       );
 
   Future<Result<void, KillSwitchHolding>> refresh(GeoTagKind kind) async {
-    if (ref.read(windowsKillSwitchHoldsProvider)) {
+    if (await windowsHoldsPressedDownload(ref.container)) {
       return const Err(KillSwitchHolding());
     }
     final current = state.value;

@@ -62,6 +62,22 @@ class _Controller extends HomeController {
   final rounds = <Map<int, FetchLeave>?>[];
   LetThroughEnd? roundEnd;
 
+  /// Those whose own servers bring the update; null leaves it to the controller.
+  Set<int>? broughtByOwn;
+  final triedOwn = <Set<int>>[];
+  Set<int>? leftOut;
+
+  @override
+  Future<EveryRefresh> refreshWithoutAsking(Set<int> providerIds) async {
+    final brought = broughtByOwn;
+    if (brought == null) return super.refreshWithoutAsking(providerIds);
+    triedOwn.add(providerIds);
+    return {
+      for (final id in providerIds.intersection(brought))
+        id: RefreshRefusals.empty,
+    };
+  }
+
   @override
   Future<_Refreshed> refreshSubscription(
     int providerId, {
@@ -78,8 +94,10 @@ class _Controller extends HomeController {
   @override
   Future<Result<EveryRefresh, RepositoryFailure>> refreshEverySubscription({
     Map<int, FetchLeave>? letThrough,
+    Set<int> except = const {},
   }) async {
     rounds.add(letThrough);
+    leftOut = except;
     if (letThrough == null && refuses) return const Err(KillSwitchHolding());
     final end = roundEnd;
     if (end != null) letThrough!.values.first.end = end;
@@ -532,6 +550,72 @@ void main() {
       }
       expect(find.byType(GlitchDialog), findsNothing);
       expect(find.byType(GlitchToast), findsNothing);
+    }, variant: windows);
+  }
+
+  testWidgets('what the subscription\'s own servers brought is asked about by '
+      'nobody', (tester) async {
+    final controller = await pump(tester)
+      ..broughtByOwn = {1};
+    await refreshGroup(tester);
+    expect(controller.triedOwn, [
+      {1},
+    ]);
+    expect(controller.asked, isEmpty);
+    expect(find.byType(GlitchDialog), findsNothing);
+    expect(find.byType(GlitchToast), findsNothing);
+  }, variant: windows);
+
+  testWidgets('the question comes where none of them did, and a redirect does '
+      'not try them again', (tester) async {
+    final controller = await pump(
+        tester,
+        answers: [failedUpdateEndedBy(NeedsOrigin(cdn))],
+      )
+      ..broughtByOwn = {};
+    await refreshGroup(tester);
+    expectQuestion(tester, _asks.request(host: host));
+    await answer(tester, update);
+    expect(find.byType(GlitchDialog), findsOneWidget);
+    expect(controller.triedOwn, hasLength(1));
+  }, variant: windows);
+
+  testWidgets('Update all asks once about those left', (tester) async {
+    final controller = await pump(tester, subscriptions: several)
+      ..broughtByOwn = {1};
+    await updateAll(tester, controller);
+    expect(find.byType(GlitchDialog), findsOneWidget);
+    await answer(tester, _t.serverSelection.updateAll);
+    expect(controller.rounds.single!.keys, [2]);
+    expect(controller.leftOut, {1});
+
+    controller.broughtByOwn = {1, 2};
+    await updateAll(tester, controller);
+    expect(find.byType(GlitchDialog), findsNothing);
+    expect(controller.rounds, hasLength(1));
+  }, variant: windows);
+
+  for (final phase in [ConnectionPhase.connected, ConnectionPhase.error]) {
+    testWidgets('Update pressed while a connect runs waits for it, to '
+        '${phase.name}', (tester) async {
+      final hold = KillSwitchHold();
+      final controller = await pump(tester, hold: hold, refuses: false);
+      hold.phase = ConnectionPhase.connecting;
+      await pumpFrames(tester);
+      await refreshGroup(tester);
+      expect(controller.asked, isEmpty);
+      expect(find.byType(GlitchDialog), findsNothing);
+      expect(find.byType(GlitchToast), findsNothing);
+
+      hold.phase = phase;
+      await pumpFrames(tester);
+      if (phase == ConnectionPhase.connected) {
+        expect(controller.asked, [(1, null)]);
+        expect(find.byType(GlitchDialog), findsNothing);
+      } else {
+        expect(controller.asked, isEmpty);
+        expectQuestion(tester, _asks.request(host: host), canConnect: false);
+      }
     }, variant: windows);
   }
 

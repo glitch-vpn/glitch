@@ -135,9 +135,10 @@ class GeoFileRefresh extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => GlitchButton.icon(
     icon: context.tokens.icons.refresh,
     semanticLabel: context.t.common.refresh,
-    onPressed: () {
-      if (ref.read(windowsKillSwitchHoldsProvider)) {
-        repositoryFailureReporter(context)(const Err(KillSwitchHolding()));
+    onPressed: () async {
+      final report = repositoryFailureReporter(context);
+      if (await windowsHoldsPressedDownload(ref.container)) {
+        report(const Err(KillSwitchHolding()));
         return;
       }
       final waits = ref.read(geoFileWaitsProvider).value;

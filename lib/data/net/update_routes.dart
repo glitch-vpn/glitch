@@ -15,9 +15,14 @@ sealed class UpdateOwner {
 
 /// A provider's subscription, and the routing profile and geo files it names.
 final class ProviderOwner extends UpdateOwner {
-  const ProviderOwner(this.providerId);
+  const ProviderOwner(this.providerId, {this.throughItsServers});
 
   final int providerId;
+
+  /// The person pressed for this download, and while the Windows kill switch
+  /// holds the direct way the provider's own servers may carry it, all its
+  /// addresses within this time. Null where nobody pressed.
+  final ServerSearch? throughItsServers;
 
   @override
   bool operator ==(Object other) =>

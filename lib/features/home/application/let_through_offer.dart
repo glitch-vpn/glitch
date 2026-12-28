@@ -55,6 +55,8 @@ bool letThroughOffered(Ref ref) {
   if (defaultTargetPlatform != TargetPlatform.windows) return false;
   final killSwitch = ref.watch(windowsKillSwitchProvider);
   if (!killSwitch.on || killSwitch.awaitingKeep != null) return false;
+  // The server chosen for downloads brings them, or says why not.
+  if (ref.watch(windowsChosenServerCarriesProvider)) return false;
   final nothingWorks = switch (ref.watch(connectionPhaseProvider)) {
     ConnectionPhase.disconnected || ConnectionPhase.error => true,
     ConnectionPhase.connected => ref.watch(linkLostProvider),

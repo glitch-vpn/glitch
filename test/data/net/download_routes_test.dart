@@ -36,6 +36,7 @@ import '../../support/kill_switch_hold.dart';
 import '../../support/link_verdicts.dart';
 import '../../support/provider_container.dart';
 import '../../support/results.dart';
+import '../../support/seed_servers.dart';
 import '../../support/spent_time.dart';
 
 String _linkOf(String host) => 'vless://uuid@$host:443';
@@ -63,21 +64,13 @@ void main() {
         ProvidersCompanion.insert(name: name, kind: ProviderKind.subscription),
       );
 
-  Future<void> addServer(int providerId, String host) async {
-    servers[host] = await db
-        .into(db.servers)
-        .insert(
-          ServersCompanion.insert(
-            providerId: providerId,
-            rawLink: _linkOf(host),
-            protocol: ServerProtocol.vless,
-            name: host,
-            host: host,
-            port: 443,
-            addedAt: DateTime.utc(2026, 8, 2),
-          ),
-        );
-  }
+  Future<void> add(int providerId, String host) async =>
+      servers[host] = await addServer(
+        db,
+        providerId,
+        host,
+        link: _linkOf(host),
+      );
 
   setUp(() async {
     servers.clear();
@@ -105,13 +98,13 @@ void main() {
     alphaId = await providerNamed('Alpha');
     betaId = await providerNamed('Beta');
     emptyId = await providerNamed('Empty');
-    await addServer(ownId, 'own-1.example.com');
-    await addServer(ownId, 'own-2.example.com');
-    await addServer(alphaId, 'alpha-1.example.com');
-    await addServer(alphaId, 'alpha-2.example.com');
-    await addServer(alphaId, 'alpha-3.example.com');
-    await addServer(alphaId, 'alpha-4.example.com');
-    await addServer(betaId, 'beta-1.example.com');
+    await add(ownId, 'own-1.example.com');
+    await add(ownId, 'own-2.example.com');
+    await add(alphaId, 'alpha-1.example.com');
+    await add(alphaId, 'alpha-2.example.com');
+    await add(alphaId, 'alpha-3.example.com');
+    await add(alphaId, 'alpha-4.example.com');
+    await add(betaId, 'beta-1.example.com');
     vpn.pingDelays = {for (final host in servers.keys) _linkOf(host): 100};
   });
 
@@ -522,6 +515,31 @@ void main() {
       for (var n = first; n < end; n++) n,
     };
 
+    DownloadRoutes routesWhere(DownloadsOut Function() downloadsOut) =>
+        DownloadRoutes(
+          settings: settings,
+          configs: configs,
+          resetter: resetter,
+          relays: relays,
+          vpn: vpn,
+          downloadsOut: downloadsOut,
+        );
+    DownloadRoutes pastTheSwitch() =>
+        routesWhere(() => DownloadsOut.throughServers);
+
+    /// What a press on Update tries within [limit] while the kill switch holds
+    /// and the question is next.
+    Future<List<UpdateRoute>> pressed(Duration limit) =>
+        pastTheSwitch()
+            .attempts(
+              ProviderOwner(
+                emptyId,
+                throughItsServers: ServerSearch(limit: limit),
+              ),
+              _subscription,
+            )
+            .toList();
+
     test('asks eight of four thousand where one of them answers', () async {
       await addMany(4000);
       allAnswer(4000);
@@ -843,8 +861,9 @@ void main() {
       setUp(() => time = SpentTime());
 
       Future<Duration> timeOf(
-        Future<void> Function(DownloadRoutes routes) download,
-      ) => time.of(
+        Future<void> Function(DownloadRoutes routes) download, {
+        DownloadsOut out = DownloadsOut.freely,
+      }) => time.of(
         () => download(
           DownloadRoutes(
             settings: settings,
@@ -852,6 +871,7 @@ void main() {
             resetter: resetter,
             relays: relays,
             vpn: vpn,
+            downloadsOut: () => out,
             now: () => now,
             newStopwatch: time.newStopwatch,
           ),
@@ -884,13 +904,17 @@ void main() {
           );
 
           expect(tried.skip(1), hasLength(3));
+          expect(
+            tried.whereType<RelayedUpdates>().map((route) => route.search),
+            everyElement(isNull),
+          );
           expect(took, Duration(seconds: 3 * seconds));
         });
       }
 
       for (final count in [1, 50, 4000]) {
         test('$count servers that never answer hold a download for half a '
-            'minute at the most', () async {
+            'minute at the most, and the question for ten seconds', () async {
           await addMany(count);
           vpn.holdPingRun = true;
 
@@ -899,8 +923,98 @@ void main() {
                 routes.attempts(ProviderOwner(emptyId), _subscription).drain(),
           );
           expect(took, Duration(seconds: count == 1 ? 10 : 30));
+
+          final question = await timeOf(
+            (routes) =>
+                routes
+                    .attempts(
+                      ProviderOwner(
+                        emptyId,
+                        throughItsServers: ServerSearch(
+                          stopwatch: time.newStopwatch(),
+                        ),
+                      ),
+                      _subscription,
+                    )
+                    .drain(),
+            out: DownloadsOut.throughServers,
+          );
+          expect(question, const Duration(seconds: 10));
         });
       }
+    });
+
+    group('before the question', () {
+      Future<void> press(DownloadRoutes routes) =>
+          routes
+              .attempts(
+                ProviderOwner(emptyId, throughItsServers: ServerSearch()),
+                _subscription,
+              )
+              .drain();
+
+      test('asks eight, the same again, which a missing network explains, '
+          'then the next', () async {
+        await addMany(20);
+        final routes = pastTheSwitch();
+
+        await press(routes);
+        expect(asked(), between(0, 8));
+        await press(routes);
+        expect(asked(), between(0, 8));
+        await press(routes);
+        expect(asked(), between(0, 16));
+        expect(vpn.pingedLinks.map((links) => links.length), [8, 8, 8]);
+      });
+
+      test(
+        'alternates though one that may not carry is known to work',
+        () async {
+          await addMany(20);
+          const inTheClear = 'vless://uuid-0@many-0.test:443';
+          await (db.update(db.servers)..where(
+            (row) => row.name.equals('Many 0'),
+          )).write(const ServersCompanion(rawLink: Value(inTheClear)));
+          var out = DownloadsOut.freely;
+          final routes = routesWhere(() => out);
+          vpn.pingDelays = {inTheClear: 50};
+          await routes
+              .attempts(ProviderOwner(emptyId), _subscription)
+              .take(2)
+              .drain();
+          expect(vpn.relayLinks, [inTheClear]);
+          vpn.pingedLinks.clear();
+          vpn.pingDelays = {};
+          out = DownloadsOut.throughServers;
+
+          await press(routes);
+          await press(routes);
+          expect(asked(), between(1, 9));
+          await press(routes);
+          expect(asked(), between(1, 17));
+        },
+      );
+
+      test('gives up in time where none answers', () async {
+        await addMany(20);
+        vpn.holdPingRun = true;
+
+        expect(await pressed(const Duration(milliseconds: 50)), isEmpty);
+      });
+
+      test('counts a relay that does not open against that time', () async {
+        await addMany(3);
+        allAnswer(3);
+        vpn.relayOpening = Completer();
+
+        final attempts = await pressed(const Duration(milliseconds: 80));
+
+        expect(attempts, isNotEmpty);
+        expect(attempts, everyElement(isA<UnusableUpdateRoute>()));
+        vpn.relayOpening!.complete();
+        await pumpEventQueue();
+        expect(vpn.openRelays, isEmpty);
+      });
     });
   });
 

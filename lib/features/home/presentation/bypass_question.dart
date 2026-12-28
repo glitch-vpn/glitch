@@ -15,6 +15,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show ConnectionMode;
 import '../../../data/live_session.dart';
 import '../../../data/net/fetch_leave.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/let_through_offer.dart';
@@ -48,6 +49,8 @@ class BypassKillSwitch {
   Future<bool> _isOffered() async {
     if (defaultTargetPlatform != TargetPlatform.windows) return false;
     await _container.read(fetchPassSupportedProvider.future);
+    // A stopped service has yet to say whether the chosen server carries it.
+    await windowsHoldsPressedDownload(_container);
     return _navigator.mounted && _container.read(letThroughOfferedProvider);
   }
 
