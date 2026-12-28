@@ -52,11 +52,18 @@ class _SubscriptionJoin {
     final groups =
         await (db.select(db.ruleGroups)
           ..where((row) => row.providerId.isIn([keep, remove]))).get();
+    final recent = groups.firstWhereOrNull(
+      (group) => group.providerId == latest.providerId,
+    );
+    // A switch left after moving has no delivery from this address.
     final chosen =
-        groups.firstWhereOrNull(
-          (group) => group.providerId == latest.providerId,
-        ) ??
-        groups.firstOrNull;
+        recent?.providerContentEdited != null
+            ? recent
+            : groups.firstWhereOrNull(
+                  (group) => group.providerContentEdited != null,
+                ) ??
+                recent ??
+                groups.firstOrNull;
     final other = groups.firstWhereOrNull((group) => group != chosen);
 
     await _servers(keep, remove);

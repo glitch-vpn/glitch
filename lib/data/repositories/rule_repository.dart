@@ -1212,33 +1212,38 @@ class RuleRepository {
   /// insert a group enabled by default and quietly reinstate rules they had
   /// turned off.
   ///
-  /// All of it goes in one transaction, so a write that fails leaves the group as
-  /// the provider last delivered it.
-  Future<Result<void, RepositoryFailure>> clearProviderGroup(int providerId) =>
-      guardedWrite(
-        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-          final group = await _findProviderGroup(providerId);
-          if (group == null) return const Ok(null);
+  /// When [joining] another subscription, leave possible edits intact. A
+  /// switch alone has no delivery from the shared address. An explicit
+  /// withdrawal counts as a delivery.
+  Future<Result<void, RepositoryFailure>> clearProviderGroup(
+    int providerId, {
+    bool joining = false,
+  }) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final group = await _findProviderGroup(providerId);
+      if (group == null) return const Ok(null);
+      if (joining && group.providerContentEdited != false) {
+        return const Ok(null);
+      }
 
-          await (_db.delete(_db.rules)
-            ..where((r) => r.groupId.equals(group.id))).go();
-          await (_db.update(_db.ruleGroups)
-            ..where((g) => g.id.equals(group.id))).write(
-            const RuleGroupsCompanion(
-              name: Value(null),
-              providerContentEdited: Value(false),
-              geoipUrl: Value(null),
-              geositeUrl: Value(null),
-              domainStrategy: Value(null),
-              dnsServers: Value(null),
-              dnsDirectServers: Value(null),
-              dnsHosts: Value(null),
-              droppedEntryCount: Value(0),
-            ),
-          );
-          return const Ok(null);
-        }),
+      await (_db.delete(_db.rules)
+        ..where((r) => r.groupId.equals(group.id))).go();
+      await (_db.update(_db.ruleGroups)
+        ..where((g) => g.id.equals(group.id))).write(
+        const RuleGroupsCompanion(
+          name: Value(null),
+          geoipUrl: Value(null),
+          geositeUrl: Value(null),
+          domainStrategy: Value(null),
+          dnsServers: Value(null),
+          dnsDirectServers: Value(null),
+          dnsHosts: Value(null),
+          droppedEntryCount: Value(0),
+        ).copyWith(providerContentEdited: Value(joining ? null : false)),
       );
+      return const Ok(null);
+    }),
+  );
 
   void _startWatchingGroups() {
     _groupUpdates = _db
