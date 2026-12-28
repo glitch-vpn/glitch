@@ -9,23 +9,28 @@ import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/refresh_scheduler.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/subscription_refresher.dart';
+import 'package:glitch/data/pending_removal_sweeper.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/carried_servers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
+import '../../support/provider_container.dart';
 import '../../support/results.dart';
 import '../../support/routing_fixtures.dart';
 import '../../support/scripted_server.dart';
@@ -388,6 +393,35 @@ void main() {
         expect(await provider.subscriptions.read(other), isNull);
       },
     );
+    test('a later profile resolves a join held for an edited rule', () async {
+      final other = await provider.create(next);
+      final profile = ScriptedResponse.text(
+        200,
+        oneServerLink,
+        headers: {
+          'routing': routingProfile(
+            '{"name":"Plan","proxy":["one.example.com"]}',
+          ),
+        },
+      );
+      provider.server.script(profile);
+      valueOf(await scheduler.refreshNow(other));
+      final rule = await provider.db.select(provider.db.rules).getSingle();
+      valueOf(
+        await provider.rules.updateRule(rule.id, value: 'edited.example.com'),
+      );
+      await update([names(next), profile]);
+      expect(await provider.subscriptions.read(other), isNotNull);
+      provider.server.script(profile);
+      final outcome = valueOf(await scheduler.refreshNow(other));
+      expect(outcome.providerId, id);
+      expect(await provider.subscriptions.read(other), isNull);
+      expect(
+        (await provider.db.select(provider.db.rules).getSingle()).value,
+        'one.example.com',
+      );
+    });
+
     test(
       'a failed server write leaves the old address and pending move',
       () async {
@@ -654,6 +688,111 @@ void main() {
           await folder.delete(recursive: true);
         });
       });
+
+      test(
+        'Auto connects with both favourites and the edited rule after a background move',
+        () async {
+          vpn.reportsSteps = true;
+          final container = makeContainer(
+            app,
+            overrides: [
+              vpnServiceProvider.overrideWithValue(vpn),
+              subscriptionTransportProvider.overrideWithValue(
+                provider.transport,
+              ),
+            ],
+          );
+          container.read(pendingRemovalSweeperProvider);
+          final home = container.read(homeControllerProvider.notifier);
+          await home.selectionRestored;
+          const second = 'vless://uuid@two.example.com:443#Two';
+          provider.server.scriptAll([
+            list,
+            ScriptedResponse.text(
+              200,
+              second,
+              headers: {
+                'routing': routingProfile(
+                  '{"name":"Plan","proxy":["one.example.com"]}',
+                ),
+              },
+            ),
+            names(next),
+            ScriptedResponse.text(200, '$oneServerLink\n$second'),
+          ]);
+          valueOf(await home.refreshSubscription(groupId));
+          final added =
+              valueOf(await home.addSubscription(next.toString()))
+                  as FirstFetchLanded;
+          final younger = added.added.providerId;
+          final configs = container.read(configRepositoryProvider);
+          for (final server in await app.select(app.servers).get()) {
+            valueOf(await configs.toggleServerFavourite(server.id));
+          }
+          final rules = container.read(ruleRepositoryProvider);
+          final rule = await app.select(app.rules).getSingle();
+          valueOf(await rules.updateRule(rule.id, value: 'edited.example.com'));
+          valueOf(await home.selectGroupAuto(ProviderGroupKey(younger)));
+          valueOf(await home.connect());
+          final active = container.read(activeConnectionProvider);
+          await active.recorded;
+          expect(vpn.status.status, VpnStatus.connected);
+          valueOf(await engine(job).refresh(groupId, background: true));
+          expect((await subscriptions.read(groupId))!.url, next.toString());
+          expect(await subscriptions.read(younger), isNotNull);
+          final joined = configs.subscriptionJoins.first.timeout(
+            const Duration(seconds: 3),
+          );
+          await home.disconnect();
+          expect((await joined).kept, groupId);
+          expect(
+            (await app.select(app.subscriptions).getSingle()).providerId,
+            groupId,
+          );
+          final servers = await app.select(app.servers).get();
+          expect(servers.where((server) => server.favourite), hasLength(2));
+          final group = (await rules.loadGroups()).singleWhere(
+            (group) => group.group.providerId == groupId,
+          );
+          expect(group.rules.single.value, 'edited.example.com');
+          expect(
+            await container.read(settingsRepositoryProvider).readSelection(),
+            SelectedBalancer.ofProvider(groupId),
+          );
+          valueOf(await home.connect());
+          expect(vpn.status.status, VpnStatus.connected);
+          expect(
+            active.handedOver,
+            unorderedEquals(servers.map((server) => server.id)),
+          );
+          await active.recorded;
+        },
+      );
+
+      test(
+        'a late result follows a group joined by the other engine',
+        () async {
+          final younger =
+              valueOf(
+                await subscriptions.createSubscription(next.toString()),
+              ).providerId;
+          hold('/next');
+          provider.server.scriptAll([
+            ScriptedResponse.empty(204),
+            names(next),
+            list,
+          ]);
+          final late = engine(app).refresh(younger);
+          await waiting.future;
+          valueOf(await engine(job).refresh(groupId, background: true));
+          deliver.complete();
+          final outcome = valueOf(await late);
+          expect(outcome.isOvertaken, isTrue);
+          expect(outcome.providerId, groupId);
+          expect(await subscriptions.read(younger), isNull);
+          expect(await app.select(app.servers).get(), hasLength(1));
+        },
+      );
 
       for (final status in [204, 304, 410]) {
         test(

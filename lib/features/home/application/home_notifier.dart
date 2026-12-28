@@ -1016,7 +1016,7 @@ class HomeController extends _$HomeController {
     final NoServers? noServers;
     switch (refreshed) {
       case Ok(:final value):
-        providerId = value.providerId ?? providerId;
+        providerId = value.providerId;
         noServers = value.noServers;
       // The user stopped the add and its group is gone.
       case Err(failure: ProviderMissing()):
@@ -1201,9 +1201,9 @@ class HomeController extends _$HomeController {
       return switch (refreshed) {
         Ok(:final value) => Ok(
           RefreshRefusals(
-            fetches: {value.providerId ?? providerId: value.failure},
+            fetches: {value.providerId: value.failure},
             refusedProviderIds: {
-              if (value.refused.isNotEmpty) value.providerId ?? providerId,
+              if (value.refused.isNotEmpty) value.providerId,
             },
             refused: value.refused,
             routingRefused: value.routingRefused,

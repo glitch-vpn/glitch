@@ -6443,6 +6443,76 @@ void main() {
     );
 
     test(
+      'Refresh reports refused entries against the surviving subscription',
+      () async {
+        const current = 'https://panel.example.com/current';
+        final other = overTransport(
+          FakeSubscriptionTransport([
+            fetchResponse(410, headers: const {'new-url': current}),
+            fetchResponse(200, body: '$oneServerLink\nhy://a@c.example:1'),
+          ]),
+        );
+        final repository = other.read(subscriptionRepositoryProvider);
+        final kept =
+            valueOf(await repository.createSubscription(current)).providerId;
+        final added =
+            valueOf(
+              await repository.createSubscription(
+                'https://panel.example.com/old',
+              ),
+            ).providerId;
+        final home = other.read(homeControllerProvider.notifier);
+        final answer = valueOf(await home.refreshSubscription(added));
+        expect(answer.fetches.keys, [kept]);
+        expect(answer.refusedProviderIds, {kept});
+        expect(other.read(homeControllerProvider).refreshing, isEmpty);
+      },
+    );
+
+    test(
+      'Stop during a move leaves the subscription already at the destination',
+      () async {
+        const current = 'https://destination.example.com/current';
+        final reached = Completer<void>();
+        final deliver = Completer<void>();
+        final other = overTransport(
+          InterceptingSubscriptionTransport(
+            [
+              fetchResponse(410, headers: const {'new-url': current}),
+              fetchResponse(200, body: oneServerLink),
+            ],
+            host: 'destination.example.com',
+            onRequest: () async {
+              reached.complete();
+              await deliver.future;
+            },
+          ),
+        );
+        final repository = other.read(subscriptionRepositoryProvider);
+        final kept =
+            valueOf(await repository.createSubscription(current)).providerId;
+        final home = other.read(homeControllerProvider.notifier);
+        final flow = AddConfigFlow(
+          addSubscription: home.addSubscription,
+          replaceSubscriptionLink: home.replaceSubscriptionLink,
+          deleteSubscription: home.deleteProvider,
+          addConfigs: home.addConfigs,
+          readLink: (text) async => ImportedSubscription(text),
+        );
+        addTearDown(flow.dispose);
+        flow.input.text = 'https://panel.example.com/old';
+        await pumpEventQueue();
+        final adding = flow.submit();
+        await reached.future.timeout(const Duration(seconds: 3));
+        valueOf(await flow.stopFetching());
+        deliver.complete();
+        await adding;
+        expect((await repository.watchAll().first).single.providerId, kept);
+        expect(await db.select(db.servers).get(), isEmpty);
+      },
+    );
+
+    test(
       'a link that filled while replacement waited keeps its servers',
       () async {
         final transport = HeldSubscriptionTransport([

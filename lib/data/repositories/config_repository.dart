@@ -230,7 +230,7 @@ class ConfigRepository {
       );
     }
 
-    final stored = await _announcingMoves(() async {
+    final stored = await announcingMoves(() async {
       final target = providerId ?? await _manualProviderId();
       final result = await _db.transaction(() async {
         final existing = await _readProviderServers(_db, target);
@@ -305,7 +305,7 @@ class ConfigRepository {
     int serverId,
     String text, {
     String? wireguardConfigName,
-  }) => _announcingMoves(() async {
+  }) => announcingMoves(() async {
     final server = await _findServer(serverId);
     if (server == null) return Err(ServerMissing(serverId));
 
@@ -401,7 +401,7 @@ class ConfigRepository {
     required bool Function(SavedServer) isConnected,
     bool mayBeCut = false,
     List<ParsedServer>? askedBefore,
-  }) => _announcingMoves(
+  }) => announcingMoves(
     () => _db.transaction<Result<void, RepositoryFailure>>(
       () => _replaceServers(
         providerId,
@@ -418,27 +418,26 @@ class ConfigRepository {
   Future<Result<void, RepositoryFailure>> clearServers(
     int providerId, {
     required bool Function(SavedServer) isConnected,
-  }) => _announcingMoves(
-    () => _db.transaction<Result<void, RepositoryFailure>>(
-      () => _replaceServers(providerId, const [], isConnected),
-    ),
-  );
+  }) => refreshServers(providerId, const [], isConnected: isConnected);
 
   /// Each pair commits separately. A refresh or another engine may change
   /// either address between finding a pair and acquiring its write lock.
-  Future<Result<void, RepositoryFailure>>
-  joinSameAddress() => guardedWrite(() async {
+  Future<Result<void, RepositoryFailure>> joinSameAddress({
+    String? at,
+  }) => guardedWrite(() async {
     await _active.restored;
     if (_active.isLive) return const Ok(null);
+    final target =
+        at == null ? null : SubscriptionRepository.fetchedAddress(at);
     final oldest = <Uri, int>{};
     final rows = _db.select(_db.subscriptions)
       ..orderBy([(row) => OrderingTerm.asc(row.providerId)]);
     for (final row in await rows.get()) {
       final address = SubscriptionRepository.fetchedAddress(row.url);
-      if (address == null) continue;
+      if (address == null || target != null && address != target) continue;
       final keep = oldest.putIfAbsent(address, () => row.providerId);
       if (keep == row.providerId) continue;
-      final result = await _announcingMoves<void>(() async {
+      final result = await announcingMoves<void>(() async {
         final change = JoinedSubscription._(row.providerId, keep);
         try {
           final committed = await _db.transaction(() async {
@@ -472,7 +471,7 @@ class ConfigRepository {
   /// carries stays.
   Future<Result<void, RepositoryFailure>> dropPendingRemovals({
     bool sessionEnded = true,
-  }) => _announcingMoves(
+  }) => announcingMoves(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
       final marked =
           await (_db.select(_db.servers)
@@ -756,10 +755,6 @@ class ConfigRepository {
   /// A server diff can be one part of a larger transaction.
   Future<Result<T, RepositoryFailure>> announcingMoves<T>(
     Future<Result<T, RepositoryFailure>> Function() write,
-  ) => _announcingMoves(write);
-
-  Future<Result<T, RepositoryFailure>> _announcingMoves<T>(
-    Future<Result<T, RepositoryFailure>> Function() write,
   ) async {
     if (_announcement != null) return write();
     final announcement = _Announcement();
@@ -874,7 +869,7 @@ class ConfigRepository {
 
   /// Hands the row back so an undo can re-insert it unchanged.
   Future<Result<SavedServer, RepositoryFailure>> deleteServer(int serverId) =>
-      _announcingMoves(() async {
+      announcingMoves(() async {
         final server = await _findServer(serverId);
         if (server == null) return Err(ServerMissing(serverId));
         await _active.restored;
@@ -897,7 +892,7 @@ class ConfigRepository {
   /// link re-added between them would reach the caller as a constraint error
   /// rather than as one of these failures.
   Future<Result<void, RepositoryFailure>> restoreServer(SavedServer server) =>
-      _announcingMoves(
+      announcingMoves(
         () => _db.transaction<Result<void, RepositoryFailure>>(() async {
           final provider = await _findProvider(server.providerId);
           if (provider == null) return Err(ServerGroupMissing(server.name));
@@ -917,7 +912,7 @@ class ConfigRepository {
   Future<Result<void, RepositoryFailure>> deleteProvider(
     int providerId, {
     bool onlyIfEmpty = false,
-  }) => _announcingMoves(() async {
+  }) => announcingMoves(() async {
     final provider = await _findProvider(providerId);
     if (provider == null) return Err(ProviderMissing(providerId));
     if (!provider.deletable) return Err(ProviderIsPermanent(provider.name));
@@ -1002,7 +997,7 @@ class ConfigRepository {
   /// group at once; Favourites' Auto follows when no session is live, and at
   /// the session's end otherwise ([dropPendingRemovals]).
   Future<Result<bool, RepositoryFailure>> toggleServerFavourite(int serverId) =>
-      _announcingMoves(
+      announcingMoves(
         () => _db.transaction<Result<bool, RepositoryFailure>>(() async {
           final touched = await _db.writeConfigRows(
             ConfigRowsChanged(serverIds: [serverId]),

@@ -19,9 +19,9 @@ Duration? _delay(FetchFailure failure, [Duration? retryAfter]) =>
     firstFetchRetryDelay(failure, retryAfter: retryAfter);
 
 _Answer _failed(FetchFailure failure, {Duration? retryAfter}) =>
-    Ok(RefreshOutcome(failure: failure, retryAfter: retryAfter));
+    Ok(RefreshOutcome(providerId: 1, failure: failure, retryAfter: retryAfter));
 
-const _Answer _landed = Ok(RefreshOutcome());
+const _Answer _landed = Ok(RefreshOutcome(providerId: 1));
 
 FetchFailure? _failureOf(_Answer answer) => valueOf(answer).failure;
 

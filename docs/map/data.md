@@ -405,8 +405,9 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   second, an older answer cannot clear a newly joined list. The scheduler ignores an overtaken result.
   An error rolls back the whole write. Selection and update route changes are announced only after commit.
   The move and the list land together, with validators, backup, profile address and fetch time cleared.
-  A stop before the remaining details land leaves a full update due immediately. After a move the
-  refresher asks `joinSameAddress` to join any copies and returns the surviving group to Home.
+  A stop before the remaining details land leaves a full update due immediately. After a list or a `304`, the
+  refresher asks `joinSameAddress` to retry at the current address, since a new profile can resolve
+  a routing conflict. Home uses the surviving group for the result and the original id for Stop.
 - A provider's text reaches the user in one place: its `announce` appears in the notification centre
   (F8's inbox) as plain text, marked as the provider's, at most 300 characters (`Subscriptions.announceLimit`).
   A link in it is the markup's `[text](address)` with an http or https address and opens only through the
