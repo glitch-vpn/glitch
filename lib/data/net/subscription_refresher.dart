@@ -1099,12 +1099,17 @@ class SubscriptionRefresher {
       final parsed = answer.body;
       final outcome = outcomeFor(
         status: status,
-        body: _classify(
-          parsed,
-          signed: _signed(response.headers, parsed.metadata),
-          // No hop of an `https` address goes over anything else.
-          secure: origin.isScheme('https'),
-        ),
+      final metadata = mergeMetadata(header, parsed.metadata);
+        body:
+            // The web server that sends a page can add the panel's headers to it.
+            answer.isPage
+                ? ResponseBody.unsignedUnreadable
+                : _classify(
+                  parsed,
+                  signed: _signed(response.headers, parsed.metadata),
+                  // No hop of an `https` address goes over anything else.
+                  secure: origin.isScheme('https'),
+                ),
         retryAfter: response.retryAfter,
       );
       return (
@@ -1116,7 +1121,13 @@ class SubscriptionRefresher {
         },
         document: answer,
         refusalText: null,
-        metadata: mergeMetadata(header, parsed.metadata),
+        metadata:
+            answer.isWebPage && status.value == 200
+                ? SubscriptionMetadata(
+                  supportUrl: metadata.supportUrl,
+                  webPageUrl: metadata.webPageUrl,
+                )
+                : metadata,
       );
     }
     final refusal = await _refusal(response);

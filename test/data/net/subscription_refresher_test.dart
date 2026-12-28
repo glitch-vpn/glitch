@@ -508,22 +508,49 @@ void main() {
       );
     });
 
-    test('a 200 of lines with no scheme and a subscription header keeps '
-        'the list and applies the header', () async {
+    test('a 200 of plain words and a subscription header keeps the list and '
+        'applies the header', () async {
       final id = await create();
       await configs.addConfigs(oneServerLink, providerId: id);
 
-      await refresherWith([
+      final result = await refresherWith([
         fetchResponse(
           200,
-          body: '<html><body>Sign in to the network</body></html>',
+          body: 'Back in an hour',
           headers: {'profile-title': 'Ended'},
         ),
       ]).refresh(id);
 
       expect(await serversOf(id), hasLength(1));
       expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+      expect(valueOf(result).failure, isNull);
     });
+
+    for (final headers in const [
+      {'profile-title': 'Panel'},
+      {'subscription-userinfo': 'download=1; total=10; expire=4102444800'},
+      {'support-url': 'https://support.example.com'},
+    ]) {
+      test('a web page over servers that stand is a failed update, with '
+          '${headers.keys.single} too', () async {
+        final id = await create();
+        await configs.addConfigs(oneServerLink, providerId: id);
+
+        final result = await refresherWith([
+          fetchResponse(
+            200,
+            body: '<!doctype html>\n<html><body>Welcome</body></html>',
+            headers: headers,
+          ),
+        ]).refresh(id);
+
+        expect(await serversOf(id), hasLength(1));
+        final row = (await subscriptions.read(id))!;
+        expect(row.state, SubscriptionState.transient);
+        expect(row.lastSuccessAt, isNull);
+        expect(valueOf(result).failure?.status, 200);
+      });
+    }
 
     test('a list nobody can read leaves the servers, signed or not, and says '
         'why to a subscription without any', () async {
@@ -3511,6 +3538,58 @@ Endpoint = awg.example.invalid:51820
                   '${refill.millisecondsSinceEpoch ~/ 1000}',
             },
           ),
+    for (final headers in const [
+      {
+        'subscription-userinfo': 'download=20; total=20',
+        'support-url': 'https://help.example.com',
+      },
+      {
+        'subscription-userinfo': 'download=1; total=20; expire=1',
+        'support-url': 'https://help.example.com',
+      },
+      {
+        'x-hwid-max-devices-reached': 'true',
+        'announce': 'Welcome',
+        'support-url': 'https://help.example.com',
+      },
+    ]) {
+      test('a web page with $headers says nothing of the plan', () async {
+        final id = await create();
+        final page = fetchResponse(
+          200,
+          body: '<html>Login</html>',
+          headers: headers,
+        );
+        valueOf(await refresherWith([page]).refresh(id));
+        final empty = (await projected()).noServers!;
+        expect(empty.reason, NoServersReason.noSubscription);
+        expect(empty.providerText, isNull);
+
+        final update = refresherWith([fetchResponse(200, body: servers), page]);
+        valueOf(await update.refresh(id));
+        valueOf(await update.refresh(id));
+        final labels = AppLocale.en.buildSync();
+        final group = (await configs.loadProvider(id))!;
+        for (final reader in [subscriptions, SubscriptionRepository(db)]) {
+          final row = (await reader.watchAll().first).single;
+          expect(
+            row.line(labels.subscription, now),
+            labels.subscription.updateFailed,
+          );
+          expect(
+            providerFactText(
+              labels,
+              group: group,
+              subscription: row,
+              now: now,
+            ).text,
+            labels.serverSelection.serverCount(n: 1),
+          );
+          expect(row.supportUrl, 'https://help.example.com');
+        }
+      });
+    }
+
         ]);
         valueOf(await refresher.refresh(id));
         valueOf(await refresher.refresh(id));

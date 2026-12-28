@@ -41,7 +41,8 @@ enum TransportFailure { unreachable, dns, tls, timeout }
 /// signed — no subscription header, no metadata line — so the list stands.
 /// They are apart because a `402` and a `204` treat them differently:
 /// [unsignedEmpty] has no body at all, [unsignedUnreadable] has lines nothing
-/// here can read, such as a captive portal's page.
+/// here can read, such as a captive portal's page. A web page is the latter
+/// whatever headers came with it.
 enum ResponseBody {
   servers,
   empty,
@@ -201,8 +202,8 @@ Duration? firstFetchRetryDelay(
 }
 
 /// The fallback address is tried on every failed fetch and on nothing else: a
-/// `200` no provider signed counts as failed, since a primary's domain may
-/// answer a stub page, while a signed `200`, `304` and `402` are answers. A
+/// `200` no provider signed counts as failed, and so does a web page, since a
+/// primary's domain may answer a stub, while any other signed `200`, `304` and `402` are answers. A
 /// status code is only a statement by whichever host replied.
 bool shouldTryFallback({
   required FetchOutcome outcome,
