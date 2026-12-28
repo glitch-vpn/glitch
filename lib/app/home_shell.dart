@@ -95,6 +95,13 @@ class HomeShell extends ConsumerWidget {
       onTapped: (noticeId) => _openTappedNotice(context, ref, noticeId),
       child: NoticeToastListener(
         onTapped: (noticeId) => _openTappedNotice(context, ref, noticeId),
+        refusalTold:
+            (providerId) async =>
+                await ref
+                    .read(openAddConfigProvider)
+                    .flow
+                    ?.tellsTriesOf(providerId) ??
+                false,
         child: HeldRoutingListener(
           routeObserver: ref.watch(appRouteObserverProvider),
           child: TakenTunnelNotice(
