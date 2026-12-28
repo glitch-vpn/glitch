@@ -181,12 +181,17 @@ jobs:
           [Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [Drawing.Point]::Empty, $screen.Size)
           $picture.Save("$PWD\build\installed\records\screen.png")
 
-      # A session and the Kill switch outlive a check that was cut off, and hold the runner's own internet:
+      # A session, the Kill switch and a DNS server of the checks outlive a check that was cut off, and hold the runner's own internet:
       # without this GitHub loses the job, and its records with it.
       - name: Give the internet back
         if: always()
         timeout-minutes: 1
         run: |
+          $dns = 'build\installed\records\dns-before.xml'
+          if (Test-Path $dns) {
+            $before = Import-Clixml $dns
+            Set-DnsClientServerAddress -InterfaceIndex $before.InterfaceIndex -ServerAddresses $before.ServerAddresses -ErrorAction Continue
+          }
           if (Test-Path 'C:\Program Files\Glitch') {
             Stop-Process -Name glitch -Force -ErrorAction Ignore
             Stop-Service GlitchVpnCore -Force -ErrorAction Continue
