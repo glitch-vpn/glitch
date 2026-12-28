@@ -86,6 +86,7 @@ const WAITING_CAPTIONS = {
 // Windows alone (approved 2026-12-24, #1059).
 const HELD_CAPTIONS = {
   ask: 'the kill switch holds the download',
+  held: 'the same where Update itself asks (proposal #1355)',
   redirect: 'the provider redirects to a host that was not named',
   notLetThrough: 'the service did not let it through',
   noPass: 'it cannot be let through',

@@ -69,6 +69,22 @@ const KillSwitchKeepDialog = ({ seconds = 12, desktop = true }) => (
   <Dialog tone="neutral" head={<StepSegments step={2} steps={2} />} icon={KILL_SWITCH_KEEP.icon} title={KILL_SWITCH_KEEP.title} body={KILL_SWITCH_KEEP.body(seconds)} cancel={KILL_SWITCH_KEEP.undo} verb={KILL_SWITCH_KEEP.verb} desktop={desktop} />
 );
 
+// The question before an update goes round the block (Windows, proposal #1355; K3's rules): the press on Update, Update all or Add is
+// the person's, so its answer is a neutral F13 dialog that names what is passed. `ask`: one, all or link; `name` is cut to
+// BYPASS_NAME_MAX characters, so the title keeps its two lines and its end, and «Kill switch» never breaks between its words; `plain`: an address over http, or any of all of them.
+const BYPASS_NAME_MAX = 24;
+const cutName = (name) => (name.length > BYPASS_NAME_MAX ? `${name.slice(0, BYPASS_NAME_MAX - 1).trimEnd()}…` : name);
+const bypassRequest = (host, plain) => `The request to ${host} goes without the VPN${plain ? ' or encryption' : ''}.`;
+const BYPASS_KILL_SWITCH = {
+  one: { title: ({ name }) => `Update "${cutName(name)}" bypassing Kill\u00a0switch?`, body: ({ host, plain }) => bypassRequest(host, plain), verb: 'Update' },
+  all: { title: () => 'Update all subscriptions bypassing Kill\u00a0switch?', body: ({ plain }) => `The requests to the providers go without the VPN${plain ? ', not all encrypted' : ''}.`, verb: 'Update all' },
+  link: { title: () => 'Add subscription bypassing Kill\u00a0switch?', body: ({ host, plain }) => bypassRequest(host, plain), verb: 'Add' },
+};
+
+const BypassKillSwitchDialog = ({ ask = 'one', ...asked }) => {
+  const words = BYPASS_KILL_SWITCH[ask];
+  return <Dialog tone="neutral" icon="block" title={words.title(asked)} body={words.body(asked)} verb={words.verb} desktop />;
+};
 
 // While it holds traffic: the line Home carries under K9's status (and the K5 details, the TV's hero), and the tray's
 // tooltip and menu. `block` 12 and body-s, both strong-muted: the setting doing its job, not a fault. `wraps`: beside a status
@@ -127,6 +143,16 @@ function KillSwitchSpecimens() {
         <Specimen caption="Step 2, the keep, in the same card — the block is on; 15 s counted down in the body; Turn off and Keep (approved 2026-12-10 B-0701)">
           <Stage platform="desktop" width={536} padding={0} style={{ position: 'relative', height: 350, overflow: 'hidden' }}>
             <KillSwitchKeepDialog />
+          </Stage>
+        </Specimen>
+        <Specimen caption="Update while it holds, the longest question (proposal #1355) — a name over 24 characters is cut, the title's end is read; http says so in the body">
+          <Stage platform="desktop" width={536} padding={0} style={{ position: 'relative', height: 350, overflow: 'hidden' }}>
+            <BypassKillSwitchDialog name="Northern Lights Private Network" host="sub.northern-lights.example:8443" plain />
+          </Stage>
+        </Specimen>
+        <Specimen caption="Update all while it holds, at least one address over http (proposal #1355)">
+          <Stage platform="desktop" width={536} padding={0} style={{ position: 'relative', height: 350, overflow: 'hidden' }}>
+            <BypassKillSwitchDialog ask="all" plain />
           </Stage>
         </Specimen>
         <Specimen caption="Toasts · Windows — a ping, an app update check or diagnostics while the kill switch holds / Launch at sign-in turned off while the switch is on: Show opens Connection, the focus on the row (q157, q166) / the keep ran out, the switch off (B-0701)">
@@ -191,6 +217,7 @@ Object.assign(window, {
   KEEP_SECONDS,
   KILL_SWITCH_KEEP,
   KillSwitchKeepDialog,
+  BypassKillSwitchDialog,
   KILL_SWITCH_HOLDS,
   KillSwitchNote,
   KILL_SWITCH_TOASTS,

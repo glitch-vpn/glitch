@@ -42,7 +42,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 - **K1** `design/cross-platform/cards/K1-window-header.jsx:249` — Window and header — win-header simple / advanced / under a dialog, the phone header; rules `design/cross-platform/cards/K1-window-header.rules.md`; approved 2026-12-23 #1023
 - **K2** `design/cross-platform/cards/K2-rail.jsx:136` — Rail — 56 in advanced and simple, quick-theme-toggler; rules `design/cross-platform/cards/K2-rail.rules.md`; approved 2026-12-22 #904
-- **K3** `design/cross-platform/cards/K3-empty-state.jsx:95` — Empty state — No servers; rules `design/cross-platform/cards/K3-empty-state.rules.md`; unmarked
+- **K3** `design/cross-platform/cards/K3-empty-state.jsx:96` — Empty state — No servers; rules `design/cross-platform/cards/K3-empty-state.rules.md`; unmarked
 - **K4** `design/cross-platform/cards/K4-status-bar.jsx:251` — bottom-status-bar — subscription status and the advanced footer; rules `design/cross-platform/cards/K4-status-bar.rules.md`; unmarked
 - **K5** `design/cross-platform/cards/K5-advanced-table.jsx:182` — Advanced — the server table’s header and the connection details; rules `design/cross-platform/cards/K5-advanced-table.rules.md`; approved 2026-11-30 B-0595
 - **K6** `design/cross-platform/cards/K6-supported-formats.jsx:83` — Supported formats — the list of formats; rules `design/cross-platform/cards/K6-supported-formats.rules.md`; unmarked
@@ -181,6 +181,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **AP17** `design/cross-platform/screens/A-no-servers.jsx:61` — A Add Config · Desktop · advanced — no servers came · Advanced: the same drawer over the table; built test/golden/goldens/add_stepper_ap17_dark.png
 - **TV189** `design/cross-platform/screens/A-no-servers.jsx:63` — A Add Config · Android TV — no servers came · The address does not open. D-pad: focus on Try again (OK — step 3); ← Later (OK — Home, TV191); ↑ or Back — Home, the subscription kept, no question; built test/golden/goldens/tv_add_tv189_dark.png
 - **TV190** `design/cross-platform/screens/A-no-servers.jsx:64` — A Add Config · Android TV — no servers came · Too many devices: no browser on a TV, so the support address is text and the step is Try again. D-pad: as TV189; built test/golden/goldens/tv_add_tv190_dark.png
+- **AS37** `design/cross-platform/screens/S-bypass-kill-switch.jsx:36` — A Add Config · Desktop · simple — Add, round the kill switch · Add pressed — the question over the drawer, which keeps the link; Add goes on to step 3 (AS5), Cancel back to step 2.2 (AS3); in place of AS29; proposal #1355
+- **AS38** `design/cross-platform/screens/S-bypass-kill-switch.jsx:37` — A Add Config · Desktop · simple — Add, round the kill switch · An http link — without the VPN or encryption; in place of AS31; proposal #1355
 - **SS1** `design/cross-platform/screens/S-desktop-servers.jsx:61` — S Server selection · Desktop · simple · Home, not connected; built test/golden/goldens/home_select_server_simple_dark.png
 - **SS2** `design/cross-platform/screens/S-desktop-servers.jsx:62` — S Server selection · Desktop · simple · Home, connected; unmarked
 - **SS19** `design/cross-platform/screens/S-desktop-servers.jsx:107` — S Server selection · Desktop · simple · Power Comet and Reduce motion, Home, not connected; built test/golden/goldens/reduce_motion_home_simple_disconnected_dark.png
@@ -344,10 +346,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SM84** `design/cross-platform/screens/S-no-servers.jsx:112` — S Server selection · Mobile 320, large text — a subscription with no servers · Text size 2.0, German — the mascot leaves, the words and Update come first, the subscription under them on a scroll; built test/golden/goldens/no_servers_home_sm84_dark.png
 - **SS57** `design/cross-platform/screens/S-no-servers.jsx:120` — S Server selection · Desktop · simple — a subscription with no servers · The provider's address does not open — the host and why under the title; built test/golden/goldens/no_servers_home_ss57_dark.png
 - **SS58** `design/cross-platform/screens/S-no-servers.jsx:121` — S Server selection · Desktop · simple — a subscription with no servers · The kill switch holds the download — Allow lets this one out, to the host named; its line under the status is not said twice; built test/golden/goldens/no_servers_home_ss58_dark.png
-- **SS59** `design/cross-platform/screens/S-no-servers.jsx:122` — S Server selection · Desktop · simple — a subscription with no servers · Too many devices — the provider's words, Account and Update; built test/golden/goldens/no_servers_home_ss59_dark.png
-- **SP37** `design/cross-platform/screens/S-no-servers.jsx:124` — S Server selection · Desktop · advanced — a subscription with no servers · The table — the subscription's group with its last try, Refresh and ⋮, and why under it; built test/golden/goldens/no_servers_home_sp37_dark.png
-- **SP38** `design/cross-platform/screens/S-no-servers.jsx:126` — S Server selection · Desktop · advanced — a subscription with no servers · The table, one of several — the group's line says that the kill switch holds the download, Allow at its end; built test/golden/goldens/no_servers_home_sp38_dark.png
-- **SP39** `design/cross-platform/screens/S-no-servers.jsx:127` — S Server selection · Desktop · advanced — a subscription with no servers · Update of a subscription that has servers, the kill switch on — the same words and Allow in a toast; built test/golden/goldens/no_servers_home_sp39_dark.png
+- **SS59** `design/cross-platform/screens/S-no-servers.jsx:123` — S Server selection · Desktop · simple — a subscription with no servers · Too many devices — the provider's words, Account and Update; built test/golden/goldens/no_servers_home_ss59_dark.png
+- **SP37** `design/cross-platform/screens/S-no-servers.jsx:125` — S Server selection · Desktop · advanced — a subscription with no servers · The table — the subscription's group with its last try, Refresh and ⋮, and why under it; built test/golden/goldens/no_servers_home_sp37_dark.png
+- **SP38** `design/cross-platform/screens/S-no-servers.jsx:127` — S Server selection · Desktop · advanced — a subscription with no servers · The table, one of several — the group's line says that the kill switch holds the download, Allow at its end; built test/golden/goldens/no_servers_home_sp38_dark.png
+- **SP39** `design/cross-platform/screens/S-no-servers.jsx:129` — S Server selection · Desktop · advanced — a subscription with no servers · Update of a subscription that has servers, the kill switch on — the same words and Allow in a toast; built test/golden/goldens/no_servers_home_sp39_dark.png
 - **SM92** `design/cross-platform/screens/S-causes.jsx:41` — S Server selection · Mobile — why there is no VPN · The link is lost and there is no network: nothing to press, the session reconnects by itself; built test/golden/goldens/home_cause_sm92_dark.png
 - **SM93** `design/cross-platform/screens/S-causes.jsx:42` — S Server selection · Mobile — why there is no VPN · Error: the engine refuses the server's config. Change server opens the choice (SM3); built test/golden/goldens/home_cause_sm93_dark.png
 - **SM94** `design/cross-platform/screens/S-causes.jsx:43` — S Server selection · Mobile — why there is no VPN · Error: the VPN permission was declined. No button: Retry asks again; built test/golden/goldens/home_cause_sm94_dark.png
@@ -363,6 +365,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SS66** `design/cross-platform/screens/S-causes.jsx:54` — S Server selection · Desktop · simple — why there is no VPN · Error in a portable copy beside an installed Glitch: Open shows the installed one or starts it, and this one stays; built test/golden/goldens/home_cause_ss66_dark.png
 - **SP40** `design/cross-platform/screens/S-causes.jsx:56` — S Server selection · Desktop · advanced — why there is no VPN · The link is lost, no network: the cause in the place of the session's values; built test/golden/goldens/home_cause_sp40_dark.png
 - **SP41** `design/cross-platform/screens/S-causes.jsx:57` — S Server selection · Desktop · advanced — why there is no VPN · Error, the app cannot start the VPN and Kill switch holds; built test/golden/goldens/home_cause_sp41_dark.png
+- **SP54** `design/cross-platform/screens/S-bypass-kill-switch.jsx:32` — S Server selection · Desktop · advanced — Update, round the kill switch · Update of one, the group's Refresh pressed — the question names it and the host; in place of the toasts SP39 and SS38. Cancel in focus; proposal #1355
+- **SP55** `design/cross-platform/screens/S-bypass-kill-switch.jsx:33` — S Server selection · Desktop · advanced — Update, round the kill switch · Update all — one question for all of them; in place of the toast that led to the kill switch; proposal #1355
+- **SP56** `design/cross-platform/screens/S-no-servers.jsx:128` — S Server selection · Desktop · advanced — Update, round the kill switch · One of several with no servers — the reason and Update, which asks SP54's question; in place of SP38; proposal #1355
+- **SS67** `design/cross-platform/screens/S-no-servers.jsx:122` — S Server selection · Desktop · simple — Update, round the kill switch · A subscription with no servers — the reason and Update, which asks; in place of SS58; proposal #1355
 - **SP50** `design/cross-platform/screens/L-long-lists.jsx:59` — S Server selection · Desktop · advanced — a long table · StreamGuard VPN's servers scrolled: its header holds under the columns' names and folds, updates and pings from there. Back to top over the foot of the table; built test/golden/goldens/long_table_held_dark.png
 - **SP52** `design/cross-platform/screens/L-long-lists.jsx:60` — S Server selection · Desktop · advanced — a long table · The next provider's header pushes the held one out; built test/golden/goldens/long_table_pushed_dark.png
 - **SP53** `design/cross-platform/screens/L-long-lists.jsx:61` — S Server selection · Desktop · advanced — a long table · Folded from the held header: StreamGuard VPN stays on its line under the pointer, and PrivacyLink comes up under it; built test/golden/goldens/long_table_folded_dark.png
@@ -782,9 +788,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **TV80** `design/cross-platform/screens/T-tv-inspector.jsx:57` — T Android TV · Android TV · Routing Inspector, recording · Info during the recording — the Routing Inspector row has a second line: a dot and «2:31 left»; outside the app on TV there is no mark. D-pad: focus on Routing Inspector, OK opens the recording screen (TV79); ↑ from Logs — navigation; built test/golden/goldens/tv_info_tv80_dark.png
 - **TV104** `design/cross-platform/screens/T-tv-focus.jsx:7` — T Android TV · Android TV · focus at the column’s edges · Focus at the left edge of main — ten subscriptions, D-pad on Auto, the first tile: ring 2 flush, the tile grew to 1.04 and entered the gap toward the lead by 5.4 of the row’s 6 of spare — the ring is whole. Under the shelf, the Auto pool, as in TV13. D-pad: ← the mascot; → Favourites; ↓ the Auto row; built test/golden/goldens/tv_home_tv104_dark.png
 - **TV105** `design/cross-platform/screens/T-tv-focus.jsx:12` — T Android TV · Android TV · focus at the column’s edges · Focus at the right edge of main — the same shelf at its end, D-pad on Add, the last tile: the row has stopped, Add’s right edge is on main’s edge, the row’s clip runs on to the screen edge, the ring is whole. Under the shelf, the servers of the tile opened last, as in TV35. D-pad: ← Northern Lights Secure Network; OK — ways to add (TV18); ↑ navigation; built test/golden/goldens/tv_home_tv105_dark.png
-- **TV191** `design/cross-platform/screens/S-no-servers.jsx:149` — T Android TV · Android TV · Home, a subscription with no servers · A subscription with no servers — D-pad: focus on Update (OK — TV192); ← Delete (OK — F13, Cancel in focus); ↑ the shelf: its tile, and + adds another; ← from Delete — the navigation; Back — the Exit dialog; built test/golden/goldens/tv_home_tv191_dark.png
-- **TV192** `design/cross-platform/screens/S-no-servers.jsx:150` — T Android TV · Android TV · Home, a subscription with no servers · The app tries by itself, or Update was pressed — focus stays on the button; the servers in, the list takes the place and focus goes to Connect; built test/golden/goldens/tv_home_tv192_dark.png
-- **TV193** `design/cross-platform/screens/S-no-servers.jsx:151` — T Android TV · Android TV · Home, a subscription with no servers · Too many devices — the provider's words and its support address in text. D-pad: as TV191; built test/golden/goldens/tv_home_tv193_dark.png
+- **TV191** `design/cross-platform/screens/S-no-servers.jsx:152` — T Android TV · Android TV · Home, a subscription with no servers · A subscription with no servers — D-pad: focus on Update (OK — TV192); ← Delete (OK — F13, Cancel in focus); ↑ the shelf: its tile, and + adds another; ← from Delete — the navigation; Back — the Exit dialog; built test/golden/goldens/tv_home_tv191_dark.png
+- **TV192** `design/cross-platform/screens/S-no-servers.jsx:153` — T Android TV · Android TV · Home, a subscription with no servers · The app tries by itself, or Update was pressed — focus stays on the button; the servers in, the list takes the place and focus goes to Connect; built test/golden/goldens/tv_home_tv192_dark.png
+- **TV193** `design/cross-platform/screens/S-no-servers.jsx:154` — T Android TV · Android TV · Home, a subscription with no servers · Too many devices — the provider's words and its support address in text. D-pad: as TV191; built test/golden/goldens/tv_home_tv193_dark.png
 - **TV200** `design/cross-platform/screens/S-causes.jsx:66` — T Android TV · Android TV · Home, why there is no VPN · The link is lost, no network. D-pad: focus stays on Connect; OK — disconnects; built test/golden/goldens/home_cause_tv200_dark.png
 - **TV202** `design/cross-platform/screens/S-causes.jsx:67` — T Android TV · Android TV · Home, why there is no VPN · Error, the VPN failed to start. D-pad: focus stays on Connect; OK — tries again; built test/golden/goldens/home_cause_tv202_dark.png
 - **TV203** `design/cross-platform/screens/S-causes.jsx:68` — T Android TV · Android TV · Home, why there is no VPN · Deleting the provider in use: Cancel in focus, → Delete. After it the focus is on Auto, as in TV57; approved 2026-12-24 #1068
@@ -833,7 +839,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **TB16** `design/cross-platform/screens/B-tablet-layout.jsx:227` — B Tablet · Tablet · portrait · Portrait 800 × 1280 — the phone's shell: the header, the mascot and K9, a column of 500 with the server button and the subscription status, F5 at the bottom; built test/golden/goldens/tablet_portrait_tb16_dark.png
 - **TB17** `design/cross-platform/screens/B-tablet-layout.jsx:231` — B Tablet · Tablet · small landscape · Landscape 960 × 600 — lead 240, the mascot at D 168, countries 160; the list shows Auto and about four servers; built test/golden/goldens/tablet_home_tb17_dark.png
 - **TB25** `design/cross-platform/screens/B-tablet-layout.jsx:204` — B Tablet · Tablet · small landscape · Routing Inspector, 960 × 600, in Russian — the longest line: recording stopped, «1 284 маршрута» and «Начать запись», Clear and Share; the tab row fits with about 16 to spare (in German, about 30); in Russian, only the tab row and the toolbar, as in IP12; built test/golden/goldens/tablet_info_tb25_dark.png
-- **TB52** `design/cross-platform/screens/S-no-servers.jsx:142` — B Tablet · Tablet · Home, a subscription with no servers · The address does not open — the shelf with its one tile, the head with ⋮, the state in the list's place; built test/golden/goldens/no_servers_home_tb52_dark.png
+- **TB52** `design/cross-platform/screens/S-no-servers.jsx:145` — B Tablet · Tablet · Home, a subscription with no servers · The address does not open — the shelf with its one tile, the head with ⋮, the state in the list's place; built test/golden/goldens/no_servers_home_tb52_dark.png
 - **TB56** `design/cross-platform/screens/S-causes.jsx:64` — B Tablet · Tablet · Home, why there is no VPN · The tablet, the link is lost, no network; built test/golden/goldens/home_cause_tb56_dark.png
 - **HS1** `design/cross-platform/screens/H-desktop-hotspot.jsx:23` — H Wi-Fi hotspot · Desktop · simple · Running, devices on the network; built test/golden/goldens/hotspot_running_simple_dark.png
 - **HS2** `design/cross-platform/screens/H-desktop-hotspot.jsx:28` — H Wi-Fi hotspot · Desktop · simple · Running, nobody; built test/golden/goldens/hotspot_nobody_simple_dark.png
@@ -907,15 +913,18 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **LB1** `design/cross-platform/screens/L-play-home.jsx:97` — L Home with Play · Home with Play · Tablet, portrait · Tablet, portrait 800 × 1280, connected — full width inside the margins of 24: the provider in the head, Update and Ping all in words, the search, Auto; the countries as a column of 200 beside the servers, and the column and the list each scroll on their own; the bar with Play is centred. Approved (q60): a row is wide enough for the name, the ping, ★ and pulse, with no empty middle; built test/golden/goldens/play_home_lb1_dark.png
 - **LB2** `design/cross-platform/screens/L-play-home.jsx:110` — L Home with Play · Home with Play · Tablet, portrait · Tablet, portrait, not connected, the kill switch holds — the line after the state; approved 2026-12-23 #1021
 - **LB3** `design/cross-platform/screens/L-play-home.jsx:111` — L Home with Play · Home with Play · Tablet, portrait · Tablet, portrait, error, the kill switch holds and the provider's geo files did not come; approved 2026-12-23 #1021
-- **LM44** `design/cross-platform/screens/S-no-servers.jsx:136` — L Home with Play · Home with Play · phone, a subscription with no servers · List: the head names the subscription, the last try where the facts stand; Play at 0.4; built test/golden/goldens/no_servers_home_lm44_dark.png
-- **LM45** `design/cross-platform/screens/S-no-servers.jsx:137` — L Home with Play · Home with Play · phone, a subscription with no servers · List, the app tries by itself; built test/golden/goldens/no_servers_home_lm45_dark.png
-- **LM46** `design/cross-platform/screens/S-no-servers.jsx:138` — L Home with Play · Home with Play · phone 320, large text, a subscription with no servers · List, text size 2.0, German — the last try goes from the head, and Play leaves: it would float over Update with nothing to connect; built test/golden/goldens/no_servers_home_lm46_dark.png
-- **LS22** `design/cross-platform/screens/S-no-servers.jsx:139` — L Home with Play · Home with Play · desktop Standard, a subscription with no servers · List on the desktop — the head and the state, with no tree of one branch; built test/golden/goldens/no_servers_home_ls22_dark.png
-- **LS23** `design/cross-platform/screens/S-no-servers.jsx:140` — L Home with Play · Home with Play · desktop Standard, a subscription with no servers · List on the desktop, the kill switch holds the download — the same words and Allow; built test/golden/goldens/no_servers_home_ls23_dark.png
+- **LM44** `design/cross-platform/screens/S-no-servers.jsx:138` — L Home with Play · Home with Play · phone, a subscription with no servers · List: the head names the subscription, the last try where the facts stand; Play at 0.4; built test/golden/goldens/no_servers_home_lm44_dark.png
+- **LM45** `design/cross-platform/screens/S-no-servers.jsx:139` — L Home with Play · Home with Play · phone, a subscription with no servers · List, the app tries by itself; built test/golden/goldens/no_servers_home_lm45_dark.png
+- **LM46** `design/cross-platform/screens/S-no-servers.jsx:140` — L Home with Play · Home with Play · phone 320, large text, a subscription with no servers · List, text size 2.0, German — the last try goes from the head, and Play leaves: it would float over Update with nothing to connect; built test/golden/goldens/no_servers_home_lm46_dark.png
+- **LS22** `design/cross-platform/screens/S-no-servers.jsx:141` — L Home with Play · Home with Play · desktop Standard, a subscription with no servers · List on the desktop — the head and the state, with no tree of one branch; built test/golden/goldens/no_servers_home_ls22_dark.png
+- **LS23** `design/cross-platform/screens/S-no-servers.jsx:142` — L Home with Play · Home with Play · desktop Standard, a subscription with no servers · List on the desktop, the kill switch holds the download — the same words and Allow; built test/golden/goldens/no_servers_home_ls23_dark.png
 - **LM51** `design/cross-platform/screens/S-causes.jsx:59` — L Home with Play · Home with Play · phone, why there is no VPN · List, the link is lost, no network; built test/golden/goldens/home_cause_lm51_dark.png
 - **LM52** `design/cross-platform/screens/S-causes.jsx:60` — L Home with Play · Home with Play · phone 360, why there is no VPN · List, 360 wide, German: the port is taken; built test/golden/goldens/home_cause_lm52_dark.png
 - **LM53** `design/cross-platform/screens/S-causes.jsx:61` — L Home with Play · Home with Play · phone 320, large text, why there is no VPN · List, 320 × 640, text size 2.0, German: the button goes under the cause; built test/golden/goldens/home_cause_lm53_dark.png
 - **LS26** `design/cross-platform/screens/S-causes.jsx:62` — L Home with Play · Home with Play · desktop Standard, why there is no VPN · List on the desktop, error: the servers are on the page, so there is no Change server; built test/golden/goldens/home_cause_ls26_dark.png
+- **LS33** `design/cross-platform/screens/S-bypass-kill-switch.jsx:34` — L Home with Play · Home with Play · desktop Standard, Update, round the kill switch · List, Update of the open provider; proposal #1355
+- **LS34** `design/cross-platform/screens/S-bypass-kill-switch.jsx:35` — L Home with Play · Home with Play · desktop Standard, Update, round the kill switch · List, Update all under Auto; proposal #1355
+- **LS35** `design/cross-platform/screens/S-no-servers.jsx:143` — L Home with Play · Home with Play · desktop Standard, Update, round the kill switch · List, a subscription with no servers — the reason and Update; in place of LS23; proposal #1355
 - **LM70** `design/cross-platform/screens/L-long-lists.jsx:51` — L Home with Play · Home with Play · phone 360, a long list · Back to top over the bar, centred: the list has gone up by more than its height; a tap takes it to the provider's head; built test/golden/goldens/long_list_lm70_dark.png
 - **LM72** `design/cross-platform/screens/L-long-lists.jsx:52` — L Home with Play · Home with Play · small phones, a long list · On 360 × 640 — the same place over the bar; built test/golden/goldens/long_list_lm72_dark.png
 - **LM75** `design/cross-platform/screens/L-long-lists.jsx:55` — L Home with Play · Home with Play · small phones, a long list · At 320, text size 1.5 — the button does not grow with the text; built test/golden/goldens/long_list_lm75_dark.png
@@ -961,9 +970,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **TV176** `design/cross-platform/screens/O-tv-first-run.jsx:31` — O First run and permissions · The first subscription is in · Android TV · A subscription arrived during the first run (TV154), its band goes back to Add servers. D-pad: focus on Add (OK — the subscription loads); ← «Add servers»; Back or «Add servers» — «Stop adding?», then TV128; built test/golden/goldens/first_run_tv176_dark.png
 - **TV177** `design/cross-platform/screens/O-tv-first-run.jsx:39` — O First run and permissions · The first subscription is in · Android TV · Done on «Subscription added» (TV84): Home, Spellbox VPN's list open, Auto across all providers in force. D-pad: focus on Connect (OK — the VPN disclosure TV129, then the connection); → the shelf on Spellbox VPN, → + adds a second subscription; Back — the Exit dialog (TV7), never the first run; built test/golden/goldens/first_run_tv177_dark.png
 - **TV178** `design/cross-platform/screens/O-tv-first-run.jsx:55` — O First run and permissions · The first subscription is in · Android TV · Add on a server of the user's own (TV152): Home at once, the toast takes no focus and leaves by itself. D-pad: as TV177; built test/golden/goldens/first_run_tv178_dark.png
-- **OM26** `design/cross-platform/screens/S-no-servers.jsx:154` — O First run and permissions · First run · phone, a subscription with no servers · First run, the subscription is in with no servers — why in its row, and Update; Next goes on, and Home says the same; built test/golden/goldens/no_servers_home_om26_dark.png
-- **OS4** `design/cross-platform/screens/S-no-servers.jsx:155` — O First run and permissions · First run · desktop, a subscription with no servers · First run on the desktop, the same; built test/golden/goldens/no_servers_home_os4_dark.png
-- **TV194** `design/cross-platform/screens/S-no-servers.jsx:153` — O First run and permissions · First run · Android TV, a subscription with no servers · First run: the row says why, with Delete and Update. D-pad: focus on Update (OK — fetches again; servers in, on to TV84); ← Delete; ↓ Other ways; ↑ Skip, to Home (TV191); another sent from the phone — TV176; Back leaves Glitch, and the next launch opens here; built test/golden/goldens/first_run_tv194_dark.png
+- **OM26** `design/cross-platform/screens/S-no-servers.jsx:157` — O First run and permissions · First run · phone, a subscription with no servers · First run, the subscription is in with no servers — why in its row, and Update; Next goes on, and Home says the same; built test/golden/goldens/no_servers_home_om26_dark.png
+- **OS4** `design/cross-platform/screens/S-no-servers.jsx:158` — O First run and permissions · First run · desktop, a subscription with no servers · First run on the desktop, the same; built test/golden/goldens/no_servers_home_os4_dark.png
+- **TV194** `design/cross-platform/screens/S-no-servers.jsx:156` — O First run and permissions · First run · Android TV, a subscription with no servers · First run: the row says why, with Delete and Update. D-pad: focus on Update (OK — fetches again; servers in, on to TV84); ← Delete; ↓ Other ways; ↑ Skip, to Home (TV191); another sent from the phone — TV176; Back leaves Glitch, and the next launch opens here; built test/golden/goldens/first_run_tv194_dark.png
 - **VM1** `design/cross-platform/screens/V-phone-update.jsx:21` — V App updates · Window · phone · The window over Home — a GitHub build: Update downloads 31 MB, then the Android installer; built test/golden/goldens/app_update_self_offer_mobile_dark.png
 - **VM2** `design/cross-platform/screens/V-phone-update.jsx:22` — V App updates · Window · phone · The window over Home — an install from Play: Update opens Play; built test/golden/goldens/app_update_window_mobile_dark.png
 - **VM3** `design/cross-platform/screens/V-phone-update.jsx:23` — V App updates · Window · phone · A security fix — the warning tone and the F5 warning; built test/golden/goldens/app_update_window_security_dark.png
@@ -1042,8 +1051,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/base.jsx`
 
-- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 980 more (52 cards, 940 frames)
-- `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 954 more (49 cards, 917 frames)
+- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 989 more (52 cards, 949 frames)
+- `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 963 more (49 cards, 926 frames)
 - `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 40 more (52 cards, 0 frames)
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 8 more (20 cards, 0 frames)
 - `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K2, K3, K4, K5, K6, K7, K8, K10, K11, K12, K13 and 35 more (47 cards, 0 frames)
@@ -1058,11 +1067,11 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 - `ArtLayer` :5 — Single-colour art drawn as a mask, so the colour is a token and follows the theme. — used by K1, K21, K23, K24, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6 and 417 more (5 cards, 424 frames)
 - `ArtGlyph` :26 — used by K1, K21, K23, K24, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6 and 417 more (5 cards, 424 frames)
-- `LogoText` :38 — In Reduce motion (K40) the wordmark holds one frame of its glitch and never moves. — used by K1, K2, K33, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7 and 782 more (4 cards, 790 frames)
-- `WindowControl` :64 — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 308 more (3 cards, 317 frames)
-- `HeaderBell` :94 — `plate` is the colour under the bell, which the dot's ring takes: the headers' surface, the tablet's band bg (K36). — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 670 more (3 cards, 679 frames)
-- `wordmarkLeft` :130 — Over the middle of the page: of the content's panel, `rail` 56 in, or of the window where there is no rail (the first run, K44); and never nearer than 24 to… — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 308 more (3 cards, 317 frames)
-- `WinHeader` :137 — The header is the desktop's only, so it opens the desktop scope of the page's tokens. — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 308 more (3 cards, 317 frames)
+- `LogoText` :38 — In Reduce motion (K40) the wordmark holds one frame of its glitch and never moves. — used by K1, K2, K33, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7 and 791 more (4 cards, 799 frames)
+- `WindowControl` :64 — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 317 more (3 cards, 326 frames)
+- `HeaderBell` :94 — `plate` is the colour under the bell, which the dot's ring takes: the headers' surface, the tablet's band bg (K36). — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 679 more (3 cards, 688 frames)
+- `wordmarkLeft` :130 — Over the middle of the page: of the content's panel, `rail` 56 in, or of the window where there is no rail (the first run, K44); and never nearer than 24 to… — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 317 more (3 cards, 326 frames)
+- `WinHeader` :137 — The header is the desktop's only, so it opens the desktop scope of the page's tokens. — used by K1, K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0 and 317 more (3 cards, 326 frames)
 - `IosStatusBar` :168 — ── Mobile header: iOS status bar 44 + top-bar 56 ── The iOS status bar is the device's own chrome, drawn at Apple's geometry, not the app's scale. — used by K1, K21, K23, K24, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6 and 351 more (5 cards, 358 frames)
 - `MobileHeader` :203 — used by K1, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6, AM7, AM35, AM24 and 290 more (2 cards, 300 frames)
 - `ScreenHeader` :233 — A pushed screen's header (Routing, DNS): the iOS status bar over the 56 top-bar, where the F1 ghost icon-btn arrow_back_ios returns to the screen under it an… — used by K21, K23, K24, NM1, NM69, NM52, NM53, NM54, NM55, NM56, NM51, NM57 and 119 more (3 cards, 128 frames)
@@ -1081,25 +1090,25 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 - `rowActionsWidth` :16 — The width a list's rows give their actions, so that Auto's empty slot holds the pings at the servers' edge: the desktop's star 28 and ⋮ 32 (the F18 anchor);… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
 - `RowActions` :18 — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 13 more (4 cards, 21 frames)
-- `ProviderProtocolLine` :35 — K11 — the second line of a server in a list that gathers several providers' servers (Favourites; the search across every server, K42): the provider in body-s… — used by K8, K11, K16, K21, K32, K33, K36, K52, SS4, SS9, SS10, SS11 and 189 more (8 cards, 193 frames)
+- `ProviderProtocolLine` :35 — K11 — the second line of a server in a list that gathers several providers' servers (Favourites; the search across every server, K42): the provider in body-s… — used by K8, K11, K16, K21, K32, K33, K36, K52, SS4, SS9, SS10, SS11 and 192 more (8 cards, 196 frames)
 - `ServerRow` :54 — K11 — a server: flag 16, the name over its protocol line, the ping. — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 13 more (4 cards, 21 frames)
 - `SUMMARY_TEXT` :86 — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
 - `SubscriptionSummary` :107 — K11 — the subscription summary at the top of choose-server, gap 8: [insecure warning] · traffic bar and value · status and refill · F1 ghost icon-btns (Accou… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
 - `ServerCountHead` :147 — K11 — the head of My own servers and of Favourites, in the summary's place: they have no subscription, so only its last facts stay — the server count in body… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
-- `serverCount` :157 — used by K11, K12, K16, K21, AP9, AP10, AP16, SS4, SS9, SS10, SS11, SS12 and 56 more (4 cards, 64 frames)
+- `serverCount` :157 — used by K11, K12, K16, K21, AP9, AP10, AP16, SS4, SS9, SS10, SS11, SS12 and 58 more (4 cards, 66 frames)
 - `ServerList` :169 — K11 — choose-server, sorted by ping: the summary (My own servers and Favourites have their count head in its place; none where a server is picked for somethi… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10, SM11 and 12 more (3 cards, 21 frames)
 
 ### `design/cross-platform/cards/K12-servers-table.jsx`
 
-- `TableActions` :15 — The actions cell of a server line (B-0471, B-0472), TABLE_ACTIONS wide on every line so the columns never move: the favourite, a dense F1 icon-btn · toggle 2… — used by K8, K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16 and 35 more (2 cards, 45 frames)
-- `TableLine` :32 — One line of the servers table: padding 0 16 0 8, gap 24, radius 12, no ring at rest. — used by K8, K12, K39, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15 and 36 more (3 cards, 45 frames)
-- `TableRow` :78 — K12 — a server line, 32: flag 16, gap 8, the name in row-title, and at the end its actions (TableActions). — used by K8, K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16 and 35 more (2 cards, 45 frames)
-- `TableAutoRow` :100 — Single-line Auto row (K39). — used by K12, K39, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16 and 33 more (2 cards, 43 frames)
-- `AutoChip` :119 — K12 — the «Automatic» chip: 24, radius 8, padding 0 8, label-s. — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 35 more (1 cards, 46 frames)
-- `GroupHeader` :135 — K12 — a group header, 40: the chevron 12 in 32, the name (label, strong-muted) and its count (body-s), a 1px border rule over the rest, reset (refresh the su… — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 35 more (1 cards, 46 frames)
-- `FavouritesGroup` :158 — K12 — Favourites (B-0471), the group after Auto: the servers a user starred, each with its provider after the name, since they come from several. — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 32 more (1 cards, 43 frames)
-- `TableGroup` :180 — K12 — a provider group: the header and, expanded, its 32 lines. — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 32 more (1 cards, 43 frames)
-- `ServersTableBody` :196 — K12 — the table under ServersTableHead: the Auto line, Favourites, then the groups, gap 8. — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 32 more (1 cards, 43 frames)
+- `TableActions` :15 — The actions cell of a server line (B-0471, B-0472), TABLE_ACTIONS wide on every line so the columns never move: the favourite, a dense F1 icon-btn · toggle 2… — used by K8, K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16 and 38 more (2 cards, 48 frames)
+- `TableLine` :32 — One line of the servers table: padding 0 16 0 8, gap 24, radius 12, no ring at rest. — used by K8, K12, K39, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15 and 39 more (3 cards, 48 frames)
+- `TableRow` :78 — K12 — a server line, 32: flag 16, gap 8, the name in row-title, and at the end its actions (TableActions). — used by K8, K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16 and 38 more (2 cards, 48 frames)
+- `TableAutoRow` :100 — Single-line Auto row (K39). — used by K12, K39, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16 and 35 more (2 cards, 45 frames)
+- `AutoChip` :119 — K12 — the «Automatic» chip: 24, radius 8, padding 0 8, label-s. — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 38 more (1 cards, 49 frames)
+- `GroupHeader` :135 — K12 — a group header, 40: the chevron 12 in 32, the name (label, strong-muted) and its count (body-s), a 1px border rule over the rest, reset (refresh the su… — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 38 more (1 cards, 49 frames)
+- `FavouritesGroup` :158 — K12 — Favourites (B-0471), the group after Auto: the servers a user starred, each with its provider after the name, since they come from several. — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 34 more (1 cards, 45 frames)
+- `TableGroup` :180 — K12 — a provider group: the header and, expanded, its 32 lines. — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 34 more (1 cards, 45 frames)
+- `ServersTableBody` :196 — K12 — the table under ServersTableHead: the Auto line, Favourites, then the groups, gap 8. — used by K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17 and 34 more (1 cards, 45 frames)
 - `PinnedTableBody` :212 — K12 — the body scrolled into a group: the group's head holds at the top on bg, right under the columns' names, and its lines run under it, `from` being the f… — used by SP50, SP52, SP53
 
 ### `design/cross-platform/cards/K13-settings-page.jsx`
@@ -1185,13 +1194,16 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `KillSwitchOnDialog` :48 — Turning it on takes two steps (B-0701, approved 2026-12-10): NS25 shows them with the first run's step bars over the icon (F13 «steps»); Turn on turns the bl… — used by K15, NS25
 - `Countdown` :64 — used by K15, NS28
 - `KillSwitchKeepDialog` :68 — used by K15, NS28
-- `KillSwitchNote` :78 — used by K5, K9, K15, K32, K33, K40, K42, K52, AP0, AP1, AP2, AP3 and 444 more (8 cards, 448 frames)
-- `KillSwitchSpecimens` :101 — The specimens K15's card shows for the kill switch. — used by K15
+- `cutName` :76 — used by no card or frame
+- `bypassRequest` :77 — used by K15, AS37, AS38, SP54, SP55, LS33, LS34
+- `BypassKillSwitchDialog` :84 — used by K15, AS37, AS38, SP54, SP55, LS33, LS34
+- `KillSwitchNote` :94 — used by K5, K9, K15, K32, K33, K40, K42, K52, AP0, AP1, AP2, AP3 and 450 more (8 cards, 454 frames)
+- `KillSwitchSpecimens` :117 — The specimens K15's card shows for the kill switch. — used by K15
 
 ### `design/cross-platform/cards/K15-connection-mode.jsx`
 
-- `connectionModes` :16 — used by K4, K15, K37, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8 and 173 more (3 cards, 182 frames)
-- `connectionModeWord` :17 — used by K4, K8, K9, K15, K22, K32, K33, K36, K40, K42, K46, K48 and 478 more (15 cards, 475 frames)
+- `connectionModes` :16 — used by K4, K15, K37, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8 and 176 more (3 cards, 185 frames)
+- `connectionModeWord` :17 — used by K4, K8, K9, K15, K22, K32, K33, K36, K40, K42, K46, K48 and 484 more (15 cards, 481 frames)
 - `SettingWarning` :43 — A warning by a setting: warning 12 in warning-mark, 4 to the words in body-s warning-fg. — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 116 more (2 cards, 126 frames)
 - `ConnectionModeRow` :59 — The mode row. — used by K15, K37, NS12, NS13, NS31, NS36, NS30, NS35, NS14, NS15, NS24, NS25 and 116 more (2 cards, 126 frames)
 - `proxyAsksLogin` :79 — Whether the port asks an app to sign in. — used by K15, SS8, SM13, NS13, NS31, NS36, NP35, NM49, NM63, NM65, NM48, TB19 and 2 more (1 cards, 13 frames)
@@ -1384,9 +1396,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K2-rail.jsx`
 
-- `QuickThemeToggler` :5 — ── quick-theme-toggler (161:8732): previews the theme it switches to, so its swatch never follows the active theme ── — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 303 more (2 cards, 313 frames)
-- `withHotspot` :40 — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 303 more (2 cards, 313 frames)
-- `Rail` :47 — ── Rail: app-bar sidebar, 56 (--rail) ── Items are 40 squares (--rail-item), radius 8, 8 apart and 8 from the rail's edges; the active one is a surface2 fill… — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 303 more (2 cards, 313 frames)
+- `QuickThemeToggler` :5 — ── quick-theme-toggler (161:8732): previews the theme it switches to, so its swatch never follows the active theme ── — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 312 more (2 cards, 322 frames)
+- `withHotspot` :40 — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 312 more (2 cards, 322 frames)
+- `Rail` :47 — ── Rail: app-bar sidebar, 56 (--rail) ── Items are 40 squares (--rail-item), radius 8, 8 apart and 8 from the rail's edges; the active one is a surface2 fill… — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 312 more (2 cards, 322 frames)
 - `MobileNav` :101 — `floating` lays the bar over the bottom of a scrolling page, which then ends in MOBILE_NAV_AREA of padding so its last row can clear the pill. — used by K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6, AM7, AM35, AM24, AM34 and 333 more (1 cards, 344 frames)
 - `ShellSpecimen` :122 — The shell with a stand-in for a page's first block, 16 from the panel's top and left. — used by K2
 
@@ -1524,10 +1536,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K3-empty-state.jsx`
 
-- `EmptyState` :9 — ── Empty state "No servers" ── layout: desktop (simple body) · advanced (servers-table, text-to-button gap 16) · mobile (full-width button). — used by K3, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 136 more (2 cards, 146 frames)
-- `ProviderSaid` :28 — What the provider's answer said, in the body's place: a card with the provider's words, their link the only thing to press. — used by K3, K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3 and 55 more (2 cards, 65 frames)
-- `WaitingState` :44 — reason: an entry of NO_SERVERS or KILL_SWITCH_DOWNLOAD. — used by K3, SM79, SM80, SM82, SM83, SM86, SM84, SS57, SS58, SS59, SP37, TV191 and 8 more (1 cards, 19 frames)
-- `WaitingSubscriptionRow` :66 — used by K3, SM79, SM80, SM82, SM83, SM84, SS57, SS58, SS59
+- `EmptyState` :9 — ── Empty state "No servers" ── layout: desktop (simple body) · advanced (servers-table, text-to-button gap 16) · mobile (full-width button). — used by K3, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 143 more (2 cards, 153 frames)
+- `ProviderSaid` :28 — What the provider's answer said, in the body's place: a card with the provider's words, their link the only thing to press. — used by K3, K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3 and 59 more (2 cards, 69 frames)
+- `WaitingState` :44 — reason: an entry of NO_SERVERS or KILL_SWITCH_DOWNLOAD. — used by K3, SM79, SM80, SM82, SM83, SM86, SM84, SS57, SS58, SS59, SP37, SS67 and 10 more (1 cards, 21 frames)
+- `WaitingSubscriptionRow` :66 — used by K3, SM79, SM80, SM82, SM83, SM84, SS57, SS58, SS59, SS67
 
 ### `design/cross-platform/cards/K30-notifications.jsx`
 
@@ -1570,15 +1582,15 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `TvScreen` :53 — A screen opened from a page (adding a config, the link, the logs, a setting's choice, the diagnostics): no navigation; its band keeps the page's places — the… — used by TV189, TV190, TV40, TV41, TV137, TV138, TV58, TV162, TV163, TV164, TV63, TV64 and 50 more (0 cards, 62 frames)
 - `TvScreenBand` :74 — A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end. — used by K32, TV189, TV190, TV40, TV41, TV137, TV138, TV58, TV162, TV163, TV164, TV63 and 51 more (1 cards, 62 frames)
 - `TvBandSpecimen` :88 — The band at the safe area's true width with the main column's edge marked, for the card's specimens: the dashed line is an annotation, not product. — used by K32
-- `MarqueeMark` :105 — used by K8, K9, K15, K32, K33, K36, K40, K52, TV133, TV1, TV2, TV3 and 182 more (8 cards, 186 frames)
-- `TvMarquee` :113 — used by K8, K9, K15, K32, K33, K36, K40, K52, TV133, TV1, TV2, TV3 and 182 more (8 cards, 186 frames)
+- `MarqueeMark` :105 — used by K8, K9, K15, K32, K33, K36, K40, K52, TV133, TV1, TV2, TV3 and 185 more (8 cards, 189 frames)
+- `TvMarquee` :113 — used by K8, K9, K15, K32, K33, K36, K40, K52, TV133, TV1, TV2, TV3 and 185 more (8 cards, 189 frames)
 - `tvCell` :140 — used by K32
 - `TvCanvasDiagram` :142 — used by K32
 
 ### `design/cross-platform/cards/K33-tv-home-provider.jsx`
 
-- `TvPaneHead` :10 — The name occupies up to two lines above a single line of subscription facts. — used by K33, K36, K42, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87 and 172 more (4 cards, 180 frames)
-- `SubscriptionFacts` :39 — geoFiles: the provider's geo files are coming or did not come (K4's GeoFilesNote): the note stands in the dates' place. — used by K33, K36, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88 and 96 more (3 cards, 105 frames)
+- `TvPaneHead` :10 — The name occupies up to two lines above a single line of subscription facts. — used by K33, K36, K42, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87 and 175 more (4 cards, 183 frames)
+- `SubscriptionFacts` :39 — geoFiles: the provider's geo files are coming or did not come (K4's GeoFilesNote): the note stands in the dates' place. — used by K33, K36, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88 and 99 more (3 cards, 108 frames)
 - `PoolFacts` :61 — The facts of a head with no provider of its own — Auto, Favourites, My own servers: how many servers the pool holds, and, while the provider in use waits for… — used by TV187, TV188, TB50, TB51, LM40, LM41, LM42, LM43, LS20, LS21
 - `TvSubscriptionBlocks` :110 — Updates, Routing profile and DNS blocks shared by Details (TV63–TV65) and step 4 of the add flow (TV84). — used by TV63, TV64, TV65, TV84
 - `TvSubscriptionDetails` :141 — `focus` is what the D-pad holds: 'update', 'interval', 'routing' or 'dns'; `update` the button's state (calm, loading) or 'failed', which puts TV16's warning… — used by TV63, TV64, TV65
@@ -1587,14 +1599,14 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K33-tv-home-servers.jsx`
 
-- `TvServerRow` :47 — On the TV a long OK on a server of the user's own (or the remote's Menu key) opens its options (Rename, Edit config, Share, Delete): `focus` 'menu' keeps the… — used by K8, K32, K33, K36, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7 and 165 more (5 cards, 172 frames)
-- `TvAutoRow` :117 — TvListArea pins the pool's Auto across the country and server columns. — used by K33, K39, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88 and 166 more (3 cards, 175 frames)
-- `TvAutoBar` :135 — Update and Ping all beside the pool's Auto. — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 113 more (2 cards, 123 frames)
-- `TvCountryHead` :154 — A country's head inside the list: the name in the overline role and the count, a quiet divider. — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 147 more (2 cards, 157 frames)
-- `TvCountryColumn` :182 — used by K33, K36, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88 and 114 more (3 cards, 123 frames)
-- `TvServerList` :222 — The open provider's servers, each country under its head; the provider's Auto is not among them but pinned over the area (TvListArea). — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 147 more (2 cards, 157 frames)
-- `MoreBelow` :261 — The list's end: a fade into the page where the list goes on. — used by K23, K24, K33, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6, AM7 and 304 more (4 cards, 312 frames)
-- `TvListArea` :282 — The area under the head: the provider's Auto pinned across its whole width, then the countries column beside the servers; or the servers alone (`columns` fal… — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 113 more (2 cards, 123 frames)
+- `TvServerRow` :47 — On the TV a long OK on a server of the user's own (or the remote's Menu key) opens its options (Rename, Edit config, Share, Delete): `focus` 'menu' keeps the… — used by K8, K32, K33, K36, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7 and 168 more (5 cards, 175 frames)
+- `TvAutoRow` :117 — TvListArea pins the pool's Auto across the country and server columns. — used by K33, K39, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88 and 169 more (3 cards, 178 frames)
+- `TvAutoBar` :135 — Update and Ping all beside the pool's Auto. — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 116 more (2 cards, 126 frames)
+- `TvCountryHead` :154 — A country's head inside the list: the name in the overline role and the count, a quiet divider. — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 150 more (2 cards, 160 frames)
+- `TvCountryColumn` :182 — used by K33, K36, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88 and 117 more (3 cards, 126 frames)
+- `TvServerList` :222 — The open provider's servers, each country under its head; the provider's Auto is not among them but pinned over the area (TvListArea). — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 150 more (2 cards, 160 frames)
+- `MoreBelow` :261 — The list's end: a fade into the page where the list goes on. — used by K23, K24, K33, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6, AM7 and 307 more (4 cards, 315 frames)
+- `TvListArea` :282 — The area under the head: the provider's Auto pinned across its whole width, then the countries column beside the servers; or the servers alone (`columns` fal… — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 116 more (2 cards, 126 frames)
 - `TvPoolPane` :300 — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 54 more (2 cards, 64 frames)
 
 ### `design/cross-platform/cards/K33-tv-home-shelf.jsx`
@@ -1735,16 +1747,16 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K4-status-bar.jsx`
 
-- `TrafficBar` :5 — ── bottom-status-bar (11:6747) ── — used by K4, K11, K16, K21, K33, K36, K52, AP0, AP1, AP2, AP3, AP5 and 548 more (7 cards, 553 frames)
-- `GeoFilesNote` :36 — used by K4, K12, K33, K36, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11 and 548 more (5 cards, 555 frames)
-- `DesktopStatusRow` :53 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 408 more (2 cards, 418 frames)
-- `DetailCell` :73 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 408 more (2 cards, 418 frames)
-- `StatusDetails` :86 — status-details/desktop (18:8266): floats above the bar when Details is open. — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 408 more (2 cards, 418 frames)
-- `SubscriptionsHeader` :122 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 408 more (2 cards, 418 frames)
-- `StatusBar` :139 — variant: desktop-collapsed · desktop-opened · mobile-refill · type4 · advanced-mode connected: the desktop bar leads with the session's duration only while a… — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 408 more (2 cards, 418 frames)
-- `SubscriptionsFooter` :200 — The advanced footer under the details column, as drawn with no subscriptions (73:16021). — used by K4, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP17, SP37 and 2 more (1 cards, 13 frames)
-- `ModeChip` :222 — used by K4, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9, AP10 and 45 more (1 cards, 56 frames)
-- `ModeLine` :242 — The proxy's address stands beside the chip while the proxy runs (`running`), as under the mascot (K9): at rest nothing listens there. — used by K4, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9, AP10 and 45 more (1 cards, 56 frames)
+- `TrafficBar` :5 — ── bottom-status-bar (11:6747) ── — used by K4, K11, K16, K21, K33, K36, K52, AP0, AP1, AP2, AP3, AP5 and 554 more (7 cards, 559 frames)
+- `GeoFilesNote` :36 — used by K4, K12, K33, K36, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11 and 554 more (5 cards, 561 frames)
+- `DesktopStatusRow` :53 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 414 more (2 cards, 424 frames)
+- `DetailCell` :73 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 414 more (2 cards, 424 frames)
+- `StatusDetails` :86 — status-details/desktop (18:8266): floats above the bar when Details is open. — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 414 more (2 cards, 424 frames)
+- `SubscriptionsHeader` :122 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 414 more (2 cards, 424 frames)
+- `StatusBar` :139 — variant: desktop-collapsed · desktop-opened · mobile-refill · type4 · advanced-mode connected: the desktop bar leads with the session's duration only while a… — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP6, AS11, AS12, AP7, AP12 and 414 more (2 cards, 424 frames)
+- `SubscriptionsFooter` :200 — The advanced footer under the details column, as drawn with no subscriptions (73:16021). — used by K4, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP17, SP37 and 3 more (1 cards, 14 frames)
+- `ModeChip` :222 — used by K4, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9, AP10 and 48 more (1 cards, 59 frames)
+- `ModeLine` :242 — The proxy's address stands beside the chip while the proxy runs (`running`), as under the mascot (K9): at rest nothing listens there. — used by K4, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9, AP10 and 48 more (1 cards, 59 frames)
 
 ### `design/cross-platform/cards/K40-power-comet-motion.jsx`
 
@@ -1762,22 +1774,22 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K40-reduce-motion.jsx`
 
-- `useReduceMotion` :9 — used by K1, K2, K9, K32, K33, K40, K42, K52, AS0, AS1, AS2, AS3 and 786 more (8 cards, 790 frames)
+- `useReduceMotion` :9 — used by K1, K2, K9, K32, K33, K40, K42, K52, AS0, AS1, AS2, AS3 and 795 more (8 cards, 799 frames)
 - `ReduceMotionOn` :11 — used by K9, K40, K42, K52, SS19, SS20, SS21, SS22, SS23, SS24, SS25, SS26 and 52 more (4 cards, 60 frames)
-- `LogoStill` :34 — used by K1, K2, K33, K40, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6 and 783 more (5 cards, 790 frames)
-- `useConnectLook` :43 — used by K9, K33, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26, AS25, AS23 and 349 more (3 cards, 358 frames)
+- `LogoStill` :34 — used by K1, K2, K33, K40, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6 and 792 more (5 cards, 799 frames)
+- `useConnectLook` :43 — used by K9, K33, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26, AS25, AS23 and 351 more (3 cards, 360 frames)
 - `ConnectLookOn` :45 — used by K9, K52, SS19, SS20, SS21, SS22, SS29, SS30, SS32, SS46, SS47, SP14 and 35 more (2 cards, 45 frames)
-- `OrbitRing` :82 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K9, K14, K32, K33, K40, K42, K43, K52, AS11, AS12, AP9, AP10 and 458 more (8 cards, 462 frames)
-- `cubicAt` :102 — A cubic-bezier's progress at time `x` (0–1), as CSS and Flutter's Cubic read it. — used by K9, K40, K42, K52, SM41, SM42, SM43, SM44, LM1, LM2, LM3, LM4 and 74 more (4 cards, 82 frames)
+- `OrbitRing` :82 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K9, K14, K32, K33, K40, K42, K43, K52, AS11, AS12, AP9, AP10 and 463 more (8 cards, 467 frames)
+- `cubicAt` :102 — A cubic-bezier's progress at time `x` (0–1), as CSS and Flutter's Cubic read it. — used by K9, K40, K42, K52, SM41, SM42, SM43, SM44, LM1, LM2, LM3, LM4 and 77 more (4 cards, 85 frames)
 - `clamp01` :116 — used by K40, SM41, SM42, SM43, SM44
 - `cometLap` :119 — Where the comet stands `ms` into connecting: the head's angle from twelve and the tail's length. — used by K40, SM39, SM41, SM42, SM43, SM44
 - `closingMs` :121 — The closing run after Connected came with the comet at `from` (cometLap's): the arc left to twelve in closeMs × arc / 360. — used by K40, SM41, SM42, SM43, SM44
 - `cometClosing` :122 — used by K40, SM41, SM42, SM43, SM44
-- `CometArc` :193 — The comet with its head at `head` degrees from twelve and `tail` degrees behind it, at `alpha`. — used by K9, K32, K33, K40, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26 and 351 more (5 cards, 358 frames)
-- `RunningComet` :207 — A lap running on the page (keyframes xp-comet-lap), caught at COMET.at when it is paused or shot. — used by K9, K32, K33, K40, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26 and 351 more (5 cards, 358 frames)
+- `CometArc` :193 — The comet with its head at `head` degrees from twelve and `tail` degrees behind it, at `alpha`. — used by K9, K32, K33, K40, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26 and 353 more (5 cards, 360 frames)
+- `RunningComet` :207 — A lap running on the page (keyframes xp-comet-lap), caught at COMET.at when it is paused or shot. — used by K9, K32, K33, K40, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26 and 353 more (5 cards, 360 frames)
 - `CometPoseOn` :220 — used by K40, SM39, SM41, SM42, SM43, SM44
-- `PowerBtn` :230 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2 on every shell), 2 clear of the contour (--focus-offset-round, whic… — used by K9, K32, K33, K40, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26 and 351 more (5 cards, 358 frames)
-- `HomeConnect` :295 — Connect on Home, on every shell: the mascot at D `width`, standing still in Reduce motion; or, where Power Comet is the look, the power button of the same sh… — used by K9, K33, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26, AS25, AS23 and 349 more (3 cards, 358 frames)
+- `PowerBtn` :230 — `focus` is the keyboard's and the D-pad's: F1's ring, the focus token at --focus-width (2 on every shell), 2 clear of the contour (--focus-offset-round, whic… — used by K9, K32, K33, K40, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26 and 353 more (5 cards, 360 frames)
+- `HomeConnect` :295 — Connect on Home, on every shell: the mascot at D `width`, standing still in Reduce motion; or, where Power Comet is the look, the power button of the same sh… — used by K9, K33, K52, AS11, AS12, AP9, AP10, AS21, AS22, AS26, AS25, AS23 and 351 more (3 cards, 360 frames)
 - `LogoStillSpecimen` :307 — The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices. — used by K40
 - `powerCell` :322 — used by K40
 - `withStatus` :324 — used by K40
@@ -1789,10 +1801,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K42-play-button.jsx`
 
-- `mixColour` :41 — used by K9, K42, K52, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7 and 69 more (3 cards, 78 frames)
-- `PlayMorphGlyph` :43 — used by K9, K42, K52, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7 and 69 more (3 cards, 78 frames)
-- `PlayBtn` :83 — The look is «Lens» (the person, q52): the contour and the glyph on the state's accent-bg, the mascot visor's lens tint. — used by K9, K42, K52, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7 and 69 more (3 cards, 78 frames)
-- `PlayMorphBtn` :127 — The button part-way through a change of state: the glyph morphs, the colours follow, a contour that appears, goes or breaks crossfades. — used by K9, K42, K52, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7 and 69 more (3 cards, 78 frames)
+- `mixColour` :41 — used by K9, K42, K52, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7 and 72 more (3 cards, 81 frames)
+- `PlayMorphGlyph` :43 — used by K9, K42, K52, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7 and 72 more (3 cards, 81 frames)
+- `PlayBtn` :83 — The look is «Lens» (the person, q52): the contour and the glyph on the state's accent-bg, the mascot visor's lens tint. — used by K9, K42, K52, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7 and 72 more (3 cards, 81 frames)
+- `PlayMorphBtn` :127 — The button part-way through a change of state: the glyph morphs, the colours follow, a contour that appears, goes or breaks crossfades. — used by K9, K42, K52, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7 and 72 more (3 cards, 81 frames)
 - `ThemeCell` :187 — A cell in one theme: the theme scope is the page's own [data-theme] block, so every token below it takes that theme. — used by K42
 - `PlayStateGrid` :197 — used by K42
 - `PlayInteractionGrid` :228 — used by K42
@@ -1808,20 +1820,20 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `PlayList` :28 — The phone's list: the open provider's head, its name with the arrow that opens the providers' sheet (`sheetOpen` while it is up), the search inside this prov… — used by LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7, LM8, LM11, LM26 and 38 more (0 cards, 50 frames)
 - `StuckProviderBlock` :45 — What stays over the servers while they scroll, from the free height (K42 «What stays while the servers scroll»): `both` the state and the provider's block, `… — used by LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7, LM8, LM11, LM26 and 38 more (0 cards, 50 frames)
 - `PlayHomePhone` :68 — The phone's page. — used by LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7, LM8, LM11, LM26 and 38 more (0 cards, 50 frames)
-- `PlayHomeDesktop` :126 — used by K52, LS1, LS10, LS2, LS11, LS4, LS8, LS9, LS12, LS13, LS14, LS15 and 11 more (1 cards, 22 frames)
-- `PlayHomePortrait` :197 — used by LB1, LB2, LB3, LB10
+- `PlayHomeDesktop` :127 — used by K52, LS1, LS10, LS2, LS11, LS4, LS8, LS9, LS12, LS13, LS14, LS15 and 14 more (1 cards, 25 frames)
+- `PlayHomePortrait` :199 — used by LB1, LB2, LB3, LB10
 
 ### `design/cross-platform/cards/K42-play-home.jsx`
 
 - `PlayBar` :18 — used by K42, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7, LM8, LM10 and 45 more (1 cards, 56 frames)
-- `PlayStatusHead` :70 — used by K42, K52, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7, LM8 and 66 more (2 cards, 76 frames)
+- `PlayStatusHead` :70 — used by K42, K52, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7, LM8 and 69 more (2 cards, 79 frames)
 - `CountryStrip` :133 — used by K42, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7, LM8, LM11 and 39 more (1 cards, 50 frames)
 - `ProviderPickName` :173 — The open provider's name in its head with keyboard_arrow_down 12 after it, the two one button: a tap opens the providers' sheet; the arrow turns up while it… — used by K42, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7, LM8, LM11 and 43 more (1 cards, 54 frames)
 - `ProviderChoiceSheet` :191 — K10's search across every server stands over the providers, 12 above them, as K10 has it. — used by LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7, LM8, LM11, LM26 and 38 more (0 cards, 50 frames)
 - `ProviderSearch` :259 — The search inside the open provider, the phone's field under the head (F2 search, 40). — used by K42, TB1, TB2, TB3, TB4, TB6, TB7, TB8, TB10, TB57, TB42, TB20 and 75 more (1 cards, 86 frames)
-- `SearchResults` :264 — The results: `rows` a flat list by ping (inside one provider), or `countries` under their heads (across every server). — used by K52, TB42, TB43, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7 and 63 more (1 cards, 74 frames)
-- `NoServersFound` :278 — No match: K3's empty state, its title alone, in the middle of the place the results would take. — used by K52, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7, LM8, LM11 and 61 more (1 cards, 72 frames)
-- `ProviderTree` :300 — used by K42, K52, LS1, LS10, LS2, LS11, LS4, LS8, LS9, LS12, LS13, LS14 and 12 more (2 cards, 22 frames)
+- `SearchResults` :264 — The results: `rows` a flat list by ping (inside one provider), or `countries` under their heads (across every server). — used by K52, TB42, TB43, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7 and 66 more (1 cards, 77 frames)
+- `NoServersFound` :278 — No match: K3's empty state, its title alone, in the middle of the place the results would take. — used by K52, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7, LM8, LM11 and 64 more (1 cards, 75 frames)
+- `ProviderTree` :300 — used by K42, K52, LS1, LS10, LS2, LS11, LS4, LS8, LS9, LS12, LS13, LS14 and 15 more (2 cards, 25 frames)
 - `playCell` :336 — used by K42
 - `PlayBarSpecimen` :342 — used by K42
 - `PointerCell` :355 — A desktop page's column at the remote's density in a mouse's hands, for the tree's specimen. — used by K42
@@ -1830,10 +1842,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/cards/K43-home-style.jsx`
 
 - `homeStylesFor` :16 — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 16 more (2 cards, 26 frames)
-- `block` :32 — used by K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13, K14 and 922 more (48 cards, 886 frames)
+- `block` :32 — used by K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13, K14 and 931 more (48 cards, 895 frames)
 - `connectDot` :35 — used by K14, K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53 and 29 more (3 cards, 38 frames)
 - `playDot` :38 — used by K14, K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53 and 29 more (3 cards, 38 frames)
-- `rows` :39 — used by K2, K3, K4, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 720 more (43 cards, 689 frames)
+- `rows` :39 — used by K2, K3, K4, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 727 more (43 cards, 696 frames)
 - `HomeStyleThumb` :57 — `scale` draws the same scheme larger, for the first run's Home style (K44, 2): the blocks grow with it, the screen's ring stays 1. — used by K14, K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53 and 29 more (3 cards, 38 frames)
 - `ConnectLookThumb` :76 — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 17 more (2 cards, 27 frames)
 - `HomeStyleChoices` :106 — The tiles: three on the desktop, two on the phone and the tablet, where Table does not exist. — used by K14, K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM52, NM53, NM54 and 16 more (2 cards, 26 frames)
@@ -1992,10 +2004,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K5-advanced-table.jsx`
 
-- `ServersToolbar` :30 — K5 — the table's toolbar: the F2 search and, 8 after it, two F1 ghost icon-btns 28 — reset refreshes every subscription, pulse pings every server; tooltips «… — used by K5, K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16 and 33 more (2 cards, 43 frames)
-- `ColumnHandle` :52 — Stands in a head cell, at its left edge: the 24 hit zone centred on the gap before the cell, which `gap` names — the whole gap here; the Routing Inspector's… — used by K5, K12, K24, K39, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12 and 64 more (4 cards, 72 frames)
-- `ServersTableHead` :73 — `handle` draws one handle in a state, to show it: { column: 'Protocol', state: 'hover' }. — used by K5, K12, K39, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8 and 47 more (3 cards, 56 frames)
-- `AdvancedDetails` :140 — `reconnecting` (the link lost under a running session, K9) keeps the session's values in muted-fg: they are the last the session knew, and nothing passes unt… — used by K5, K15, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9 and 46 more (2 cards, 56 frames)
+- `ServersToolbar` :30 — K5 — the table's toolbar: the F2 search and, 8 after it, two F1 ghost icon-btns 28 — reset refreshes every subscription, pulse pings every server; tooltips «… — used by K5, K12, AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16 and 35 more (2 cards, 45 frames)
+- `ColumnHandle` :52 — Stands in a head cell, at its left edge: the 24 hit zone centred on the gap before the cell, which `gap` names — the whole gap here; the Routing Inspector's… — used by K5, K12, K24, K39, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12 and 67 more (4 cards, 75 frames)
+- `ServersTableHead` :73 — `handle` draws one handle in a state, to show it: { column: 'Protocol', state: 'hover' }. — used by K5, K12, K39, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8 and 50 more (3 cards, 59 frames)
+- `AdvancedDetails` :140 — `reconnecting` (the link lost under a running session, K9) keeps the session's values in muted-fg: they are the last the session knew, and nothing passes unt… — used by K5, K15, AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9 and 49 more (2 cards, 59 frames)
 
 ### `design/cross-platform/cards/K50-own-traffic.jsx`
 
@@ -2057,25 +2069,25 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K6-supported-formats.jsx`
 
-- `DocsLink` :16 — UI-kit F1 link: body-s, accent-blue, underlined, in a 24 row with an outward arrow 12. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3 and 36 more (2 cards, 46 frames)
-- `FormatsToggle` :28 — The whole row is the button. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3 and 36 more (2 cards, 46 frames)
-- `FormatsLine` :38 — The toggle's line, and at its right end what the stepper puts there (`trailing`: K38's «Send to TV»). — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3 and 36 more (2 cards, 46 frames)
-- `SupportedFormats` :49 — One layout for every width: the drawer's 504 body and the sheet's 358 column wrap the chips alike. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3 and 36 more (2 cards, 46 frames)
+- `DocsLink` :16 — UI-kit F1 link: body-s, accent-blue, underlined, in a 24 row with an outward arrow 12. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3 and 38 more (2 cards, 48 frames)
+- `FormatsToggle` :28 — The whole row is the button. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3 and 38 more (2 cards, 48 frames)
+- `FormatsLine` :38 — The toggle's line, and at its right end what the stepper puts there (`trailing`: K38's «Send to TV»). — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3 and 38 more (2 cards, 48 frames)
+- `SupportedFormats` :49 — One layout for every width: the drawer's 504 body and the sheet's 358 column wrap the chips alike. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3 and 38 more (2 cards, 48 frames)
 
 ### `design/cross-platform/cards/K7-add-stepper.jsx`
 
-- `PasteRow` :31 — Paste stretches beside the phone's QR button, a square of its height, and hugs its label on desktop, which has no QR. — used by K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3, AP5 and 45 more (1 cards, 56 frames)
-- `SubscriptionSummary` :41 — used by K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3, AP5 and 35 more (1 cards, 46 frames)
-- `NoServersFailure` :60 — Step 3.1: `reason` (NO_SERVERS, KILL_SWITCH_DOWNLOAD) says what happened and one more fact in muted-fg. — used by K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3, AP5 and 35 more (1 cards, 46 frames)
-- `AddConfigStepper` :98 — step: '1' empty · '2.1' raw config, valid · '2.2' subscription link, valid · '2.3' http link, a warning · '3' fetching · '3.1' no servers came · '4' added. — used by K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3, AP5 and 35 more (1 cards, 46 frames)
+- `PasteRow` :31 — Paste stretches beside the phone's QR button, a square of its height, and hugs its label on desktop, which has no QR. — used by K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3, AP5 and 47 more (1 cards, 58 frames)
+- `SubscriptionSummary` :41 — used by K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3, AP5 and 37 more (1 cards, 48 frames)
+- `NoServersFailure` :60 — Step 3.1: `reason` (NO_SERVERS, KILL_SWITCH_DOWNLOAD) says what happened and one more fact in muted-fg. — used by K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3, AP5 and 37 more (1 cards, 48 frames)
+- `AddConfigStepper` :98 — step: '1' empty · '2.1' raw config, valid · '2.2' subscription link, valid · '2.3' http link, a warning · '3' fetching · '3.1' no servers came · '4' added. — used by K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3, AP5 and 37 more (1 cards, 48 frames)
 - `EditConfigStepper` :186 — result: 'opened' the stored config, Save off until the text changes · 'edited' the Endpoint typed over, Save on · 'unreadable' | 'several' | 'duplicate' a re… — used by K7, SS33, SS34, SP26, SM47, SM48, SM49, SM50, SM51, SM53, TB35
 - `ExitDialog` :213 — used by AS1, AS2, AS3, AS4, AS5, AS6, AS7, AM1, AM2, AM3, AM4, AM5 and 3 more (0 cards, 15 frames)
 
 ### `design/cross-platform/cards/K8-ping-protocol.jsx`
 
-- `ServerMark` :36 — used by K8, K11, K12, K16, K21, K22, K29, K32, K33, K36, K38, K39 and 313 more (14 cards, 311 frames)
+- `ServerMark` :36 — used by K8, K11, K12, K16, K21, K22, K29, K32, K33, K36, K38, K39 and 319 more (14 cards, 317 frames)
 - `UnencryptedMark` :45 — used by K48, US15, US16, UM22, UM23, TV137, TV138
-- `ProtocolLine` :58 — K8 — `protocol security transport` in code-s: the protocol and its security in the protocol's colour, one space between the words, the transport in muted-fg;… — used by K8, K11, K12, K16, K21, K22, K29, K32, K33, K36, K38, K39 and 306 more (13 cards, 305 frames)
+- `ProtocolLine` :58 — K8 — `protocol security transport` in code-s: the protocol and its security in the protocol's colour, one space between the words, the transport in muted-fg;… — used by K8, K11, K12, K16, K21, K22, K29, K32, K33, K36, K38, K39 and 312 more (13 cards, 311 frames)
 - `securityTvList` :83 — used by K8
 - `RejectedSecurityLook` :103 — The looks the proposal set aside, drawn beside the chosen one so the person compares them on one line. — used by K8
 - `securityRows` :114 — `pingAbove` false draws the row with the ping in a column of its own beside both lines: the rejected first proposal's row, where the line gives way. — used by K8
@@ -2086,9 +2098,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K9-mascot-status.jsx`
 
-- `StatusDots` :15 — used by K9, K15, K32, K33, K40, K42, K52, AS11, AS12, AS21, AS22, AS26 and 387 more (7 cards, 392 frames)
+- `StatusDots` :15 — used by K9, K15, K32, K33, K40, K42, K52, AS11, AS12, AS21, AS22, AS26 and 390 more (7 cards, 395 frames)
 - `proxyRunning` :48 — The running proxy in one line of text, where Windows or Android draws it (the tray K49, the notification K46). — used by K15, K46, K48, K49, K53, SM97, SM99, UM10, UM12, UM25, UM24, WS1 and 8 more (5 cards, 15 frames)
-- `StatusWords` :53 — The status line's words, in every Home's line (K9, the TV's and the tablet's hero K33, Home with Play K42): the state's word, and in a proxy mode what stands… — used by K9, K15, K32, K33, K40, K42, K52, AS11, AS12, AS21, AS22, AS26 and 387 more (7 cards, 392 frames)
+- `StatusWords` :53 — The status line's words, in every Home's line (K9, the TV's and the tablet's hero K33, Home with Play K42): the state's word, and in a proxy mode what stands… — used by K9, K15, K32, K33, K40, K42, K52, AS11, AS12, AS21, AS22, AS26 and 390 more (7 cards, 395 frames)
 - `ConnectionStatus` :71 — used by K9, K15, K40, K52, AS11, AS12, AS21, AS22, AS26, AS25, AS23, AS24 and 199 more (4 cards, 207 frames)
 - `StopLook` :129 — used by K9
 - `StopCell` :134 — used by K9
@@ -2098,10 +2110,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K9-status-cause.jsx`
 
-- `causeOf` :6 — A cause by its id, or a cause as an object where a frame's words are another language's. — used by K5, K9, K15, K32, K33, K40, K42, K49, K52, AP0, AP1, AP2 and 453 more (9 cards, 456 frames)
-- `causeWord` :12 — The state's word beside a cause: with no network a session waits, in «Reconnecting»'s place. — used by K5, K9, K15, K32, K33, K40, K42, K49, K52, AP0, AP1, AP2 and 453 more (9 cards, 456 frames)
-- `CauseTitle` :14 — used by K5, K9, K15, K32, K33, K40, K42, K52, AP0, AP1, AP2, AP3 and 444 more (8 cards, 448 frames)
-- `CauseStep` :19 — The step: F1 primary, since it stands only where Connect cannot help. — used by K5, K9, K15, K32, K33, K40, K42, K52, AP0, AP1, AP2, AP3 and 444 more (8 cards, 448 frames)
+- `causeOf` :6 — A cause by its id, or a cause as an object where a frame's words are another language's. — used by K5, K9, K15, K32, K33, K40, K42, K49, K52, AP0, AP1, AP2 and 459 more (9 cards, 462 frames)
+- `causeWord` :12 — The state's word beside a cause: with no network a session waits, in «Reconnecting»'s place. — used by K5, K9, K15, K32, K33, K40, K42, K49, K52, AP0, AP1, AP2 and 459 more (9 cards, 462 frames)
+- `CauseTitle` :14 — used by K5, K9, K15, K32, K33, K40, K42, K52, AP0, AP1, AP2, AP3 and 450 more (8 cards, 454 frames)
+- `CauseStep` :19 — The step: F1 primary, since it stands only where Connect cannot help. — used by K5, K9, K15, K32, K33, K40, K42, K52, AP0, AP1, AP2, AP3 and 450 more (8 cards, 454 frames)
 - `CentredCause` :23 — The centred form, under the state's line: the title in the server's name's line, under it the step. — used by K9, K15, K32, K33, K40, K52, AS11, AS12, AS21, AS22, AS26, AS25 and 310 more (6 cards, 316 frames)
 - `CauseTable` :38 — used by K9
 - `CauseSpecimens` :66 — used by K9
@@ -2116,7 +2128,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/data/no-servers-reasons.js`
 
-- `triedAt` :51 — used by SM79, SM80, SM82, SM83, SS57, SS58, SS59, SP38, LM44, LM45, LM46, LS22 and 1 more (0 cards, 13 frames)
+- `triedAt` :53 — used by SM79, SM80, SM82, SM83, SS57, SS58, SS59, SP38, SP56, SS67, LM44, LM45 and 4 more (0 cards, 16 frames)
 
 ### `design/cross-platform/data/notify-link-samples.js`
 
@@ -2264,6 +2276,13 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 - `SimpleConnection` :25 — The desktop: RS1 simple's Connection tab, the row in a block of its own under the mode; RS2 its drawer, Standard's two choices; RS3 the toast over Home, 16 u… — used by RS1, RS2, RS4
 
+### `design/cross-platform/screens/S-bypass-kill-switch.jsx`
+
+- `AskedTable` :4 — used by SP54, SP55
+- `AskedList` :8 — used by LS33, LS34
+- `AskedDrawer` :13 — The drawer stays at the step whose Add was pressed, the link in its field: Cancel is back there. — used by AS37, AS38
+- `AutoPage` :24 — used by LS34
+
 ### `design/cross-platform/screens/S-causes.jsx`
 
 - `german` :7 — used by SM100, SM101, SM102, LM52, LM53
@@ -2288,7 +2307,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `ServerDrawer` :20 — A provider's servers in Home's choice: each row's star and ⋮ show under the pointer (`hover`); `menu` opens a row's ⋮ (SS10), `pinging` runs one row's ping (… — used by SS4, SS10, SS11
 - `FavouritesDrawer` :29 — used by SS9, SS12
 - `hovering` :37 — The table's groups stand in the order they were added (TABLE_GROUPS) in every frame: a pick or a connection moves none. — used by SP1, SP7, SP13
-- `pinging` :38 — used by K5, K8, K10, K11, K12, K16, K21, K32, K33, K36, K39, K52 and 248 more (12 cards, 248 frames)
+- `pinging` :38 — used by K5, K8, K10, K11, K12, K16, K21, K32, K33, K36, K39, K52 and 254 more (12 cards, 254 frames)
 - `OwnServersDrawer` :48 — SS16: My own servers in the simple drawer, a server's ⋮ open: Send to TV after Share (B-0559). — used by SS16
 - `ShareDrawer` :54 — used by SS5, SP3
 - `cometStill` :104 — used by SS19, SS20, SS21, SS22, SS30, SS47, SP14, SP15, SP16, SP17, SP25, SM27 and 5 more (0 cards, 17 frames)
@@ -2311,19 +2330,19 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/screens/S-no-servers.jsx`
 
 - `PhoneWaiting` :5 — used by SM79, SM80, SM82, SM83
-- `WindowWaiting` :9 — used by SS57, SS58, SS59
-- `Tried` :13 — used by SM86, SM85, TV191, TV192, TV193, TB52, LM44, LM45, LM46, LS22, LS23
-- `WaitingHead` :17 — The head of the List homes, the tablet and the TV: the subscription's name with ⋮, the last try in the facts' place (`tried` null leaves it out on a phone un… — used by TV191, TV192, TV193, TB52, LM44, LM45, LM46, LS22, LS23
+- `WindowWaiting` :9 — used by SS57, SS58, SS59, SS67
+- `Tried` :13 — used by SM86, SM85, TV191, TV192, TV193, TB52, LM44, LM45, LM46, LS22, LS23, LS35
+- `WaitingHead` :17 — The head of the List homes, the tablet and the TV: the subscription's name with ⋮, the last try in the facts' place (`tried` null leaves it out on a phone un… — used by TV191, TV192, TV193, TB52, LM44, LM45, LM46, LS22, LS23, LS35
 - `ListPhone` :19 — used by LM44, LM45, LM46
-- `ListWindow` :23 — used by LS22, LS23
+- `ListWindow` :23 — used by LS22, LS23, LS35
 - `Middle` :25 — used by SP37, TV191, TV192, TV193, TB52
 - `TvWaiting` :30 — The TV's head has no ⋮, and a long OK on the tile is not something a new person knows: Delete stands beside Update. — used by TV191, TV192, TV193
 - `WaitingCard` :39 — used by SM85
 - `WaitingSheet` :58 — The other providers have servers and Home is as usual: a provider opened in the choice says why it has none in its list's place. — used by SM86
 - `TableWaiting` :67 — used by SP37
-- `WorkingGroup` :74 — used by SP38, SP39
-- `TableHeld` :83 — One of several: the group's reason, its step at the line's end. — used by SP38
-- `waitingFooterRow` :98 — K4's row of the subscription with no servers, and of the one beside it that is well. — used by SP37, SP38
+- `WorkingGroup` :74 — used by SP38, SP39, SP56
+- `TableHeld` :83 — One of several: the group's reason, its step at the line's end. — used by SP38, SP56
+- `waitingFooterRow` :98 — K4's row of the subscription with no servers, and of the one beside it that is well. — used by SP37, SP38, SP56
 
 ### `design/cross-platform/screens/S-phone-edit-config.jsx`
 
@@ -2417,59 +2436,59 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/system/F1-buttons.jsx`
 
-- `ring` :4 — used by K3, K4, K5, K7, K8, K9, K10, K11, K12, K13, K14, K15 and 951 more (46 cards, 917 frames)
-- `Loader` :16 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13 and 925 more (48 cards, 889 frames)
-- `aberration` :37 — UI-kit F1 — buttons. — used by K3, K5, K9, K14, K15, K16, K21, K26, K28, K32, K33, K34 and 621 more (19 cards, 614 frames)
-- `stopPingName` :87 — used by K1, K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13 and 923 more (46 cards, 889 frames)
-- `PingGauge` :89 — used by K1, K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13 and 923 more (46 cards, 889 frames)
-- `ButtonFace` :106 — One face of a button, icon and label; two faces share one grid cell where a button holds the wider one's width. — used by K3, K5, K7, K9, K14, K15, K16, K19, K20, K21, K22, K23 and 855 more (35 cards, 832 frames)
-- `ButtonBox` :124 — Radius 8, gap 8, icon 16. — used by K3, K5, K7, K9, K14, K15, K16, K19, K20, K21, K22, K23 and 855 more (35 cards, 832 frames)
-- `BtnPrimary` :167 — UI-kit F1 — btn-primary. — used by K3, K5, K9, K14, K15, K16, K21, K26, K28, K32, K33, K34 and 621 more (19 cards, 614 frames)
-- `BtnSecondary` :176 — UI-kit F1 — btn-secondary. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 806 more (33 cards, 785 frames)
-- `BtnSecondaryIcon` :183 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3, AP5 and 45 more (1 cards, 56 frames)
-- `BtnDanger` :199 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K15, K16, K21, K47, K48, K51, AS1, AS2, AS3, AS4, AS5 and 62 more (7 cards, 67 frames)
-- `IconBtn` :245 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K2, K4, K5, K7, K8, K10, K11, K12, K13, K14, K15 and 860 more (39 cards, 833 frames)
-- `IconBtnToggle` :279 — used by K8, K11, K12, K16, K21, K32, K33, K36, K52, AP9, AP10, AP16 and 235 more (9 cards, 238 frames)
-- `BtnLink` :296 — used by K4, K7, K9, K15, K16, K18, K19, K20, K21, K22, K26, K28 and 586 more (19 cards, 579 frames)
+- `ring` :4 — used by K3, K4, K5, K7, K8, K9, K10, K11, K12, K13, K14, K15 and 960 more (46 cards, 926 frames)
+- `Loader` :16 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13 and 934 more (48 cards, 898 frames)
+- `aberration` :37 — UI-kit F1 — buttons. — used by K3, K5, K9, K14, K15, K16, K21, K26, K28, K32, K33, K34 and 630 more (19 cards, 623 frames)
+- `stopPingName` :87 — used by K1, K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13 and 932 more (46 cards, 898 frames)
+- `PingGauge` :89 — used by K1, K2, K3, K4, K5, K7, K8, K9, K10, K11, K12, K13 and 932 more (46 cards, 898 frames)
+- `ButtonFace` :106 — One face of a button, icon and label; two faces share one grid cell where a button holds the wider one's width. — used by K3, K5, K7, K9, K14, K15, K16, K19, K20, K21, K22, K23 and 864 more (35 cards, 841 frames)
+- `ButtonBox` :124 — Radius 8, gap 8, icon 16. — used by K3, K5, K7, K9, K14, K15, K16, K19, K20, K21, K22, K23 and 864 more (35 cards, 841 frames)
+- `BtnPrimary` :167 — UI-kit F1 — btn-primary. — used by K3, K5, K9, K14, K15, K16, K21, K26, K28, K32, K33, K34 and 630 more (19 cards, 623 frames)
+- `BtnSecondary` :176 — UI-kit F1 — btn-secondary. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 815 more (33 cards, 794 frames)
+- `BtnSecondaryIcon` :183 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2, AP3, AP5 and 47 more (1 cards, 58 frames)
+- `BtnDanger` :199 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K15, K16, K21, K47, K48, K51, AS1, AS2, AS3, AS4, AS5 and 68 more (7 cards, 73 frames)
+- `IconBtn` :245 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K2, K4, K5, K7, K8, K10, K11, K12, K13, K14, K15 and 869 more (39 cards, 842 frames)
+- `IconBtnToggle` :279 — used by K8, K11, K12, K16, K21, K32, K33, K36, K52, AP9, AP10, AP16 and 241 more (9 cards, 244 frames)
+- `BtnLink` :296 — used by K4, K7, K9, K15, K16, K18, K19, K20, K21, K22, K26, K28 and 594 more (19 cards, 587 frames)
 
 ### `design/cross-platform/system/F18-menu.jsx`
 
-- `MenuItem` :22 — UI-kit F18 — a menu item, 48 tall on the phone and 32 on the desktop, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K3, K4, K8, K10, K11, K12, K14, K15, K16, K21, K26, K33 and 299 more (13 cards, 298 frames)
-- `MenuPanel` :49 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K3, K4, K8, K10, K11, K12, K15, K16, K21, K26, K33, K46 and 231 more (12 cards, 231 frames)
-- `Menu` :77 — UI-kit F18 — menu ⋮. — used by K3, K8, K10, K11, K12, K15, K16, K21, K26, K46, AS11, AP9 and 213 more (10 cards, 215 frames)
+- `MenuItem` :22 — UI-kit F18 — a menu item, 48 tall on the phone and 32 on the desktop, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K3, K4, K8, K10, K11, K12, K14, K15, K16, K21, K26, K33 and 303 more (13 cards, 302 frames)
+- `MenuPanel` :49 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K3, K4, K8, K10, K11, K12, K15, K16, K21, K26, K33, K46 and 235 more (12 cards, 235 frames)
+- `Menu` :77 — UI-kit F18 — menu ⋮. — used by K3, K8, K10, K11, K12, K15, K16, K21, K26, K46, AS11, AP9 and 217 more (10 cards, 219 frames)
 
 ### `design/cross-platform/system/F19-settings-group.jsx`
 
-- `SettingsGroup` :29 — UI-kit F19 — the settings group: the items of one section in one block. — used by K3, K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K24 and 364 more (28 cards, 348 frames)
-- `SettingsGroupRow` :57 — used by K3, K13, K14, K15, K16, K17, K19, K20, K21, K24, K30, K31 and 318 more (24 cards, 306 frames)
+- `SettingsGroup` :29 — UI-kit F19 — the settings group: the items of one section in one block. — used by K3, K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K24 and 365 more (28 cards, 349 frames)
+- `SettingsGroupRow` :57 — used by K3, K13, K14, K15, K16, K17, K19, K20, K21, K24, K30, K31 and 319 more (24 cards, 307 frames)
 - `SettingsGroupValueRow` :100 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K15, K20, K22, K29, K35, K37, AS8, AS14, AS27, AS17, AS10 and 148 more (7 cards, 153 frames)
 - `SettingsGroupFactsRow` :118 — UI-kit F19 — the facts row: one entry over several facts of one thing that change together in one panel (the hotspot's network, K37). — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
 
 ### `design/cross-platform/system/F2-config-editor.jsx`
 
-- `configFormat` :36 — The format the editor colours: a WireGuard or AmneziaWG INI opens with a [section], an xray JSON with a brace or a bracket, a mihomo YAML is mostly «key: val… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `withinHighlightLimit` :45 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `flowSegments` :49 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `splitComment` :61 — A comment starts at a # that opens the line or follows a space, as YAML and wg-quick read it. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `iniSegments` :68 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `yamlSegments` :77 — A top-level key with nothing after it (proxies:, rules:) heads a section, as [Peer] does in an INI. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `lineSegments` :86 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `jsonFoldEnd` :98 — A JSON line folds when its last token opens an object or an array whose closing bracket stands further down, with at least one line between them to hide. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `yamlFoldEnd` :120 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `foldRanges` :138 — Each line that folds, by index, with the index of the last line its fold hides. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `highlightedLine` :144 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `ConfigLines` :162 — The value as numbered lines: the gutter is code-s muted-fg, right-aligned, as wide as the largest number; a line wrapped by width keeps its one number, and i… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `useScrollThumb` :210 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `ConfigEditor` :241 — F2 config as the config editor (K7): the box grows with its value, and once its container — the sheet, the drawer — reaches its maximum height, it gives way… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
+- `configFormat` :36 — The format the editor colours: a WireGuard or AmneziaWG INI opens with a [section], an xray JSON with a brace or a bracket, a mihomo YAML is mostly «key: val… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `withinHighlightLimit` :45 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `flowSegments` :49 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `splitComment` :61 — A comment starts at a # that opens the line or follows a space, as YAML and wg-quick read it. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `iniSegments` :68 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `yamlSegments` :77 — A top-level key with nothing after it (proxies:, rules:) heads a section, as [Peer] does in an INI. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `lineSegments` :86 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `jsonFoldEnd` :98 — A JSON line folds when its last token opens an object or an array whose closing bracket stands further down, with at least one line between them to hide. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `yamlFoldEnd` :120 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `foldRanges` :138 — Each line that folds, by index, with the index of the last line its fold hides. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `highlightedLine` :144 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `ConfigLines` :162 — The value as numbered lines: the gutter is code-s muted-fg, right-aligned, as wide as the largest number; a line wrapped by width keeps its one number, and i… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `useScrollThumb` :210 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `ConfigEditor` :241 — F2 config as the config editor (K7): the box grows with its value, and once its container — the sheet, the drawer — reaches its maximum height, it gives way… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
 
 ### `design/cross-platform/system/F2-fields.jsx`
 
-- `RenameActions` :75 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `RenameTouchActions` :93 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
-- `Caret` :102 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 422 more (22 cards, 412 frames)
-- `addressSpans` :125 — used by K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17, K18 and 613 more (32 cards, 593 frames)
-- `breakAtTokens` :131 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17, K18 and 613 more (32 cards, 593 frames)
-- `Field` :175 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 409 more (22 cards, 399 frames)
+- `RenameActions` :75 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `RenameTouchActions` :93 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
+- `Caret` :102 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 430 more (22 cards, 420 frames)
+- `addressSpans` :125 — used by K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17, K18 and 621 more (32 cards, 601 frames)
+- `breakAtTokens` :131 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17, K18 and 621 more (32 cards, 601 frames)
+- `Field` :175 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 417 more (22 cards, 407 frames)
 
 ### `design/cross-platform/system/F20-camera.jsx`
 
@@ -2485,16 +2504,16 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/system/F4-connect-button.jsx`
 
-- `maskOf` :9 — used by K9, K14, K32, K33, K40, K43, K44, K52, AS0, AS1, AS2, AS3 and 464 more (8 cards, 468 frames)
-- `VisorFocusRing` :72 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 435 more (6 cards, 441 frames)
-- `Visor` :115 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 435 more (6 cards, 441 frames)
-- `ConnectBtn` :162 — UI-kit F4 — connect-btn, the extension's mascot. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 435 more (6 cards, 441 frames)
+- `maskOf` :9 — used by K9, K14, K32, K33, K40, K43, K44, K52, AS0, AS1, AS2, AS3 and 470 more (8 cards, 474 frames)
+- `VisorFocusRing` :72 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 441 more (6 cards, 447 frames)
+- `Visor` :115 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 441 more (6 cards, 447 frames)
+- `ConnectBtn` :162 — UI-kit F4 — connect-btn, the extension's mascot. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 441 more (6 cards, 447 frames)
 
 ### `design/cross-platform/system/F5-cards.jsx`
 
 - `BottomNav` :29 — `dot` is the item that carries the unread dot (approved 2026-12-04, B-0651: Settings on the TV, where the notification centre is a section of Settings, K46):… — used by K32, K33, K42, K46, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM6 and 508 more (5 cards, 515 frames)
-- `pingColor` :89 — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 486 more (15 cards, 483 frames)
-- `Ping` :93 — K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the advanced table's bare number. — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 486 more (15 cards, 483 frames)
+- `pingColor` :89 — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 492 more (15 cards, 489 frames)
+- `Ping` :93 — K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the advanced table's bare number. — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 492 more (15 cards, 489 frames)
 - `SelectServerBtn` :110 — UI-kit F5 — select-server-btn, 56 tall: a card, so a fill and no ring — surface, radius 12 on the phone and 8 on the desktop (--round-card) — padding 8 12, g… — used by K15, K16, K21, K50, K52, AS11, AS12, AS21, AS22, AS26, AS25, AS23 and 218 more (5 cards, 225 frames)
 - `ContentWarning` :156 — UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the icon in warning-mark, the words in warning-fg; padding 12, radius 12, gap 8, warning… — used by K33, K47, K51, K52, AS9, AP8, AM11, TV133, TV1, TV2, TV3, TV4 and 89 more (4 cards, 97 frames)
 - `SummaryRow` :182 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1, IM16, IM15, IM14, TV31, TV174, TV80 and 4 more (2 cards, 14 frames)
@@ -2503,13 +2522,13 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 - `useMoreBelow` :13 — Tracks whether a scrolling body still hides content below its fold. — used by K14, K15, K16, K21, K25, K31, K46, K50, AM1, AM2, AM3, AM4 and 272 more (8 cards, 276 frames)
 - `Sheet` :49 — used by K14, K15, K21, K25, K31, K50, AM1, AM2, AM3, AM4, AM5, AM6 and 192 more (6 cards, 198 frames)
-- `DrawerBody` :132 — The body's scrollbar is thin and shows only under the pointer. — used by K15, K25, K31, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2 and 166 more (3 cards, 175 frames)
-- `RightDrawer` :164 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by K15, K25, K31, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2 and 166 more (3 cards, 175 frames)
-- `DialogScope` :204 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 55 more (6 cards, 61 frames)
-- `useScrollRange` :242 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 57 more (6 cards, 63 frames)
-- `AddressWrap` :257 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 57 more (6 cards, 63 frames)
-- `AddressScope` :274 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 57 more (6 cards, 63 frames)
-- `Dialog` :328 — `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32). — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 55 more (6 cards, 61 frames)
+- `DrawerBody` :132 — The body's scrollbar is thin and shows only under the pointer. — used by K15, K25, K31, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2 and 168 more (3 cards, 177 frames)
+- `RightDrawer` :164 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by K15, K25, K31, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP1, AP2 and 168 more (3 cards, 177 frames)
+- `DialogScope` :204 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 61 more (6 cards, 67 frames)
+- `useScrollRange` :242 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 63 more (6 cards, 69 frames)
+- `AddressWrap` :257 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 63 more (6 cards, 69 frames)
+- `AddressScope` :274 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 63 more (6 cards, 69 frames)
+- `Dialog` :328 — `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32). — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS6 and 61 more (6 cards, 67 frames)
 
 ### `design/cross-platform/system/F8-notifications.jsx`
 
@@ -2565,19 +2584,19 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/system/servers-homes.jsx`
 
 - `SimpleServerHome` :24 — drawer: the F12 drawer, above the status bar. — used by AS11, AS12, AS21, AS22, AS26, AS25, AS23, AS24, SS1, SS2, SS19, SS20 and 63 more (0 cards, 75 frames)
-- `AdvancedServerHome` :62 — The table runs to the window's bottom edge and scrolls under it. — used by AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17, SP18 and 31 more (0 cards, 43 frames)
-- `MobileServerHome` :111 — subscription: false is a server of the user's own, which has no subscription and no status bar. — used by K52, AM24, AM34, AM25, AM31, AM26, AM29, AM8, AM32, AM33, AM27, AM28 and 120 more (1 cards, 131 frames)
+- `AdvancedServerHome` :62 — The table runs to the window's bottom edge and scrolls under it. — used by AP9, AP10, AP16, SP1, SP2, SP32, SP34, SP14, SP15, SP16, SP17, SP18 and 33 more (0 cards, 45 frames)
+- `MobileServerHome` :112 — subscription: false is a server of the user's own, which has no subscription and no status bar. — used by K52, AM24, AM34, AM25, AM31, AM26, AM29, AM8, AM32, AM33, AM27, AM28 and 120 more (1 cards, 131 frames)
 
 ### `design/cross-platform/system/servers-shared.jsx`
 
-- `Flag` :23 — The flags are the app's rectangular 3:2 artwork (assets/images/sq-flags) with radius 4: 24 × 16 in the select-server-btn, 16 × 12 in rows. — used by K8, K9, K11, K12, K15, K16, K21, K22, K24, K25, K27, K32 and 381 more (17 cards, 376 frames)
-- `serverMenu` :67 — used by K8, K11, K12, K16, K21, AP9, AP10, AP16, SS4, SS9, SS10, SS11 and 63 more (5 cards, 70 frames)
+- `Flag` :23 — The flags are the app's rectangular 3:2 artwork (assets/images/sq-flags) with radius 4: 24 × 16 in the select-server-btn, 16 × 12 in rows. — used by K8, K9, K11, K12, K15, K16, K21, K22, K24, K25, K27, K32 and 387 more (17 cards, 382 frames)
+- `serverMenu` :67 — used by K8, K11, K12, K16, K21, AP9, AP10, AP16, SS4, SS9, SS10, SS11 and 66 more (5 cards, 73 frames)
 - `ServerMenu` :78 — The same options opened from the row itself — a long press on the phone and the tablet, a right click on the desktop — rather than from a ⋮: the F18 panel 4… — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 17 more (4 cards, 25 frames)
-- `rowLook` :99 — A row has no ring in any state: a hover fill, and the selected row's SELECTED_ROW, which the pointer leaves as it is. — used by K8, K10, K11, K12, K15, K16, K21, K26, K39, AS11, AP9, AP10 and 145 more (9 cards, 148 frames)
+- `rowLook` :99 — A row has no ring in any state: a hover fill, and the selected row's SELECTED_ROW, which the pointer leaves as it is. — used by K8, K10, K11, K12, K15, K16, K21, K26, K39, AS11, AP9, AP10 and 148 more (9 cards, 151 frames)
 - `ChoiceListRow` :108 — Simple and mobile lists use the row fill to show hover and selection. — used by K8, K10, K11, K15, K16, K21, K26, K39, AS11, AM13, SS3, SS4 and 99 more (8 cards, 103 frames)
 - `TwoLines` :131 — used by K8, K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS9 and 98 more (7 cards, 103 frames)
 - `TwoLinesPingAbove` :143 — Proposal B-0675: a server's two lines with the ping on the name's line, at its right end, 12 after the name, so the protocol line under them runs the block's… — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SS16, SM4, SM10 and 13 more (4 cards, 21 frames)
-- `RowRename` :158 — The F2 rename field in place of a row's text, focused; the row keeps its height, so the field drops its message line. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP16 and 144 more (8 cards, 148 frames)
+- `RowRename` :158 — The F2 rename field in place of a row's text, focused; the row keeps its height, so the field drops its message line. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP16 and 147 more (8 cards, 151 frames)
 - `TrailingSlot` :165 — A list row whose list holds a ⋮ or a chevron ends in a 32 slot after the ping — ⋮, the chevron 12 or nothing — so the pings of Auto, the providers and the se… — used by K10, K11, K15, K16, K21, K26, K39, AS11, AM13, SS3, SS4, SS9 and 98 more (7 cards, 103 frames)
 - `AutoRow` :170 — The glyph and empty trailing slot align with the surrounding provider or server list (K39). — used by K10, K11, K15, K16, K21, K39, AS11, AM13, SS3, SS4, SS9, SS10 and 31 more (6 cards, 37 frames)
 - `specRow` :192 — used by K8, K10, K11, K12
@@ -2623,12 +2642,12 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/system/shell-layout.jsx`
 
-- `DesktopBody` :24 — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 303 more (2 cards, 313 frames)
+- `DesktopBody` :24 — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AP0, AP1 and 312 more (2 cards, 322 frames)
 - `OverStatusBar` :50 — The fade at the foot of the scrolling box `scroller`, over Standard's status bar alone, while rows hide below: the lists' own (MoreBelow, 36), laid over the… — used by K23, K24, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3 and 105 more (2 cards, 115 frames)
 - `ScrolledToEnd` :92 — A frame of a scrolled state: the nearest scrolling box around it shows its end, or `short` px before it so the top cut falls between rows; again once the fon… — used by AM14, AM44, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2 and 3 more (0 cards, 15 frames)
-- `SubscriptionRowsFooter` :110 — K4's advanced footer with its rows; `rows` and `total` as StatusBar takes them. — used by AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9, AP10, AP16 and 44 more (0 cards, 56 frames)
-- `SimpleHome` :122 — No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and centres the mascot and the empty state in it. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AS8, AS14, AS27, AS17 and 15 more (0 cards, 27 frames)
-- `AdvancedHome` :154 — drawer: the same F12 drawer as simple; its scrim lies over the servers table, and the details column stays drawn under the panel. — used by AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP17, SP37, SP38 and 1 more (0 cards, 13 frames)
+- `SubscriptionRowsFooter` :110 — K4's advanced footer with its rows; `rows` and `total` as StatusBar takes them. — used by AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP9, AP10, AP16 and 47 more (0 cards, 59 frames)
+- `SimpleHome` :122 — No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and centres the mascot and the empty state in it. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS6, AS7, AS8, AS14, AS27, AS17 and 18 more (0 cards, 30 frames)
+- `AdvancedHome` :154 — drawer: the same F12 drawer as simple; its scrim lies over the servers table, and the details column stays drawn under the panel. — used by AP0, AP1, AP2, AP3, AP5, AP6, AP7, AP12, AP8, AP17, SP37, SP38 and 2 more (0 cards, 14 frames)
 - `MobileHome` :186 — sheet: the F6 sheet at MOBILE_OVERLAY_BOX. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM6, AM7, AM35, AM10, AM16, AM36 and 18 more (0 cards, 30 frames)
 - `Stage` :208 — The card is surface; components are shown on the app background they sit on. — used by K1, K2, K3, K4, K5, K8, K9, K10, K11, K12, K13, K14 and 31 more (43 cards, 0 frames)
 
@@ -2651,7 +2670,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `useTvFocusVars` :29 — used by K8, K9, K15, K32, K33, K34, K35, K40, K46, K48, K52, TV189 and 175 more (11 cards, 176 frames)
 - `TvZoom` :55 — used by K8, K9, K15, K32, K33, K34, K35, K40, K46, K48
 - `TvStage` :65 — A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas. — used by K52, TV189, TV190, TV40, TV41, TV165, TV109, TV110, TV111, TV112, TV113, TV130 and 165 more (1 cards, 176 frames)
-- `useDensity` :121 — used by K8, K32, K33, K35, K36, K39, K42, K52, TV165, TB19, TB40, TB18 and 232 more (8 cards, 236 frames)
+- `useDensity` :121 — used by K8, K32, K33, K35, K36, K39, K42, K52, TV165, TB19, TB40, TB18 and 235 more (8 cards, 239 frames)
 
 ## Flow texts
 
@@ -3007,6 +3026,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/flows/flow-S-steps-causes.js` — S Server selection
 
 - :5 — 35 · Home says why there is no VPN
+
+### `design/cross-platform/flows/flow-S-steps-bypass-kill-switch.js` — S Server selection
+
+- :5 — 36 · Update while the kill switch holds: one question
 
 ### `design/cross-platform/flows/flow-L-long-lists.js` — L Home with Play
 

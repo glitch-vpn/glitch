@@ -120,10 +120,11 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // head and K4's bar, where a frame's sample is not the page's own (K52). `empty` is Home with no servers: K3 alone in the page's
 // centre and, while the kill switch holds, the status line over it. `page` and `balancing`: as on the phone, `provider` then the
 // open row of the tree, 'auto' or 'favourites'. `folded`: the open provider's countries folded away in the tree. `scrolled`: the
-// countries from the one the list has been scrolled to; `toTop` what floats over the list then (ToTopFloat).
+// countries from the one the list has been scrolled to; `toTop` what floats over the list then (ToTopFloat). `dialog`: an F13 dialog
+// under the window header, whose app buttons it blocks.
 const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 32;
 
-function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance, mode = 'vpn', killSwitch = false, empty = false, page, balancing, flag, waiting, cause, folded = false, scrolled = null, toTop }) {
+function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance, mode = 'vpn', killSwitch = false, empty = false, page, balancing, flag, waiting, cause, folded = false, scrolled = null, toTop, dialog }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
   if (empty) {
     return (
@@ -149,7 +150,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
   }
   return (
     <div style={FILL}>
-      <WinHeader />
+      <WinHeader blocked={Boolean(dialog)} />
       <DesktopBody rail={<Rail active="home" mode="simple" />} footed>
         <div style={{ flex: 1, minWidth: 0, minHeight: 0, boxSizing: 'border-box', padding: `${CONTENT_INSET} ${CONTENT_INSET} 0`, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', overflow: 'hidden' }}>
           <PlayStatusHead layout="desktop" state={state} name={connected || selected} flag={flag} balancing={balancing} play={state === 'collecting' ? { disabled: true } : { state, focus: playFocus, hover: playHover }} mode={mode} killSwitch={killSwitch} cause={cause} />
@@ -183,6 +184,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
         </div>
       </DesktopBody>
       <StatusBar variant="desktop-collapsed" connected={state === 'connected' || state === 'reconnecting'} held={state === 'reconnecting'} allowance={allowance} />
+      {dialog && <div style={DESKTOP_DIALOG_BOX}>{dialog}</div>}
     </div>
   );
 }

@@ -104,6 +104,9 @@
   through (an address in the local network, a core without passes) «Connect or turn off Kill switch» stands under the title, and the button Kill switch closes
   the drawer and opens the switch's row in Settings › Connection, with no question: the next Add opens with the link in its field (AS35). Rejected: Turn off and load, which opened the
   whole computer for one download.
+- Proposal #1355: Add itself asks, in the dialog of K3 «The question before an update goes round the kill switch», over the drawer at step 2.2 or 2.3
+  (AS37, AS38). Add goes on to step 3, Cancel is back in the drawer with the link in its field, and the step that only asked (AS29, AS31) goes. Try again
+  after a download that was not let through or was cut asks in the same dialog.
 - On a small phone at a large text size the sheet opens on what happened, the field a scroll up, and the technical reason is left out (AM44).
 - Paste with nothing on the clipboard says «No link or config found» only where the field holds no link that may still work.
 - On the TV nothing on the step is out of the remote's reach: the line breaks of the provider's words become spaces, so its support address

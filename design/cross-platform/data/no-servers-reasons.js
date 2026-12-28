@@ -21,9 +21,11 @@ const NO_SERVERS = {
 
 // The same where the kill switch holds the download, on every Home and in the stepper: the question names where it goes, and a download
 // let through that ended without an answer says how. `stored: false`: nothing is stored yet, so the stepper has no Later.
+// `held` (proposal #1355): `ask` on Home where the press on Update itself asks (K15's BypassKillSwitchDialog), so the reason stands alone.
 const KILL_SWITCH_DOWNLOAD = {
   ask: { title: 'Download blocked by Kill switch', body: `${WAITING_HOST}, once without the VPN`, action: 'allow', stored: false },
   askHttp: { title: 'Download blocked by Kill switch', body: `${WAITING_HOST}, once without the VPN or encryption`, action: 'allow', stored: false },
+  held: { title: 'Download blocked by Kill switch', action: 'update' },
   redirect: { title: 'Redirect to cdn.example.com', body: 'once without the VPN or encryption', action: 'allow' },
   notLetThrough: { title: 'Kill switch blocked the download', action: 'again' },
   interrupted: { title: 'Download interrupted', action: 'again' },
