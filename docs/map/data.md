@@ -845,7 +845,8 @@ break device counting when a provider moves domains.
   It does not restart an ended subscription, bypass `Retry-After`, or reschedule the Android job.
 - What a response with no server means — empty or unreadable, with a subscription header or without —
   is `responses.md`'s (`ResponseBody`, `_classify`). One mechanic is the app's: an answer no provider
-  signed is a transient failure, so it tries the fallback. So is a `200` with a web page, whatever subscription headers
+  signed is a transient failure, so it tries the fallback. So is a `200` with a web page (a body that opens with `<`,
+  none of whose lines is read as a server), whatever subscription headers
   came with it: over saved servers the update is told as failed, and of the headers only the support and account addresses are taken
   (`isWebPage`), so neither a device limit nor spent traffic beside a page is its reason. An unreachable fallback or an ordinary
   refusal there leaves a transient primary answer standing. Even a backup's `410` respects the
