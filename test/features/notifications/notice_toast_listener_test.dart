@@ -72,6 +72,29 @@ void main() {
     expect(find.text('Alpha, Beta'), findsOneWidget);
   });
 
+  testWidgets('a solitary refusal wraps a wide provider name in the body', (
+    tester,
+  ) async {
+    final container = await pump(tester);
+    final name = List.filled(6, 'Provider').join(' ');
+    container.read(noticeArrivalsProvider).add([
+      NoticeItem(
+        id: 4,
+        providerId: 2,
+        kind: NoticeKind.updateRefused,
+        providerName: name,
+        text: 'Refused',
+        arrivedAt: DateTime(2026, 8, 1),
+      ),
+    ]);
+    await tester.pump();
+    await tester.pump();
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).body!.single.text,
+      name,
+    );
+  });
+
   final refused = NoticeItem(
     id: 4,
     kind: NoticeKind.updateRefused,

@@ -28,7 +28,9 @@ import '../application/link_lost.dart';
 import '../application/provider_geo_files.dart';
 import '../application/subscription_status.dart';
 import 'open_provider_tile.dart';
+import 'provider_servers.dart' show updateWarning;
 import 'server_actions.dart';
+import 'shelf_tiles.dart' show autoTileId;
 
 /// The subscription K4's bar speaks for in [mode]; null when none does.
 SubscriptionWithProvider? watchStatusSubscription(
@@ -86,11 +88,10 @@ GeoFilesNote geoFilesInUseNote(
   );
 }
 
-/// Whether the head open on Home with Play carries the note: every head does
-/// but another subscription's, and none stands over the results of a search.
-bool _openHeadCarriesNote(WidgetRef ref) {
-  if (ref.watch(everyServerSearchProvider).trim().isNotEmpty) return false;
-  final inUse = ref.watch(geoFilesInUseProvider);
+/// The tile open on Home with Play. Null over the results of a search, which
+/// stand in the place of its head.
+Object? _openHead(WidgetRef ref) {
+  if (ref.watch(everyServerSearchProvider).trim().isNotEmpty) return null;
   final opened = ref.watch(openProviderTileProvider);
   final home = HomeState(
     selection: ref.watch(
@@ -98,7 +99,25 @@ bool _openHeadCarriesNote(WidgetRef ref) {
     ),
   );
   final groups = ref.watch(serverGroupsProvider()).value ?? const [];
-  final open = opened ?? groups.where(home.choiceIsIn).firstOrNull?.key;
+  return opened ?? groups.where(home.choiceIsIn).firstOrNull?.key ?? autoTileId;
+}
+
+/// Whether the head open on Home with Play already says that the last update of
+/// [providerId] failed.
+bool _openHeadWarns(BuildContext context, WidgetRef ref, int providerId) {
+  final open = _openHead(ref);
+  if (open is! ProviderGroupKey || open.providerId != providerId) return false;
+  final groups = ref.watch(serverGroupsProvider()).value ?? const [];
+  final group = groups.where((group) => group.key == open).firstOrNull;
+  return updateWarning(context, ref, group) != null;
+}
+
+/// Whether the head open on Home with Play carries the note: every head does
+/// but another subscription's.
+bool _openHeadCarriesNote(WidgetRef ref) {
+  final open = _openHead(ref);
+  if (open == null) return false;
+  final inUse = ref.watch(geoFilesInUseProvider);
   final openProviderId = open is ProviderGroupKey ? open.providerId : null;
   return inUse != null &&
       (openProviderId == inUse.provider?.id ||
@@ -118,8 +137,8 @@ class SubscriptionStatusHost extends ConsumerStatefulWidget {
   final ShellMode mode;
 
   /// The page over the bar is Home with Play, whose open provider says the note
-  /// in its own head: the bar says it while another provider is open or a
-  /// search is.
+  /// and a failed update at its own head: the bar says them while another
+  /// provider is open or a search is.
   final bool underProviderHead;
 
   @override
@@ -155,7 +174,7 @@ class _SubscriptionStatusHostState
                 widget.underProviderHead && _openHeadCarriesNote(ref)
             ? null
             : watchGeoFilesInUse(ref, context);
-    final status = watchStatus(
+    var status = watchStatus(
       ref,
       subscription,
       context.t.subscription,
@@ -166,6 +185,13 @@ class _SubscriptionStatusHostState
           ? DeadlineSlot.bar
           : DeadlineSlot.note,
     );
+    if (widget.underProviderHead &&
+        _openHeadWarns(context, ref, subscription.providerId)) {
+      status = SubscriptionStatus(
+        providerName: status.providerName,
+        usage: status.usage,
+      );
+    }
     if (!widget.mode.isDesktopScope) {
       return SubscriptionStatusBar(
         mode: widget.mode,

@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'held_page_head.dart';
@@ -11,7 +10,7 @@ import 'held_server_order.dart';
 part 'provider_list_place.g.dart';
 
 /// Where the person is in the servers a Home lists: the search in the open
-/// provider, the server first in sight and the update that failed.
+/// provider and the server first in sight.
 ///
 /// A tablet's two ways up are two pages, so what must outlive a turn is here
 /// and not in their state. `HomeShell` holds it while Home is open, and Home
@@ -24,9 +23,6 @@ class ProviderListPlace {
 
   /// The text of the search inside the open provider.
   String search = '';
-
-  /// A refresh can finish after a turn, on a page that no longer draws the warning.
-  final failedUpdateId = ValueNotifier<Object?>(null);
 
   ({Object provider, String query, ListedRows rows, double run})? _shown;
 

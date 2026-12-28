@@ -107,6 +107,7 @@ void main() {
               providerId: duplicate,
               providerName: 'Original',
               subscriptionHost: 'spellbox.io',
+              state: SubscriptionState.rejected,
             ),
           _providerId: subscriptionWithProvider(
             providerId: _providerId,
@@ -306,6 +307,7 @@ void main() {
         ),
       );
       await join(tester, TvSubscriptionDetails);
+      expect(find.text(_labels.subscription.updateRejected), findsOneWidget);
       CountingRefresh.refreshed.clear();
       await tester.tap(find.text(_labels.serverSelection.update));
       await pumpFrames(tester);

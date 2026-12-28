@@ -56,6 +56,9 @@ over the button that leads to the switch, and «Restart the computer» where Win
 - While servers stand, a passing page leaves K10's fact and K11's retry line in place. A device limit
   or spent allowance can explain a refusal on both. K11 dates the next reset beside spent traffic.
 - Update all names failed downloads separately from the providers of unreadable entries.
+  Reserve room for the counts before fitting names and entry details. A whole name may wrap.
+  Skip a name that cannot fit and try the next. Where none fit the count stands alone.
+  Offline, «No internet» covers all the downloads that had no network.
 
 ### Terms
 

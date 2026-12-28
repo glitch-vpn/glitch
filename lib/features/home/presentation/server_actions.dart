@@ -20,13 +20,13 @@ import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/utils/open_url.dart';
-import '../../../core/utils/untrusted_input.dart';
+import '../../../data/connect_cause.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
 import '../../../data/net/fetch_leave.dart';
-import '../../../data/net/response_policy.dart';
+import '../../../data/repositories/notice_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
@@ -36,6 +36,7 @@ import '../../../i18n/translations.g.dart';
 import '../../notifications/application/notices.dart';
 import '../../notifications/presentation/notice_toast.dart';
 import '../application/home_notifier.dart';
+import '../application/subscription_status.dart';
 import '../application/let_through_offer.dart';
 import 'held_download.dart';
 
@@ -229,7 +230,7 @@ Future<bool> refreshProvider(
 }) {
   final container = ProviderScope.containerOf(context, listen: false);
   final translations = context.t;
-  final toasts = GlitchToastMessenger.maybeOf(context);
+  final navigator = Navigator.of(context);
   final report = repositoryFailureReporter(context);
   final showHeld = _heldToast(context);
   final subscriptions = container.read(subscriptionsProvider).value;
@@ -268,13 +269,13 @@ Future<bool> refreshProvider(
     }
     report(result);
     if (result case Ok(:final value)) {
+      if (value.skipped) return false;
       toastRefusals(
-        toasts,
-        translations,
-        value,
+        navigator,
+        {value.providerId ?? providerId: value},
         container: container,
         subscriptions: subscriptions,
-        failed: failed && toastsFetchFailure ? 1 : 0,
+        toastsFetchFailure: toastsFetchFailure,
       );
       if (!failed) onUpdated?.call();
     }
@@ -312,89 +313,179 @@ _heldToast(BuildContext context) {
   };
 }
 
-/// Says what an update refused, when it refused anything, after how many
-/// subscriptions [failed]: a second toast would take the place of the first.
-void toastRefusals(
-  GlitchToastMessenger? toasts,
-  Translations translations,
-  RefreshRefusals refusals, {
-  ProviderContainer? container,
-  required Map<int, SubscriptionWithProvider>? subscriptions,
-  int failed = 0,
+/// What a page says of the last update of [providerId] where it failed. A plan
+/// that lapsed is an update that came: the provider's figures tell it.
+/// [onHome] leaves the lack of internet to Home's own line.
+String? watchUpdateWarning(
+  BuildContext context,
+  WidgetRef ref,
+  int providerId, {
+  required bool onHome,
 }) {
-  for (final entry in refusals.fetches.entries) {
-    if (entry.value == null) {
-      toasts?.dismissTopic(updateFailureTopic(entry.key));
+  final subscription = ref.watch(
+    subscriptionsProvider.select((rows) => rows.value?[providerId]),
+  );
+  if (subscription == null) return null;
+  switch (subscription.state) {
+    case SubscriptionState.ok || SubscriptionState.paymentRequired:
+      return null;
+    case SubscriptionState.transient when ref.watch(deviceOfflineProvider):
+      return onHome ? null : context.t.common.noInternet;
+    case SubscriptionState.transient ||
+        SubscriptionState.rejected ||
+        SubscriptionState.ended:
+      break;
+  }
+  return watchStatus(ref, subscription, context.t.subscription, null).stateLine;
+}
+
+/// A notice already on its way to the screen speaks for its provider. One of
+/// [subscriptions] that is gone by now is left out.
+void toastRefusals(
+  NavigatorState navigator,
+  EveryRefresh answers, {
+  required ProviderContainer container,
+  required Map<int, SubscriptionWithProvider>? subscriptions,
+  bool toastsFetchFailure = true,
+}) {
+  if (!navigator.mounted) return;
+  final toasts = GlitchToastMessenger.maybeOf(navigator.context);
+  if (toasts == null) return;
+  final present = container.read(subscriptionsProvider).value;
+  if (subscriptions != null && present != null) {
+    answers = {
+      for (final MapEntry(:key, :value) in answers.entries)
+        if (present.containsKey(key) || !subscriptions.containsKey(key))
+          key: value,
+    };
+  }
+  final repeated = {
+    for (final MapEntry(:key, :value) in answers.entries)
+      if (value.definitive && !value.createdRefusalNotice && toastsFetchFailure)
+        key,
+  };
+  final notices = [
+    if (repeated.isNotEmpty)
+      for (final item
+          in container.read(noticeItemsProvider).value ?? const <NoticeItem>[])
+        if (item.kind == NoticeKind.updateRefused &&
+            item.withdrawnAt == null &&
+            repeated.remove(item.providerId))
+          item,
+  ];
+  if (notices.isNotEmpty) container.read(noticeArrivalsProvider).add(notices);
+
+  final offlineOnHome =
+      answers.values.any((answer) => answer.offline) &&
+      !navigator.canPop() &&
+      !container.read(homeCollectingProvider) &&
+      container.read(connectCauseProvider) is NoNetwork;
+  final report = <int, RefreshRefusals>{};
+  for (final MapEntry(:key, :value) in answers.entries) {
+    toasts.dismissTopic(updateEntriesTopic(key));
+    if (!value.createdRefusalNotice) {
+      toasts.dismissTopic(updateFailureTopic(key));
+    }
+    if (value.offline && offlineOnHome) continue;
+    if (value.isNotEmpty ||
+        (toastsFetchFailure &&
+            value.fetchFailed &&
+            (!value.definitive || repeated.contains(key)))) {
+      report[key] = value;
     }
   }
-  final failedFetch =
-      failed == 1
-          ? refusals.fetches.entries
-              .where((entry) => entry.value != null)
-              .singleOrNull
-          : null;
-  final topic =
-      failedFetch == null ? null : updateFailureTopic(failedFetch.key);
-  var showCount = failed > 1 || (failed == 1 && !refusals.createdRefusalNotice);
-  if (failedFetch
-      case MapEntry(key: final id, value: FetchFailure(status: final status?))
-      when showCount &&
-          container != null &&
-          SubscriptionRepository.isDefinitiveRefusal(status)) {
-    final notice =
-        container
-            .read(noticeItemsProvider)
-            .value
-            ?.where(
-              (item) =>
-                  item.providerId == id &&
-                  item.kind == NoticeKind.updateRefused &&
-                  item.withdrawnAt == null,
-            )
-            .firstOrNull;
-    if (notice != null) {
-      container.read(noticeArrivalsProvider).add([notice]);
-      showCount = false;
-    } else if (subscriptions?[id] case final subscription?) {
-      if (topic != null) toasts?.dismissTopic(topic);
-      toasts?.show(
-        topic: topic,
-        type: GlitchToastType.error,
-        title: displayedText(subscription.providerName),
-        message: translations.notificationCentre.kind.refused.text,
-      );
-      showCount = false;
-    }
-  }
-  if (refusals.isEmpty && !showCount) return;
-  String namesOf(Iterable<int> ids) => {
-    for (final id in ids)
-      if (subscriptions?[id] case final subscription?)
-        displayedText(subscription.providerName),
-  }.join(', ');
-  final unreadNames = namesOf(refusals.refusedProviderIds);
-  final failedNames = namesOf([
-    for (final entry in refusals.fetches.entries)
-      if (entry.value != null) entry.key,
+  toasts.showReport(
+    report.entries,
+    topicOf:
+        (entry) =>
+            entry.value.fetchFailed
+                ? updateFailureTopic(entry.key)
+                : updateEntriesTopic(entry.key),
+    describe:
+        (entries) => _updateReport(
+          navigator.context,
+          Map.fromEntries(entries),
+          present ?? subscriptions,
+        ),
+  );
+}
+
+ToastContent _updateReport(
+  BuildContext context,
+  EveryRefresh report,
+  Map<int, SubscriptionWithProvider>? subscriptions,
+) {
+  final translations = context.t;
+  final failed = {
+    for (final MapEntry(:key, :value) in report.entries)
+      if (value.fetchFailed && !value.offline) key: value,
+  };
+  final offline = report.values.any((answer) => answer.offline);
+  final refused = report.values.expand((answer) => answer.refused);
+  final profile =
+      report.values.map((answer) => answer.routingRefused).nonNulls.firstOrNull;
+  final route =
+      offline
+          ? null
+          : failed.values
+              .map((answer) => answer.chosenRoute)
+              .toSet()
+              .singleOrNull;
+  final dismissed =
+      failed.length == 1 &&
+      failed.values.single.definitive &&
+      refused.isEmpty &&
+      profile == null &&
+      !offline;
+  final failure =
+      failed.isEmpty
+          ? null
+          : dismissed
+          ? translations.notificationCentre.kind.refused.text
+          : translations.serverSelection.updateAllFailed(n: failed.length);
+  final rejected =
+      refused.isEmpty
+          ? null
+          : translations.addConfig.rejected(count: refused.length);
+  final routing = profile?.localized(translations);
+  final summary =
+      [
+        if (offline) translations.common.noInternet,
+        failure,
+        rejected,
+        routing,
+      ].nonNulls;
+  String namesOf(Iterable<int> ids, Iterable<String> reserved) =>
+      toastProviderNames(context, [
+        for (final id in ids)
+          if (subscriptions?[id] case final subscription?)
+            subscription.providerName,
+      ], reserved: reserved.join('\n'));
+  final unreadable = [
+    for (final MapEntry(:key, :value) in report.entries)
+      if (value.isNotEmpty) key,
+  ];
+  final names = namesOf(failed.keys, [
+    ...summary,
+    if (unreadable.isNotEmpty && failed.isNotEmpty) '',
   ]);
-  toasts?.show(
-    topic: showCount && refusals.isEmpty ? topic : null,
-    type: showCount ? GlitchToastType.error : GlitchToastType.warning,
-    // The toast is cut at its last line, so what matters most comes first.
+  final unread = namesOf(unreadable, [...summary, if (names.isNotEmpty) names]);
+  return ToastContent(
+    type:
+        offline || failed.isNotEmpty
+            ? GlitchToastType.error
+            : GlitchToastType.warning,
+    title: dismissed && names.isNotEmpty ? names : null,
     message: [
-      if (showCount) ...[
-        if (unreadNames.isNotEmpty && failedNames.isNotEmpty) failedNames,
-        translations.serverSelection.updateAllFailed(n: failed),
-        if (chosenUpdateRouteLabel(translations, refusals.chosenRoute)
-            case final route?)
-          '${translations.settings.updates.title} · $route',
-      ],
-      if (unreadNames.isNotEmpty) unreadNames,
-      if (refusals.refused.isNotEmpty)
-        translations.addConfig.rejected(count: refusals.refused.length),
-      if (refusals.routingRefused case final profile?)
-        profile.localized(translations),
-      for (final failure in refusals.refused
+      if (offline) translations.common.noInternet,
+      if (names.isNotEmpty) names,
+      if (failure != null) failure,
+      if (unread.isNotEmpty && unread != names) unread,
+      if (rejected != null) rejected,
+      if (routing != null) routing,
+      if (chosenUpdateRouteLabel(translations, route) case final label?)
+        '${translations.settings.updates.title} · $label',
+      for (final failure in refused
           .where((failure) => failure.hasEntryName)
           .take(GlitchToast.maxLines))
         translations.addConfig.rejectedEntry(
@@ -416,7 +507,7 @@ Future<void> refreshEverySubscription(
   HomeController controller,
 ) async {
   final translations = context.t;
-  final toasts = GlitchToastMessenger.maybeOf(context);
+  final navigator = Navigator.of(context);
   final report = repositoryFailureReporter(context);
   final container = ProviderScope.containerOf(context, listen: false);
   final subscriptions = container.read(subscriptionsProvider).value;
@@ -441,14 +532,12 @@ Future<void> refreshEverySubscription(
       );
     case Err():
       report(result);
-    case Ok(value: (:final failed, :final refusals)):
+    case Ok(:final value):
       toastRefusals(
-        toasts,
-        translations,
-        refusals,
+        navigator,
+        value,
         container: container,
         subscriptions: subscriptions,
-        failed: failed,
       );
   }
 }

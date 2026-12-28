@@ -919,6 +919,14 @@ break device counting when a provider moves domains.
 - Whoever asks for a provider whose fetch is open gets the answer of that fetch. An address is therefore changed
   through `RefreshScheduler.changeAddress` (a new link): it waits for the open fetch, and the next one waits
   for the write.
+- `RefreshScheduler.lastAnswer` keeps each provider's latest result, including unreadable entries.
+  An update that joins two subscriptions answers for the survivor, including in Update all.
+  An update of several providers drops a superseded answer and skips `ProviderMissing` when a deletion
+  or a join takes a provider away during its fetch. One that goes later, while a slower provider is still
+  asked, is left out of the toast (`toastRefusals`).
+  The stored subscription supplies the status after every kind of update and on reopening the app.
+  The toast also follows completed retries because a success can leave the stored facts unchanged.
+  A stored success clears a download failure. Its own unreadable entries stay in the report until a new try.
 
 ### Failures
 

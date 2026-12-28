@@ -22,7 +22,7 @@ import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glitch_search_field.dart';
 import 'package:glitch/core/ui/row_order_move.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
-import 'package:glitch/data/db/tables.dart' show HomeStyle;
+import 'package:glitch/data/db/tables.dart' show HomeStyle, SubscriptionState;
 import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -39,9 +39,11 @@ import 'package:glitch/i18n/translations.g.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import '../support/fake_vpn_service.dart';
-import '../support/fixtures.dart' show announcementNotice;
+import '../support/fixtures.dart'
+    show announcementNotice, subscriptionWithProvider;
 import '../support/home_harness.dart';
 import '../support/long_list_groups.dart';
+import '../support/no_servers_store.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
 
@@ -52,6 +54,7 @@ import '../support/tv_harness.dart';
 final _labels = AppLocale.en.translations;
 
 class _PendingUpdate extends CountingRefresh {
+  final store = NoServersStore()..rows = homeSubscriptions();
   final result = Completer<RefreshRefusals>();
 
   @override
@@ -270,6 +273,7 @@ void main() {
             groups: longListGroups(),
             groupsStream: updates,
             subscriptions: homeSubscriptions(),
+            noServersStore: update?.store,
           ),
           homeStyleProvider.overrideWithValue(style),
           if (update != null) homeControllerProvider.overrideWith(() => update),
@@ -294,9 +298,21 @@ void main() {
       await pumpFrames(tester);
       expect(container.read(homeControllerProvider).refreshing, contains(2));
       await _resize(tester, upright);
+      expect(find.text(_labels.subscription.updateFailed), findsNothing);
+      update.store.rows = {
+        ...homeSubscriptions(),
+        2: subscriptionWithProvider(
+          providerId: 2,
+          providerName: 'Example VPN',
+          state: SubscriptionState.transient,
+        ),
+      };
       update.result.complete(const RefreshRefusals(fetchFailed: true));
       await pumpFrames(tester);
       expect(find.text(_labels.subscription.updateFailed), findsOneWidget);
+      update.store.rows = homeSubscriptions();
+      await pumpFrames(tester);
+      expect(find.text(_labels.subscription.updateFailed), findsNothing);
     });
 
     ScrollPosition list(WidgetTester tester) =>

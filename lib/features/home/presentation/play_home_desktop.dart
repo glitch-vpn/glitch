@@ -408,8 +408,6 @@ class _Pane extends ConsumerWidget {
             poolRunsOf(home, id: model.openId, group: model.openGroup).updating,
       ),
     );
-    final id = model.openId;
-
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
       child: Column(
@@ -425,12 +423,11 @@ class _Pane extends ConsumerWidget {
                   handlers: handlers,
                   actions: PaneActions.aside,
                 ),
-                if (handlers.failedUpdateId == id)
+                if (updateWarning(context, ref, model.openGroup)
+                    case final warning?)
                   Padding(
                     padding: EdgeInsets.only(top: metrics.spacingSm),
-                    child: GlitchContentWarning(
-                      text: context.t.subscription.updateFailed,
-                    ),
+                    child: GlitchContentWarning(text: warning),
                   ),
                 SizedBox(height: metrics.spacingMd),
                 Row(

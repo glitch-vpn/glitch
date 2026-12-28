@@ -18,18 +18,20 @@ class NoServersStore {
   final _rows =
       StreamController<Map<int, SubscriptionWithProvider>>.broadcast();
   final _fetching = _Fetching();
-  SubscriptionWithProvider? _row;
+  Map<int, SubscriptionWithProvider> _current = const {};
 
-  set row(SubscriptionWithProvider row) {
-    _row = row;
-    _rows.add({row.providerId: row});
+  set row(SubscriptionWithProvider row) => rows = {row.providerId: row};
+
+  set rows(Map<int, SubscriptionWithProvider> rows) {
+    _current = rows;
+    _rows.add(rows);
   }
 
   set fetching(Set<int> providers) => _fetching.providers = providers;
 
   List<Override> get overrides => [
     subscriptionsProvider.overrideWith((ref) async* {
-      yield {if (_row case final row?) row.providerId: row};
+      yield _current;
       yield* _rows.stream;
     }),
     fetchingSubscriptionsProvider.overrideWith(() => _fetching),

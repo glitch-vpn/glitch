@@ -61,11 +61,30 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
         ref.read(tvNoticeHistoryPresenceProvider).isShown) {
       return;
     }
+    if (!arrived.any(_hasUpdate)) {
+      _describe(arrived).show(context);
+      return;
+    }
+    String? topicOf(NoticeItem notice) =>
+        _hasUpdate(notice) ? updateFailureTopic(notice.providerId!) : null;
+    GlitchToastMessenger.maybeOf(
+      context,
+    )?.showReport(arrived, topicOf: topicOf, describe: _describe);
+  }
+
+  bool _hasUpdate(NoticeItem notice) =>
+      notice.kind == NoticeKind.updateRefused && notice.providerId != null;
+
+  ToastContent _describe(List<NoticeItem> arrived) {
     void openCentre() => widget.onTapped(arrived.first.id);
 
-    if (arrived.length > 1) {
-      showSeveralNoticesToast(
+    final refused = arrived.every(_hasUpdate);
+    if (arrived.length > 1 ||
+        refused &&
+            !fitsRefusalTitle(context, arrived.single.providerName ?? '')) {
+      return severalNoticesToast(
         context,
+        refused: refused,
         providerNames: [
           for (final notice in arrived)
             if (notice.providerName case final name?) name,
@@ -73,7 +92,6 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
         count: arrived.length,
         openCentre: openCentre,
       );
-      return;
     }
 
     final notice = arrived.single;
@@ -84,16 +102,7 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
       context.tokens,
     );
 
-    final topic =
-        notice.kind == NoticeKind.updateRefused && notice.providerId != null
-            ? updateFailureTopic(notice.providerId!)
-            : null;
-    if (topic != null) {
-      GlitchToastMessenger.maybeOf(context)?.dismissTopic(topic);
-    }
-    showNoticeToast(
-      context,
-      topic: topic,
+    return noticeToast(
       type:
           notice.kind == NoticeKind.updateRefused
               ? GlitchToastType.error
