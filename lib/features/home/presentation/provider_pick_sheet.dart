@@ -30,18 +30,24 @@ import 'server_selection_panel.dart';
 /// Favourites and each provider as K10's choice rows, over a search across
 /// every server. A tap on a provider shows it on the page and closes the sheet;
 /// a tap on a found server picks it, shows its provider and closes it.
-Future<void> showProviderPick(BuildContext context) => showGlitchPanel<void>(
-  context,
-  mode: context.shellMode,
-  builder:
-      (panelContext) => GlitchPanelContent.slivers(
-        title: panelContext.t.serverSelection.chooseProvider,
-        focusesField: false,
-        slivers: [
-          ProviderPickBody(onPicked: () => closeOwnRoute(panelContext)),
-        ],
-      ),
-);
+Future<void> showProviderPick(BuildContext context, {VoidCallback? onPicked}) =>
+    showGlitchPanel<void>(
+      context,
+      mode: context.shellMode,
+      builder:
+          (panelContext) => GlitchPanelContent.slivers(
+            title: panelContext.t.serverSelection.chooseProvider,
+            focusesField: false,
+            slivers: [
+              ProviderPickBody(
+                onPicked: () {
+                  if (context.mounted) onPicked?.call();
+                  closeOwnRoute(panelContext);
+                },
+              ),
+            ],
+          ),
+    );
 
 class ProviderPickBody extends ConsumerStatefulWidget {
   const ProviderPickBody({required this.onPicked, super.key});

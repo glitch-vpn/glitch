@@ -1631,7 +1631,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   when an order is a new one: it keeps what each list was ranked by last, holds the order drawn while only servers checked one by one
   have another ping, or while a finger is down on a row, a list scrolls, an options menu is open or a name is edited (`RowOrderHold`),
   and otherwise begins its `RowOrderClock`: 300 ms from the frame that shows the order. A search ranks as for the first time
-  (`rankAnew`). Favourites and search results across providers keep one order until Ping all ends and its last write reaches the list.
+  (`rankAnew`). When a pick replaces the results with a provider's list, the same clock guards
+  the new rows and Auto without animating them. The phone's provider sheet starts the guard on
+  the page it uncovers. Favourites and search results across providers keep one order until Ping all ends and its last write reaches the list.
   An unanswered ping changes the rank even where the delay stays null. Settings' server pickers use the same press
   guard with an immediate reorder. Every list of servers is one `GlitchLazySliver`, the countries' too (`CountryServerSlivers`), and it and the countries'
   tabs and column (`CountryOnItsWay`) find that clock above them (`RowOrderOwner`), so no list has to be told; one that does not say

@@ -116,7 +116,7 @@ class _PlayHomeState extends ConsumerState<PlayHome>
 
   Future<void> _pick() async {
     setState(() => _pickOpen = true);
-    await showProviderPick(context);
+    await showProviderPick(context, onPicked: guardReplacement);
     if (mounted) setState(() => _pickOpen = false);
   }
 
