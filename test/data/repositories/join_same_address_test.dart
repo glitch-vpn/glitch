@@ -824,6 +824,20 @@ void main() {
 
   group('a refused write', () {
     silenceDebugPrint();
+    test('a failed join still sweeps pending servers', () async {
+      await (db.update(db.servers)..where(
+        (row) => row.id.equals(second),
+      )).write(const ServersCompanion(pendingRemoval: Value(true)));
+      await db.customStatement(
+        "CREATE TRIGGER refuse BEFORE DELETE ON providers BEGIN SELECT RAISE(ABORT, 'test'); END",
+      );
+      valueOf(await configs.settleUnseenSessionEnd());
+      expect(await owners(), [older, younger]);
+      expect(
+        (await db.select(db.servers).get()).map((server) => server.id),
+        isNot(contains(second)),
+      );
+    });
     for (final operation in [
       'UPDATE ON servers',
       'DELETE ON servers',

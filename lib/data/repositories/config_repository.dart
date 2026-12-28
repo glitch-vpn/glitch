@@ -496,8 +496,7 @@ class ConfigRepository {
   /// interface connects; what a session still up carries stays.
   Future<Result<void, RepositoryFailure>> settleUnseenSessionEnd() async {
     // A pending row can still have a listed twin with the same address.
-    final joined = await joinSameAddress();
-    if (joined is Err) return joined;
+    await joinSameAddress();
     return dropPendingRemovals(sessionEnded: false);
   }
 
