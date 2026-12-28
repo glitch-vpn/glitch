@@ -1840,7 +1840,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   (`AdvancedHome.connectSlotWidth`, F4's D, handed to `ConnectButton.slotWidth`): the visor, label and
   padding scale from the width. A subscription's servers are dated by the provider's last successful fetch, the user's own by
   when they were added.
-- **A subscription with no servers stands on Home** (K3, SM79 to SM86, LM44 to LM46, LS22, LS23, SS57 to SS59, SP37,
+- **A subscription with no servers stands on Home** (K3, SM79 to SM86, LM44 to LM46, LS22, LS35, SS57, SS59, SS67, SP37, SP56,
   TB52), and «No servers, add your subscription» only where there is none. While no provider has a server Home speaks for
   the one added last (`emptySubscriptionOfHome`, `application/empty_subscription.dart`); with a server anywhere Home is
   as usual, and the empty one says why where its list would stand. `NoServersNotice` (`no_servers_notice.dart`) is the
@@ -1866,10 +1866,15 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
     that warning, and Add there replaces it all the same (`AddConfigFlow.replacedProviderId`). Anything but a new
     subscription link opens the add stepper instead: another saved subscription is never written over.
   - The kill switch (Windows) goes before any reason but that of a download the person let past it (`NoServers.letThrough`),
-    with the add stepper's words and button: `heldDownload` (`held_download.dart`) gives both for every place.
-  - Any Update the kill switch holds, and any let-through one that its leave ended, says so in a toast with the same button (SP39):
-    `refreshProvider`, for the table's group, the choice and Details. Update all offers the
-    download where one subscription is in, and over several leads to the kill switch's row, since one press lets out one download.
+    over Update alone: `heldDownload` (`held_download.dart`) gives the words and the button for every place.
+  - Every Update asks first (SP54, LS33): `refreshProvider`, and Update all where one subscription is in, through
+    `BypassKillSwitch` (`bypass_question.dart`), which asks where `letThroughOffered` stands and the address has an origin, and
+    makes the leave from the answer. It is the store's address, read at the press. Cancel says nothing, and a return
+    from the provider's page, which nobody pressed for, neither asks nor updates. A connected session that lost its link
+    asks at once too. The question names Connect only where a press of it would start the VPN, and one question stands at a
+    time (`BypassQuestionOpen`).
+  - Update all over several leads to the kill switch's row.
+  - A let-through update that its leave ended says so in a toast, and so does one nothing can let past, whose button is Kill switch.
     That button closes what stands over the page, from any of its steps, down to a container that asks before it closes (`openKillSwitchSetting`,
     `SteppedRoute.asksBeforeClosing`).
   - When the browser cannot open a provider's page, Home leaves the address readable and selectable. The next action
@@ -1899,19 +1904,19 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   tries show there, servers they bring open step 4, and the return from the provider's page starts a try, since the
   scheduler's own try on a return waits out a minute. The drawer draws the words and the buttons under the field, the
   sheet at its foot.
-- The kill switch refuses the fetch before anything is stored: the drawer and the link stay, and closing asks «Stop
-  adding?», since the link would go. What the step says then is `heldDownload` (`held_download.dart`), read before the
-  subscription's own reason. Where one download can be let past the switch it names the origin over Allow (AS29, AS31),
-  whose press is `AddConfigFlow.tryAgain` with a new `FetchLeave` for that origin, and after a redirect over plain `http` (AS32) for the
-  ones allowed on the way to it as well, its port named where it is not the scheme's own. A redirect over `https` and a
-  new address are not asked about. Where the leave ended the
-  download (AS33, AS34) Try again is an ordinary fetch, which the switch refuses again, so the person is asked anew.
-  Where no service was there to let it through (AS36), nothing was sent, and Try again asks for what was allowed. The
+- Add asks before it goes past the kill switch (AS37, AS38): `AddConfigFlow.askToBypass`, which the drawer sets to
+  `BypassKillSwitch.askToAdd`. Cancel leaves the flow at the step the press found it on, a confirmation of a link from
+  outside included. A redirect over plain `http` ends the fetch, and the flow asks again, with the origins allowed on the
+  way to it kept in the next leave; cancelled, step 3.1 says that the kill switch blocks the download, over Try again.
+- Where nothing can be asked the kill switch refuses the fetch before anything is stored: the drawer and the link stay, and
+  closing asks «Stop adding?», since the link would go. What step 3.1 says then is `heldDownload` (`held_download.dart`), read
+  before the subscription's own reason. Where the leave ended the
+  download (AS33, AS34) Try again asks anew.
+  Where no service was there to let it through (AS36), nothing was sent, and Try again goes on with what was allowed. The
   leave is cancelled when the stepper has closed. Once nothing holds the download the button is Try again, an ordinary
   one. Where it cannot be let through, and the switch holds, the button Kill switch opens the switch's row
   (`openKillSwitchSetting`, `lib/app/open_kill_switch_setting.dart`, which ends the first run) and closes the drawer
   without a question: `OpenAddConfig.keptLink` holds the link for the next stepper opened with nothing of its own (AS35).
-  A connected VPN with a lost link asks too, once an ordinary fetch went unanswered.
 - Closing over the first fetch's loader asks «Stop adding?»: Stop ends the retries (`AddConfigFlow.stopFetching`) and
   deletes the group, Cancel returns to the loader. Over a later try nothing is asked.
   `HomeController.addSubscription` answers `FirstFetchLanded` or `FirstFetchFailed`; what the wait

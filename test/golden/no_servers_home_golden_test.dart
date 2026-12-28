@@ -14,7 +14,6 @@ import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/empty_subscription_home.dart';
 import '../support/first_run_host.dart';
-import '../support/fixtures.dart';
 import '../support/golden_frames.dart';
 import '../support/kill_switch_hold.dart';
 import '../support/no_servers_store.dart';
@@ -122,11 +121,11 @@ void main() {
 
   for (final (name, label, noServers, killSwitch) in [
     ('ss57', 'the address does not answer', unreachable, false),
-    ('ss58', 'the kill switch', null, true),
+    ('ss67', 'the kill switch', null, true),
     ('ss59', 'the device limit', deviceLimit, false),
   ]) {
     // Design golden: SS57 goldens/no_servers_home_ss57
-    // Design golden: SS58 goldens/no_servers_home_ss58
+    // Design golden: SS67 goldens/no_servers_home_ss67
     // Design golden: SS59 goldens/no_servers_home_ss59
     _frame(
       name,
@@ -167,9 +166,9 @@ void main() {
     );
   });
 
-  // Design golden: SP38 goldens/no_servers_home_sp38
+  // Design golden: SP56 goldens/no_servers_home_sp56
   _frame(
-    'sp38',
+    'sp56',
     'the table, one of several, the kill switch',
     (tester, variant) async {
       await pumpEmptySubscriptionHome(
@@ -180,29 +179,6 @@ void main() {
         hold: KillSwitchHold(),
         variant: variant,
       );
-    },
-    platform: TargetPlatform.windows,
-  );
-
-  // Design golden: SP39 goldens/no_servers_home_sp39
-  _frame(
-    'sp39',
-    'the table, an update the kill switch holds',
-    (tester, variant) async {
-      await pumpEmptySubscriptionHome(
-        tester,
-        store: NoServersStore(
-          subscriptionWithProvider(providerId: 1, subscriptionHost: emptyHost),
-        ),
-        groups: [workingProvider()],
-        mode: ShellMode.desktopAdvanced,
-        hold: KillSwitchHold(address: 'https://$emptyHost/sub'),
-        variant: variant,
-      );
-      await tester.tap(
-        find.byTooltip(AppLocale.en.translations.accessibility.update).first,
-      );
-      await pumpFrames(tester);
     },
     platform: TargetPlatform.windows,
   );
@@ -254,8 +230,8 @@ void main() {
     );
   });
 
-  // Design golden: LS23 goldens/no_servers_home_ls23
-  _frame('ls23', 'List on the desktop, the kill switch', (
+  // Design golden: LS35 goldens/no_servers_home_ls35
+  _frame('ls35', 'List on the desktop, the kill switch', (
     tester,
     variant,
   ) async {

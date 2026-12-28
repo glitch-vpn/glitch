@@ -1,4 +1,4 @@
-// Area: servers | SS1–SS5, SS7–SS16, SS19–SS32, SS36–SS38, SP1–SP3, SP5–SP25, SP28, SP32, SP34 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
+// Area: servers | SS1–SS5, SS7–SS16, SS19–SS32, SS36, SS37, SP1–SP3, SP5–SP25, SP28, SP32, SP34 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
 // then the same F12 drawer swaps in choose-server (K11) with ←; advanced has no picker of its own — its table is
 // the picker. SS5 and SP3 share a server of the user's own (K29): in simple Share replaces My own servers' list
 // with ←; in advanced the table's ⋮ opens it in a drawer of its own. Favourites and one server's ping (B-0471,
@@ -145,23 +145,8 @@ Object.assign(window, {
   cometStill,
 });
 
-// K3: Update all with one subscription offers Allow in an F8 toast.
-const WithHeldToast = ({ children }) => (
-  <div style={FILL}>
-    {children}
-    <div style={DESKTOP_TOAST_BOX}>
-      <Toast title={<>{KILL_SWITCH_DOWNLOAD.ask.title}<br />{KILL_SWITCH_DOWNLOAD.ask.body}</>} action={NO_SERVERS_ACTION.allow} />
-    </div>
-  </div>
-);
-
 Object.assign(XP.screens, {
   SS36: () => <SimpleServerHome killSwitch />,
   SS37: () => <SimpleServerHome state="error" selection={SELECTION.disconnected} killSwitch />,
-  SS38: () => (
-    <WithHeldToast>
-      <SimpleServerHome killSwitch />
-    </WithHeldToast>
-  ),
   SP28: () => <AdvancedServerHome killSwitch />,
 });

@@ -320,7 +320,7 @@ Status: approved 2026-12-09 B-0186
 - Windows, the service not running: the toggle locked off at 0.4, «The VPN service isn't running» as its line, as
   the hotspot's locked row writes its reason. With no tunnel and the block holding, a server ping, an app update check
   or diagnostics gets the F8 warning toast «Kill switch is on. Connect first.» with no action. Subscription updates
-  follow K3 «The kill switch holds the download» (SS38, SP39). Automatic requests wait silently (q121, point 4).
+  follow K3 «The question before an update goes round the kill switch» (SP54, SP55). Automatic requests wait silently (q121, point 4).
   A Wi-Fi asking to sign in is not detected (the person's q158: it would need a probe outside
   the tunnel); signing in to one means turning the switch off, and a way through is added only if users ask (q165).
 - Windows, local networks: they stay reachable under the block — the printer, the router's page, the device link —

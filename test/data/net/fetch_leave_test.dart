@@ -74,8 +74,10 @@ void main() {
   /// The leave the last [fetch] was given.
   late FetchLeave given;
 
-  Future<FetchResponse> fetch(Uri url, FetchLeave leave) =>
-      transport.getForUser(url, hwid: 'device', letThrough: given = leave);
+  /// A download of one address, which ends [leave] as the refresher does.
+  Future<FetchResponse> fetch(Uri url, FetchLeave leave) => transport
+      .getForUser(url, hwid: 'device', letThrough: given = leave)
+      .whenComplete(leave.cancel);
 
   void redirectTo(Uri target) =>
       answer = (request) {
@@ -128,10 +130,14 @@ void main() {
         },
       );
       addTearDown(client.close);
-      final answers = await Future.wait([
-        for (var turn = 0; turn < 2; turn++)
-          client.getForUser(url, letThrough: leaveFor([url])),
-      ]);
+      Future<FetchResponse> download() {
+        final leave = leaveFor([url]);
+        return client
+            .getForUser(url, letThrough: leave)
+            .whenComplete(leave.cancel);
+      }
+
+      final answers = await Future.wait([download(), download()]);
       expect(
         [for (final answer in answers) answer.text],
         ['the list', 'the list'],
@@ -463,6 +469,24 @@ void main() {
       final url = at('provider.test');
 
       expect(await fetch(url, leaveFor([url])), endsWith<NotLetThrough>());
+    });
+
+    test('nor does one that goes after a host cut its TLS', () async {
+      passes
+        ..cutsRequests = true
+        ..replies.addAll([FetchPassReply.carried, FetchPassReply.noService]);
+      final leave = leaveFor([]);
+
+      await transport.getForUser(
+        at('provider.test', scheme: 'https'),
+        letThrough: given = leave,
+      );
+      expect(leave.end, isA<BrokenOff>());
+
+      expect(
+        await fetch(at('moved.test', scheme: 'https'), leave),
+        endsWith<NotLetThrough>(),
+      );
     });
 
     test('a connection cut under the request is broken off', () async {

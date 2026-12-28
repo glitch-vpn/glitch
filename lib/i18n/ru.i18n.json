@@ -341,14 +341,17 @@
       "connectOrTurnOff": "Подключитесь или выключите Kill switch",
       "restartComputer": "Перезагрузите компьютер",
       "letThrough": {
-        "onceTo": "$host, один раз без VPN",
-        "onceToUnencrypted": "$host, один раз без VPN и шифрования",
-        "redirect": "Перенаправление на $host",
-        "onceUnencrypted": "один раз без VPN и шифрования",
-        "allow": "Разрешить",
         "notLetThrough": "Kill switch не пропустил загрузку",
         "interrupted": "Загрузка прервана"
       }
+    },
+    "bypassKillSwitch": {
+      "update": "Обновить «$name» в обход Kill switch?",
+      "add": "Добавить подписку в обход Kill switch?",
+      "request": "Запрос к $host пойдёт без VPN.",
+      "requestUnencrypted": "Запрос к $host пойдёт без VPN и шифрования.",
+      "connectToUpdate": "$request Чтобы обновить через VPN, сначала подключитесь.",
+      "connectToLoad": "$request Чтобы загрузить через VPN, сначала подключитесь."
     },
     "triedAtNext": "Попытка $time, следующая $next",
     "triedAt": "Попытка $time",

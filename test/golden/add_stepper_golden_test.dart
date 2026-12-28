@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/glitch_shell.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
@@ -15,6 +16,7 @@ import 'package:glitch/core/theme/glitch_icons.g.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/connect_button.dart';
+import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/connect_looks/mascot_look.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/live_session.dart';
@@ -23,6 +25,7 @@ import 'package:glitch/data/net/device_link/link_failure.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/data/sources/incoming_link.dart';
@@ -171,6 +174,7 @@ Future<void> _pumpEmptyHome(
   NoServersStore? store,
   KillSwitchHold? hold,
   Widget? body,
+  List<ProviderWithServers> groups = const [],
 }) => pumpScreen(
   tester,
   GlitchShell(
@@ -191,7 +195,7 @@ Future<void> _pumpEmptyHome(
     ...?hold?.overrides,
     clockProvider.overrideWithValue(() => DateTime(2026, 8, 26, 13, 4)),
     detailsOverride(spellboxDetails(added: _summary)),
-    configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
+    configGroupsProvider.overrideWith((ref) => Stream.value(groups)),
   ],
   // The loader of the fetching step never settles; a frame is pumped by hand.
   settle: false,
@@ -345,8 +349,9 @@ Future<void> _driveNoServers(
   await _pumpSteps(tester);
 }
 
-/// Step 3.1 over a kill switch that holds the download of [link], or, with
-/// [end], over a download that was let through and ended so.
+/// The question over an Add of [link] that the kill switch holds. With [end]
+/// it has been answered, and step 3.1 stands over the download that ended so;
+/// where nothing can be let through ([supported] false) none is asked.
 Future<void> _driveKillSwitch(
   WidgetTester tester, {
   required ShellMode mode,
@@ -361,7 +366,18 @@ Future<void> _driveKillSwitch(
     variant: variant,
     store: NoServersStore(),
     hold: KillSwitchHold(supported: supported),
+    // Another provider's, so the question can name the way through the VPN.
+    groups: [
+      ProviderWithServers(
+        provider: subscriptionProvider(2, 'Example VPN'),
+        servers: [savedServer(1, 'Amsterdam 1', providerId: 2)],
+      ),
+    ],
   );
+  // Home reads them, and this host is not it.
+  ProviderScope.containerOf(
+    tester.element(find.byKey(_hostBodyKey)),
+  ).listen(serverGroupsProvider(), (_, _) {});
   final flow = AddConfigFlow(
     replaceSubscriptionLink:
         (_, _, {onCreated, cancelled, letThrough}) =>
@@ -386,8 +402,11 @@ Future<void> _driveKillSwitch(
   unawaited(flow.submit());
   await _pumpSteps(tester);
   if (end != null) {
-    unawaited(
-      flow.tryAgain(letThrough: FetchLeave({letThroughOriginOf(link)!})),
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlitchDialog),
+        matching: find.text(AppLocale.en.translations.addConfig.submit),
+      ),
     );
   }
   await _pumpSteps(tester);
@@ -683,24 +702,18 @@ void main() {
       });
     }
 
-    // The kill switch and one download past it: the offer, an http link, a
-    // redirect, the two ways a download let through can end, one that cannot be
-    // let through, and a service that does not start.
-    // Design golden: AS29 goldens/add_stepper_as29
-    // Design golden: AS31 goldens/add_stepper_as31
-    // Design golden: AS32 goldens/add_stepper_as32
+    // The kill switch and one download past it: the question, an http link, the
+    // two ways a download let through can end, one that cannot be let through,
+    // and a service that does not start.
+    // Design golden: AS37 goldens/add_stepper_as37
+    // Design golden: AS38 goldens/add_stepper_as38
     // Design golden: AS33 goldens/add_stepper_as33
     // Design golden: AS34 goldens/add_stepper_as34
     // Design golden: AS35 goldens/add_stepper_as35
     // Design golden: AS36 goldens/add_stepper_as36
     for (final (id, link, end) in [
-      ('as29', _subscriptionLink, null),
-      ('as31', _httpLink, null),
-      (
-        'as32',
-        _httpLink,
-        NeedsOrigin(fetchOriginOf(Uri.parse('http://cdn.example.com/list'))),
-      ),
+      ('as37', _subscriptionLink, null),
+      ('as38', _httpLink, null),
       ('as33', _subscriptionLink, const NotLetThrough()),
       ('as34', _subscriptionLink, const BrokenOff()),
       ('as35', _subscriptionLink, null),

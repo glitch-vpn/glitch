@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/data_providers.dart';
@@ -20,8 +20,7 @@ class HeldDownload {
     this.title, {
     this.detail,
     required this.button,
-    this.origins,
-    this.isRetry = false,
+    this.allowed,
     this.opensSetting = false,
   });
 
@@ -29,16 +28,14 @@ class HeldDownload {
   final String? detail;
   final String button;
 
-  /// The origins the leave names; null where the press asks for no leave.
-  final Set<Uri>? origins;
+  /// What the person has allowed already, where nothing was sent; null where
+  /// the press asks them.
+  final Set<Uri>? allowed;
 
-  FetchLeave? leave() {
-    final allowed = origins;
-    return allowed == null ? null : FetchLeave(allowed);
-  }
-
-  /// Whether [button] is Try again.
-  final bool isRetry;
+  FetchLeave? leave() => switch (allowed) {
+    final origins? => FetchLeave(origins),
+    null => null,
+  };
 
   /// Whether the press opens the kill switch's row in Settings, and asks for
   /// nothing.
@@ -52,7 +49,8 @@ class HeldDownload {
 /// switch is why it was not asked, or why nothing answered. [last] is the leave
 /// it went with, null where it went without. [offered]
 /// (`letThroughOfferedProvider`): a download can be let through now; [holds]:
-/// an ordinary one would be refused.
+/// an ordinary one would be refused. [again] is the word of the button that asks
+/// for it.
 HeldDownload? heldDownload(
   Translations t, {
   required Uri? origin,
@@ -60,16 +58,16 @@ HeldDownload? heldDownload(
   required bool offered,
   required bool holds,
   FetchLeave? last,
+  String? again,
 }) {
   final words = t.subscription.noServers;
   final letThrough = words.letThrough;
-  HeldDownload retry(String title, {String? detail, Set<Uri>? origins}) =>
+  HeldDownload retry(String title, {String? detail, Set<Uri>? allowed}) =>
       HeldDownload._(
         title,
         detail: detail,
-        button: t.appUpdate.tryAgain,
-        origins: origins,
-        isRetry: true,
+        button: again ?? t.appUpdate.tryAgain,
+        allowed: allowed,
       );
 
   switch (last?.end) {
@@ -81,14 +79,7 @@ HeldDownload? heldDownload(
       return retry(
         t.settings.killSwitch.unavailable,
         detail: words.restartComputer,
-        origins: last!.origins,
-      );
-    case NeedsOrigin(origin: final target) when offered:
-      return HeldDownload._(
-        letThrough.redirect(host: target.authority),
-        detail: letThrough.onceUnencrypted,
-        button: letThrough.allow,
-        origins: {...last!.origins, target},
+        allowed: last!.origins,
       );
     case NoServiceAnswer() || NeedsOrigin():
       break;
@@ -96,18 +87,7 @@ HeldDownload? heldDownload(
       if (last != null || !held) return null;
   }
 
-  if (offered && origin != null) {
-    return HeldDownload._(
-      words.killSwitch,
-      detail:
-          origin.isScheme('https')
-              ? letThrough.onceTo(host: origin.authority)
-              : letThrough.onceToUnencrypted(host: origin.authority),
-      button: letThrough.allow,
-      origins: {origin},
-    );
-  }
-  if (!holds) return retry(words.killSwitch);
+  if (!holds || offered && origin != null) return retry(words.killSwitch);
   return HeldDownload._(
     words.killSwitch,
     detail: words.connectOrTurnOff,
@@ -117,17 +97,14 @@ HeldDownload? heldDownload(
 }
 
 /// [heldDownload] of an update of [providerId] that got no answer just now:
-/// [refused] by the kill switch, let past it with [last], or unanswered.
+/// refused by the kill switch, or let past it with [last].
 Future<HeldDownload?> readHeldUpdate(
   ProviderContainer container,
   Translations t,
   int providerId, {
-  required bool refused,
   required FetchLeave? last,
 }) async {
-  if (defaultTargetPlatform != TargetPlatform.windows) return null;
   await container.read(fetchPassSupportedProvider.future);
-  final offered = container.read(letThroughOfferedProvider);
   Uri? origin;
   try {
     // The store itself: a new address can be there before the lists have it.
@@ -142,8 +119,8 @@ Future<HeldDownload?> readHeldUpdate(
   return heldDownload(
     t,
     origin: origin,
-    held: refused || offered,
-    offered: offered,
+    held: true,
+    offered: container.read(letThroughOfferedProvider),
     holds: container.read(windowsKillSwitchHoldsProvider),
     last: last,
   );

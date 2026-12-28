@@ -326,14 +326,17 @@
       "connectOrTurnOff": "Connect or turn off Kill switch",
       "restartComputer": "Restart the computer",
       "letThrough": {
-        "onceTo": "$host, once without the VPN",
-        "onceToUnencrypted": "$host, once without the VPN or encryption",
-        "redirect": "Redirect to $host",
-        "onceUnencrypted": "once without the VPN or encryption",
-        "allow": "Allow",
         "notLetThrough": "Kill switch blocked the download",
         "interrupted": "Download interrupted"
       }
+    },
+    "bypassKillSwitch": {
+      "update": "Update \"$name\" bypassing Kill switch?",
+      "add": "Add subscription bypassing Kill switch?",
+      "request": "The request to $host goes without the VPN.",
+      "requestUnencrypted": "The request to $host goes without the VPN or encryption.",
+      "connectToUpdate": "$request To update through the VPN, connect first.",
+      "connectToLoad": "$request To load it through the VPN, connect first."
     },
     "triedAtNext": "Last try $time, next $next",
     "triedAt": "Last try $time",

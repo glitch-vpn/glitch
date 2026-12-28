@@ -17,6 +17,7 @@ import 'package:glitch/data/sources/incoming_link.dart';
 import 'package:glitch/data/sources/parse_failure.dart';
 import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/let_through_offer.dart';
 import 'package:glitch/features/home/application/qr_scan_flow.dart';
 import 'package:glitch/features/home/application/qr_scanner.dart';
 
@@ -1117,6 +1118,59 @@ void main() {
           expect(asked.last, link);
         },
       );
+
+      group('after the question', () {
+        final own = letThroughOriginOf(link)!;
+        final confirmation = const IncomingSubscription(
+          url: link,
+          maskedAddress: 'sub',
+        );
+
+        test('Cancel leaves a link from outside on its confirmation', () async {
+          final flow = newFlow(incoming: confirmation)
+            ..askToBypass =
+                (_, {last}) async => (isCancelled: true, leave: null);
+
+          expect(await flow.submit(), isA<NothingSubmitted>());
+          expect(flow.confirming, same(confirmation));
+          expect(flow.step, AddConfigStep.linkConfirm);
+          expect(flow.inputLocked, isFalse);
+          expect(asked, isEmpty);
+        });
+
+        test('a link from outside waits for the question over a try', () async {
+          final flow = await failedFlow();
+          final answer = Completer<BypassAnswer>();
+          flow.askToBypass = (_, {last}) => answer.future;
+          final again = flow.tryAgain();
+          await pumpEventQueue();
+
+          expect(
+            flow.confirmIncoming(
+              const IncomingSubscription(url: other, maskedAddress: 'sub'),
+              replacing: false,
+            ),
+            isFalse,
+          );
+          expect(flow.input.text, link);
+          answer.complete((isCancelled: true, leave: null));
+          expect(await again, isA<NothingSubmitted>());
+          expect(flow.step, AddConfigStep.noServers);
+        });
+
+        test('a link from outside goes with the leave, asked once', () async {
+          final questions = <String>[];
+          final flow = newFlow(incoming: confirmation)
+            ..askToBypass = (url, {last}) async {
+              questions.add(url);
+              return (isCancelled: false, leave: FetchLeave({own}));
+            };
+
+          await flow.submit();
+          expect(questions, [link]);
+          expect(leaves.single!.origins, {own});
+        });
+      });
 
       test('is asked once a press', () async {
         final flow = await heldFlow();

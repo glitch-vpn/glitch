@@ -30,6 +30,7 @@ import '../../../data/net/fetch_leave.dart';
 import '../../../data/repositories/notice_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/server_group.dart';
+import '../../../data/repositories/store_failure.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/server_display_name.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
@@ -39,6 +40,7 @@ import '../../notifications/presentation/notice_toast.dart';
 import '../application/home_notifier.dart';
 import '../application/subscription_status.dart';
 import '../application/let_through_offer.dart';
+import 'bypass_question.dart';
 import 'held_download.dart';
 
 /// What the menus of a provider and of a server do, shared by the picker's rows
@@ -219,13 +221,13 @@ void refreshOwnGeoFiles(BuildContext context, WidgetRef ref) =>
 
 /// Updates one subscription and answers whether its address could not be
 /// reached. [toastsFetchFailure] false leaves that toast to the caller, which
-/// says it in its own place. [letThrough] is the person's leave to pass the kill
-/// switch once; where the kill switch is why nothing came, the toast is
+/// says it in its own place. Behind the kill switch it asks first, and once more
+/// where the provider leads to another address over plain `http`; Cancel ends it
+/// without a word. Where the kill switch is why nothing came, the toast is
 /// [HeldDownload]'s in every place.
 Future<bool> refreshProvider(
   BuildContext context,
   int providerId, {
-  FetchLeave? letThrough,
   bool toastsFetchFailure = true,
   VoidCallback? onUpdated,
 }) {
@@ -234,38 +236,34 @@ Future<bool> refreshProvider(
   final navigator = Navigator.of(context);
   final report = repositoryFailureReporter(context);
   final showHeld = _heldToast(context);
+  final question = BypassKillSwitch(context);
   final subscriptions = container.read(subscriptionsProvider).value;
+
+  late final Future<bool> Function({FetchLeave? last}) ask;
 
   Future<bool> update(FetchLeave? leave) async {
     final result = await container
         .read(homeControllerProvider.notifier)
         .refreshSubscription(providerId, letThrough: leave);
-    final (:refused, :failed, :unanswered) = switch (result) {
-      Err(failure: KillSwitchHolding()) => (
-        refused: true,
-        failed: false,
-        unanswered: false,
-      ),
-      Err() => (refused: false, failed: false, unanswered: false),
-      Ok(:final value) => (
-        refused: false,
-        failed: value.fetchFailed,
-        unanswered: value.unanswered,
-      ),
+    if (leave?.end is NeedsOrigin) return ask(last: leave);
+    final refused = switch (result) {
+      Err(failure: KillSwitchHolding()) => true,
+      _ => false,
     };
-    // A provider that refused has answered: leave to ask it changes nothing.
     final held =
-        refused || unanswered || leave?.end != null
+        refused || leave?.end != null
             ? await readHeldUpdate(
               container,
               translations,
               providerId,
-              refused: refused,
               last: leave,
             )
             : null;
     if (held != null) {
-      showHeld(held, onAgain: (leave) => unawaited(update(leave)));
+      showHeld(
+        held,
+        onAgain: (leave) => unawaited(leave == null ? ask() : update(leave)),
+      );
       return false;
     }
     report(result);
@@ -278,12 +276,39 @@ Future<bool> refreshProvider(
         subscriptions: subscriptions,
         toastsFetchFailure: toastsFetchFailure,
       );
-      if (!failed) onUpdated?.call();
+      if (!value.fetchFailed) onUpdated?.call();
+      return value.fetchFailed;
     }
-    return failed;
+    return false;
   }
 
-  return update(letThrough);
+  ask = ({last}) async {
+    if (defaultTargetPlatform != TargetPlatform.windows) return update(null);
+    if (container
+        .read(homeControllerProvider)
+        .refreshing
+        .contains(providerId)) {
+      return false;
+    }
+    final String url;
+    try {
+      // The store itself: a new address can be there before the lists have it.
+      url = await container
+          .read(subscriptionRepositoryProvider)
+          .subscriptionUrl(providerId);
+    } on StoreFailure {
+      // The update itself says what is wrong with the store.
+      return update(null);
+    }
+    final answer = await question.askToUpdate(
+      url,
+      name: subscriptions?[providerId]?.providerName ?? Uri.parse(url).host,
+      last: last,
+    );
+    return answer.isCancelled ? false : update(answer.leave);
+  };
+
+  return ask();
 }
 
 /// Shows what the kill switch holds with its one button. A press that asks

@@ -23,6 +23,7 @@ import '../../../data/vpn/engine_support.dart';
 import 'config_sender.dart';
 import 'device_link_steps.dart' show endUnshownStep;
 import 'home_notifier.dart';
+import 'let_through_offer.dart';
 import 'no_servers_step.dart';
 import 'qr_scan_flow.dart';
 import 'qr_scanner.dart';
@@ -342,7 +343,8 @@ class AddConfigFlow extends ChangeNotifier {
   /// what takes its place loses nothing.
   bool get _standsOverStored =>
       linkIsStored &&
-      (_outcomeStands || _fetching) &&
+      // The question of a try still waits for its answer.
+      (_fetching || _outcomeStands && !_submitting) &&
       _incoming == null &&
       _added == null &&
       _sendToTv == null &&
@@ -510,6 +512,13 @@ class AddConfigFlow extends ChangeNotifier {
 
   /// The container that draws this stepper, null until it does.
   AddConfigContainer? container;
+
+  /// Asks before a subscription goes past the kill switch; null where no kill
+  /// switch of the app's can hold one.
+  BypassQuestion? askToBypass;
+
+  Future<BypassAnswer> _askToBypass(String url, {FetchLeave? last}) async =>
+      await askToBypass?.call(url, last: last) ?? ordinaryDownload;
 
   /// The summary is on top and nothing is under way in it.
   bool get canCloseSummary =>
@@ -948,7 +957,14 @@ class AddConfigFlow extends ChangeNotifier {
   Future<AddConfigSubmission> _submit() async {
     final ImportedLink link;
     String? wireguardConfigName;
-    switch (_incoming) {
+    var answer = ordinaryDownload;
+    // Cancel leaves the confirmation as it stands.
+    if (_incoming case IncomingSubscription(:final url)) {
+      answer = await _askToBypass(url);
+      if (_disposed || answer.isCancelled) return const NothingSubmitted();
+    }
+    final confirmed = _incoming;
+    switch (confirmed) {
       case IncomingServer(
         :final server,
         :final details,
@@ -991,7 +1007,11 @@ class AddConfigFlow extends ChangeNotifier {
 
     switch (link) {
       case ImportedSubscription(:final url):
-        return _fetch(url);
+        if (confirmed is! IncomingSubscription) {
+          answer = await _askToBypass(url);
+          if (_disposed || answer.isCancelled) return const NothingSubmitted();
+        }
+        return _fetchAllowed(url, answer.leave);
 
       case ImportedConfigs(:final blob):
         _storing = true;
@@ -1017,13 +1037,42 @@ class AddConfigFlow extends ChangeNotifier {
 
   /// Step 3.1's Try again: the same subscription, asked again. The stepper does
   /// it by itself when the person is back from the provider's page. With
-  /// [letThrough], the person's leave, it is asked once past the kill switch.
+  /// [letThrough], a leave the person has given already, they are not asked for
+  /// one.
   Future<AddConfigSubmission> tryAgain({FetchLeave? letThrough}) async {
     final url = _askedUrl;
     if (url == null || step != AddConfigStep.noServers || _submitting) {
       return const NothingSubmitted();
     }
-    return _runSubmission(() => _fetch(url, letThrough: letThrough));
+    return _runSubmission(() async {
+      if (letThrough != null) return _fetchAllowed(url, letThrough);
+      final answer = await _askToBypass(url);
+      if (_disposed || answer.isCancelled) return const NothingSubmitted();
+      return _fetchAllowed(url, answer.leave);
+    });
+  }
+
+  /// Fetches the subscription at [url], and asks again each time it leads to an
+  /// address over plain `http` that [leave] does not name.
+  Future<AddConfigSubmission> _fetchAllowed(
+    String url,
+    FetchLeave? leave,
+  ) async {
+    final submission = _submissions;
+    while (true) {
+      final fetched = await _fetch(url, letThrough: leave);
+      if (leave?.end is! NeedsOrigin ||
+          askToBypass == null ||
+          _disposed ||
+          submission != _submissions) {
+        return fetched;
+      }
+      final answer = await _askToBypass(url, last: leave);
+      if (_disposed || submission != _submissions || answer.isCancelled) {
+        return fetched;
+      }
+      leave = answer.leave;
+    }
   }
 
   /// Fetches the subscription at [url]. Where [_waiting] is the one it is a link

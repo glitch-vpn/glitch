@@ -22,6 +22,7 @@ class KillSwitchHold {
     ConnectionPhase phase = ConnectionPhase.disconnected,
     this.linkLost = false,
     this.address = 'https://panel.example.com/sub',
+    this.addressRead,
   }) : _phase = _Phase(phase),
        vpn = FakeVpnService()..supportsFetchPass = supported;
 
@@ -29,6 +30,9 @@ class KillSwitchHold {
 
   /// What the store gives as any subscription's address.
   final String address;
+
+  /// What the store's read of [address] waits for.
+  final Future<void>? addressRead;
   final FakeVpnService vpn;
   final _Phase _phase;
   final killSwitch = FakeWindowsKillSwitch(
@@ -49,7 +53,11 @@ class KillSwitchHold {
   /// [overrides] for a tree whose own overrides are given [vpn].
   late final List<Override> stateOverrides = [
     subscriptionRepositoryProvider.overrideWith(
-      (ref) => OneAddressStore(ref.watch(appDatabaseProvider), address),
+      (ref) => OneAddressStore(
+        ref.watch(appDatabaseProvider),
+        address,
+        until: addressRead,
+      ),
     ),
     windowsKillSwitchProvider.overrideWith(() => killSwitch),
     connectionPhaseProvider.overrideWith((ref) => ref.watch(_phaseProvider)),
@@ -77,10 +85,16 @@ class _Phase extends Notifier<ConnectionPhase> {
 
 /// The store of subscriptions, which gives [_address] as the address of any.
 class OneAddressStore extends SubscriptionRepository {
-  OneAddressStore(super.db, this._address);
+  OneAddressStore(super.db, this._address, {this.until});
 
   final String _address;
 
+  /// What each read of the address waits for.
+  final Future<void>? until;
+
   @override
-  Future<String> subscriptionUrl(int providerId) async => _address;
+  Future<String> subscriptionUrl(int providerId) async {
+    await until;
+    return _address;
+  }
 }

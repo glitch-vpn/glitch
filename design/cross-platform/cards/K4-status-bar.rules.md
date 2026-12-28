@@ -121,7 +121,7 @@
   cut. The ones running low stand first, three rows at most. Top right, «Manage all» with a chevron 12; at the bottom
   «4 more», and «nothing running low» where no subscription is.
 - A subscription with no servers has for its line, in the bar's, amount's and note's place, the reason its page gives (K3's
-  title) in danger-fg, and stands before those that are well (SP37, SP38, SP41). A list that is only empty is given no such
+  title) in danger-fg, and stands before those that are well (SP37, SP56, SP41). A list that is only empty is given no such
   line, nor is no internet, which Home says once.
 - Where the bar at its least (24), the amount and the note leave the name less than 40 — the interface at 1.5 and the column at its narrowest — the name
   stands on a line of its own over the row's facts, 4 above them: the bar and the amount, the note 24 after them at the right edge, or under

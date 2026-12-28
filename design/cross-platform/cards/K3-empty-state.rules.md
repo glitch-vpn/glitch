@@ -40,38 +40,31 @@
   surface2, radius 12, padding 12), «From the provider» in label-s muted-fg over the words in body fg. Up to 300 characters, whole; links live as in K30. The TV, which has no
   browser, adds the support address under them in code-s.
 
-## The kill switch holds the download (Windows, approved 2026-12-24, #1059)
+## The question before an update goes round the kill switch (Windows, the person, 2026-12-28, #1355)
 
-- The words, the state and the button are the add stepper's (K7, step 3.1): «Download blocked by Kill switch», under it «spellbox.io, once without the VPN»,
-  Allow (SS58, LS23; the table SP38; the first run's row too). One press lets one download of that one subscription out, and the kill switch stays on.
-  A redirect over https and a new address go with the same Allow; one over plain http asks again, naming its host, in a toast with the same button; so do «Kill switch blocked the download», «Download interrupted» and «The VPN
-  service isn't running» over Try again, while the offer stands in its place. There is no Later: nothing is being added. What the provider answered has
-  its own reason above, with Update.
-- Where it cannot be let through — an address in the local network, a core without passes — «Connect or turn off Kill switch», and the button Kill switch
-  opens its row in Settings › Connection.
-- Any other Update that meets the block says the same in an F8 toast with the same button: the group's Refresh in the table (SP39), the choice, Details, a new
-  address the provider asked for. Update all offers it where one subscription is in (SS38); over several it leads to the kill switch, since one press lets
-  out one download. The app's own tries never ask and never go past the block.
-- Rejected: Turn off and load, which opened the whole computer for one download; a question over the page, which a press on Update did not ask for.
-
-## The question before an update goes round the kill switch (Windows, proposal #1355)
-
-- Once approved it takes the place of the section above where a press on Update, Update all or Add meets the block with no VPN up. The press asks: a
-  neutral F13 dialog, `block` on surface2, Cancel in focus and the press's own word as the verb, Update, Update all or Add. The title names what is passed,
-  «Update "Example VPN" bypassing Kill switch?»; the body names the host and that the request goes without the VPN, over http «or encryption».
-- One question, one consent: over all subscriptions it is asked once (SP55, LS34) and covers each address once, http ones named in the body. With one
-  subscription in, Update all asks the question of one, by its name (SP54).
-- An update that has its way through the VPN asks nothing. The app's own tries never ask and never go past the block.
+- A press on Update, Update all or Add meets the block with no VPN up. The press asks: a neutral F13 dialog, `block` on surface2, Cancel in focus and the
+  press's own word as the verb, Update, Update all or Add. The title names what is passed, «Update "Example VPN" bypassing Kill switch?»; the body names the
+  host and that the request goes without the VPN, over http «or encryption».
+- A second sentence of the body names the other way, «To update through the VPN, connect first.», for a link «To load it through the VPN, connect
+  first.» It stands only where a press of Connect would start the VPN: there is a server, of any provider or the person's own, and VPN is the chosen
+  mode, since the switch refuses a proxy. Not after a failed connect, whose cause Home says, nor over a session that lost its link.
+- One question, one consent: over all subscriptions it is asked once (SP55, LS34) and covers each, http ones named in the body as «not all encrypted». With
+  one subscription in, Update all asks the question of one, by its name (SP54).
+- A redirect over https and a new address go with the same answer. One over plain http to a host that was not named asks again in the same dialog, with that
+  host; under Update all, where http was told of already, it does not.
+- An update that has its way through the VPN asks nothing. The app's own tries, a return from the provider's page among them, never ask and never go
+  past the block.
 - Yes: the fetch looks as any other, the loader in the button that was pressed, the drawer at step 3. Cancel, Esc: everything as it was, no toast.
-- What stays of today's words is the reason, once: on a Home with a subscription that has no servers «Download blocked by Kill switch» over Update, its one
-  button, which asks (SS67, LS35; the table SP56, Update at the line's end and no Refresh in the head; the first run's row too).
-- What goes: the host and «once without the VPN» under the reason, and Allow (SS58, LS23, SP38); the toast after Update and Update all (SP39, SS38); the add
-  step that only asked (AS29, AS31).
-- What stays as it is, since it is no answer to a press or has no yes to offer: a redirect to a host that was not named, over Allow (AS32); «Kill switch
-  blocked the download» and «Download interrupted» over Try again, which asks anew (AS33, AS34); the service that does not start (AS36); a
-  download that cannot be let through, «Connect or turn off Kill switch» over Kill switch, asked nothing (AS35), after an Update in its toast.
-- Rejected: Refresh in the table's head in place of the line's Update — an icon away from the reason it answers. The danger tone — nothing is lost. The
-  provider's name on a row of its own in the dialog — the title then no longer says what is updated. The hosts of all in the body — it grows with the list.
+- On a Home with a subscription that has no servers stands the reason, «Download blocked by Kill switch», over Update, its one button, which asks (SS67,
+  LS35; the table SP56, Update at the line's end and no Refresh in the head; the first run's row too).
+- «Kill switch blocked the download» and «Download interrupted» stand over Try again, which asks anew; «The VPN service isn't running» over Try again, which
+  goes on with what was allowed: in a toast after an Update, in the add step (AS33, AS34, AS36). After Update all the others that failed are told as ever.
+- Where it cannot be let through — an address in the local network, a core without passes — nothing is asked: «Connect or turn off Kill switch», and the
+  button Kill switch opens its row in Settings › Connection, on Home, in the add step (AS35) and in the toast after an Update.
+- Rejected: Turn off and load, which opened the whole computer for one download. A report of the block with the host, «once without the VPN» and Allow — it
+  answered a press with a failure and did not say what is passed. Refresh in the table's head in place of the line's Update — an icon away from the reason
+  it answers. The danger tone — nothing is lost. The provider's name on a row of its own in the dialog — the title then no longer says what is updated.
+  The hosts of all in the body — it grows with the list.
 
 ## The subscription itself (approved 2026-12-24, #1060)
 

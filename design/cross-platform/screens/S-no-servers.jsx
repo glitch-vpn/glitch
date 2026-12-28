@@ -1,4 +1,4 @@
-// Area: servers | SM79–SM86, SS57–SS59, SS67, SP37–SP39, SP56, LM44–LM46, LS22, LS23, LS35, TB52, TV191–TV194, OM26, OS4 · Every Home, and the first run, while a
+// Area: servers | SM79–SM86, SS57, SS59, SS67, SP37, SP56, LM44–LM46, LS22, LS35, TB52, TV191–TV194, OM26, OS4 · Every Home, and the first run, while a
 // subscription is in and has brought no servers (K3 «A subscription with no servers»): why, the one step from there, and the
 // subscription itself with Details and Delete. SM85 is the other answer, everything in one card.
 
@@ -80,13 +80,12 @@ const WorkingGroup = () => (
 );
 
 // One of several: the group's reason, its step at the line's end.
-const TableHeld = ({ reason = KILL_SWITCH_DOWNLOAD.ask }) => (
+const TableHeld = ({ reason }) => (
   <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
     <WorkingGroup />
     <GroupHeader waiting held name={WAITING_HOST} count={triedAt(reason)} />
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingLeft: 44 }}>
       <span style={{ ...T.bodyS, color: 'var(--fg)', flexShrink: 0 }}>{reason.title}</span>
-      {reason.body && <span style={{ ...T.bodyS, color: 'var(--muted-fg)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{reason.body}</span>}
       <BtnSecondary label={NO_SERVERS_ACTION[reason.action]} size="compact" style={{ flexShrink: 0 }} />
     </div>
   </div>
@@ -118,28 +117,16 @@ Object.assign(XP.screens, {
   SM86: () => <MobileServerHome sheet={<WaitingSheet />} />,
 
   SS57: () => <WindowWaiting reason={NO_SERVERS.unreachable} />,
-  SS58: () => <WindowWaiting reason={KILL_SWITCH_DOWNLOAD.ask} />,
   SS67: () => <WindowWaiting reason={KILL_SWITCH_DOWNLOAD.held} />,
   SS59: () => <WindowWaiting reason={NO_SERVERS.devices} message={PROVIDER_SAID} />,
 
   SP37: () => <AdvancedHome waiting={<TableWaiting />} rows={[waitingFooterRow(NO_SERVERS.unreachable)]} />,
 
-  SP38: () => <AdvancedHome waiting={<TableHeld />} rows={[waitingFooterRow(KILL_SWITCH_DOWNLOAD.ask), WORKING_FOOTER_ROW]} />,
   SP56: () => <AdvancedHome waiting={<TableHeld reason={KILL_SWITCH_DOWNLOAD.held} />} rows={[waitingFooterRow(KILL_SWITCH_DOWNLOAD.held), WORKING_FOOTER_ROW]} />,
-  SP39: () => (
-    <div style={FILL}>
-      <AdvancedHome waiting={<div style={{ flex: 1 }}><WorkingGroup /></div>} subscriptions="1" />
-      <div style={DESKTOP_TOAST_BOX}>
-        <Toast title={<>{KILL_SWITCH_DOWNLOAD.ask.title}<br />{KILL_SWITCH_DOWNLOAD.ask.body}</>} action={NO_SERVERS_ACTION.allow} />
-      </div>
-    </div>
-  ),
-
   LM44: () => <ListPhone />,
   LM45: () => <ListPhone loading />,
   LM46: () => <SmallPhone><ListPhone width={320} narrow {...GERMAN_UNREACHABLE} tried={null} /></SmallPhone>,
   LS22: () => <ListWindow reason={NO_SERVERS.unreachable} />,
-  LS23: () => <ListWindow reason={KILL_SWITCH_DOWNLOAD.ask} />,
   LS35: () => <ListWindow reason={KILL_SWITCH_DOWNLOAD.held} />,
 
   TB52: () => (

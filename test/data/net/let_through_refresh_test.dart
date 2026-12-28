@@ -151,6 +151,25 @@ void main() {
     expect((await harness.rowOf(id)).url, '${next.url('/new')}');
   });
 
+  test(
+    'a service that goes after an old host cut the connection leaves nothing '
+    'to try again unasked',
+    () async {
+      final cutting = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(cutting.close);
+      cutting.listen((client) => client.destroy());
+      final old = shown.url().replace(port: cutting.port);
+      final id = await harness.create(old);
+      await remember(id, next.url('/new'));
+      passes.replies.addAll([FetchPassReply.carried, FetchPassReply.noService]);
+      final leave = leaveFor(old);
+
+      await download(id, leave);
+
+      expect(leave.end, isA<NotLetThrough>());
+    },
+  );
+
   test('an http address asks before another http one and goes on to https '
       'by itself', () async {
     final plain = harness.server;
