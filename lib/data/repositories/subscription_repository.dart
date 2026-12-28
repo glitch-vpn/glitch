@@ -388,7 +388,7 @@ class SubscriptionRepository {
   /// A `304 Not Modified`: the list stands and only the "updated" time moves.
   /// It cannot go through [applySuccess], which writes every metadata field as
   /// it arrives and would wipe the title and URLs a 304 carries none of.
-  /// [noServers] is set when there was no list to stand.
+  /// With [noServers] there was no list to validate. Only the try counts.
   Future<Result<void, RepositoryFailure>> touchFetched(
     int providerId,
     DateTime at, {
@@ -404,12 +404,17 @@ class SubscriptionRepository {
       await _update(
         providerId,
         SubscriptionsCompanion(
-          state: const Value(SubscriptionState.ok),
+          state:
+              noServers == null
+                  ? const Value(SubscriptionState.ok)
+                  : const Value.absent(),
           lastFetchAt: Value(dueAgain ? null : at),
-          lastSuccessAt: Value(at),
+          lastSuccessAt: noServers == null ? Value(at) : const Value.absent(),
         ),
       );
-      await _notices.clearUpdateRefused(providerId, at: at);
+      if (noServers == null) {
+        await _notices.clearUpdateRefused(providerId, at: at);
+      }
       return const Ok(null);
     }),
   );

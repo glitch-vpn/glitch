@@ -3432,7 +3432,9 @@ Endpoint = awg.example.invalid:51820
       final kept = (await projected()).noServers!;
       expect(outcome.noServers, same(kept));
       expect(kept.reason, NoServersReason.empty);
-      expect(kept.failure!.status, 304);
+      expect((await projected()).lastSuccessAt, isNull);
+      expect((await projected()).lastTryAt!.isAtSameMomentAs(now), isTrue);
+      expect(kept.failure, isNull);
       expect(kept.nextTryAt, now.add(const Duration(minutes: 1)));
     });
 

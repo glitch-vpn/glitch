@@ -841,6 +841,8 @@ break device counting when a provider moves domains.
   nothing is asked, and the reason is made from the status it came with.
 - A subscription with no servers is asked with no validators, and the validators of an answer with none are not
   stored: a `304` would say that a list stands where there is none. One that comes all the same reads as `empty`.
+  Its headers give no reason or message. It records a try and leaves the plan, the last success and any
+  standing refusal alone.
 - While the scheduler runs, such a subscription is tried when a network arrives, when the app returns to the
   screen (at most once a minute, but at once where the last try had no network and there is one now), and by the
   schedule 1, 5, 15, 30 and 60 minutes after the last try, then

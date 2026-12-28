@@ -167,6 +167,7 @@ NoServers noServersIn({
     StatusCode(:final value) => value,
     TransportFailed() => null,
   };
+  if (code == 304) return const NoServers(NoServersReason.empty);
   final failure =
       code != null && (code < 300 || code == 402)
           ? null
