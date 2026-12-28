@@ -191,6 +191,8 @@ class ServerGroup {
   Iterable<GroupMember> get _candidates =>
       members.where((member) => !member.heldUnstarred);
 
+  bool get hasPingCandidates => _candidates.isNotEmpty;
+
   bool get offersAuto =>
       serversToPool(
         _candidates.map((member) => member.server),

@@ -145,6 +145,8 @@ void main() {
       );
       expect(find.text('Amsterdam 2'), findsOneWidget);
       expect(find.byType(ProviderAutoRow), findsOneWidget);
+      final ping = find.text(_labels.serverSelection.pingAll);
+      expect(ping, findsOneWidget);
       stream.add([
         ProviderWithServers(
           provider: remote.provider,
@@ -160,6 +162,7 @@ void main() {
         GroupKey.favourites,
       );
       expect(find.byType(ProviderAutoRow), findsNothing);
+      expect(ping, findsNothing);
       expect(
         _toggle('Amsterdam 2', _labels.accessibility.addFavourite),
         findsOneWidget,

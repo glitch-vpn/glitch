@@ -447,6 +447,7 @@ class _Pane extends ConsumerWidget {
                     ),
                     ...providerActions(
                       context,
+                      ref,
                       model,
                       handlers,
                       actions: PaneActions.aside,

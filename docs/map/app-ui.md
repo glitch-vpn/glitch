@@ -1616,7 +1616,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   server picked from Favourites marks the Favourites row and its row in that list, and not its provider's;
   `ServerChoiceTile` passes `pickedFromOf(group)` on a pick. Home under Favourites' Auto names the pool
   (`_SelectServer.balancerGroup`), and the status bar is the live node's provider's. An unstarred row is
-  kept, outlined, until the body is left (`_unmarkedIds`). Every server there, in a group's list and in the
+  kept, outlined, until the body is left (`_unmarkedIds`). Once the last star goes, Ping all leaves the head.
+  Stop stays until the running ping ends. Every server there, in a group's list and in the
   search, is a `ServerChoiceTile`: `ServerChoiceRow` with the
   star (`GlitchButton.toggle`) and no ⋮, own servers included; its options (`serverMenu`) open by a long
   press or a right click through `GlitchRowMenu`, F18's panel anchored on the row, which stays on its pressed

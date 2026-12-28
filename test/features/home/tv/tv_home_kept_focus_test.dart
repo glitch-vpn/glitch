@@ -55,16 +55,21 @@ void main() {
       await pressKeys(tester, [_right, _left]);
       await settleTv(tester);
       await pressKeys(tester, [_down, _right]);
+      final ping = find.byTooltip(_labels.serverSelection.pingAll);
+      expect(ping, findsOneWidget);
       expect(
         focusedSpot(),
         const TvSpot(TvZone.favourite, 12).toString(),
         reason: 'the D-pad stands on the star of the one favourite',
       );
 
+      final before = tester.getCenter(find.byType(TvServerRow));
       groups.add(_withFavourites({}));
       await settleTv(tester);
 
+      expect(tester.getCenter(find.byType(TvServerRow)), before);
       expect(focusedSpot(), const TvSpot(TvZone.favourite, 12).toString());
+      expect(ping, findsNothing);
       await pressBack(tester);
       await pressKeys(tester, [_left]);
       await settleTv(tester);

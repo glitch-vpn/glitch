@@ -133,6 +133,7 @@ class _Model {
   bool hasColumn = false;
   bool hasUpdate = false;
   bool hasServers = false;
+  bool hasPing = false;
 
   /// The open tile's subscription where it has no servers.
   ConfigProvider? get emptySubscription =>
@@ -269,6 +270,10 @@ class _TvHomeState extends ConsumerState<TvHome> with HeldServerOrder<TvHome> {
       model,
       tiles.any((tile) => tile.id == listed) ? listed : model.chosenId,
     );
+    model.hasPing = switch (model.group) {
+      final group? => offersGroupPing(ref, group),
+      null => model.hasServers,
+    };
     return model;
   }
 
@@ -407,7 +412,7 @@ class _TvHomeState extends ConsumerState<TvHome> with HeldServerOrder<TvHome> {
 
   TvSpot? get _firstPoolAction {
     if (_model!.hasUpdate) return const TvSpot(TvZone.update);
-    if (_model!.hasServers) return const TvSpot(TvZone.ping);
+    if (_model!.hasPing) return const TvSpot(TvZone.ping);
     return null;
   }
 
@@ -528,7 +533,7 @@ class _TvHomeState extends ConsumerState<TvHome> with HeldServerOrder<TvHome> {
         return switch (direction) {
           TvDirection.left when model.hasAuto => TvAutoRow.spot,
           TvDirection.left => const TvSpot(TvZone.connect),
-          TvDirection.right when model.hasServers => const TvSpot(TvZone.ping),
+          TvDirection.right when model.hasPing => const TvSpot(TvZone.ping),
           TvDirection.up => _shelf,
           TvDirection.down => _belowAuto(),
           _ => null,
@@ -1199,6 +1204,7 @@ class _TvHomeState extends ConsumerState<TvHome> with HeldServerOrder<TvHome> {
 
   Future<void> _pingAll() async {
     final model = _model!;
+    if (!model.hasPing) return;
     final report = repositoryFailureReporter(context);
     switch (model.listId) {
       case autoTileId:
@@ -1544,7 +1550,10 @@ class _Pane extends ConsumerWidget {
           GlitchContentWarning(text: translations.subscription.updateFailed),
           SizedBox(height: tokens.metrics.spacingSm),
         ],
-        if (model.hasAuto || model.hasUpdate || model.hasServers) ...[
+        if (model.hasAuto ||
+            model.hasUpdate ||
+            model.hasPing ||
+            model.hasServers) ...[
           Padding(
             padding: EdgeInsets.only(
               right: TvLayout.focusRoom * tokens.metrics.scale,
@@ -1583,7 +1592,7 @@ class _Pane extends ConsumerWidget {
                     loading: updating,
                     onPressed: state._update,
                   ),
-                if (model.hasServers)
+                if (model.hasPing)
                   TvKeyRelay(
                     onKeyEvent: (event) => state._onKeyEvent(pingSpot, event),
                     child: SizedBox.square(
@@ -1596,7 +1605,9 @@ class _Pane extends ConsumerWidget {
                         onPressed: state._pingAll,
                       ),
                     ),
-                  ),
+                  )
+                else if (model.hasServers)
+                  SizedBox(height: tokens.metrics.listRow),
               ],
             ),
           ),
