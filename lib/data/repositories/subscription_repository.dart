@@ -66,7 +66,8 @@ class SubscriptionWithProvider {
   final bool announceEnabled;
 
   /// Why the last try brought no servers, whether or not servers from before
-  /// still stand. An empty list awaits a fresh answer at startup.
+  /// still stand. Null where it brought some, and until the first try since the
+  /// app started for a list that is empty.
   final NoServers? noServers;
 
   /// When the last try ended, whatever it came to.
