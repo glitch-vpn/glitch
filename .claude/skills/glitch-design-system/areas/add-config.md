@@ -68,15 +68,6 @@ the F6 sheet without × on the phone.
   carries several servers opens the stepper with them read, as after a paste (step 2.1 / 2.2, B-0278);
   it has no frame of its own. Closing — ×, Esc, scrim (phone: swipe, back, scrim) — has no dialog:
   nothing useful is done yet.
-- **Subscription move (B-0023):** a provider's `new-url` or `new-domain` opens «New subscription
-  address» (AS18, AP13, AM21: the F12 drawer; on the phone the F6 sheet without ×): a PROVIDER section
-  with its name, an ADDRESS section with «Current» and «New», each masked as the details mask an
-  address with show and copy; pinned at the bottom, two full-width F1 secondaries one under the other,
-  gap 8: «Move» (`arrow_forward`) and «Keep current address» (`check`). Closing is Keep. A move that arrived over http (the stored address or the
-  host that answered is http) is offered with the block ringed `accent-yellow` and «offered over an
-  insecure http link» in `warning-fg` 4 under it, Move still available (AS20, AP15, AM23; the line is a draft until
-  the person approves it); a local new address is refused before anything is stored (AS19,
-  AP14, AM22): the block's ring and the message «Can't move to a local address» in `danger`, no Move.
 - **Routing link (B-0249):** `glitch://routing/add/` adds a rule group of the user's own beside the
   providers' groups, with its own place in the order and its toggler; no merge and no conflict
   table. AS9, AP8, AM11, titled «Import routing profile» (the F12 drawer; on the phone the F6 sheet

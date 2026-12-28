@@ -255,7 +255,7 @@ UIKIT.cards.F6 = () => (
               <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                 <glitch-icon name="info" size="16" style={{ color: 'var(--fg)' }} />
               </div>
-              <span style={{ flex: '1', minWidth: 0, font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)', padding: '4px 0' }}>Subscription moved: use the new address?</span>
+              <span style={{ flex: '1', minWidth: 0, font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)', padding: '4px 0' }}>Delete the provider and all its servers?</span>
               <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                 <glitch-icon name="close" size="16" style={{ color: 'var(--fg)' }} />
               </div>
