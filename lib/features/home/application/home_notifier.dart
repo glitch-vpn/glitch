@@ -187,6 +187,7 @@ final class FirstFetchFailed extends FirstFetch {
 /// refusal of an entry, so [isEmpty] ignores it.
 class RefreshRefusals {
   const RefreshRefusals({
+    this.refusedProviderIds = const {},
     this.refused = const [],
     this.routingRefused,
     this.fetchFailed = false,
@@ -197,6 +198,7 @@ class RefreshRefusals {
 
   static const empty = RefreshRefusals();
 
+  final Set<int> refusedProviderIds;
   final List<ParseFailure> refused;
   final RoutingLinkRefusal? routingRefused;
   final bool fetchFailed;
@@ -1195,6 +1197,7 @@ class HomeController extends _$HomeController {
       return switch (refreshed) {
         Ok(:final value) => Ok(
           RefreshRefusals(
+            refusedProviderIds: {if (value.refused.isNotEmpty) providerId},
             refused: value.refused,
             routingRefused: value.routingRefused,
             fetchFailed: value.failure != null,
@@ -1260,6 +1263,9 @@ class HomeController extends _$HomeController {
         createdRefusalNotice: answers.any(
           (answer) => answer.createdRefusalNotice,
         ),
+        refusedProviderIds: {
+          for (final answer in answers) ...answer.refusedProviderIds,
+        },
         refused: [for (final answer in answers) ...answer.refused],
         routingRefused:
             answers.map((answer) => answer.routingRefused).nonNulls.firstOrNull,

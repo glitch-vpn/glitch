@@ -1655,7 +1655,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   even after dismissal, creates no notice, so the count stays. `EveryProviderActions` is the pair over every provider —
   K5's toolbar beside the search, and the provider choice's header (`GlitchPanelContent.actions`, drawn by
   `GlitchContainerHeader` between the title and the close button, in the sheet and the drawer alike) — reset runs `refreshEverySubscription` (the subscriptions
-  together, with any entries that did not read in the same toast) and pulse
+  together, with any entries that did not read in the same toast). The first line names the providers with
+  unreadable entries. The count includes unnamed entries, whose placeholder and reason stay out of the toast.
+  A 402 without servers reports the ended plan alone. The pulse runs
   `measureEveryProviderPings` (the providers one after another, so the core never gets two runs at once).
   Update shows the loader while its refresh runs. Ping all, while a run is open, is the stop face:
   `PingAllButton` draws `PingGauge` (F1), a 16 ring whose arc is the share of links measured, and a press

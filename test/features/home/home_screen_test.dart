@@ -1127,11 +1127,7 @@ void main() {
         reason: _labels.configImport.unsupportedScheme(scheme: 'ssr'),
       );
       final expectedProfile = _labels.routingLink.refused.profile;
-      final expectedCount = _labels.addConfig.rejected(count: 7);
-      final secondEntry = _labels.addConfig.rejectedEntry(
-        entry: 'vless://…',
-        reason: _labels.configImport.unsupportedScheme(scheme: 'vless'),
-      );
+      final expectedCount = _labels.addConfig.rejected(count: 9);
       final spacedEntry = _labels.addConfig.rejectedEntry(
         entry: 'Berlin 2',
         reason: _labels.configImport.unsupportedScheme(scheme: 'ssr'),
@@ -1143,10 +1139,10 @@ void main() {
       expect(
         find.text(
           [
+            'Remote',
             expectedCount,
             expectedProfile,
             expectedEntry,
-            secondEntry,
             spacedEntry,
             longEntry,
           ].join('\n'),
@@ -1227,9 +1223,12 @@ class _RefusingRefreshController extends HomeController {
     FetchLeave? letThrough,
   }) async => Ok(
     RefreshRefusals(
+      refusedProviderIds: {providerId},
       refused: [
+        const UnsupportedScheme('<unrecognised input>', ''),
+        const UnsupportedScheme('<empty>', ''),
+        const UnsupportedScheme('<JSON config>', 'json'),
         const UnsupportedScheme('ssr://…', 'ssr'),
-        const UnsupportedScheme('vless://…', 'vless'),
         const UnsupportedScheme('Berlin\n\u202e2', 'ssr'),
         UnsupportedScheme('a\u200b${'b' * maximumDisplayedText}', 'ssr'),
         const UnsupportedScheme('Berlin\n\u202e2', 'ssr'),

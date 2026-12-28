@@ -43,9 +43,10 @@ import 'update_routes.dart' show ProviderOwner;
 /// when the fetch did not land: what the response, or its absence, came to.
 /// [noServers] is set when the answer, or its absence, brought no servers,
 /// whether or not the ones from before still stand: why, as kept with the
-/// subscription. [refused] is each entry of the response that did not parse, with its reason,
-/// and [routingRefused] is why the response's routing profile, or an app in
-/// its list, was not applied. [wasCutOff] says that no answer came and the
+/// subscription. [refused] holds unreadable entries with their reasons. A 402
+/// without servers carries the plan's status alone. [routingRefused] is why
+/// the response's routing profile, or an app in its list, was not applied.
+/// [wasCutOff] says that no answer came and the
 /// Windows kill switch let nothing out for a part of the try.
 class RefreshOutcome {
   const RefreshOutcome({
@@ -480,7 +481,10 @@ class SubscriptionRefresher {
           (routingRefused) => RefreshOutcome(
             move: _offerMove(providerId, row, metadata, source),
             noServers: noServers,
-            refused: parsed.failures,
+            refused:
+                paymentRequired && parsed.servers.isEmpty
+                    ? const []
+                    : parsed.failures,
             routingRefused: routingRefused,
           ),
         );
@@ -507,7 +511,7 @@ class SubscriptionRefresher {
           (routingRefused) => RefreshOutcome(
             move: _offerMove(providerId, row, metadata, source),
             noServers: noServers,
-            refused: parsed?.failures ?? const [],
+            refused: paymentRequired ? const [] : parsed?.failures ?? const [],
             routingRefused: routingRefused,
           ),
         );
