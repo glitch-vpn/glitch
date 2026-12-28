@@ -239,7 +239,10 @@ server, past the switch once its servers are dead and Update was answered, by th
 cut in the middle by Connect, by the switch and by the app's end. Their VPN servers stand on the runner itself, where
 Windows lets every program through and the capture sees nothing, so the checks read which process holds the
 connection; the lists are behind names of nobody, whose lookup the capture would show, and the one download let past
-is a file of the commit under test on `raw.githubusercontent.com`. The capture runs from before Kill switch goes on
+is a file of the commit under test on `raw.githubusercontent.com`. After them, a server given by a name connects on each
+engine with Kill switch on, where the adapter's only DNS server is a program on the PC and where the network's gives a
+false address first: the runner takes the addresses of `a.root-servers.net` and of `8.8.8.8`, and `named_server.dart`
+listens at both. The capture runs from before Kill switch goes on
 until after the uninstall, and `tool/qa/kill_switch/leaks.py` says what counts as a leak. `seed.dart` beside the
 checks is the copy a person already uses, with a rule that sends the runner's own way to GitHub directly: GitHub
 cancels a job whose runner is out of reach for over a minute, so a check keeps the VPN off for less than that.

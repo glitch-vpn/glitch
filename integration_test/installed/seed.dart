@@ -42,10 +42,10 @@ const _pageOfServer = '203.0.113.1';
 /// on with Connect on launch and Kill switch, or System proxy is chosen.
 ///
 /// Arguments: a [ConnectionMode]'s name, an [EngineMode]'s, the file that says
-/// how it went, and `open` for a VPN without Kill switch, or the address of one
-/// more subscription. Once the VPN is on, it uses and pings the server that comes
-/// in a file beside that one, since no other program presses Ping here; with that
-/// subscription it does what [_doAsTold] reads instead.
+/// how it went, and `open` for a VPN without Kill switch, `told`, or the address
+/// of one more subscription. Once the VPN is on, it uses and pings the server that
+/// comes in a file beside that one, since no other program presses Ping here; with
+/// `told` or that subscription it does what [_doAsTold] reads instead.
 Future<void> main(List<String> arguments) async {
   final [mode, engine, record, ...rest] = arguments;
   final subscription =
@@ -75,7 +75,8 @@ Future<void> main(List<String> arguments) async {
         outcome,
       ].join('\n'),
     );
-    if (outcome == 'ready' && subscription != null) {
+    final isTold = subscription != null || rest.contains('told');
+    if (outcome == 'ready' && isTold) {
       await _doAsTold(container, record);
     } else if (outcome == 'ready' && mode == ConnectionMode.vpn.name) {
       await _pingServerInUse(
@@ -121,6 +122,19 @@ Future<void> _do(ProviderContainer container, List<String> words) async {
   final killSwitch = container.read(windowsKillSwitchProvider.notifier);
   switch (words) {
     case ['connect']:
+      _done(await home.connect());
+    case ['connect', final engine, final link]:
+      final settings = container.read(settingsRepositoryProvider);
+      _done(await settings.setEngineMode(EngineMode.values.byName(engine)));
+      // Added already the second time.
+      await home.addConfigs(link);
+      final name = Uri.decodeComponent(Uri.parse(link).fragment);
+      final groups =
+          await container.read(configRepositoryProvider).loadProviders();
+      final server = groups
+          .expand((group) => group.servers)
+          .singleWhere((server) => server.name == name);
+      _done(await home.selectServer(server.id));
       _done(await home.connect());
     case ['disconnect']:
       await home.disconnect();
