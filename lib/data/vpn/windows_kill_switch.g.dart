@@ -155,6 +155,63 @@ final class WindowsTrafficPastTunnelAllowedProvider
 String _$windowsTrafficPastTunnelAllowedHash() =>
     r'9792878772361eab205bb0b70c6b1b276d2a1d7b';
 
+/// Whether the app's downloads are known to get out. A session under a kill
+/// switch that is on has to have carried something first: in its first seconds
+/// Auto may lead to a server that is dead, and the core then takes a connection
+/// and closes it. It reports no `linkUp` until it knows.
+
+@ProviderFor(windowsDownloadsKnownToPass)
+final windowsDownloadsKnownToPassProvider =
+    WindowsDownloadsKnownToPassProvider._();
+
+/// Whether the app's downloads are known to get out. A session under a kill
+/// switch that is on has to have carried something first: in its first seconds
+/// Auto may lead to a server that is dead, and the core then takes a connection
+/// and closes it. It reports no `linkUp` until it knows.
+
+final class WindowsDownloadsKnownToPassProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether the app's downloads are known to get out. A session under a kill
+  /// switch that is on has to have carried something first: in its first seconds
+  /// Auto may lead to a server that is dead, and the core then takes a connection
+  /// and closes it. It reports no `linkUp` until it knows.
+  WindowsDownloadsKnownToPassProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'windowsDownloadsKnownToPassProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$windowsDownloadsKnownToPassHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return windowsDownloadsKnownToPass(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$windowsDownloadsKnownToPassHash() =>
+    r'53f425d1280f503e5b303ba3576781359524d879';
+
 /// Whether the core's service opens relays past the kill switch now: it is on
 /// and kept, and no session stands, a dead one included.
 

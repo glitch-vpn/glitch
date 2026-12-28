@@ -46,6 +46,14 @@ void refreshLifecycle(Ref ref) {
   }
 
   ref.listen(windowsDownloadsAllowedProvider, (_, _) => reconcile());
+  for (final passes in [
+    windowsDownloadsKnownToPassProvider,
+    windowsChosenServerCarriesProvider,
+  ]) {
+    ref.listen(passes, (_, isPassing) {
+      if (isPassing) scheduler.downloadsPass();
+    });
+  }
   ref.listen(windowsAutomaticTrafficAllowedProvider, (
     previous,
     trafficAllowed,

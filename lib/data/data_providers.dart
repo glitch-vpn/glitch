@@ -425,6 +425,11 @@ SubscriptionRefresher subscriptionRefresher(Ref ref) {
                         ref.read(windowsChosenServerCarriesProvider))
                 ? spell
                 : null,
+    isKnownToPass:
+        () =>
+            ref.mounted &&
+            (ref.read(windowsDownloadsKnownToPassProvider) ||
+                ref.read(windowsChosenServerCarriesProvider)),
   );
 }
 

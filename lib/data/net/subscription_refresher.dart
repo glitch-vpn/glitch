@@ -46,8 +46,8 @@ import 'update_routes.dart' show ProviderOwner;
 /// subscription. [refused] holds unreadable entries with their reasons. A 402
 /// without servers carries the plan's status alone. [routingRefused] is why
 /// the response's routing profile, or an app in its list, was not applied.
-/// [wasCutOff] says that no answer came and the
-/// Windows kill switch let nothing out for a part of the try.
+/// [wasCutOff] says that no answer came and, for a part of the try, the Windows
+/// kill switch let nothing out or the VPN was not yet known to carry anything.
 class RefreshOutcome {
   const RefreshOutcome({
     this.retryAfter,
@@ -95,8 +95,10 @@ class SubscriptionRefresher {
     bool recordsNoAnswer = true,
     Future<bool> Function() isOffline = _neverOffline,
     int? Function() trafficSpell = _oneSpell,
+    bool Function() isKnownToPass = _alwaysPasses,
   }) : _isOffline = isOffline,
        _trafficSpell = trafficSpell,
+       _isKnownToPass = isKnownToPass,
        _recordsNoAnswer = recordsNoAnswer,
        _geoFetcher = geoFetcher,
        _transport = transport,
@@ -130,8 +132,19 @@ class SubscriptionRefresher {
 
   static int? _oneSpell() => 0;
 
-  /// Whether the Windows kill switch lets downloads out now.
-  bool get isLetOut => _trafficSpell() != null;
+  /// Whether downloads are known to get out: false in the first seconds of a VPN
+  /// under the Windows kill switch, and for as long as its link reports nothing.
+  final bool Function() _isKnownToPass;
+
+  static bool _alwaysPasses() => true;
+
+  /// The spell in which each provider's failure before the VPN was known to
+  /// carry anything was last left out of its fetches. One in a spell is: the
+  /// link may never report, and a dead address would stay due at every tick.
+  final Map<int, int> _excusedIn = {};
+
+  /// Whether downloads are known to get past the Windows kill switch now.
+  bool get isLetOut => _trafficSpell() != null && _isKnownToPass();
 
   /// [Ok] carries a [RefreshOutcome], with a `Retry-After` when a transient
   /// response named one. A
@@ -166,6 +179,7 @@ class SubscriptionRefresher {
   }) async {
     final isLetThrough = letThrough != null;
     final startedIn = _trafficSpell();
+    final wasKnownToPass = _isKnownToPass();
     late Subscription row;
     try {
       final initial = await _subscriptions.read(providerId);
@@ -418,6 +432,13 @@ class SubscriptionRefresher {
         heldUntil: heldNext?.until,
         isLetThrough: isLetThrough,
       );
+      final gotNoAnswer = !isLetThrough && response.status is TransportFailed;
+      final lostItsWay =
+          gotNoAnswer && (startedIn == null || startedIn != _trafficSpell());
+      final beganTooEarly = gotNoAnswer && !lostItsWay && !wasKnownToPass;
+      final isExcused =
+          beganTooEarly && _excusedIn[row.providerId] != startedIn;
+      if (isExcused) _excusedIn[row.providerId] = startedIn!;
       final applied = await guarded(
         () => _apply(
           row,
@@ -433,10 +454,8 @@ class SubscriptionRefresher {
           failedMove: failedMove,
           isLetThrough: isLetThrough,
           fromFallback: answer.fromFallback,
-          wasCutOff:
-              !isLetThrough &&
-              response.status is TransportFailed &&
-              (startedIn == null || startedIn != _trafficSpell()),
+          wasCutOff: lostItsWay || beganTooEarly,
+          countsAsFetch: !lostItsWay && !isExcused,
           owesRules: !empty && row.lastFetchAt == null,
         ),
       );
@@ -610,6 +629,7 @@ class SubscriptionRefresher {
     required bool isLetThrough,
     required bool fromFallback,
     required bool wasCutOff,
+    required bool countsAsFetch,
     required bool owesRules,
     required bool moved,
     required bool failedMove,
@@ -704,7 +724,7 @@ class SubscriptionRefresher {
                     : SubscriptionState.transient,
             // Rules a let-through answer left are still owed.
             dueAgain: owesRules,
-            countsAsFetch: !wasCutOff,
+            countsAsFetch: countsAsFetch,
             statusCode: _statusOf(response),
             responseText: read.refusalText,
             supportUrl: metadata.supportUrl,

@@ -12,6 +12,7 @@ import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/geo/geo_group_fetcher.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
@@ -64,6 +65,7 @@ class _NoGeoFiles extends Fake implements GeoGroupFetcher {
 /// What the kill switch does to the update under way.
 enum _Cut {
   none('that fails with the VPN there', isDueAgain: false),
+  begunBeforeLink('begun before the link was known', isDueAgain: true),
   forGood('cut off by the kill switch', isDueAgain: true),
   untilBack('cut off until the VPN was back', isDueAgain: true),
   linkLost('cut off by a lost link', isDueAgain: true),
@@ -318,10 +320,15 @@ void main() {
               ),
         );
         container.listen(refreshLifecycleProvider, (_, _) {});
+        // As the interface does: a report made before anyone listens is lost.
+        container.listen(reportedStatsProvider, (_, _) {});
         vpn.reportBlock(on: true);
         startup.complete();
         await pumpEventQueue();
         vpn.emit(VpnStatus.connected);
+        if (cut != _Cut.begunBeforeLink) {
+          vpn.emitStats(VpnStats.now(0, 0, 0, linkUp: true));
+        }
         await container.pump();
         await fetches(transport, 1);
         expect(transport.calls, hasLength(1));
@@ -344,6 +351,9 @@ void main() {
           case _Cut.untilBack:
             await report(VpnStatus.disconnected);
             await report(VpnStatus.connected);
+            await reportLink(up: true);
+          case _Cut.begunBeforeLink:
+            await reportLink(up: true);
           case _Cut.linkLost:
             await reportLink(up: false);
           case _Cut.linkLostUntilBack:
@@ -353,7 +363,9 @@ void main() {
         expect(transport.calls, hasLength(1));
         transport.answer.complete();
         final isAskedAtItsEnd =
-            cut == _Cut.untilBack || cut == _Cut.linkLostUntilBack;
+            cut == _Cut.untilBack ||
+            cut == _Cut.begunBeforeLink ||
+            cut == _Cut.linkLostUntilBack;
         await fetches(transport, 2);
         expect(transport.calls, hasLength(isAskedAtItsEnd ? 2 : 1));
 
@@ -370,6 +382,82 @@ void main() {
         }
         expect(transport.calls, hasLength(cut.isDueAgain ? 2 : 1));
       });
+    }
+
+    for (final linkReports in [true, false]) {
+      test(
+        'an update that fails before the link is known is asked for once '
+        'more ${linkReports ? 'as the link reports' : 'where it never does'}',
+        () async {
+          debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+          addTearDown(() => debugDefaultTargetPlatformOverride = null);
+          final db = AppDatabase.inMemory();
+          addTearDown(db.close);
+          final startup = Completer<void>();
+          final vpn = FakeVpnService()..initializing = startup;
+          addTearDown(vpn.blockReports.close);
+          final subscriptions = SubscriptionRepository(db);
+          final id =
+              valueOf(
+                await subscriptions.createSubscription(
+                  'https://panel.example.com/sub',
+                ),
+              ).providerId;
+          final transport = FakeSubscriptionTransport([
+            for (var answer = 0; answer < 4; answer++)
+              FetchResponse.failed(
+                const TransportFailed(TransportFailure.timeout),
+              ),
+          ]);
+          final container = makeContainer(
+            db,
+            overrides: [
+              geoGroupFetcherProvider.overrideWithValue(_NoGeoFiles()),
+              subscriptionTransportProvider.overrideWithValue(transport),
+              vpnServiceProvider.overrideWithValue(vpn),
+              windowsServicePresenceProvider.overrideWithValue(
+                const FakeWindowsServicePresence(
+                  WindowsServicePresence.running,
+                ),
+              ),
+              appUpdateProvider.overrideWith(_RecordingUpdate.new),
+            ],
+          );
+          container.listen(refreshLifecycleProvider, (_, _) {});
+          vpn.reportBlock(on: true);
+          startup.complete();
+          await pumpEventQueue();
+          vpn.emit(VpnStatus.connected);
+          await container.pump();
+          final scheduler = container.read(refreshSchedulerProvider);
+          Future<void> tries(int count) async {
+            await fetches(transport, count);
+            for (
+              var turn = 0;
+              turn < 200 && scheduler.trying.value.isNotEmpty;
+              turn++
+            ) {
+              await Future<void>.delayed(const Duration(milliseconds: 5));
+            }
+            await pumpEventQueue();
+            expect(transport.calls, hasLength(count));
+          }
+
+          await tries(1);
+          expect((await subscriptions.read(id))!.lastFetchAt, isNull);
+
+          if (linkReports) {
+            vpn.emitStats(VpnStats.now(0, 0, 0, linkUp: true));
+          } else {
+            await scheduler.refreshDueNow();
+          }
+          await tries(2);
+          expect((await subscriptions.read(id))!.lastFetchAt, isNotNull);
+
+          await scheduler.refreshDueNow();
+          await tries(2);
+        },
+      );
     }
 
     for (final failed in [false, true]) {

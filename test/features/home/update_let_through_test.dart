@@ -66,6 +66,7 @@ class _Controller extends HomeController {
   Set<int>? broughtByOwn;
   final triedOwn = <Set<int>>[];
   Set<int>? leftOut;
+  bool Function()? stillWanted;
 
   @override
   Future<EveryRefresh> refreshWithoutAsking(Set<int> providerIds) async {
@@ -95,7 +96,9 @@ class _Controller extends HomeController {
   Future<Result<EveryRefresh, RepositoryFailure>> refreshEverySubscription({
     Map<int, FetchLeave>? letThrough,
     Set<int> except = const {},
+    bool Function()? stillWanted,
   }) async {
+    this.stillWanted = stillWanted;
     rounds.add(letThrough);
     leftOut = except;
     if (letThrough == null && refuses) return const Err(KillSwitchHolding());
@@ -512,6 +515,41 @@ void main() {
     ).ignore();
     await pumpFrames(tester);
   }
+
+  testWidgets('Update all is wanted for as long as its page is open', (
+    tester,
+  ) async {
+    final controller = await pump(
+      tester,
+      hold: KillSwitchHold(phase: ConnectionPhase.connected),
+      refuses: false,
+      subscriptions: {
+        for (final id in [1, 2]) id: subscriptionWithProvider(providerId: id),
+      },
+    );
+    final navigator = Navigator.of(
+      tester.element(find.byType(HomeShell).first),
+    );
+    const page = Key('page');
+    navigator
+        .push(
+          PageRouteBuilder<void>(
+            pageBuilder: (_, _, _) => const SizedBox(key: page),
+          ),
+        )
+        .ignore();
+    await pumpFrames(tester);
+    refreshEverySubscription(
+      tester.element(find.byKey(page)),
+      controller,
+    ).ignore();
+    await pumpFrames(tester);
+
+    expect(controller.stillWanted!(), isTrue);
+    navigator.pop();
+    expect(controller.stillWanted!(), isFalse);
+    await pumpFrames(tester);
+  }, variant: windows);
 
   final several = {
     for (final id in [1, 2]) id: subscriptionWithProvider(providerId: id),
