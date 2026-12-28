@@ -449,8 +449,13 @@ app's own `newVersion`.
   only a string in `message`, `detail` or `error`. Each refusal replaces only the code and text of the standing notice,
   preserving its arrival, read, dismissal and push times. A success (`applySuccess`, `touchFetched`) clears the run, so a later failure is new. A
   network error or a temporary code notes nothing.
-- A refusal that echoes a URL or request path contributes no text to the notice or provider page.
-  A redirect can put a different path in the answer, so matching the stored address alone would miss it.
+- What a provider wrote is quoted whole (`refusalWords`, `SubscriptionDocument`), in the notice as on the provider page, for a
+  refusal, a `402` and a signed `200`: both are on the person's own screen, so a link with their key in it stays, and so does an
+  `announce`. Two things are not quoted:
+  - a server's echo of the path it was asked (`Cannot GET /sub/token`), compared as plain text with `FetchResponse.asked`, the
+    address and each redirect of that fetch. The same path inside a link is the provider's own word;
+  - a body that reads as a list or a configuration, encoded or not, a server of an unknown scheme and an HTTP proxy with a login
+    among them (`_listsServers`). A form nothing here reads, such as another client's INI or a cut base64 list, passes for a message.
 - `recordNewVersion` keeps one standing release notice, replaced by a newer version, and
   `clearNewVersion` deletes it once installed.
 - The record methods `applySuccess` calls take the time they are given and join its transaction, and throw;
@@ -588,8 +593,9 @@ break device counting when a provider moves domains.
   lives there. That covers every address a response names — the `autorouting` address, a profile's
   geo addresses, `fallback-url`, a profile's resolvers — and every redirect hop of a subscription
   fetch or a geo download, judged against the origin rather than the previous hop. The transport
-  reports what the hops were as two booleans on `FetchResponse`, never an address: whether every hop
-  was on the user's own network, and whether any hop was `https`. What a response names is judged
+  reports what the hops were as two booleans on `FetchResponse`: whether every hop
+  was on the user's own network, and whether any hop was `https`. The addresses themselves (`FetchResponse.asked`)
+  serve only to find them in the provider's words, and are neither stored nor logged. What a response names is judged
   against the strictest of the origin and those hops (`NamingSource`), so a local subscription that
   redirects out lends the host it lands on nothing, and an `https` hop under an `http` origin cannot
   name `http` addresses. A fetch made for a named address (the `autorouting` profile) tightens the
@@ -844,7 +850,8 @@ break device counting when a provider moves domains.
   built-ins their template adds. `SubscriptionDocument` distinguishes a page from a provider's words
   and a list. A page without a list is `noSubscription`. A signed message or comment keeps the provider's
   support step. Only lists contribute unreadable entries to an update toast, including bad lines beside
-  good ones. A server format the app cannot read remains `unreadable`.
+  good ones. A server format the app cannot read remains `unreadable`: a list whose links are all of an unknown scheme, or a
+  broken Clash or WireGuard configuration. `http(s)://` and `tg://` lines, and prose with an address in it, are a message's.
   `direct` alone, `[]` and an empty `outbounds` say nothing, and the list stands.
 - With servers, schema 55 keeps the device limit or spent allowance on the subscription and, for spent
   traffic, the answer's expiry and reset instants. The same write replaces or clears them with the outcome.

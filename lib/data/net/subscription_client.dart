@@ -27,14 +27,14 @@ import 'update_routes.dart';
 ///
 /// The body stays bytes because the charset is the parser's problem, and it
 /// stays out of [toString] because a subscription body is a list of config
-/// links and `debugPrint` survives a release build. The address the fetch ended
-/// on is not here either: a redirect applies to that fetch only and never
-/// replaces the stored subscription URL. What the hops were is here: whether
-/// every one was on the user's own network, and whether any was `https`, so the
-/// addresses the response names are judged against the strictest of the origin
-/// and the hops. [headers] ride along lower-cased for the metadata reader and
-/// stay out of [toString] for the same reason the body
-/// does: a `Set-Cookie` or an auth header must never reach a log.
+/// links and `debugPrint` survives a release build. So do the addresses in
+/// [asked], which only tell what of the answer repeats them: a redirect applies
+/// to that fetch only and never replaces the stored subscription URL. The hops
+/// also say whether every one was on the user's own network, and whether any was
+/// `https`, so the addresses the response names are judged against the strictest
+/// of the origin and the hops. [headers] ride along lower-cased for the metadata
+/// reader and stay out of [toString] for the same reason the body does: a
+/// `Set-Cookie` or an auth header must never reach a log.
 class FetchResponse {
   FetchResponse({
     required this.status,
@@ -45,6 +45,7 @@ class FetchResponse {
     this.lastModified,
     this.retryAfter,
     this.mayBeCut = false,
+    this.asked = const [],
     Map<String, String>? headers,
     Uint8List? body,
   }) : headers = headers ?? const {},
@@ -60,6 +61,7 @@ class FetchResponse {
       lastModified = null,
       retryAfter = null,
       mayBeCut = false,
+      asked = const [],
       headers = const {},
       body = _noBody;
 
@@ -70,6 +72,9 @@ class FetchResponse {
   /// Whether the server named no end of the body, as HTTP/1.0 does not: a cut
   /// one looks the same as a whole one.
   final bool mayBeCut;
+
+  /// Every address the fetch asked, the first and each redirect's.
+  final List<Uri> asked;
 
   final bool everyHopOnUsersNetwork;
   final bool anyHopHttps;
@@ -209,6 +214,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
               (response, trail) async => (
                 outcome: await _read(
                   response,
+                  asked: trail.asked,
                   redirected: trail.redirected,
                   everyHopOnUsersNetwork:
                       routeAnswersFromUsersNetwork(route) &&
@@ -313,6 +319,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
         if (!isFollowedRedirect(response.statusCode)) {
           return await _read(
             response,
+            asked: trail.asked,
             redirected: trail.redirected,
             everyHopOnUsersNetwork: false,
             anyHopHttps: trail.anyHopHttps,
@@ -388,6 +395,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
 
   Future<FetchResponse> _read(
     HttpClientResponse response, {
+    required List<Uri> asked,
     required bool redirected,
     required bool everyHopOnUsersNetwork,
     required bool anyHopHttps,
@@ -411,6 +419,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
 
     return FetchResponse(
       status: StatusCode(status),
+      asked: asked,
       everyHopOnUsersNetwork: everyHopOnUsersNetwork,
       anyHopHttps: anyHopHttps,
       redirected: redirected,

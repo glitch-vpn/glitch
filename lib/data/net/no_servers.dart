@@ -7,8 +7,8 @@ import 'dart:convert';
 import '../../core/utils/untrusted_input.dart';
 import '../db/tables.dart';
 import '../repositories/notice_repository.dart' show refusalPlainText;
-import '../sources/link_parser.dart' show holdsLinkLine;
 import '../sources/parse_failure.dart';
+import '../sources/share_link_server.dart' show isBareHttpAddress;
 import '../sources/subscription_body.dart';
 import '../sources/subscription_metadata.dart';
 import 'response_policy.dart';
@@ -154,22 +154,33 @@ DateTime nextNoServersTry(
   return heldUntil != null && heldUntil.isAfter(next) ? heldUntil : next;
 }
 
-/// List replacement needs every failed line. Only a list contributes entries
-/// to the update toast, and only a provider can supply words in their place.
+/// The body of an answer that may hold servers, told apart: a list, a page, or
+/// the provider's [words]. A page is what neither a provider vouches for, as it
+/// does for one [signed], nor a request for payment explains.
 class SubscriptionDocument {
-  SubscriptionDocument(String text, this.body, {required bool signed})
-    : unread = unreadServerKinds(body, source: text) {
-    final message =
+  SubscriptionDocument(
+    String text,
+    SubscriptionBody read, {
+    required bool signed,
+    required bool paymentRequired,
+    required List<Uri> asked,
+  }) : body = signed ? read : withoutSignedOnlyServers(read) {
+    final isMessage =
         !isList && body.placeholders.isEmpty && body.failures.isNotEmpty;
-    isPage = message && (!signed || text.trimLeft().startsWith('<'));
+    isPage =
+        isMessage &&
+        (!signed && !paymentRequired || text.trimLeft().startsWith('<'));
     words =
-        message && !isPage && body.metadata == SubscriptionMetadata.empty
-            ? refusalWords(text)
+        isMessage &&
+                !isPage &&
+                body.metadata == SubscriptionMetadata.empty &&
+                !_listsServers(read)
+            ? _providerWords(text, asked)
             : null;
   }
 
   final SubscriptionBody body;
-  final List<String?> unread;
+  late final List<String?> unread = unreadServerKinds(body);
   bool get isList => body.servers.isNotEmpty || unread.isNotEmpty;
   late final bool isPage;
   late final String? words;
@@ -262,23 +273,18 @@ bool saysDeviceLimit(Map<String, String> headers) {
 /// The kind of each server in [body] that did not read, null where the entry
 /// does not name it. A line of no scheme, or an `http(s)` address, is a page's
 /// and not a server.
-List<String?> unreadServerKinds(SubscriptionBody body, {String? source}) {
-  // A URL inside prose or an HTML attribute also has a :// in it.
-  late final hasLink = source == null || holdsLinkLine(source);
-  return [
-    for (final failure in body.failures)
-      ...switch (failure) {
-        UnsupportedScheme(:final scheme) => switch (scheme.toLowerCase()) {
-          '' || 'http' || 'https' => const <String?>[],
-          final kind => [kind],
-        },
-        MalformedLink(hasEntryName: false) when !hasLink => const <String?>[],
-        UnsupportedServer(:final entry) ||
-        MalformedLink(:final entry) ||
-        MissingEndpoint(:final entry) => [_schemeOf(entry)],
+List<String?> unreadServerKinds(SubscriptionBody body) => [
+  for (final failure in body.failures)
+    ...switch (failure) {
+      UnsupportedScheme(:final scheme) => switch (scheme.toLowerCase()) {
+        '' || 'http' || 'https' => const <String?>[],
+        final kind => [kind],
       },
-  ];
-}
+      UnsupportedServer(:final entry) ||
+      MalformedLink(:final entry) ||
+      MissingEndpoint(:final entry) => [_schemeOf(entry)],
+    },
+];
 
 /// The scheme of an entry [redactEntry] cut down to it; a Clash proxy's entry
 /// is its name and names no kind.
@@ -289,29 +295,68 @@ String? _schemeOf(String entry) =>
 
 const _redactedTail = '://…';
 
+/// Whether [read] is a list or a configuration, whose text is keys. A web
+/// address with a port reads as a proxy too, and a message may hold one.
+bool _listsServers(SubscriptionBody read) =>
+    read.placeholders.isNotEmpty ||
+    unreadServerKinds(read).isNotEmpty ||
+    read.servers.any((server) => !isBareHttpAddress(server.rawLink));
+
 /// What a provider wrote in the body of a refusal, as one plain line of at most
-/// [Subscriptions.announceLimit] characters, or null
-/// when it wrote nothing of its own: a page of markup is the web server's, and
-/// of a JSON answer only the message is text.
-String? refusalWords(String body) {
-  final text = body.trim();
-  if (text.startsWith('#')) return null;
-  if (!text.startsWith('{') && !text.startsWith('[')) {
-    return _plain(text);
-  }
-  try {
-    final answer = jsonDecode(text);
-    if (answer is! Map<String, Object?>) return null;
-    for (final key in const ['message', 'detail', 'error']) {
-      if (answer[key] case final String message) return _plain(message);
-    }
-    return null;
-  } on FormatException {
-    return null;
-  }
+/// [Subscriptions.announceLimit] characters, or null when it wrote nothing of
+/// its own: a page of markup is the web server's, of a JSON answer only the
+/// message is text, and a path in [asked] is only repeated.
+String? refusalWords(String body, {required List<Uri> asked}) {
+  final read = parseSubscriptionBody(body);
+  final isMetadata =
+      read.metadata != SubscriptionMetadata.empty &&
+      body.trimLeft().startsWith('#');
+  return isMetadata || _listsServers(read) ? null : _providerWords(body, asked);
 }
 
-String? _plain(String text) {
-  final words = refusalPlainText(text, maximum: Subscriptions.announceLimit);
-  return words.isEmpty ? null : words;
+String? _providerWords(String body, List<Uri> asked) {
+  final text = body.trim();
+  if (!text.startsWith('{') && !text.startsWith('[')) {
+    return _plain(text, asked);
+  }
+  final Object? answer;
+  try {
+    answer = jsonDecode(text);
+  } on FormatException {
+    // A message may open with its code: `[403] ...`.
+    return text.startsWith('[') ? _plain(text, asked) : null;
+  }
+  if (answer is! Map<String, Object?>) return null;
+  for (final key in const ['message', 'detail', 'error']) {
+    if (answer[key] case final String message) return _plain(message, asked);
+  }
+  return null;
 }
+
+String? _plain(String text, List<Uri> asked) {
+  // Whole, since a cut could leave a part of the path that nothing recognises.
+  final words = refusalPlainText(text, maximum: text.length);
+  if (words.isEmpty || _repeatsPath(words, asked)) return null;
+  return clippedToLength(words, maximum: Subscriptions.announceLimit);
+}
+
+/// Whether a server repeats in [words] the path it was asked for, as in `Cannot
+/// GET /sub/token`. In a link the path is the provider's own word.
+bool _repeatsPath(String words, List<Uri> asked) {
+  final paths = [
+    for (final address in asked)
+      if (address.path case final path when path.length > 1) path,
+  ];
+  return words.split(' ').any((word) {
+    final start = word.indexOf('/');
+    if (start < 0) return false;
+    if (start > 0 && word.startsWith(_wordCharacter, start - 1)) return false;
+    return paths.any(
+      (path) =>
+          word.startsWith(path, start) &&
+          !word.startsWith(_wordCharacter, start + path.length),
+    );
+  });
+}
+
+final _wordCharacter = RegExp(r'[\w-]');

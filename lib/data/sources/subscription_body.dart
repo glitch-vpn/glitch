@@ -166,6 +166,10 @@ SubscriptionBody _readLines(String body) {
       hashLines.add(line);
       continue;
     }
+    if (!_namesServer(line)) {
+      reader.failures.add(const UnsupportedScheme('<unrecognised input>', ''));
+      continue;
+    }
 
     reader.read(
       () => parseLinkEntries(line, exportBudget: exportBudget),
@@ -184,11 +188,24 @@ SubscriptionBody _readLines(String body) {
 
   return (
     servers: reader.servers,
-    failures: reader.failures,
+    failures:
+        reader.servers.isEmpty && namesClashProxies(body)
+            ? const [
+              MalformedLink('<unrecognised input>', 'unreadable configuration'),
+            ]
+            : reader.failures,
     metadata: parseMetadataLines(hashLines),
     signedOnly: _httpServers(reader.servers),
     placeholders: const [],
   );
 }
+
+/// Whether [line] of a list can be a server. Prose with an address in it, the
+/// markup of a page and a link to a provider's bot cannot.
+bool _namesServer(String line) =>
+    isRawWireguardConfig(line) ||
+    holdsLinkLine(line) && !line.startsWith(_telegramLink);
+
+final _telegramLink = RegExp('tg://', caseSensitive: false);
 
 final _whitespace = RegExp(r'\s');
