@@ -4,7 +4,7 @@
 
 import 'dart:convert';
 
-import '../../core/format/deadline.dart' show hasEnded;
+import '../../core/format/deadline.dart' show hasEnded, hasRefilled;
 import '../../core/utils/untrusted_input.dart';
 import '../db/tables.dart';
 import '../repositories/notice_repository.dart' show refusalPlainText;
@@ -118,8 +118,7 @@ class NoServers {
   /// Whether the reset that the answer named has come and the plan still runs:
   /// the allowance is no longer what stands in the way.
   bool isRefilledAt(DateTime now) =>
-      refillAt != null &&
-      !refillAt!.isAfter(now) &&
+      hasRefilled(refillAt, now) &&
       (expiresAt == null || !hasEnded(expiresAt!, now));
 
   NoServersReason reasonAt(DateTime now) =>
@@ -272,8 +271,7 @@ NoServers noServersIn({
             : null,
     failure: failure,
     expiresAt: traffic?.expiresAt,
-    refillAt:
-        metadata.refillAt?.isAfter(now) ?? false ? metadata.refillAt : null,
+    refillAt: metadata.nextRefillAfter(now),
     providerText:
         words == null
             ? null

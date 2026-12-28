@@ -91,6 +91,9 @@ const _minutesWithin = Duration(minutes: 59);
 
 bool hasEnded(DateTime expiresAt, DateTime now) => !expiresAt.isAfter(now);
 
+bool hasRefilled(DateTime? refillAt, DateTime now) =>
+    refillAt != null && !refillAt.isAfter(now);
+
 /// What is said of a plan's end at [now], the one rule every place reads:
 /// «Expired» from the moment of the end, counted within [_countedWithin] of it
 /// (whole days, then whole hours, then minutes rounded up), and dated further

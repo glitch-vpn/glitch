@@ -252,6 +252,39 @@ void main() {
     });
   }
 
+  testWidgets('the added list stops reporting spent traffic at reset', (
+    tester,
+  ) async {
+    final refill = DateTime(2026, 8, 12, 14);
+    var now = refill.subtract(const Duration(minutes: 1));
+    final added = AddedSubscription.fromSubscription(
+      subscriptionWithProvider(
+        state: SubscriptionState.paymentRequired,
+        trafficDown: 100,
+        trafficTotal: 100,
+        refillAt: refill,
+      ),
+      serverCount: 2,
+      refused: const [],
+    );
+    await pumpScreen(
+      tester,
+      Scaffold(body: AddedSummary(added: added)),
+      // Riverpod pauses the clock while the summary is offstage.
+      tickersEnabled: true,
+      overrides: [
+        clockProvider.overrideWithValue(() => now),
+        subscriptionDetailsProvider(added.providerId).overrideWith((_) => null),
+      ],
+    );
+    expect(find.text('Traffic used up'), findsOneWidget);
+    now = refill;
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pump();
+    expect(find.text('Payment required'), findsOneWidget);
+    expect(find.text('Traffic used up'), findsNothing);
+  });
+
   testWidgets('the address on the confirmation is copied as a secret', (
     tester,
   ) async {

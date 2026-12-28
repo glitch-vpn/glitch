@@ -508,11 +508,12 @@ class AddedSummary extends ConsumerWidget {
     final translations = context.t;
     final warning = watchDated(
       ref,
-      [summary.expiresAt],
+      [summary.expiresAt, summary.refillAt],
       (now) => switch (providerFact(
         state: summary.state,
         expiresAt: summary.expiresAt,
         now: now,
+        isRefilled: hasRefilled(summary.refillAt, now),
         usage: SubscriptionUsage(
           used: summary.trafficUsed,
           total: summary.trafficTotal,
