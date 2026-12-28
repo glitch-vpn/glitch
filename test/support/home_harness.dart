@@ -264,6 +264,7 @@ class CountingRefresh extends HomeController {
   Future<Result<EveryRefresh, RepositoryFailure>> refreshEverySubscription({
     Map<int, FetchLeave>? letThrough,
     Set<int> except = const {},
+    bool Function()? stillWanted,
   }) async {
     refreshedEvery++;
     return Ok({

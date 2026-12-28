@@ -56,6 +56,18 @@ bool windowsTrafficPastTunnelAllowed(Ref ref) {
   return ref.watch(reportedStatsProvider)?.linkUp != false;
 }
 
+/// Whether the app's downloads are known to get out. A session under a kill
+/// switch that is on has to have carried something first: in its first seconds
+/// Auto may lead to a server that is dead, and the core then takes a connection
+/// and closes it. It reports no `linkUp` until it knows.
+@riverpod
+bool windowsDownloadsKnownToPass(Ref ref) {
+  if (!ref.watch(windowsTrafficPastTunnelAllowedProvider)) return false;
+  return defaultTargetPlatform != TargetPlatform.windows ||
+      !ref.watch(windowsKillSwitchProvider).on ||
+      ref.watch(reportedStatsProvider)?.linkUp == true;
+}
+
 /// Whether the core's service opens relays past the kill switch now: it is on
 /// and kept, and no session stands, a dead one included.
 @riverpod

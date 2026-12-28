@@ -35,6 +35,20 @@ void main() {
     expect(await glitch.open('news.example'), harbor.page);
   });
 
+  onEachEngine('opens a site through Auto from the first `linkUp` on when the '
+      'first server is dead and nothing was measured', (glitch) async {
+    final stopped = await stoppedServer('Osprey 00');
+    // Far enough for the connect to come before the first ping.
+    const delay = Duration(milliseconds: 300);
+    final harbor = await XrayServer.start('Harbor 01', delay: delay);
+    await glitch.addSubscription([stopped, harbor.link]);
+    await glitch.chooseAuto();
+    await glitch.connect();
+    expect(glitch.pool, ['Osprey 00', 'Harbor 01']);
+    await glitch.carries();
+    expect(await glitch.open('news.example'), harbor.page);
+  });
+
   onEachEngine('opens nothing for a program that does not give the login', (
     glitch,
   ) async {

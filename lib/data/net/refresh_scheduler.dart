@@ -171,6 +171,9 @@ class RefreshScheduler {
   /// The providers a fetch is open for, whoever asked for it.
   ValueListenable<Set<int>> get trying => _trying;
 
+  /// The providers whose try was cut off with nothing known to get out since.
+  final Set<int> _cutOff = {};
+
   /// The write of a new address under way for a provider, which its next fetch
   /// waits for.
   final Map<int, Future<void>> _addressChanges = {};
@@ -185,6 +188,7 @@ class RefreshScheduler {
       onError: (Object _) {},
     );
     _timer = Timer.periodic(_tick, (_) => unawaited(refreshDueNow()));
+    _cutOff.clear();
     // The sweep can wait long for one provider while another's hour comes.
     unawaited(_scheduleNextTry());
     unawaited(_sweep(returned: true));
@@ -317,11 +321,25 @@ class RefreshScheduler {
 
   /// The connect's sweep passed over [providerId] while the try that the kill
   /// switch cut off was still open, so it is asked for as that try ends. With
-  /// nothing let out yet, the next sweep asks.
+  /// nothing known to get out yet, [downloadsPass] or the next sweep asks.
   Future<void> _askAfterCut(int providerId) async {
-    if (_timer == null || !_refresher.isLetOut) return;
+    if (_timer == null) return;
+    if (!_refresher.isLetOut) {
+      _cutOff.add(providerId);
+      return;
+    }
     await _tryIfDue(providerId, _Occasion.appReturned);
     await _tryIfDue(providerId, _Occasion.schedule);
+  }
+
+  /// Downloads are known to get out again: what was cut off is asked for.
+  void downloadsPass() {
+    if (_timer == null || !_refresher.isLetOut) return;
+    final cutOff = {..._cutOff};
+    _cutOff.clear();
+    for (final providerId in cutOff) {
+      unawaited(_askAfterCut(providerId));
+    }
   }
 
   /// Tries every subscription with no servers that is due on [occasion], all
@@ -475,6 +493,8 @@ class RefreshScheduler {
     if (_automaticTrafficAllowed) _geoFetcher?.scheduleUserGroups();
     if (returned) await appReturned();
     for (final providerId in await _providerIds()) {
+      // Cut off a moment ago by the same dead way out: it waits for the link.
+      if (returned && _cutOff.contains(providerId)) continue;
       await _tryIfDue(providerId, _Occasion.schedule);
     }
     await _scheduleNextTry();

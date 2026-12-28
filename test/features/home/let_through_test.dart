@@ -36,6 +36,25 @@ import '../../support/results.dart';
 const _url = 'https://panel.example.com/sub/token';
 const _on = WindowsKillSwitchState(on: true, reported: true);
 
+class _AnsweringTransport extends FakeSubscriptionTransport {
+  _AnsweringTransport(this.totalTimeout, this._answer) : super(const []);
+
+  @override
+  final Duration totalTimeout;
+  final Future<FetchResponse> Function(Uri url, FetchLeave? letThrough) _answer;
+
+  @override
+  Future<FetchResponse> get(
+    Uri url, {
+    required UpdateOwner owner,
+    String? etag,
+    String? lastModified,
+    String? hwid,
+    FetchLeave? letThrough,
+    Duration within = subscriptionTimeout,
+  }) => _answer(url, letThrough);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -396,6 +415,230 @@ void main() {
         },
       );
     }
+
+    group('a connect that cuts the first', () {
+      const first = 'https://one.example.com/sub';
+      final unreachable = FetchResponse.failed(
+        const TransportFailed(TransportFailure.unreachable),
+      );
+      final list = fetchResponse(200, body: oneServerLink);
+
+      late ProviderContainer container;
+      late List<int> ids;
+      late List<Uri> askedThroughVpn;
+
+      Future<void> report({required bool linkUp}) async {
+        vpn.emitStats(VpnStats.now(0, 0, 0, linkUp: linkUp));
+        await pumpEventQueue();
+      }
+
+      /// [throughVpn] answers what goes the ordinary way, [nth] of that address.
+      Future<EveryRefresh> updateAll(
+        Future<FetchResponse> Function(Uri url, int nth) throughVpn, {
+        Duration totalTimeout = subscriptionTimeout,
+        Duration? letOutWait,
+        bool Function()? stillWanted,
+        bool isKnownToCarry = true,
+      }) async {
+        askedThroughVpn = [];
+        final cut = Completer<void>();
+        final transport = _AnsweringTransport(totalTimeout, (url, leave) async {
+          if (leave == null) {
+            askedThroughVpn.add(url);
+            return throughVpn(
+              url,
+              askedThroughVpn.where((asked) => asked == url).length,
+            );
+          }
+          vpn.emit(VpnStatus.connecting);
+          await pumpEventQueue();
+          leave.end = const BrokenOff();
+          cut.complete();
+          return unreachable;
+        });
+        container = over(const [], transport: transport);
+        ids = await storedAll(container);
+        final controller = await home(container);
+        // Built later, it would miss the report that comes with the session.
+        container.listen(reportedStatsProvider, (_, _) {});
+        if (letOutWait != null) controller.letOutWait = letOutWait;
+        final update = controller.refreshEverySubscription(
+          letThrough: leavesFor(ids),
+          stillWanted: stillWanted ?? () => true,
+        );
+        await cut.future;
+        await pumpEventQueue();
+        vpn.emit(VpnStatus.connected);
+        if (isKnownToCarry) await report(linkUp: true);
+        final answers = valueOf(await update);
+        await container.read(geoGroupFetcherProvider).idle;
+        return answers;
+      }
+
+      List<bool> failuresIn(EveryRefresh answers) => [
+        for (final id in ids) answers[id]!.fetchFailed,
+      ];
+
+      int timesAsked(String url) =>
+          askedThroughVpn.where((asked) => '$asked' == url).length;
+
+      test('and its next try has it asked once more when the VPN carries '
+          'it', () async {
+        final answers = await updateAll((url, nth) async {
+          if ('$url' != first || nth > 1) return list;
+          await report(linkUp: false);
+          Timer.run(() {
+            expect(
+              container.read(homeControllerProvider).refreshing,
+              contains(ids.first),
+              reason: 'the row does not say that it failed',
+            );
+            expect(timesAsked(first), 1, reason: 'the link is awaited');
+            report(linkUp: true).ignore();
+          });
+          return unreachable;
+        });
+
+        expect(timesAsked(first), 2);
+        expect(askedThroughVpn, hasLength(4));
+        expect(failuresIn(answers), [false, false, false]);
+        final rows =
+            await container
+                .read(subscriptionRepositoryProvider)
+                .watchAll()
+                .first;
+        expect(rows.map((row) => row.noServers), everyElement(isNull));
+        expect(container.read(homeControllerProvider).refreshing, isEmpty);
+      });
+
+      test('and every try after it has it asked twice at the most', () async {
+        final answers = await updateAll((url, nth) async {
+          if ('$url' != first) return list;
+          await report(linkUp: false);
+          await report(linkUp: true);
+          return unreachable;
+        });
+
+        expect(timesAsked(first), 2);
+        expect(failuresIn(answers), [true, false, false]);
+      });
+
+      test('and whose next try is lost before the VPN is known to carry has '
+          'it asked once more when it is', () async {
+        var isUp = false;
+        final answers = await updateAll(isKnownToCarry: false, (
+          url,
+          nth,
+        ) async {
+          if ('$url' != first || isUp) return list;
+          Timer(const Duration(milliseconds: 50), () {
+            expect(timesAsked(first), 1, reason: 'the link is awaited');
+            expect(
+              container.read(homeControllerProvider).refreshing,
+              contains(ids.first),
+              reason: 'the row does not say that it failed',
+            );
+            isUp = true;
+            report(linkUp: true).ignore();
+          });
+          return unreachable;
+        });
+
+        expect(timesAsked(first), 2);
+        expect(askedThroughVpn, hasLength(4));
+        expect(failuresIn(answers), [false, false, false]);
+      });
+
+      test('has a 503 told at once before the VPN is known to carry', () async {
+        final answers = await updateAll(
+          isKnownToCarry: false,
+          (_, _) async => fetchResponse(503),
+        );
+
+        expect(askedThroughVpn, hasLength(3));
+        expect(failuresIn(answers), [true, true, true]);
+      });
+
+      for (final (name, failure) in [
+        ('an address that is silent', unreachable),
+        (
+          'a refused certificate',
+          FetchResponse.failed(const TransportFailed(TransportFailure.tls)),
+        ),
+        ('a 429', fetchResponse(429)),
+        ('a 503', fetchResponse(503)),
+      ]) {
+        test('has $name told at once', () async {
+          final answers = await updateAll((_, _) async => failure);
+
+          expect(askedThroughVpn, hasLength(3));
+          expect(failuresIn(answers), [true, true, true]);
+        });
+      }
+
+      for (final status in [429, 503]) {
+        test(
+          'has a $status told at once while the link comes and goes',
+          () async {
+            final answers = await updateAll((url, _) async {
+              if ('$url' != first) return list;
+              await report(linkUp: false);
+              await report(linkUp: true);
+              return fetchResponse(status);
+            });
+
+            expect(timesAsked(first), 1);
+            expect(failuresIn(answers), [true, false, false]);
+          },
+        );
+      }
+
+      Future<FetchResponse> cutOnce(Uri url, int nth) async {
+        if (nth > 1) return list;
+        await report(linkUp: false);
+        await report(linkUp: true);
+        return unreachable;
+      }
+
+      test('asks for nothing again once the page is closed', () async {
+        final answers = await updateAll(cutOnce, stillWanted: () => false);
+
+        expect(askedThroughVpn, hasLength(3));
+        expect(failuresIn(answers), [true, true, true]);
+        expect(container.read(homeControllerProvider).refreshing, isEmpty);
+      });
+
+      test('waits for no address past the time of one download', () async {
+        final hangs = Completer<FetchResponse>();
+        final answers = await updateAll(
+          (url, nth) => nth > 1 ? hangs.future : cutOnce(url, nth),
+          totalTimeout: const Duration(seconds: 1),
+        );
+
+        expect(askedThroughVpn, hasLength(6));
+        expect(failuresIn(answers), [true, true, true]);
+        expect(container.read(homeControllerProvider).refreshing, isEmpty);
+        hangs.complete(unreachable);
+        while (container
+            .read(refreshSchedulerProvider)
+            .trying
+            .value
+            .isNotEmpty) {
+          await pumpEventQueue();
+        }
+      });
+
+      test('does not wait for ever for a VPN that carries nothing', () async {
+        final answers = await updateAll((url, _) async {
+          if ('$url' != first) return list;
+          await report(linkUp: false);
+          return unreachable;
+        }, letOutWait: const Duration(milliseconds: 10));
+
+        expect(timesAsked(first), 1);
+        expect(failuresIn(answers).first, isTrue);
+      });
+    });
 
     test('without a service nobody is asked after the first', () async {
       final transport = FakeSubscriptionTransport([

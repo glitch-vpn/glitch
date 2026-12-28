@@ -802,7 +802,13 @@ break device counting when a provider moves domains.
   it is. Nothing scheduled carries a leave.
 - Update all over several is one question and one leave for each subscription (`refreshEverySubscription(letThrough:)`),
   one download after another. Before each the notifier waits out a connect or a disconnect under way: once a VPN is up, or
-  nothing can be let past, the rest go the ordinary way, the one the connect cut among them. A subscription that has no
+  nothing can be let past, the rest go the ordinary way, the one the connect cut among them. A try of theirs that was cut
+  too (`RefreshOutcome.wasCutOff`) is made once more when the
+  VPN carries it, waited for 15 seconds at the most (`letOutWait`); its row reads as updating until then. Any other
+  failure is told as it is. Cut is a try that got no answer while the way out ended or was not there, or that began before
+  the new session was known to carry anything (`windowsDownloadsKnownToPass`, the core's first `linkUp`): until then Auto may lead to a dead server, and
+  xray closes such a connection within some two seconds, with the link never read as down. All that the connect left has the time of one download together, and nothing is made again
+  once the page of the press is closed (`stillWanted`). A subscription that has no
   leave (an address on the user's network) goes with that rest, and counts as not updated while the switch holds. The
   first `NoServiceAnswer` ends the round.
 - A leave covers one download of one subscription, wherever its provider leads it over `https`: the address shown, the
@@ -846,7 +852,10 @@ break device counting when a provider moves domains.
   leaves `lastFetchAt` as it was (`applyFailure(countsAsFetch: false)`), so what was due is due at the connect, and
   `lastTryAt` tells of it until the next try. A `5xx` or a `429` is an answer and counts. The refresher tells a cut by
   `trafficSpell`, which changes when the VPN goes and comes back during the update too; the connect's sweep passes over
-  such an update while it is open, so the scheduler asks once more as it ends.
+  such an update while it is open, so the scheduler asks once more as it ends. One that began before the new VPN was known
+  to carry (`isKnownToPass`) is cut too, and is asked for again as the link reports up (`RefreshScheduler.downloadsPass`).
+  The link may never report: only the first such failure of a subscription in one spell is no fetch, so a tick asks once
+  more, and the next failure waits its hour.
 - What the leave itself ended on is `FetchLeave.end`, written by the transport and nowhere in the store or the results:
   `NeedsOrigin`, `NotLetThrough` (the service refused), `NoServiceAnswer` (nothing was sent: the service did not start,
   or does not answer, as one older than the core) and `BrokenOff` (a cancel, or a connection cut after it was made, the

@@ -150,6 +150,14 @@ Future<String> startSilentServer(String name) async {
   return 'vless://$madeUpUser@127.0.0.2:${socket.port}#${Uri.encodeComponent(name)}';
 }
 
+/// The link of a server that nobody runs any more: a connection is refused.
+Future<String> stoppedServer(String name) async {
+  final socket = await ServerSocket.bind('127.0.0.2', 0);
+  final port = socket.port;
+  await socket.close();
+  return 'vless://$madeUpUser@127.0.0.2:$port#${Uri.encodeComponent(name)}';
+}
+
 /// A resolver that finds every name on this machine, so past the VPN a site that
 /// does not open was stopped, not merely unknown. Answers its address.
 Future<String> startResolver() async {
