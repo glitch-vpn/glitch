@@ -454,6 +454,33 @@ void main() {
         },
       );
     }
+    for (final (name, empty) in [
+      ('402', ScriptedResponse.empty(402)),
+      (
+        'signed list',
+        ScriptedResponse.empty(200, headers: {'profile-title': 'North'}),
+      ),
+    ]) {
+      test(
+        'an empty $name at the new address keeps the wait asked for',
+        () async {
+          await provider.setColumns(
+            id,
+            SubscriptionsCompanion(moveUrl: Value(next.toString())),
+          );
+          provider.server.scriptAll([
+            ScriptedResponse.empty(429, headers: {'retry-after': '3600'}),
+            empty,
+          ]);
+          final outcome = valueOf(await scheduler.refreshNow(id));
+          expect(provider.server.requests, hasLength(2));
+          expect(
+            outcome.held?.until,
+            provider.now.add(const Duration(hours: 1)),
+          );
+        },
+      );
+    }
     test(
       'an occupied destination joins only after delivering servers',
       () async {
