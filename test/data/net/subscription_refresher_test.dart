@@ -3281,12 +3281,23 @@ Endpoint = awg.example.invalid:51820
     test("has the provider's words of a 402, in text or in JSON", () async {
       for (final body in ['Renew your plan', '{"message":"Renew your plan"}']) {
         final id = await create('https://panel.example.com/${body.length}');
-        await refresherWith([fetchResponse(402, body: body)]).refresh(id);
+        final result = await refresherWith([
+          fetchResponse(402, body: body),
+        ]).refresh(id);
+        expect(valueOf(result).refused, isEmpty);
 
         final noServers = subscriptions.noServersOf(id)!;
         expect(noServers.reason, NoServersReason.ended);
         expect(noServers.providerText, 'Renew your plan');
       }
+    });
+
+    test('a 402 with servers still reports unreadable entries', () async {
+      final id = await create();
+      final result = await refresherWith([
+        fetchResponse(402, body: '$oneServerLink\nhy://a@b.example:1'),
+      ]).refresh(id);
+      expect(valueOf(result).refused, hasLength(1));
     });
 
     test('a list in a 402 is never shown as words', () async {

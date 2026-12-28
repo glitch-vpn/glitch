@@ -20,6 +20,7 @@ import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/utils/open_url.dart';
+import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
@@ -245,6 +246,7 @@ Future<bool> _updateSubscription(
   final toasts = GlitchToastMessenger.maybeOf(context);
   final report = repositoryFailureReporter(context);
   final showHeld = _heldToast(context);
+  final subscriptions = container.read(subscriptionsProvider).value;
 
   Future<bool> update(FetchLeave? leave) async {
     final result = await container
@@ -284,6 +286,7 @@ Future<bool> _updateSubscription(
         toasts,
         translations,
         value,
+        subscriptions: subscriptions,
         failed: failed && toastsFetchFailure ? 1 : 0,
       );
       if (!failed) onUpdated?.call();
@@ -331,15 +334,22 @@ void toastRefusals(
   GlitchToastMessenger? toasts,
   Translations translations,
   RefreshRefusals refusals, {
+  required Map<int, SubscriptionWithProvider>? subscriptions,
   int failed = 0,
 }) {
   final showCount =
       failed > 1 || (failed == 1 && !refusals.createdRefusalNotice);
   if (refusals.isEmpty && !showCount) return;
+  final names = {
+    for (final id in refusals.refusedProviderIds)
+      if (subscriptions?[id] case final subscription?)
+        displayedText(subscription.providerName),
+  };
   toasts?.show(
     type: showCount ? GlitchToastType.error : GlitchToastType.warning,
     // The toast is cut at its last line, so what matters most comes first.
     message: [
+      if (names.isNotEmpty) names.join(', '),
       if (showCount) ...[
         translations.serverSelection.updateAllFailed(n: failed),
         if (chosenUpdateRouteLabel(translations, refusals.chosenRoute)
@@ -350,7 +360,9 @@ void toastRefusals(
         translations.addConfig.rejected(count: refusals.refused.length),
       if (refusals.routingRefused case final profile?)
         profile.localized(translations),
-      for (final failure in refusals.refused.take(GlitchToast.maxLines))
+      for (final failure in refusals.refused
+          .where((failure) => failure.hasEntryName)
+          .take(GlitchToast.maxLines))
         translations.addConfig.rejectedEntry(
           entry: failure.entry,
           reason: failure.localized(translations),
@@ -373,7 +385,8 @@ Future<void> refreshEverySubscription(
   final toasts = GlitchToastMessenger.maybeOf(context);
   final report = repositoryFailureReporter(context);
   final container = ProviderScope.containerOf(context, listen: false);
-  final stored = container.read(subscriptionsProvider).value?.keys ?? const [];
+  final subscriptions = container.read(subscriptionsProvider).value;
+  final stored = subscriptions?.keys ?? const [];
   if (defaultTargetPlatform == TargetPlatform.windows && stored.length == 1) {
     await _updateSubscription(context, stored.single);
     return;
@@ -395,7 +408,13 @@ Future<void> refreshEverySubscription(
     case Err():
       report(result);
     case Ok(value: (:final failed, :final refusals)):
-      toastRefusals(toasts, translations, refusals, failed: failed);
+      toastRefusals(
+        toasts,
+        translations,
+        refusals,
+        subscriptions: subscriptions,
+        failed: failed,
+      );
   }
 }
 

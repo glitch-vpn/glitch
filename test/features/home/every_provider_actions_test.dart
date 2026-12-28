@@ -135,6 +135,29 @@ void main() {
         },
       );
 
+      testWidgets(
+        'Update all names only the provider with unreadable entries',
+        (tester) async {
+          await open(tester, [
+            fetchResponse(
+              200,
+              body: 'vless://uuid@a.example.com:443#A\nhy://a@b.example:1',
+            ),
+            fetchResponse(304),
+          ]);
+          refreshEverySubscription(
+            context,
+            container.read(homeControllerProvider.notifier),
+          ).ignore();
+          final messages = await takeToasts(tester);
+          expect(
+            messages.single,
+            startsWith('Example VPN\n${_labels.addConfig.rejected(count: 1)}'),
+          );
+          await close(tester);
+        },
+      );
+
       for (final (other, answer, failures) in [
         (
           'a timeout',

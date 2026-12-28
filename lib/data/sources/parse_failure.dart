@@ -15,6 +15,11 @@ sealed class ParseFailure {
   /// a link's scheme. For their own screen alone.
   String get entry => displayedText(_entry);
 
+  bool get hasEntryName => switch (_entry) {
+    '<unrecognised input>' || '<empty>' || '<JSON config>' => false,
+    _ => true,
+  };
+
   @override
   String toString() => '$runtimeType';
 }

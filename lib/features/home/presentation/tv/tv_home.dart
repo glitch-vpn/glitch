@@ -1193,7 +1193,12 @@ class _TvHomeState extends ConsumerState<TvHome> with HeldServerOrder<TvHome> {
       case FavouritesGroupKey():
         return;
     }
-    toastRefusals(toasts, translations, refusals);
+    toastRefusals(
+      toasts,
+      translations,
+      refusals,
+      subscriptions: model.subscriptions,
+    );
     if (mounted) setState(() => _failedUpdateId = failed ? id : null);
   }
 
