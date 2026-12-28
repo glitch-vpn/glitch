@@ -30,6 +30,7 @@ import '../application/qr_scan_flow.dart';
 import '../application/qr_scanner.dart';
 import '../application/send_to_tv_flow.dart';
 import '../application/send_to_tv_from_options.dart';
+import '../application/subscription_details.dart';
 import 'add_config_stepper.dart';
 
 /// Where the open add stepper's flow is kept, so that every way of opening one
@@ -414,11 +415,11 @@ class AddConfigTriesFollower extends ConsumerWidget {
   /// Hands the flow what stands once the frame is drawn, since the flow
   /// rebuilds its container.
   void _follow(BuildContext context, WidgetRef ref, int providerId) {
-    final subscription = ref.watch(subscriptionsProvider).value?[providerId];
-    final running = ref
-        .watch(fetchingSubscriptionsProvider)
-        .contains(providerId);
+    final subscription = ref.watch(openSubscriptionProvider(providerId));
+    final fetching = ref.watch(fetchingSubscriptionsProvider);
     if (subscription == null) return;
+    final current = subscription.providerId;
+    final running = fetching.contains(providerId) || fetching.contains(current);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!context.mounted || flow.storedProviderId != providerId) return;
       final noServers = subscription.noServers;
@@ -426,7 +427,7 @@ class AddConfigTriesFollower extends ConsumerWidget {
       if (running || noServers != null) return;
       final arrived = await ref
           .read(homeControllerProvider.notifier)
-          .arrivedSubscription(providerId);
+          .arrivedSubscription(current);
       if (context.mounted && arrived != null) flow.showArrived(arrived);
     });
   }

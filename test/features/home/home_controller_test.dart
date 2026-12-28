@@ -6443,6 +6443,33 @@ void main() {
     );
 
     test(
+      'a joined list replaces the surviving subscription’s empty answer',
+      () async {
+        const current = 'https://panel.example.com/current';
+        final other = overTransport(
+          FakeSubscriptionTransport([
+            fetchResponse(404),
+            fetchResponse(410, headers: const {'new-url': current}),
+            fetchResponse(200, body: oneServerLink),
+          ]),
+        );
+        final home = other.read(homeControllerProvider.notifier);
+        final empty =
+            valueOf(await home.addSubscription(current)) as FirstFetchFailed;
+        final mover = valueOf(
+          await other
+              .read(subscriptionRepositoryProvider)
+              .createSubscription('https://panel.example.com/old'),
+        );
+        valueOf(await home.refreshSubscription(mover.providerId));
+        expect(
+          (await home.arrivedSubscription(empty.providerId))?.serverCount,
+          1,
+        );
+      },
+    );
+
+    test(
       'Refresh reports refused entries against the surviving subscription',
       () async {
         const current = 'https://panel.example.com/current';

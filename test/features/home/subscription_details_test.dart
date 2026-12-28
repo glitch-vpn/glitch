@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/app_icons.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -16,6 +18,7 @@ import 'package:glitch/data/sources/incoming_link.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/subscription_details.dart';
 import 'package:glitch/features/home/presentation/subscription_details_body.dart';
+import 'package:glitch/features/home/presentation/tv/tv_subscription_details.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/copy_button.dart';
@@ -260,36 +263,75 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 2));
     });
 
+    const remaining = 41;
+    Future<List<Override>> withDuplicate() async {
+      final setup = await overrides(duplicate: remaining);
+      await db
+          .into(db.providers)
+          .insert(
+            ProvidersCompanion.insert(
+              id: const Value(remaining),
+              name: 'Original',
+              kind: ProviderKind.subscription,
+            ),
+          );
+      await db
+          .into(db.subscriptions)
+          .insert(
+            SubscriptionsCompanion.insert(
+              providerId: const Value(remaining),
+              url: _address,
+            ),
+          );
+      return setup;
+    }
+
+    Future<void> join(WidgetTester tester, Type screen) async {
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(screen)),
+        listen: false,
+      );
+      await container.read(configRepositoryProvider).joinSameAddress();
+      await pumpFrames(tester);
+    }
+
+    testWidgets('TV Update follows the surviving subscription', (tester) async {
+      await pumpHome(
+        tester,
+        overrides: await withDuplicate(),
+        mode: ShellMode.television,
+        root: const TvSubscriptionDetails(
+          providerId: _providerId,
+          name: 'Spellbox VPN',
+        ),
+      );
+      await join(tester, TvSubscriptionDetails);
+      CountingRefresh.refreshed.clear();
+      await tester.tap(find.text(_labels.serverSelection.update));
+      await pumpFrames(tester);
+      expect(CountingRefresh.refreshed, [remaining]);
+    });
+
+    testWidgets('the open picker follows the remaining group and its title', (
+      tester,
+    ) async {
+      await pumpHome(tester, overrides: await withDuplicate());
+      await tester.tap(find.byType(SelectServerButton));
+      await pumpFrames(tester);
+      await tester.tap(find.text('Spellbox VPN').last);
+      await pumpFrames(tester);
+      expect(find.text('Amsterdam 1'), findsOneWidget);
+      await join(tester, SelectServerButton);
+      expect(find.text('Amsterdam 1'), findsNothing);
+      expect(find.text('Original'), findsAtLeastNWidgets(2));
+    });
+
     testWidgets(
       'a joined subscription keeps its open details on the remaining provider',
       (tester) async {
-        const remaining = 41;
-        final setup = await overrides(duplicate: remaining);
-        await db
-            .into(db.providers)
-            .insert(
-              ProvidersCompanion.insert(
-                id: const Value(remaining),
-                name: 'Original',
-                kind: ProviderKind.subscription,
-              ),
-            );
-        await db
-            .into(db.subscriptions)
-            .insert(
-              SubscriptionsCompanion.insert(
-                providerId: const Value(remaining),
-                url: _address,
-              ),
-            );
-        await pumpBody(tester, setup);
+        await pumpBody(tester, await withDuplicate());
         expect(find.text('2'), findsOneWidget);
-        final container = ProviderScope.containerOf(
-          tester.element(find.byType(SubscriptionDetailsBody)),
-          listen: false,
-        );
-        await container.read(configRepositoryProvider).joinSameAddress();
-        await pumpFrames(tester);
+        await join(tester, SubscriptionDetailsBody);
         expect(find.text('1'), findsOneWidget);
         CountingRefresh.refreshed.clear();
         await tester.tap(findIconButton(_labels.accessibility.update));

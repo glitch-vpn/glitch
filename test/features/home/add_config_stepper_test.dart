@@ -4,8 +4,10 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/shell_controller.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
@@ -22,6 +24,8 @@ import 'package:glitch/core/ui/glitch_sheet.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/utils/timestamp_format.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
@@ -41,7 +45,9 @@ import 'package:glitch/data/live_session.dart' show ConnectionPhase;
 
 import '../../support/copy_button.dart';
 import '../../support/ended_leave.dart';
+import '../../support/empty_subscription_home.dart' show arrivedOverride;
 import '../../support/fake_qr_scanner.dart';
+import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/kill_switch_hold.dart';
 import '../../support/no_servers_store.dart';
@@ -154,6 +160,7 @@ class _Run {
     Size? size,
     AppLocale locale = AppLocale.en,
     double interfaceScale = 1,
+    List<Override> overrides = const [],
   }) async {
     await pumpPanelHost(
       tester,
@@ -166,6 +173,7 @@ class _Run {
           7,
         ).overrideWith((_) => spellboxDetails(added: flow.added)),
         clockProvider.overrideWithValue(clock),
+        ...overrides,
         ...store.overrides,
         ...?hold?.overrides,
       ],
@@ -949,6 +957,61 @@ void main() {
           expect(find.text(_labels.noLinkOrConfig), findsOneWidget);
           expect(run.fetchedUrls, hasLength(1));
         });
+
+        testWidgets(
+          'an automatic try joins a saved subscription and shows its servers',
+          (tester) async {
+            final run = _Run(
+              mode: mode,
+              fetch: (_) async => none(down),
+              store: NoServersStore(
+                subscriptionWithProvider(providerId: 7, noServers: down),
+              ),
+            );
+            await run.open(
+              tester,
+              overrides: [
+                vpnServiceProvider.overrideWithValue(FakeVpnService()),
+                arrivedOverride,
+              ],
+            );
+            await _enter(tester, _subscriptionLink);
+            await _tapAdd(tester);
+            run.store.fetching = {7};
+            await _pumpStep(tester);
+            expect(find.text(_labels.fetching), findsOneWidget);
+            final container = ProviderScope.containerOf(
+              tester.element(find.byType(AddConfigTriesFollower)),
+              listen: false,
+            );
+            final db = container.read(appDatabaseProvider);
+            for (final id in [6, 7]) {
+              await db
+                  .into(db.providers)
+                  .insert(subscriptionProvider(id, 'Saved'));
+              await db
+                  .into(db.subscriptions)
+                  .insert(
+                    SubscriptionsCompanion.insert(
+                      providerId: Value(id),
+                      url: _subscriptionLink,
+                    ),
+                  );
+            }
+            expect(
+              await container.read(configRepositoryProvider).joinSameAddress(),
+              isA<Ok>(),
+            );
+            run.store.row = subscriptionWithProvider(providerId: 6);
+            run.store.fetching = {};
+            await pumpFrames(tester);
+            expect(run.flow.appIsTrying, isFalse);
+            expect(run.flow.step, AddConfigStep.added);
+            expect(run.flow.added?.providerId, 6);
+            expect(run.flow.added?.serverCount, 15);
+            expect(run.flow.addedIsNew, isFalse);
+          },
+        );
 
         testWidgets('follows the tries the app makes by itself', (
           tester,

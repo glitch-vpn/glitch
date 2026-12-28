@@ -8,6 +8,119 @@ part of 'subscription_details.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Follows the subscription for as long as a screen has it open, including
+/// joins that happen while the store is still publishing the previous one.
+
+@ProviderFor(OpenSubscription)
+final openSubscriptionProvider = OpenSubscriptionFamily._();
+
+/// Follows the subscription for as long as a screen has it open, including
+/// joins that happen while the store is still publishing the previous one.
+final class OpenSubscriptionProvider
+    extends $NotifierProvider<OpenSubscription, SubscriptionWithProvider?> {
+  /// Follows the subscription for as long as a screen has it open, including
+  /// joins that happen while the store is still publishing the previous one.
+  OpenSubscriptionProvider._({
+    required OpenSubscriptionFamily super.from,
+    required int super.argument,
+  }) : super(
+         retry: null,
+         name: r'openSubscriptionProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$openSubscriptionHash();
+
+  @override
+  String toString() {
+    return r'openSubscriptionProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  OpenSubscription create() => OpenSubscription();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SubscriptionWithProvider? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SubscriptionWithProvider?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is OpenSubscriptionProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$openSubscriptionHash() => r'ced664f05c1fd1ae18bef2760dda47113e009d18';
+
+/// Follows the subscription for as long as a screen has it open, including
+/// joins that happen while the store is still publishing the previous one.
+
+final class OpenSubscriptionFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          OpenSubscription,
+          SubscriptionWithProvider?,
+          SubscriptionWithProvider?,
+          SubscriptionWithProvider?,
+          int
+        > {
+  OpenSubscriptionFamily._()
+    : super(
+        retry: null,
+        name: r'openSubscriptionProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Follows the subscription for as long as a screen has it open, including
+  /// joins that happen while the store is still publishing the previous one.
+
+  OpenSubscriptionProvider call(int providerId) =>
+      OpenSubscriptionProvider._(argument: providerId, from: this);
+
+  @override
+  String toString() => r'openSubscriptionProvider';
+}
+
+/// Follows the subscription for as long as a screen has it open, including
+/// joins that happen while the store is still publishing the previous one.
+
+abstract class _$OpenSubscription extends $Notifier<SubscriptionWithProvider?> {
+  late final _$args = ref.$arg as int;
+  int get providerId => _$args;
+
+  SubscriptionWithProvider? build(int providerId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<SubscriptionWithProvider?, SubscriptionWithProvider?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<SubscriptionWithProvider?, SubscriptionWithProvider?>,
+              SubscriptionWithProvider?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}
 
 @ProviderFor(ruleGroups)
 final ruleGroupsProvider = RuleGroupsProvider._();
@@ -201,7 +314,7 @@ final class SubscriptionDetailsProvider
 }
 
 String _$subscriptionDetailsHash() =>
-    r'c72080c16d6b0df3ded3fdc222aa1bc42e7bf251';
+    r'cfdc11b5fbb418e7d2b24db48c76bfa46ffbede7';
 
 /// Null while any of the stores is loading, and for a provider with no
 /// subscription.

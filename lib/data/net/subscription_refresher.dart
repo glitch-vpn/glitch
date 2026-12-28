@@ -425,6 +425,9 @@ class SubscriptionRefresher {
           await _subscriptions.read(providerId) ??
           await _subscriptions.storedAt(row.url);
       if (survivor == null) return Err(ProviderMissing(providerId));
+      if (survivor.providerId != providerId && read.hasServers) {
+        _subscriptions.noteNoServers(survivor.providerId, null);
+      }
       if (!isLetThrough) {
         _geoFetcher?.scheduleProvider(
           survivor.providerId,
