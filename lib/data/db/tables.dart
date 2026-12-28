@@ -12,6 +12,9 @@ enum ProviderKind { manual, subscription }
 
 enum SubscriptionState { ok, transient, paymentRequired, rejected, ended }
 
+/// A provider's explanation over a list that stays selectable.
+enum KeptListReason { deviceLimit, trafficUsed }
+
 /// What a notice says. An announcement is the provider's own text; the rest
 /// are the client's: an update the provider refused for good, and a release of
 /// the app.
@@ -441,6 +444,9 @@ class Subscriptions extends Table {
   DateTimeColumn get lastSuccessAt => dateTime().nullable()();
   TextColumn get state =>
       textEnum<SubscriptionState>().withDefault(const Constant('ok'))();
+  TextColumn get keptListReason => textEnum<KeptListReason>().nullable()();
+  DateTimeColumn get refusalExpiresAt => dateTime().nullable()();
+  DateTimeColumn get refusalRefillAt => dateTime().nullable()();
   TextColumn get supportUrl => text().nullable()();
   TextColumn get webPageUrl => text().nullable()();
   IntColumn get trafficUp => integer().nullable()();

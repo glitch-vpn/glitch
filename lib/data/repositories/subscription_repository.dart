@@ -66,8 +66,7 @@ class SubscriptionWithProvider {
   final bool announceEnabled;
 
   /// Why the last try brought no servers, whether or not servers from before
-  /// still stand. Null when it brought some, and until the first try since the
-  /// app started has answered, which the app makes as it opens.
+  /// still stand. An empty list awaits a fresh answer at startup.
   final NoServers? noServers;
 
   /// When the last try ended, whatever it came to.
@@ -97,11 +96,8 @@ class SubscriptionRepository {
   final NoticeRepository _notices;
   final RuleRepository _rules;
 
-  /// What each provider's last try came to, where it brought no servers. Held
-  /// for the process alone: what kept a try from landing before a restart says
-  /// nothing about the network the app wakes up on, and the app tries again as
-  /// it opens. Every change comes with a write of the row it belongs to, which
-  /// is what carries it to [watchAll].
+  /// The full answer and retry schedule live only for this process. A reason
+  /// over saved servers can outlast it and comes from the row.
   final Map<int, NoServers> _noServers = {};
 
   /// When each provider's last try ended, where the kill switch cut it off and
@@ -268,7 +264,7 @@ class SubscriptionRepository {
       _setNoServers(providerId, noServers);
       await _update(
         providerId,
-        SubscriptionsCompanion(
+        _withAnswer(noServers).copyWith(
           state: Value(
             paymentRequired
                 ? SubscriptionState.paymentRequired
@@ -354,7 +350,7 @@ class SubscriptionRepository {
         final webPage = _openableUrl(webPageUrl);
         await _update(
           providerId,
-          SubscriptionsCompanion(
+          _withAnswer(noServers).copyWith(
             state: Value(state),
             lastFetchAt:
                 countsAsFetch
@@ -403,7 +399,7 @@ class SubscriptionRepository {
       _setNoServers(providerId, noServers);
       await _update(
         providerId,
-        SubscriptionsCompanion(
+        _withAnswer(noServers).copyWith(
           state:
               noServers == null
                   ? const Value(SubscriptionState.ok)
@@ -539,6 +535,39 @@ class SubscriptionRepository {
         )).write(ProvidersCompanion(name: Value(name))),
       );
 
+  SubscriptionsCompanion _withAnswer(NoServers? answer) {
+    final reason = switch (answer) {
+      NoServers(keepsServers: true, reason: NoServersReason.deviceLimit) =>
+        KeptListReason.deviceLimit,
+      NoServers(keepsServers: true, reason: NoServersReason.trafficUsed) =>
+        KeptListReason.trafficUsed,
+      _ => null,
+    };
+    final spent = reason == KeptListReason.trafficUsed;
+    return SubscriptionsCompanion(
+      keptListReason: Value(reason),
+      refusalExpiresAt: Value(spent ? answer?.expiresAt : null),
+      refusalRefillAt: Value(spent ? answer?.refillAt : null),
+    );
+  }
+
+  NoServers? _answerOf(Subscription row) => switch (row.keptListReason) {
+    KeptListReason.deviceLimit => const NoServers(
+      NoServersReason.deviceLimit,
+      keepsServers: true,
+    ),
+    KeptListReason.trafficUsed => NoServers(
+      NoServersReason.trafficUsed,
+      keepsServers: true,
+      expiresAt: row.refusalExpiresAt,
+      refillAt: row.refusalRefillAt,
+    ),
+    null => switch (_noServers[row.providerId]) {
+      NoServers(keepsServers: true) => null,
+      final answer => answer,
+    },
+  };
+
   void _setNoServers(
     int providerId,
     NoServers? noServers, {
@@ -619,7 +648,7 @@ class SubscriptionRepository {
       subscriptionPort:
           address != null && address.hasPort ? address.port : null,
       announceEnabled: row.announceEnabled,
-      noServers: _noServers[row.providerId],
+      noServers: _answerOf(row),
       lastTryAt: _cutOffAt[row.providerId] ?? row.lastFetchAt,
       lastSuccessAt: row.lastSuccessAt,
       updateIntervalHours: row.updateIntervalHours,

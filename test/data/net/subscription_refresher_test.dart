@@ -10,6 +10,8 @@ import 'dart:math';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/l10n/no_servers_text.dart';
+import 'package:glitch/core/l10n/provider_fact_text.dart';
+import 'package:glitch/core/l10n/subscription_text.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch/data/db/app_database.dart';
@@ -3351,6 +3353,209 @@ Endpoint = awg.example.invalid:51820
       });
     }
 
+    for (final (code, body, headers, reason, words) in [
+      (
+        200,
+        '{"detail":"Paused"}',
+        const {'profile-title': 'Panel'},
+        NoServersReason.empty,
+        'Paused',
+      ),
+      (
+        200,
+        '{"detail":"Paused"}',
+        const <String, String>{},
+        NoServersReason.noSubscription,
+        null,
+      ),
+      (
+        200,
+        '{"detail":"Paused"}',
+        const {'support-url': 'https://example.com/help'},
+        NoServersReason.empty,
+        'Paused',
+      ),
+      (
+        200,
+        '# comment',
+        const {'support-url': 'https://example.com/help'},
+        NoServersReason.empty,
+        null,
+      ),
+      (
+        200,
+        '<html>\n<a href="https://portal.example.com">Welcome</a>\n</html>',
+        const <String, String>{},
+        NoServersReason.noSubscription,
+        null,
+      ),
+      (
+        402,
+        'Account paused',
+        const {'content-type': 'text/html'},
+        NoServersReason.paymentRequired,
+        'Account paused',
+      ),
+      (
+        402,
+        '{"message":"Paused"}',
+        const {'content-type': 'text/html'},
+        NoServersReason.paymentRequired,
+        'Paused',
+      ),
+    ]) {
+      test(
+        'a $code with $body and $headers has no rejected server lines',
+        () async {
+          final id = await create();
+          final result = valueOf(
+            await refresherWith([
+              fetchResponse(code, body: body, headers: headers),
+            ]).refresh(id),
+          );
+          final row = await projected();
+          expect(row.noServers!.reason, reason);
+          expect(row.noServers!.providerText, words);
+          expect(row.supportUrl, headers['support-url']);
+          expect(result.refused, isEmpty);
+        },
+      );
+    }
+
+    for (final code in [200, 403, 404, 410]) {
+      test('a $code device limit over servers survives a restart', () async {
+        final id = await create();
+        final update = refresherWith([
+          fetchResponse(200, body: servers),
+          fetchResponse(
+            code,
+            headers: const {'x-hwid-max-devices-reached': 'true'},
+          ),
+          fetchResponse(304),
+        ]);
+        valueOf(await update.refresh(id));
+        valueOf(await update.refresh(id));
+        final labels = AppLocale.en.buildSync();
+        final group = (await configs.loadProvider(id))!;
+        expect(group.servers, hasLength(1));
+        for (final reader in [subscriptions, SubscriptionRepository(db)]) {
+          final row = (await reader.watchAll().first).single;
+          expect(row.noServers?.keepsServers, isTrue);
+          expect(row.line(labels.subscription, now), 'Device limit reached');
+          expect(
+            providerFactText(
+              labels,
+              group: group,
+              subscription: row,
+              now: now,
+            ).text,
+            'Device limit reached',
+          );
+        }
+        valueOf(await update.refresh(id));
+        expect(
+          (await SubscriptionRepository(db).watchAll().first).single.noServers,
+          isNull,
+        );
+      });
+    }
+
+    test('a background refusal replaces an earlier reason on disk', () async {
+      final folder = await Directory.systemTemp.createTemp('glitch_answers');
+      final file = File('${folder.path}${Platform.pathSeparator}glitch.db');
+      Future<void> restart() async {
+        await db.close();
+        open(AppDatabase(NativeDatabase(file)));
+      }
+
+      await restart();
+      try {
+        final id = await create();
+        final foreground = subscriptions;
+        final update = refresherWith([
+          fetchResponse(200, body: servers),
+          fetchResponse(403, headers: const {'x-hwid-limit': 'true'}),
+        ]);
+        valueOf(await update.refresh(id));
+        valueOf(await update.refresh(id));
+        subscriptions = SubscriptionRepository(db);
+        final refill = now.add(const Duration(days: 2));
+        final end = now.add(const Duration(days: 3));
+        final background = refresherWith([
+          fetchResponse(
+            410,
+            headers: {
+              'subscription-userinfo':
+                  'download=20; total=20; expire=${end.millisecondsSinceEpoch ~/ 1000}',
+              'subscription-refill-date':
+                  '${refill.millisecondsSinceEpoch ~/ 1000}',
+            },
+          ),
+        ]);
+        valueOf(await background.refresh(id, background: true));
+        final labels = AppLocale.en.buildSync();
+        Future<void> check(SubscriptionRepository reader) async {
+          final row = (await reader.watchAll().first).single;
+          final group = (await configs.loadProvider(id))!;
+          expect(group.servers, hasLength(1));
+          expect(row.state, SubscriptionState.ended);
+          expect(
+            providerFactText(
+              labels,
+              group: group,
+              subscription: row,
+              now: now,
+            ).text,
+            'Traffic used up',
+          );
+          expect(row.answerWords(labels.subscription, now)?.detail, isNotNull);
+          expect(row.answerWords(labels.subscription, refill)?.detail, isNull);
+          expect(row.line(labels.subscription, end), 'Subscription expired');
+        }
+
+        await check(foreground);
+        await restart();
+        await check(subscriptions);
+        valueOf(
+          await refresherWith([fetchResponse(200, body: servers)]).refresh(id),
+        );
+        await restart();
+        expect((await projected()).noServers, isNull);
+      } finally {
+        await db.close();
+        open(AppDatabase.inMemory());
+        await folder.delete(recursive: true);
+      }
+    });
+
+    test('a passing page over servers keeps the count and retry', () async {
+      final id = await create();
+      final update = refresherWith([
+        fetchResponse(200, body: servers),
+        fetchResponse(200, body: '<html>Login</html>'),
+      ]);
+      valueOf(await update.refresh(id));
+      valueOf(await update.refresh(id));
+      final labels = AppLocale.en.buildSync();
+      final group = (await configs.loadProvider(id))!;
+      for (final reader in [subscriptions, SubscriptionRepository(db)]) {
+        final row = (await reader.watchAll().first).single;
+        expect(
+          row.line(labels.subscription, now),
+          labels.subscription.updateFailed,
+        );
+        expect(
+          providerFactText(
+            labels,
+            group: group,
+            subscription: row,
+            now: now,
+          ).text,
+          labels.serverSelection.serverCount(n: 1),
+        );
+      }
+    });
+
     test(
       'a refusal dates spent traffic without replacing the saved plan',
       () async {
@@ -3376,6 +3581,9 @@ Endpoint = awg.example.invalid:51820
         final row = await projected();
         expect(row.trafficDown, 1);
         expect(row.refillAt, isNull);
+        final restarted =
+            (await SubscriptionRepository(db).watchAll().first).single;
+        expect(restarted.noServers?.refillAt?.isAtSameMomentAs(refill), isTrue);
         expect(
           noServersWords(
             AppLocale.en.buildSync(),

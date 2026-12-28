@@ -76,6 +76,7 @@ import 'schema/schema_v50.dart';
 import 'schema/schema_v51.dart';
 import 'schema/schema_v52.dart';
 import 'schema/schema_v53.dart';
+import 'schema/schema_v54.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -3639,6 +3640,26 @@ void main() {
 
     final stored = await db.select(db.notices).get();
     expect(stored.map((notice) => notice.kind), [NoticeKind.newVersion]);
+  });
+
+  test('v55 keeps a rejected subscription without inventing a reason', () async {
+    final schema = await verifier.schemaAt(54);
+    final old = DatabaseAtV54(schema.newConnection());
+    await old.customStatement(
+      "INSERT INTO providers (id, name, kind) VALUES (1, 'P', 'subscription')",
+    );
+    await old.customStatement(
+      'INSERT INTO subscriptions (provider_id, url, state) '
+      "VALUES (1, 'https://p.test/sub', 'rejected')",
+    );
+    await old.close();
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    final row = await db.select(db.subscriptions).getSingle();
+    expect(row.state.name, 'rejected');
+    expect(row.keptListReason, isNull);
+    expect(row.refusalExpiresAt, isNull);
+    expect(row.refusalRefillAt, isNull);
   });
 
   test('v53 asks every subscription for a full answer once', () async {
