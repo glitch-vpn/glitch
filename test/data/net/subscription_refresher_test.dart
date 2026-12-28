@@ -3685,7 +3685,11 @@ Endpoint = awg.example.invalid:51820
             'Traffic used up',
           );
           expect(row.answerWords(labels.subscription, now)?.detail, isNotNull);
-          expect(row.answerWords(labels.subscription, refill)?.detail, isNull);
+          expect(row.answerWords(labels.subscription, refill), isNull);
+          expect(
+            row.line(labels.subscription, refill),
+            'This subscription has ended',
+          );
           expect(row.line(labels.subscription, end), 'Subscription expired');
         }
 
@@ -3771,6 +3775,64 @@ Endpoint = awg.example.invalid:51820
         );
       },
     );
+
+    for (final (code, body, holdsServers, once) in [
+      (200, '', false, '0 servers'),
+      (200, 'ssr://bad', false, 'Unsupported server format'),
+      (402, '', false, 'Payment required'),
+      (402, 'Paused', true, 'Payment required. Contact the provider'),
+      (403, '', false, 'Rejected by the provider (403)'),
+      (403, '', true, 'The provider rejected the update'),
+    ]) {
+      test('a $code with "$body" ${holdsServers ? 'over servers ' : ''}'
+          'calls traffic spent until its reset alone', () async {
+        final id = await create();
+        final refill = now.add(const Duration(days: 2));
+        if (holdsServers) {
+          valueOf(
+            await refresherWith([
+              fetchResponse(200, body: servers),
+            ]).refresh(id),
+          );
+        }
+        valueOf(
+          await refresherWith([
+            fetchResponse(
+              code,
+              body: body,
+              headers: {
+                'subscription-userinfo': 'download=10; total=10',
+                'subscription-refill-date':
+                    '${refill.millisecondsSinceEpoch ~/ 1000}',
+              },
+            ),
+          ]).refresh(id),
+        );
+        final t = AppLocale.en.buildSync();
+        final row = await projected();
+        final group = (await configs.loadProvider(id))!;
+        expect(group.servers, hasLength(holdsServers ? 1 : 0));
+        String? page(DateTime at) =>
+            holdsServers
+                ? row.line(t.subscription, at)
+                : noServersInCountPlace(
+                  t,
+                  row.noServers,
+                  subscription: row,
+                  now: at,
+                );
+        String list(DateTime at) =>
+            providerFactText(t, group: group, subscription: row, now: at).text;
+        expect(page(now), 'Traffic used up');
+        expect(list(now), 'Traffic used up');
+        expect(page(refill), once);
+        expect(list(refill), isNot(contains('raffic')));
+        expect(
+          deadlineMoments(row).nonNulls.any(refill.isAtSameMomentAs),
+          isTrue,
+        );
+      });
+    }
 
     test('is kept with the subscription until servers come', () async {
       final id = await create();

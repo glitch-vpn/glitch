@@ -24,8 +24,8 @@ import 'ping_all_button.dart';
 /// K11's summary at the top of a provider's servers: the usage bar and its
 /// value, the status and the dates under it, F1 ghost icon buttons (the links
 /// at the left, refresh and ping at the right), and when the subscription was
-/// last updated. A subscription that did not answer well
-/// draws its one danger line in place of the figures.
+/// last updated. An update that went wrong takes the place of the figures with
+/// its line in danger and, where the traffic is spent, the date it comes back.
 class SubscriptionSummary extends ConsumerWidget {
   const SubscriptionSummary({
     required this.group,
@@ -61,11 +61,7 @@ class SubscriptionSummary extends ConsumerWidget {
 
     final (:line, :detail) = watchDated(
       ref,
-      [
-        subscription.expiresAt,
-        subscription.noServers?.expiresAt,
-        subscription.noServers?.refillAt,
-      ],
+      deadlineMoments(subscription),
       (now) => (
         line: subscription.line(labels, now),
         detail: subscription.answerWords(labels, now)?.detail,

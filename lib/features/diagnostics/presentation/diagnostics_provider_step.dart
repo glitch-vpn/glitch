@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/provider_fact_text.dart';
 import '../../../core/l10n/provider_name.dart';
+import '../../../core/l10n/subscription_text.dart';
 import '../../../core/theme/glitch_effects.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/time/clock.dart';
@@ -113,7 +114,7 @@ class _ProviderChoice extends ConsumerWidget {
     final name = providerDisplayName(translations, group.provider);
     final fact = watchDated(
       ref,
-      [subscription?.expiresAt, subscription?.noServers?.expiresAt],
+      deadlineMoments(subscription),
       (now) => providerFactText(
         translations,
         group: group,

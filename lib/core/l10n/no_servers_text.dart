@@ -25,7 +25,7 @@ NoServersWords noServersWords(
 }) {
   final words = t.subscription.noServers;
   final failure = noServers.failure;
-  return switch (noServers.reason) {
+  return switch (noServers.reasonAt(now)) {
     NoServersReason.offline => (title: t.common.noInternet, detail: null),
     NoServersReason.unreachable => (
       title: words.unreachable,
@@ -83,10 +83,9 @@ String noServersInCountPlace(
   required SubscriptionWithProvider? subscription,
   required DateTime now,
 }) => switch (noServers) {
-  null || NoServers(reason: NoServersReason.empty) => t.serverSelection
-      .serverCount(n: 0),
-  final noServers =>
+  final noServers? when noServers.reasonAt(now) != NoServersReason.empty =>
     noServersWords(t, noServers, subscription: subscription, now: now).title,
+  _ => t.serverSelection.serverCount(n: 0),
 };
 
 String? _joined(List<String?> facts) {

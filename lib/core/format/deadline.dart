@@ -239,11 +239,14 @@ final class ProviderServerCount extends ProviderFact {
   const ProviderServerCount();
 }
 
+/// [isRefilled] once the reset that the last answer named has come, which leaves
+/// [usage] a figure of the time before it.
 ProviderFact providerFact({
   required SubscriptionState? state,
   required DateTime? expiresAt,
   required DateTime now,
   required SubscriptionUsage usage,
+  bool isRefilled = false,
 }) {
   final expiry =
       state == SubscriptionState.ended
@@ -251,7 +254,7 @@ ProviderFact providerFact({
           : expiryDeadline(expiresAt: expiresAt, now: now);
   return switch (expiry) {
     DeadlineLapsed() => ProviderExpiry(expiry),
-    _ when usage.exhausted => const ProviderTrafficEnded(),
+    _ when usage.exhausted && !isRefilled => const ProviderTrafficEnded(),
     _ when state == SubscriptionState.paymentRequired =>
       const ProviderPaymentRequired(),
     DeadlineCountdown() => ProviderExpiry(expiry),
