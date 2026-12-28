@@ -835,7 +835,8 @@
         "title": "¿Cambiar a $identity?",
         "body": "La app se cierra. La VPN sigue activa.",
         "action": "Cambiar",
-        "proxyBody": "La app se cierra. El proxy sigue activo."
+        "proxyBody": "La app se cierra. El proxy sigue activo.",
+        "offBody": "La app se cierra."
       }
     },
     "updates": {

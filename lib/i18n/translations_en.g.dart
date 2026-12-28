@@ -4366,6 +4366,9 @@ class Translations$settings$mimic$confirm$en {
 
 	/// en: 'The app closes. The proxy stays on.'
 	String get proxyBody => 'The app closes. The proxy stays on.';
+
+	/// en: 'The app closes.'
+	String get offBody => 'The app closes.';
 }
 
 // Path: settings.about.licences
@@ -5228,6 +5231,7 @@ extension on Translations {
 			'settings.mimic.confirm.body' => 'The app closes. The VPN stays on.',
 			'settings.mimic.confirm.action' => 'Switch',
 			'settings.mimic.confirm.proxyBody' => 'The app closes. The proxy stays on.',
+			'settings.mimic.confirm.offBody' => 'The app closes.',
 			'settings.updates.title' => 'Download updates',
 			'settings.updates.description' => 'Subscriptions and geo files',
 			'settings.updates.direct' => 'Direct',

@@ -29,6 +29,7 @@ void main() {
     required Future<LauncherIdentity> Function(LauncherIdentity) select,
     bool settle = true,
     ConnectionMode? runningMode,
+    ConnectionPhase? phase,
     double? width,
   }) => pumpScreen(
     tester,
@@ -45,6 +46,9 @@ void main() {
     tickersEnabled: true,
     settle: settle,
     overrides: [
+      if (phase ?? (runningMode == null ? null : ConnectionPhase.connected)
+          case final phase?)
+        connectionPhaseProvider.overrideWithValue(phase),
       if (runningMode != null)
         runningSessionModeProvider.overrideWithValue(runningMode),
     ],
@@ -201,6 +205,7 @@ void main() {
         changes++;
         return identity;
       },
+      runningMode: ConnectionMode.vpn,
     );
 
     await tester.tap(find.text(labels.weather));
@@ -231,6 +236,27 @@ void main() {
     expect(find.text(labels.confirm.proxyBody), findsOneWidget);
     expect(find.text(labels.confirm.body), findsNothing);
   });
+
+  for (final (phase, body) in [
+    (ConnectionPhase.disconnected, labels.confirm.offBody),
+    (ConnectionPhase.error, labels.confirm.offBody),
+    (ConnectionPhase.connecting, labels.confirm.body),
+  ]) {
+    testWidgets('while ${phase.name} the question says «$body»', (
+      tester,
+    ) async {
+      await pumpControl(
+        tester,
+        read: () async => LauncherIdentity.glitch,
+        select: (identity) async => identity,
+        phase: phase,
+      );
+      await tester.tap(find.text(labels.weather));
+      await tester.pumpAndSettle();
+
+      expect(find.text(body), findsOneWidget);
+    });
+  }
 
   testWidgets('the tile in use asks nothing', (tester) async {
     await pumpControl(

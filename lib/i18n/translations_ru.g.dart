@@ -2618,6 +2618,7 @@ class _Translations$settings$mimic$confirm$ru extends Translations$settings$mimi
 	@override String get body => 'Приложение закроется. VPN продолжит работать.';
 	@override String get action => 'Переключить';
 	@override String get proxyBody => 'Приложение закроется. Прокси продолжит работать.';
+	@override String get offBody => 'Приложение закроется.';
 }
 
 // Path: settings.about.licences
@@ -3389,6 +3390,7 @@ extension on TranslationsRu {
 			'settings.mimic.confirm.body' => 'Приложение закроется. VPN продолжит работать.',
 			'settings.mimic.confirm.action' => 'Переключить',
 			'settings.mimic.confirm.proxyBody' => 'Приложение закроется. Прокси продолжит работать.',
+			'settings.mimic.confirm.offBody' => 'Приложение закроется.',
 			'settings.updates.title' => 'Загрузка обновлений',
 			'settings.updates.description' => 'Подписки и geo-файлы',
 			'settings.updates.direct' => 'Напрямую',

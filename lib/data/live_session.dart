@@ -44,6 +44,9 @@ enum ConnectionPhase {
 
   /// Keeps the session visible while its server changes, including a fallback.
   bool get carriesSession => this == connected || this == switching;
+
+  /// The session goes on, or still comes up, once the app has closed.
+  bool get outlivesApp => carriesSession || this == connecting;
 }
 
 /// How long a server change stays on Connected, and how long «Switching»

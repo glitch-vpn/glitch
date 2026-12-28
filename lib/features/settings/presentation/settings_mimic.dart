@@ -105,10 +105,11 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
     final confirmed = await showGlitchDialog(
       context,
       title: labels.title(identity: name),
-      body:
-          ref.read(sessionReadsAsProxyProvider)
-              ? labels.proxyBody
-              : labels.body,
+      body: switch (ref.read(connectionPhaseProvider)) {
+        final phase when !phase.outlivesApp => labels.offBody,
+        _ when ref.read(sessionReadsAsProxyProvider) => labels.proxyBody,
+        _ => labels.body,
+      },
       cancel: context.t.common.cancel,
       verb: labels.action,
       icon: context.tokens.icons.disguise,

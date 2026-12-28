@@ -1002,12 +1002,7 @@ class _TvHomeState extends ConsumerState<TvHome> with HeldServerOrder<TvHome> {
     final translations = context.t;
     // A connect under way carries on after the app leaves, as a session does
     // (TV127).
-    final vpnStaysOn = switch (ref.read(connectionPhaseProvider)) {
-      ConnectionPhase.connected ||
-      ConnectionPhase.connecting ||
-      ConnectionPhase.switching => true,
-      _ => false,
-    };
+    final vpnStaysOn = ref.read(connectionPhaseProvider).outlivesApp;
     final exit = await showGlitchDialog(
       context,
       title: translations.home.exit.title,

@@ -823,7 +823,8 @@
         "title": "$identity görünümüne geçilsin mi?",
         "body": "Uygulama kapanır. VPN açık kalır.",
         "action": "Geç",
-        "proxyBody": "Uygulama kapanır. Proxy açık kalır."
+        "proxyBody": "Uygulama kapanır. Proxy açık kalır.",
+        "offBody": "Uygulama kapanır."
       }
     },
     "updates": {

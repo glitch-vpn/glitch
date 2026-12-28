@@ -129,7 +129,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
 - K14's Interface page ends in `SettingsMimic`, a block of its own whose tiles stand on the row (NM59), the confirming dialog over the page (NM60). `HomeShell` supplies Android's
   read/select actions through `SettingsScreen` and `PhoneSettings`; the feature imports only the shared
   `LauncherIdentity` value. Without those actions the row is absent. A tap on a tile other than the one in use first asks in a neutral F13
-  dialog (NM35: the app closes, the VPN stays on — walked on the phone with the tunnel up, the process and the tunnel
+  dialog (NM35: the app closes and, only while a session is up or coming up, the VPN or the proxy stays on — walked on the phone with the tunnel up, the process and the tunnel
   survive the switch); Cancel leaves the disguise. No platform channel is called on
   Windows. Identity tiles wait for native confirmation, block overlapping switches, and reread the
   identity after a failure; errors show localized copy, never native exception details.
