@@ -755,6 +755,7 @@ class AppDatabase extends _$AppDatabase {
             subscriptions.refusalExpiresAt,
           );
           await _addColumnOnce(m, subscriptions, subscriptions.refusalRefillAt);
+          await _addColumnOnce(m, subscriptions, subscriptions.moveUrl);
         });
       }
       if (from < 52) {

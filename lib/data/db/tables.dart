@@ -420,6 +420,7 @@ class Subscriptions extends Table {
       integer().references(Providers, #id, onDelete: KeyAction.cascade)();
   TextColumn get url => text()();
   TextColumn get fallbackUrl => text().nullable()();
+  TextColumn get moveUrl => text().nullable()();
 
   /// The `autorouting` address the last response named, kept to be shown and to
   /// be read again when the subscription answers `304`. Null once a response

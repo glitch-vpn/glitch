@@ -957,6 +957,14 @@ class Subscriptions extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<String> moveUrl = GeneratedColumn<String>(
+    'move_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   late final GeneratedColumn<String> autoroutingUrl = GeneratedColumn<String>(
     'autorouting_url',
     aliasedName,
@@ -1133,6 +1141,7 @@ class Subscriptions extends Table with TableInfo {
     providerId,
     url,
     fallbackUrl,
+    moveUrl,
     autoroutingUrl,
     etag,
     lastModified,

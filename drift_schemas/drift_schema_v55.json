@@ -1242,6 +1242,16 @@
             "dsl_features": []
           },
           {
+            "name": "move_url",
+            "getter_name": "moveUrl",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "autorouting_url",
             "getter_name": "autoroutingUrl",
             "moor_type": "string",
@@ -2777,7 +2787,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"subscriptions\" (\"provider_id\" INTEGER NOT NULL REFERENCES providers (id) ON DELETE CASCADE, \"url\" TEXT NOT NULL, \"fallback_url\" TEXT NULL, \"autorouting_url\" TEXT NULL, \"etag\" TEXT NULL, \"last_modified\" TEXT NULL, \"update_interval_hours\" INTEGER NULL, \"refresh_interval_hours\" INTEGER NULL, \"last_fetch_at\" INTEGER NULL, \"last_success_at\" INTEGER NULL, \"state\" TEXT NOT NULL DEFAULT 'ok', \"kept_list_reason\" TEXT NULL, \"refusal_expires_at\" INTEGER NULL, \"refusal_refill_at\" INTEGER NULL, \"support_url\" TEXT NULL, \"web_page_url\" TEXT NULL, \"traffic_up\" INTEGER NULL, \"traffic_down\" INTEGER NULL, \"traffic_total\" INTEGER NULL, \"expires_at\" INTEGER NULL, \"refill_at\" INTEGER NULL, \"hide_traffic\" INTEGER NOT NULL DEFAULT 0 CHECK (\"hide_traffic\" IN (0, 1)), \"announce_enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"announce_enabled\" IN (0, 1)), \"expires_at_seen_at\" INTEGER NULL, PRIMARY KEY (\"provider_id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"subscriptions\" (\"provider_id\" INTEGER NOT NULL REFERENCES providers (id) ON DELETE CASCADE, \"url\" TEXT NOT NULL, \"fallback_url\" TEXT NULL, \"move_url\" TEXT NULL, \"autorouting_url\" TEXT NULL, \"etag\" TEXT NULL, \"last_modified\" TEXT NULL, \"update_interval_hours\" INTEGER NULL, \"refresh_interval_hours\" INTEGER NULL, \"last_fetch_at\" INTEGER NULL, \"last_success_at\" INTEGER NULL, \"state\" TEXT NOT NULL DEFAULT 'ok', \"kept_list_reason\" TEXT NULL, \"refusal_expires_at\" INTEGER NULL, \"refusal_refill_at\" INTEGER NULL, \"support_url\" TEXT NULL, \"web_page_url\" TEXT NULL, \"traffic_up\" INTEGER NULL, \"traffic_down\" INTEGER NULL, \"traffic_total\" INTEGER NULL, \"expires_at\" INTEGER NULL, \"refill_at\" INTEGER NULL, \"hide_traffic\" INTEGER NOT NULL DEFAULT 0 CHECK (\"hide_traffic\" IN (0, 1)), \"announce_enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"announce_enabled\" IN (0, 1)), \"expires_at_seen_at\" INTEGER NULL, PRIMARY KEY (\"provider_id\"));"
         }
       ]
     },
