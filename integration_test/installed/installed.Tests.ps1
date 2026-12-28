@@ -91,6 +91,54 @@ Describe 'The first start, pressed twice' {
   }
 }
 
+Describe "Windows' own tools and modules" {
+  BeforeAll {
+    $module = "$([Environment]::GetFolderPath('MyDocuments'))\WindowsPowerShell\Modules\OfTheAccount"
+    $loaded = "$records\module-loaded.txt"
+    Install-Glitch Glitch-setup
+    Start-Glitch
+    Wait-Until { Get-Process glitch -ErrorAction Ignore } 20 | Should -BeTrue
+    New-Item $module -ItemType Directory -Force | Out-Null
+    $commands = 'Get-CimInstance', 'Invoke-CimMethod', 'Get-Process', 'Start-Process', 'Stop-Process', 'Get-Service' | ForEach-Object { "function $_ {}" }
+    Set-Content "$module\OfTheAccount.psm1" (@("Set-Content '$loaded' 'loaded'") + $commands)
+    # Runs it with the module path of an account.
+    function Invoke-AsAccount([scriptblock]$Action) {
+      $path, $policy = $env:PSModulePath, $env:PSExecutionPolicyPreference
+      $env:PSModulePath = [Environment]::GetEnvironmentVariable('PSModulePath', 'Machine')
+      $env:PSExecutionPolicyPreference = 'Bypass'
+      try { & $Action } finally {
+        $env:PSModulePath, $env:PSExecutionPolicyPreference, $env:COMPLUS_InstallRoot = $path, $policy, $null
+      }
+    }
+    Invoke-AsAccount { Start-Process powershell.exe '-NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process"' -Wait -WindowStyle Hidden }
+    $loaded | Should -Exist -Because 'PowerShell finds the module in Documents'
+    Remove-Item $loaded
+  }
+
+  # The .NET runtime is sought in COMPLUS_InstallRoot, and there is none: PowerShell does not start with it.
+  It 'are all that an update uses, and the app is open again after it' {
+    Invoke-AsAccount { $env:COMPLUS_InstallRoot = $records; Install-Glitch Glitch-setup }
+    $loaded | Should -Not -Exist
+    Wait-Until { (Get-CimInstance Win32_Process -Filter "Name = 'glitch.exe'").CommandLine -match '--after-update' } 20 | Should -BeTrue
+    (Get-Service GlitchVpnCore).Status | Should -Be 'Running'
+  }
+
+  It 'are all that an uninstall uses, and the app and its service are gone after it' {
+    Invoke-AsAccount { $env:COMPLUS_InstallRoot = $records; Uninstall-Glitch }
+    $loaded | Should -Not -Exist
+    Get-Process glitch -ErrorAction Ignore | Should -BeNullOrEmpty
+    Get-Service GlitchVpnCore -ErrorAction Ignore | Should -BeNullOrEmpty
+    Test-Path $glitch | Should -BeFalse
+  }
+
+  AfterAll {
+    Remove-Item $module -Recurse -Force -ErrorAction Ignore
+    Stop-Process -Name glitch -Force -ErrorAction Ignore
+    if (Test-Path "$env:ProgramFiles\Glitch\unins000.exe") { Uninstall-Glitch }
+    Remove-Item "$env:APPDATA\app.glitch.vpn", "$env:LOCALAPPDATA\app.glitch.vpn" -Recurse -Force -ErrorAction Ignore
+  }
+}
+
 # While Windows' own filters hold, an update may speak to nothing but the subscription's servers. seed.dart does here what a
 # file tells it: no other program can press Update. Between two connects stay under a minute, or GitHub cancels the job.
 Describe 'Updates with Kill switch on and no VPN' {

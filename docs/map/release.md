@@ -157,6 +157,12 @@ does not offer, would write `HKCU`. The service binary comes from the Windows bu
 to start it (`RP`) for interactive users (`IU`), before the start, so Connect starts a stopped service with no
 administrator prompt. Stopping and changing it stay with administrators.
 
+Setup and the uninstaller find Windows' own tools and modules: a program is started by its full path, and
+`UseWindowsOwnToolsAndModules`, the first thing each of the two does, sets `SystemRoot`, `windir`, `PATH` and `PSModulePath`
+to Windows' folders and removes the variables that choose the .NET runtime, for every program started after it. A new step
+needs nothing of its own for that. `PSModulePath` names its folder twice: PowerShell extends
+a value equal to the machine's, which may be that folder alone.
+
 The build brings the Visual C++ runtime: `windows/CMakeLists.txt` installs `vcruntime140.dll`,
 `vcruntime140_1.dll` and `msvcp140.dll` from the newest `VC/Redist/MSVC/<version>/x64/Microsoft.VC*.CRT` of the
 Visual Studio that builds the app (`VCToolsRedistDir`, else found beside the compiler) into the Release folder, so
@@ -232,7 +238,7 @@ An update over the proprietary layout removes `glitch_vpn.exe`, `libxrayawg.dll`
 
 A change to the `.iss` is checked by installing it, and `.github/workflows/installed.yml` does that on GitHub's Windows.
 `integration_test/installed/installed.Tests.ps1` (Pester) asks the shipped app from outside, through `curl`, the
-registry and a packet capture: on each engine an update over a connected copy, the service and the app killed, a route
+registry and a packet capture: an update and an uninstall that use Windows' own modules alone; on each engine an update over a connected copy, the service and the app killed, a route
 and the adapter of the tunnel taken away, a ping of the WireGuard server in use, an uninstall; then the system proxy
 given back. Before those, updates of subscriptions with Kill switch on and no VPN: through the subscription's own
 server, past the switch once its servers are dead and Update was answered, by themselves through a chosen server, and
