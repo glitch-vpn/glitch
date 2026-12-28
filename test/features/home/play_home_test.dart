@@ -46,7 +46,7 @@ import 'package:glitch/features/notifications/application/notices.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
-import '../../support/home_harness.dart' show inMemoryStore;
+import '../../support/home_harness.dart' show CountingRefresh, inMemoryStore;
 import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
 import '../../support/seed_servers.dart';
@@ -294,6 +294,37 @@ void main() {
       }
     },
   );
+
+  for (final (mode, size) in [
+    (ShellMode.mobile, playPhone360),
+    (ShellMode.mobile, playTabletPortrait),
+    (ShellMode.desktopSimple, ShellMode.desktopSimple.frame),
+  ]) {
+    testWidgets('pulling a provider list updates only that provider at $size', (
+      tester,
+    ) async {
+      CountingRefresh.reset();
+      await pumpPlayHome(
+        tester,
+        mode: mode,
+        size: size,
+        selection: null,
+        extraOverrides: [
+          homeControllerProvider.overrideWith(CountingRefresh.new),
+        ],
+      );
+      ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      ).read(openProviderTileProvider.notifier).open(const ProviderGroupKey(2));
+      await pumpFrames(tester);
+      await tester
+          .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+          .onRefresh();
+      await pumpFrames(tester);
+      expect(CountingRefresh.refreshedEvery, 0);
+      expect(CountingRefresh.refreshed, [2]);
+    });
+  }
 
   testWidgets('a tap on a country scrolls the list to it', (tester) async {
     await pumpPlayHome(tester);

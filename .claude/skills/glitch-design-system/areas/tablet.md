@@ -65,8 +65,8 @@ rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB2
   stand in the band, as in the phone's header, and at the end of a shelf of ten subscriptions the «+» would
   be four screens of swipe away. The order as on the TV: Auto, Favourites, the providers by last use. The
   provider's options (Account, Support, Details, Delete — K10's F18 menu) are the ⋮ in the head after Update
-  and Ping all, and the same menu on a long press on a tile. While Ping all runs (TB7, K8 «Ping all runs», #725) its button reads «Stop» with the ring gauge of the share measured in the icon's slot, named «Stop ping, 1,800 of 4,241», at Ping all's width so Update and ⋮ do not move; a tap ends the run, a loader stands in the ping slot of the servers not measured yet, and the order holds. The Auto tile (TB5) is its one row with Update all and Ping all to its right and nothing under it (#735). Pulling the list down updates all
-  subscriptions, as on the phone (K10, K11): the indicator's circle over the list, under the head. The empty
+  and Ping all, and the same menu on a long press on a tile. While Ping all runs (TB7, K8 «Ping all runs», #725) its button reads «Stop» with the ring gauge of the share measured in the icon's slot, named «Stop ping, 1,800 of 4,241», at Ping all's width so Update and ⋮ do not move; a tap ends the run, a loader stands in the ping slot of the servers not measured yet, and the order holds. The Auto tile (TB5) is its one row with Update all and Ping all to its right and nothing under it (#735). Pulling down updates the open
+  subscription alone, or all subscriptions on Auto (K42): the indicator's circle over the list, under the head. The empty
   Home (K3): the mascot at 60 % and not pressable, the empty state with «Add configuration» in main, no shelf
   (TB9).
 - **K36 server row, favourite and ping:** the row is K11's row, 56: the flag, the name over K8's protocol (or

@@ -128,7 +128,11 @@ void main() {
       await pumpFrames(tester);
 
       expect(opened, [
-        (key: GroupKey.favourites, name: _labels.serverSelection.favourites),
+        (
+          key: GroupKey.favourites,
+          name: _labels.serverSelection.favourites,
+          kind: ServerGroupKind.favourites,
+        ),
       ]);
     });
 

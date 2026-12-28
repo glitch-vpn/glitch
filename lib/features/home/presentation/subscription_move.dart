@@ -125,7 +125,7 @@ Future<void> showSubscriptionMove(
   offers.resolve(offer.providerId);
   report(applied);
   if (applied case Ok() when context.mounted) {
-    await refreshProvider(context, ref, offer.providerId);
+    await refreshProvider(context, offer.providerId);
   }
 }
 

@@ -296,7 +296,11 @@ void main() {
       await tester.tap(find.text('Remote'));
       await pumpFrames(tester);
 
-      expect(opened, (key: const ProviderGroupKey(2), name: 'Remote'));
+      expect(opened, (
+        key: const ProviderGroupKey(2),
+        name: 'Remote',
+        kind: ServerGroupKind.subscription,
+      ));
     });
 
     /// K10 and K11 draw the search at rest; a focused one would raise the

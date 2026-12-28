@@ -301,7 +301,6 @@ class _BlocksState extends ConsumerState<_Blocks> {
   Future<void> _update() async {
     final failed = await refreshProvider(
       context,
-      ref,
       widget.providerId,
       toastsFetchFailure: false,
     );

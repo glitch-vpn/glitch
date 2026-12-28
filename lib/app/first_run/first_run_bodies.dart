@@ -239,12 +239,7 @@ Widget _emptySubscriptionRow(
         loading: status.fetching,
         onPressed:
             () => unawaited(
-              refreshProvider(
-                context,
-                ref,
-                provider.id,
-                toastsFetchFailure: false,
-              ),
+              refreshProvider(context, provider.id, toastsFetchFailure: false),
             ),
       ),
     },

@@ -401,6 +401,20 @@ void main() {
       expect(CountingRefresh.refreshedEvery, 1);
     });
 
+    testWidgets('pulling inside a provider refreshes that provider alone', (
+      tester,
+    ) async {
+      await openPicker(tester);
+      await tester.tap(find.text('Remote'));
+      await pumpFrames(tester);
+      await tester.fling(find.text('B'), const Offset(0, 300), 1000);
+      await tester.pump(const Duration(milliseconds: 500));
+      await pumpFrames(tester);
+
+      expect(CountingRefresh.refreshedEvery, 0);
+      expect(CountingRefresh.refreshed, [2]);
+    });
+
     testWidgets('the summary of a provider refreshes that provider alone', (
       tester,
     ) async {

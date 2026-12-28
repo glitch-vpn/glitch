@@ -219,23 +219,6 @@ void refreshOwnGeoFiles(BuildContext context, WidgetRef ref) =>
 /// [HeldDownload]'s in every place.
 Future<bool> refreshProvider(
   BuildContext context,
-  WidgetRef ref,
-  int providerId, {
-  FetchLeave? letThrough,
-  bool toastsFetchFailure = true,
-  VoidCallback? onUpdated,
-}) => _updateSubscription(
-  context,
-  providerId,
-  letThrough: letThrough,
-  toastsFetchFailure: toastsFetchFailure,
-  onUpdated: onUpdated,
-);
-
-/// [refreshProvider]. It reads the tree once, so the button of its toast works
-/// after the place that asked is gone.
-Future<bool> _updateSubscription(
-  BuildContext context,
   int providerId, {
   FetchLeave? letThrough,
   bool toastsFetchFailure = true,
@@ -388,7 +371,7 @@ Future<void> refreshEverySubscription(
   final subscriptions = container.read(subscriptionsProvider).value;
   final stored = subscriptions?.keys ?? const [];
   if (defaultTargetPlatform == TargetPlatform.windows && stored.length == 1) {
-    await _updateSubscription(context, stored.single);
+    await refreshProvider(context, stored.single);
     return;
   }
   final showHeld = _heldToast(context);

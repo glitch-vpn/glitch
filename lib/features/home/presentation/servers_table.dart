@@ -836,7 +836,6 @@ class _GroupTable extends ConsumerWidget {
                     emptySubscription?.held == null
                 ? () => refreshProvider(
                   context,
-                  ref,
                   provider.id,
                   toastsFetchFailure: emptySubscription == null,
                 )

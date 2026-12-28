@@ -303,7 +303,6 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     final saysWhy = isEmptySubscription(built.groups[listed]!);
     final failed = await refreshProvider(
       context,
-      ref,
       provider.id,
       toastsFetchFailure: !saysWhy,
     );
@@ -322,8 +321,6 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     pingAll: pingAll,
     pickAuto: pickAuto,
     pickServer: pickServer,
-    refreshEverySubscription:
-        () => refreshEverySubscription(context, _controller),
     rename: rename,
     renamingServerId: renamingServerId,
     failedUpdateId: listPlace.failedUpdateId.value,
@@ -558,7 +555,6 @@ class ProviderServersHandlers {
     required this.pingAll,
     required this.pickAuto,
     required this.pickServer,
-    required this.refreshEverySubscription,
     required this.rename,
     required this.renamingServerId,
     required this.failedUpdateId,
@@ -576,7 +572,6 @@ class ProviderServersHandlers {
   final Future<void> Function(Object listed) pingAll;
   final Future<void> Function(Object listed) pickAuto;
   final PickServer pickServer;
-  final Future<void> Function() refreshEverySubscription;
 
   /// Opens the rename of a server's row, or closes it with null.
   final void Function(int? serverId) rename;
@@ -601,7 +596,6 @@ class ProviderServersHandlers {
         pingAll: pingAll,
         pickAuto: pickAuto,
         pickServer: pickServer ?? this.pickServer,
-        refreshEverySubscription: refreshEverySubscription,
         rename: rename,
         renamingServerId: renamingServerId,
         failedUpdateId: failedUpdateId,
@@ -640,6 +634,9 @@ class ProviderServersModel {
 
   ServerGroup? get openGroup =>
       openId is GroupKey ? groups[openId as GroupKey] : null;
+
+  bool get canRefresh =>
+      openId == autoTileId || (openGroup?.kind.hasSubscription ?? false);
 
   /// The open provider, where it is a subscription that brought no servers.
   int? get openEmptySubscription => switch (openGroup) {

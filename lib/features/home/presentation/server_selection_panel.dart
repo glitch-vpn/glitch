@@ -54,7 +54,7 @@ import 'server_list_head.dart';
 import 'subscription_summary.dart';
 
 /// A group whose servers the panel is showing.
-typedef ChosenGroup = ({GroupKey key, String name});
+typedef ChosenGroup = ({GroupKey key, String name, ServerGroupKind kind});
 
 /// A provider whose subscription details the panel is showing.
 typedef ChosenProvider = ({int id, String name});
@@ -84,11 +84,26 @@ Future<void> showServerSelection(BuildContext context) {
     ]),
     builder: (panelContext) {
       final group = chosen.value;
-      Future<void> refresh() {
-        final container = ProviderScope.containerOf(panelContext);
-        return refreshEverySubscription(
+      Future<void> refresh() async {
+        final container = ProviderScope.containerOf(
           panelContext,
-          container.read(homeControllerProvider.notifier),
+          listen: false,
+        );
+        if (group == null) {
+          await refreshEverySubscription(
+            panelContext,
+            container.read(homeControllerProvider.notifier),
+          );
+          return;
+        }
+        final groups =
+            container.read(serverGroupsProvider(open: group.key)).value;
+        final listed = groupIn(groups ?? const [], group.key);
+        if (listed == null || !listed.kind.hasSubscription) return;
+        await refreshProvider(
+          panelContext,
+          listed.provider!.id,
+          toastsFetchFailure: !isEmptySubscription(listed),
         );
       }
 
@@ -132,7 +147,7 @@ Future<void> showServerSelection(BuildContext context) {
         bodyKey: group?.key,
         focusesField: false,
         actions: group == null ? providerChoiceActions(panelContext) : null,
-        onRefresh: refresh,
+        onRefresh: group == null || group.kind.hasSubscription ? refresh : null,
         onBack: group == null ? null : () => chosen.value = null,
         holdsChoice: false,
         slivers: [
@@ -440,6 +455,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
                               ? null
                               : () => widget.onOpen((
                                 key: favourites.key,
+                                kind: favourites.kind,
                                 name: serverGroupTitle(
                                   translations,
                                   favourites,
@@ -595,7 +611,7 @@ class _ProviderRow extends ConsumerWidget {
       renaming: renaming,
       onRenamed: onRenamed,
       onRenameCancelled: onRenameCancelled,
-      onOpen: () => onOpen((key: ProviderGroupKey(provider.id), name: name)),
+      onOpen: () => onOpen((key: group.key, name: name, kind: group.kind)),
     );
   }
 }
@@ -696,7 +712,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
               serverCount: group.servers.length,
               onMeasurePings: () => measureGroupPings(context, ref, group.key),
               refreshing: refreshing,
-              onRefresh: () => refreshProvider(context, ref, provider.id),
+              onRefresh: () => refreshProvider(context, provider.id),
               onOpenAccount: _opener(subscription.webPageUrl),
               onOpenSupport: _opener(subscription.supportUrl),
             )

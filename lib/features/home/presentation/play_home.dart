@@ -613,19 +613,19 @@ class _PlayPage extends ConsumerWidget {
       ),
     );
 
-    final page = ValueListenableBuilder(
-      valueListenable: refreshEdge,
-      builder:
-          (context, edge, list) => GlitchRefreshIndicator(
-            edge: edge,
-            onRefresh:
-                model.openEmptySubscription == null
-                    ? handlers.refreshEverySubscription
-                    : () => handlers.update(model.openId),
-            child: list!,
-          ),
-      child: list,
-    );
+    final page =
+        !model.canRefresh
+            ? list
+            : ValueListenableBuilder(
+              valueListenable: refreshEdge,
+              builder:
+                  (context, edge, list) => GlitchRefreshIndicator(
+                    edge: edge,
+                    onRefresh: () => handlers.update(model.openId),
+                    child: list!,
+                  ),
+              child: list,
+            );
     return LayoutBuilder(
       builder:
           (context, constraints) => _PageSides(
