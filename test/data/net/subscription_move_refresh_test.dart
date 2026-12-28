@@ -14,6 +14,7 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/refresh_scheduler.dart';
+import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/subscription_refresher.dart';
 import 'package:glitch/data/pending_removal_sweeper.dart';
@@ -422,6 +423,37 @@ void main() {
         expect(row.supportUrl, 'https://help.test/');
       },
     );
+    for (final answered in [true, false]) {
+      test(
+        'an allowed redirect that ${answered ? 'answers 503' : 'gets no answer'} asks for no second Allow',
+        () async {
+          final transport = FakeSubscriptionTransport([
+            FetchResponse(
+              status:
+                  answered
+                      ? const StatusCode(503)
+                      : const TransportFailed(TransportFailure.unreachable),
+              everyHopOnUsersNetwork: true,
+              anyHopHttps: true,
+              redirected: true,
+              movedTo: next,
+            ),
+          ]);
+          final leave = FetchLeave({
+            fetchOriginOf(original),
+            fetchOriginOf(next),
+          });
+          final outcome = valueOf(
+            await provider
+                .refresher(over: transport)
+                .refresh(id, letThrough: leave),
+          );
+          expect(leave.end, isNull);
+          expect(outcome.failure, isNotNull);
+          expect((await provider.rowOf(id)).moveUrl, next.toString());
+        },
+      );
+    }
     test(
       'an occupied destination joins only after delivering servers',
       () async {

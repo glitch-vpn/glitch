@@ -286,7 +286,7 @@ class SubscriptionRefresher {
         if (letThrough.end == null &&
             !answer.read.hasServers &&
             pending != null &&
-            (!onlyMove || pending != first)) {
+            !asked.contains(fetched(pending!))) {
           await checkpoint();
           letThrough.end = NeedsNewAddress(fetchOriginOf(Uri.parse(pending!)));
         }
