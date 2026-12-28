@@ -1568,6 +1568,29 @@ Endpoint = awg.example.invalid:51820
       expect(outcome.held!.until, now.add(const Duration(hours: 1)));
     });
 
+    test(
+      'a retired backup cannot cancel the primary’s requested retry',
+      () async {
+        final id = await create();
+        await refresherWith([
+          fetchResponse(200, body: oneServerLink),
+        ]).refresh(id);
+        await withFallback(id, 'https://fallback.example.com/sub');
+        final outcome = valueOf(
+          await refresherWith([
+            fetchResponse(429, retryAfter: const Duration(hours: 1)),
+            fetchResponse(410),
+          ]).refresh(id),
+        );
+
+        expect(
+          (await subscriptions.read(id))!.state,
+          SubscriptionState.transient,
+        );
+        expect(outcome.held?.until, now.add(const Duration(hours: 1)));
+      },
+    );
+
     test('is not tried when the primary answers', () async {
       final id = await create();
       await withFallback(id, 'https://fallback.example.com/sub');

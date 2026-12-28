@@ -1244,9 +1244,9 @@ class _Answer {
     if (outcome.accepted) return this;
     if (response.status is TransportFailed) return next;
     return switch (next.read.outcome) {
-      Transient()
-          when next.response.status is TransportFailed ||
-              outcome is Transient && outcome.retryAfter != null =>
+      Transient() when next.response.status is TransportFailed => this,
+      Transient() || Rejected()
+          when outcome is Transient && outcome.retryAfter != null =>
         this,
       Rejected(stopsImmediately: false) when outcome is Transient => this,
       _ => next,
