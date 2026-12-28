@@ -5257,6 +5257,17 @@ class $SubscriptionsTable extends Subscriptions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _moveUrlMeta = const VerificationMeta(
+    'moveUrl',
+  );
+  @override
+  late final GeneratedColumn<String> moveUrl = GeneratedColumn<String>(
+    'move_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _autoroutingUrlMeta = const VerificationMeta(
     'autoroutingUrl',
   );
@@ -5500,6 +5511,7 @@ class $SubscriptionsTable extends Subscriptions
     providerId,
     url,
     fallbackUrl,
+    moveUrl,
     autoroutingUrl,
     etag,
     lastModified,
@@ -5555,6 +5567,12 @@ class $SubscriptionsTable extends Subscriptions
           data['fallback_url']!,
           _fallbackUrlMeta,
         ),
+      );
+    }
+    if (data.containsKey('move_url')) {
+      context.handle(
+        _moveUrlMeta,
+        moveUrl.isAcceptableOrUnknown(data['move_url']!, _moveUrlMeta),
       );
     }
     if (data.containsKey('autorouting_url')) {
@@ -5736,6 +5754,10 @@ class $SubscriptionsTable extends Subscriptions
         DriftSqlType.string,
         data['${effectivePrefix}fallback_url'],
       ),
+      moveUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}move_url'],
+      ),
       autoroutingUrl: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}autorouting_url'],
@@ -5850,6 +5872,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
   final int providerId;
   final String url;
   final String? fallbackUrl;
+  final String? moveUrl;
 
   /// The `autorouting` address the last response named, kept to be shown and to
   /// be read again when the subscription answers `304`. Null once a response
@@ -5895,6 +5918,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     required this.providerId,
     required this.url,
     this.fallbackUrl,
+    this.moveUrl,
     this.autoroutingUrl,
     this.etag,
     this.lastModified,
@@ -5924,6 +5948,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     map['url'] = Variable<String>(url);
     if (!nullToAbsent || fallbackUrl != null) {
       map['fallback_url'] = Variable<String>(fallbackUrl);
+    }
+    if (!nullToAbsent || moveUrl != null) {
+      map['move_url'] = Variable<String>(moveUrl);
     }
     if (!nullToAbsent || autoroutingUrl != null) {
       map['autorouting_url'] = Variable<String>(autoroutingUrl);
@@ -5999,6 +6026,10 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           fallbackUrl == null && nullToAbsent
               ? const Value.absent()
               : Value(fallbackUrl),
+      moveUrl:
+          moveUrl == null && nullToAbsent
+              ? const Value.absent()
+              : Value(moveUrl),
       autoroutingUrl:
           autoroutingUrl == null && nullToAbsent
               ? const Value.absent()
@@ -6083,6 +6114,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       providerId: serializer.fromJson<int>(json['providerId']),
       url: serializer.fromJson<String>(json['url']),
       fallbackUrl: serializer.fromJson<String?>(json['fallbackUrl']),
+      moveUrl: serializer.fromJson<String?>(json['moveUrl']),
       autoroutingUrl: serializer.fromJson<String?>(json['autoroutingUrl']),
       etag: serializer.fromJson<String?>(json['etag']),
       lastModified: serializer.fromJson<String?>(json['lastModified']),
@@ -6123,6 +6155,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       'providerId': serializer.toJson<int>(providerId),
       'url': serializer.toJson<String>(url),
       'fallbackUrl': serializer.toJson<String?>(fallbackUrl),
+      'moveUrl': serializer.toJson<String?>(moveUrl),
       'autoroutingUrl': serializer.toJson<String?>(autoroutingUrl),
       'etag': serializer.toJson<String?>(etag),
       'lastModified': serializer.toJson<String?>(lastModified),
@@ -6155,6 +6188,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     int? providerId,
     String? url,
     Value<String?> fallbackUrl = const Value.absent(),
+    Value<String?> moveUrl = const Value.absent(),
     Value<String?> autoroutingUrl = const Value.absent(),
     Value<String?> etag = const Value.absent(),
     Value<String?> lastModified = const Value.absent(),
@@ -6180,6 +6214,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     providerId: providerId ?? this.providerId,
     url: url ?? this.url,
     fallbackUrl: fallbackUrl.present ? fallbackUrl.value : this.fallbackUrl,
+    moveUrl: moveUrl.present ? moveUrl.value : this.moveUrl,
     autoroutingUrl:
         autoroutingUrl.present ? autoroutingUrl.value : this.autoroutingUrl,
     etag: etag.present ? etag.value : this.etag,
@@ -6223,6 +6258,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       url: data.url.present ? data.url.value : this.url,
       fallbackUrl:
           data.fallbackUrl.present ? data.fallbackUrl.value : this.fallbackUrl,
+      moveUrl: data.moveUrl.present ? data.moveUrl.value : this.moveUrl,
       autoroutingUrl:
           data.autoroutingUrl.present
               ? data.autoroutingUrl.value
@@ -6291,6 +6327,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           ..write('providerId: $providerId, ')
           ..write('url: $url, ')
           ..write('fallbackUrl: $fallbackUrl, ')
+          ..write('moveUrl: $moveUrl, ')
           ..write('autoroutingUrl: $autoroutingUrl, ')
           ..write('etag: $etag, ')
           ..write('lastModified: $lastModified, ')
@@ -6321,6 +6358,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     providerId,
     url,
     fallbackUrl,
+    moveUrl,
     autoroutingUrl,
     etag,
     lastModified,
@@ -6350,6 +6388,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           other.providerId == this.providerId &&
           other.url == this.url &&
           other.fallbackUrl == this.fallbackUrl &&
+          other.moveUrl == this.moveUrl &&
           other.autoroutingUrl == this.autoroutingUrl &&
           other.etag == this.etag &&
           other.lastModified == this.lastModified &&
@@ -6377,6 +6416,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
   final Value<int> providerId;
   final Value<String> url;
   final Value<String?> fallbackUrl;
+  final Value<String?> moveUrl;
   final Value<String?> autoroutingUrl;
   final Value<String?> etag;
   final Value<String?> lastModified;
@@ -6402,6 +6442,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.providerId = const Value.absent(),
     this.url = const Value.absent(),
     this.fallbackUrl = const Value.absent(),
+    this.moveUrl = const Value.absent(),
     this.autoroutingUrl = const Value.absent(),
     this.etag = const Value.absent(),
     this.lastModified = const Value.absent(),
@@ -6428,6 +6469,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.providerId = const Value.absent(),
     required String url,
     this.fallbackUrl = const Value.absent(),
+    this.moveUrl = const Value.absent(),
     this.autoroutingUrl = const Value.absent(),
     this.etag = const Value.absent(),
     this.lastModified = const Value.absent(),
@@ -6454,6 +6496,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Expression<int>? providerId,
     Expression<String>? url,
     Expression<String>? fallbackUrl,
+    Expression<String>? moveUrl,
     Expression<String>? autoroutingUrl,
     Expression<String>? etag,
     Expression<String>? lastModified,
@@ -6480,6 +6523,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       if (providerId != null) 'provider_id': providerId,
       if (url != null) 'url': url,
       if (fallbackUrl != null) 'fallback_url': fallbackUrl,
+      if (moveUrl != null) 'move_url': moveUrl,
       if (autoroutingUrl != null) 'autorouting_url': autoroutingUrl,
       if (etag != null) 'etag': etag,
       if (lastModified != null) 'last_modified': lastModified,
@@ -6510,6 +6554,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Value<int>? providerId,
     Value<String>? url,
     Value<String?>? fallbackUrl,
+    Value<String?>? moveUrl,
     Value<String?>? autoroutingUrl,
     Value<String?>? etag,
     Value<String?>? lastModified,
@@ -6536,6 +6581,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       providerId: providerId ?? this.providerId,
       url: url ?? this.url,
       fallbackUrl: fallbackUrl ?? this.fallbackUrl,
+      moveUrl: moveUrl ?? this.moveUrl,
       autoroutingUrl: autoroutingUrl ?? this.autoroutingUrl,
       etag: etag ?? this.etag,
       lastModified: lastModified ?? this.lastModified,
@@ -6571,6 +6617,9 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     }
     if (fallbackUrl.present) {
       map['fallback_url'] = Variable<String>(fallbackUrl.value);
+    }
+    if (moveUrl.present) {
+      map['move_url'] = Variable<String>(moveUrl.value);
     }
     if (autoroutingUrl.present) {
       map['autorouting_url'] = Variable<String>(autoroutingUrl.value);
@@ -6650,6 +6699,7 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
           ..write('providerId: $providerId, ')
           ..write('url: $url, ')
           ..write('fallbackUrl: $fallbackUrl, ')
+          ..write('moveUrl: $moveUrl, ')
           ..write('autoroutingUrl: $autoroutingUrl, ')
           ..write('etag: $etag, ')
           ..write('lastModified: $lastModified, ')
@@ -15732,6 +15782,7 @@ typedef $$SubscriptionsTableCreateCompanionBuilder =
       Value<int> providerId,
       required String url,
       Value<String?> fallbackUrl,
+      Value<String?> moveUrl,
       Value<String?> autoroutingUrl,
       Value<String?> etag,
       Value<String?> lastModified,
@@ -15759,6 +15810,7 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder =
       Value<int> providerId,
       Value<String> url,
       Value<String?> fallbackUrl,
+      Value<String?> moveUrl,
       Value<String?> autoroutingUrl,
       Value<String?> etag,
       Value<String?> lastModified,
@@ -15824,6 +15876,11 @@ class $$SubscriptionsTableFilterComposer
 
   ColumnFilters<String> get fallbackUrl => $composableBuilder(
     column: $table.fallbackUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get moveUrl => $composableBuilder(
+    column: $table.moveUrl,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15977,6 +16034,11 @@ class $$SubscriptionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get moveUrl => $composableBuilder(
+    column: $table.moveUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get autoroutingUrl => $composableBuilder(
     column: $table.autoroutingUrl,
     builder: (column) => ColumnOrderings(column),
@@ -16122,6 +16184,9 @@ class $$SubscriptionsTableAnnotationComposer
     column: $table.fallbackUrl,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get moveUrl =>
+      $composableBuilder(column: $table.moveUrl, builder: (column) => column);
 
   GeneratedColumn<String> get autoroutingUrl => $composableBuilder(
     column: $table.autoroutingUrl,
@@ -16278,6 +16343,7 @@ class $$SubscriptionsTableTableManager
                 Value<int> providerId = const Value.absent(),
                 Value<String> url = const Value.absent(),
                 Value<String?> fallbackUrl = const Value.absent(),
+                Value<String?> moveUrl = const Value.absent(),
                 Value<String?> autoroutingUrl = const Value.absent(),
                 Value<String?> etag = const Value.absent(),
                 Value<String?> lastModified = const Value.absent(),
@@ -16303,6 +16369,7 @@ class $$SubscriptionsTableTableManager
                 providerId: providerId,
                 url: url,
                 fallbackUrl: fallbackUrl,
+                moveUrl: moveUrl,
                 autoroutingUrl: autoroutingUrl,
                 etag: etag,
                 lastModified: lastModified,
@@ -16330,6 +16397,7 @@ class $$SubscriptionsTableTableManager
                 Value<int> providerId = const Value.absent(),
                 required String url,
                 Value<String?> fallbackUrl = const Value.absent(),
+                Value<String?> moveUrl = const Value.absent(),
                 Value<String?> autoroutingUrl = const Value.absent(),
                 Value<String?> etag = const Value.absent(),
                 Value<String?> lastModified = const Value.absent(),
@@ -16355,6 +16423,7 @@ class $$SubscriptionsTableTableManager
                 providerId: providerId,
                 url: url,
                 fallbackUrl: fallbackUrl,
+                moveUrl: moveUrl,
                 autoroutingUrl: autoroutingUrl,
                 etag: etag,
                 lastModified: lastModified,

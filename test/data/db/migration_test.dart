@@ -3657,9 +3657,22 @@ void main() {
     addTearDown(db.close);
     final row = await db.select(db.subscriptions).getSingle();
     expect(row.state.name, 'rejected');
+    expect(row.moveUrl, isNull);
     expect(row.keptListReason, isNull);
     expect(row.refusalExpiresAt, isNull);
     expect(row.refusalRefillAt, isNull);
+  });
+
+  test('v55 opens a database with a pending move column', () async {
+    final schema = await verifier.schemaAt(54);
+    final old = DatabaseAtV54(schema.newConnection());
+    await old.customStatement(
+      'ALTER TABLE subscriptions ADD COLUMN move_url TEXT',
+    );
+    await old.close();
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    expect(await db.select(db.subscriptions).get(), isEmpty);
   });
 
   test('v53 asks every subscription for a full answer once', () async {

@@ -18728,6 +18728,7 @@ final class Schema55 extends i0.VersionedSchema {
         _column_8,
         _column_35,
         _column_36,
+        _column_171,
         _column_79,
         _column_37,
         _column_38,
@@ -18736,9 +18737,9 @@ final class Schema55 extends i0.VersionedSchema {
         _column_40,
         _column_41,
         _column_42,
-        _column_171,
         _column_172,
         _column_173,
+        _column_174,
         _column_44,
         _column_45,
         _column_46,
@@ -18950,6 +18951,8 @@ class Shape66 extends i0.VersionedTable {
       columnsByName['url']! as i1.GeneratedColumn<String>;
   i1.GeneratedColumn<String> get fallbackUrl =>
       columnsByName['fallback_url']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get moveUrl =>
+      columnsByName['move_url']! as i1.GeneratedColumn<String>;
   i1.GeneratedColumn<String> get autoroutingUrl =>
       columnsByName['autorouting_url']! as i1.GeneratedColumn<String>;
   i1.GeneratedColumn<String> get etag =>
@@ -18996,13 +18999,21 @@ class Shape66 extends i0.VersionedTable {
 
 i1.GeneratedColumn<String> _column_171(String aliasedName) =>
     i1.GeneratedColumn<String>(
+      'move_url',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_172(String aliasedName) =>
+    i1.GeneratedColumn<String>(
       'kept_list_reason',
       aliasedName,
       true,
       type: i1.DriftSqlType.string,
       $customConstraints: 'NULL',
     );
-i1.GeneratedColumn<int> _column_172(String aliasedName) =>
+i1.GeneratedColumn<int> _column_173(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'refusal_expires_at',
       aliasedName,
@@ -19010,7 +19021,7 @@ i1.GeneratedColumn<int> _column_172(String aliasedName) =>
       type: i1.DriftSqlType.int,
       $customConstraints: 'NULL',
     );
-i1.GeneratedColumn<int> _column_173(String aliasedName) =>
+i1.GeneratedColumn<int> _column_174(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'refusal_refill_at',
       aliasedName,
