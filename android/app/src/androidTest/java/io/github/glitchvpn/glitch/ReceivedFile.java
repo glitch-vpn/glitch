@@ -15,7 +15,7 @@ import java.nio.file.StandardCopyOption;
 
 /**
  * An app that a file can be shared with: it keeps the file where the shell user reads it
- * (integration_test/share_and_save_test.dart). In Java, as {@link OpenPage} is.
+ * (receivedFile of integration_test/share_and_save_test.dart). In Java, as {@link OpenPage} is.
  */
 public final class ReceivedFile extends Activity {
     @Override

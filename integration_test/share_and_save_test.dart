@@ -19,8 +19,8 @@ import 'support/scenario.dart';
 
 /// ReceivedFile.java of android/app/src/androidTest, as Android's list of apps
 /// calls it, and the file it keeps what it was sent in.
-const _anotherApp = 'Another app';
-const _received =
+const anotherApp = 'Another app';
+const receivedFile =
     '/sdcard/Android/data/io.github.glitchvpn.glitch.scenarios.test/files/received.txt';
 
 void main() {
@@ -47,8 +47,8 @@ void main() {
     await glitch.pressOn(
       find.widgetWithText(GlitchButton, t.serverSelection.share),
     );
-    await glitch.android!.tap(AndroidSelector(text: _anotherApp));
-    final received = await _onceThere('cat $_received');
+    await glitch.android!.tap(AndroidSelector(text: anotherApp));
+    final received = await onceThere('cat $receivedFile');
     expect(const LineSplitter().convert(received), lines);
     expect(received, contains('<ip>'));
     expect(received, isNot(contains('1.0.')));
@@ -61,14 +61,14 @@ void main() {
     );
     expect(await saved, isTrue);
     expect(
-      await _onceThere('cat /sdcard/Download/glitch-report.json'),
+      await onceThere('cat /sdcard/Download/glitch-report.json'),
       '{"report": true}',
     );
   });
 }
 
 /// What [read] prints, once the file it reads is there.
-Future<String> _onceThere(String read) => runInAndroid(
+Future<String> onceThere(String read) => runInAndroid(
   'for i in \$(seq 50); do $read 2>/dev/null && exit; sleep 0.2; done; '
   'echo nothing came',
 );

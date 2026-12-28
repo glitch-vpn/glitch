@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
-        <!-- The app that integration_test/share_and_save_test.dart shares a file with. -->
+        <!-- The app that the scenarios of integration_test/ share a file with. -->
         <activity
             android:name="io.github.glitchvpn.glitch.ReceivedFile"
             android:exported="true"
@@ -8,6 +8,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/json" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>

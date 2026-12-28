@@ -22,4 +22,7 @@ class SystemFolders extends PathProviderPlatform {
 
   @override
   Future<String?> getApplicationCachePath() => _folder('cache');
+
+  @override
+  Future<String?> getTemporaryPath() => _folder('temporary');
 }
