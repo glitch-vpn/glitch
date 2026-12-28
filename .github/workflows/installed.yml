@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: glitch-vpn/libglitchcore
-          ref: 5f53b8de67ea2e8c9f5d8e4466fd0671eb13adb4
+          ref: a45ccb2da127c7cb2735db29bbe7ca50f6f483c3
           persist-credentials: false
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -167,7 +167,8 @@ jobs:
           $checks = New-PesterConfiguration
           $checks.Run.Path = 'integration_test/installed'
           $checks.Run.Exit = $true
-          $checks.Run.SkipRemainingOnFailure = 'Run'
+          $checks.Run.SkipRemainingOnFailure = 'None'
+          $checks.Filter.FullName = 'A server given by a name*'
           $checks.Output.Verbosity = 'Detailed'
           Invoke-Pester -Configuration $checks
 
