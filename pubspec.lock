@@ -466,8 +466,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.2.60"
-      resolved-ref: "4f5e26e26930dac48054233d0c57bf507466a2cc"
+      ref: "90bf83e8d058aa2018997437a53c3ade46fc9356"
+      resolved-ref: "90bf83e8d058aa2018997437a53c3ade46fc9356"
       url: "https://github.com/glitch-vpn/glitch_vpn_core_plugin.git"
     source: git
     version: "0.2.60"
