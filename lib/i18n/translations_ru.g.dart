@@ -2387,6 +2387,13 @@ class _Translations$settings$routing$group$ru extends Translations$settings$rout
 	@override String deleteTitle({required Object name}) => 'Удалить «${name}»?';
 	@override String get deleteBody => 'Её правила удаляются вместе с ней.';
 	@override String get providerReset => 'Изменения сбрасываются при обновлении подписки';
+	@override String exportWithout({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: 'Экспортировать без ${n} правила?',
+		few: 'Экспортировать без ${n} правил?',
+		many: 'Экспортировать без ${n} правил?',
+		other: 'Экспортировать без ${n} правила?',
+	);
+	@override String get notInFile => 'В файле не будет правил на серверы, Авто и цепочки';
 }
 
 // Path: settings.routing.newGroup
@@ -2403,6 +2410,7 @@ class _Translations$settings$routing$newGroup$ru extends Translations$settings$r
 	@override String get fromFile => 'Импорт из файла';
 	@override String get fromLink => 'Импорт по ссылке';
 	@override String get create => 'Создать';
+	@override String get createdOff => 'Группа будет выключена';
 }
 
 // Path: settings.routing.profile
@@ -3276,6 +3284,8 @@ extension on TranslationsRu {
 			'settings.routing.group.deleteTitle' => ({required Object name}) => 'Удалить «${name}»?',
 			'settings.routing.group.deleteBody' => 'Её правила удаляются вместе с ней.',
 			'settings.routing.group.providerReset' => 'Изменения сбрасываются при обновлении подписки',
+			'settings.routing.group.exportWithout' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Экспортировать без ${n} правила?', few: 'Экспортировать без ${n} правил?', many: 'Экспортировать без ${n} правил?', other: 'Экспортировать без ${n} правила?', ), 
+			'settings.routing.group.notInFile' => 'В файле не будет правил на серверы, Авто и цепочки',
 			'settings.routing.newGroup.name' => 'Название',
 			'settings.routing.newGroup.rules' => 'Правила',
 			'settings.routing.newGroup.empty' => 'Пустая',
@@ -3283,6 +3293,7 @@ extension on TranslationsRu {
 			'settings.routing.newGroup.fromFile' => 'Импорт из файла',
 			'settings.routing.newGroup.fromLink' => 'Импорт по ссылке',
 			'settings.routing.newGroup.create' => 'Создать',
+			'settings.routing.newGroup.createdOff' => 'Группа будет выключена',
 			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Исключено ${n} записей', one: 'Исключена ${n} запись', few: 'Исключено ${n} записи', many: 'Исключено ${n} записей', other: 'Исключено ${n} записи', ), 
 			'settings.routing.preview.action' => 'Что применяется к серверу',
 			'settings.routing.preview.title' => 'Что применяется',
@@ -3322,11 +3333,11 @@ extension on TranslationsRu {
 			'settings.routing.entryKind.ip' => 'IP-адрес',
 			'settings.routing.entryStatus.ipOnly' => 'Только IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Заменяет правило ${provider}',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} МБ',
 			'settings.routing.entryLeftOut.android' => 'Не поддерживается на Android',
 			'settings.routing.entryLeftOut.proxy' => 'Не поддерживается в режиме прокси',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Не поддерживается в ${engine}',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Цепочка не поддерживается в ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Нет geo-файла',

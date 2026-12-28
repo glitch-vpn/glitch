@@ -1908,24 +1908,29 @@ void main() {
   });
 
   group('records', () {
-    test('records refused outside the default group', () async {
-      final provider = await provisionGroup(await insertProvider(), const []);
-      final own = valueOf(
-        await _create(repository, const RoutingLinkImport(rules: []), 'Mine'),
-      );
-
-      for (final id in [provider, own]) {
-        expect(
-          failureOf(await repository.setGroupDnsHosts(id, '{"a":"1.1.1.1"}')),
-          isA<RecordsOnlyInDefaultGroup>(),
+    test(
+      'records go on a group of the user\'s own, not a provider\'s',
+      () async {
+        final provider = await provisionGroup(await insertProvider(), const []);
+        final own = valueOf(
+          await _create(repository, const RoutingLinkImport(rules: []), 'Mine'),
         );
-      }
-      valueOf(await repository.setGroupDnsHosts(userGroup, '{"a":"1.1.1.1"}'));
-      final stored =
-          await (db.select(db.ruleGroups)
-            ..where((g) => g.id.equals(userGroup))).getSingle();
-      expect(stored.dnsHosts, '{"a":"1.1.1.1"}');
-    });
+
+        expect(
+          failureOf(
+            await repository.setGroupDnsHosts(provider, '{"a":"1.1.1.1"}'),
+          ),
+          isA<RecordsNotInProviderGroup>(),
+        );
+        for (final id in [userGroup, own]) {
+          valueOf(await repository.setGroupDnsHosts(id, '{"a":"1.1.1.1"}'));
+          final stored =
+              await (db.select(db.ruleGroups)
+                ..where((g) => g.id.equals(id))).getSingle();
+          expect(stored.dnsHosts, '{"a":"1.1.1.1"}');
+        }
+      },
+    );
 
     test('the other DNS fields are set on any group', () async {
       final provider = await provisionGroup(await insertProvider(), const []);

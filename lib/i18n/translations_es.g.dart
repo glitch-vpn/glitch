@@ -2326,6 +2326,11 @@ class _Translations$settings$routing$group$es extends Translations$settings$rout
 	@override String deleteTitle({required Object name}) => '¿Eliminar «${name}»?';
 	@override String get deleteBody => 'Sus reglas se eliminan con él.';
 	@override String get providerReset => 'Los cambios se restablecen cuando se actualiza la suscripción';
+	@override String exportWithout({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '¿Exportar sin ${n} regla?',
+		other: '¿Exportar sin ${n} reglas?',
+	);
+	@override String get notInFile => 'El archivo no incluirá las reglas hacia servidores, Auto y cadenas';
 }
 
 // Path: settings.routing.newGroup
@@ -2342,6 +2347,7 @@ class _Translations$settings$routing$newGroup$es extends Translations$settings$r
 	@override String get fromFile => 'Importar desde archivo';
 	@override String get fromLink => 'Importar desde enlace';
 	@override String get create => 'Crear';
+	@override String get createdOff => 'El grupo estará desactivado';
 }
 
 // Path: settings.routing.profile
@@ -3210,6 +3216,8 @@ extension on TranslationsEs {
 			'settings.routing.group.deleteTitle' => ({required Object name}) => '¿Eliminar «${name}»?',
 			'settings.routing.group.deleteBody' => 'Sus reglas se eliminan con él.',
 			'settings.routing.group.providerReset' => 'Los cambios se restablecen cuando se actualiza la suscripción',
+			'settings.routing.group.exportWithout' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '¿Exportar sin ${n} regla?', other: '¿Exportar sin ${n} reglas?', ), 
+			'settings.routing.group.notInFile' => 'El archivo no incluirá las reglas hacia servidores, Auto y cadenas',
 			'settings.routing.newGroup.name' => 'Nombre',
 			'settings.routing.newGroup.rules' => 'Reglas',
 			'settings.routing.newGroup.empty' => 'Vacío',
@@ -3217,6 +3225,7 @@ extension on TranslationsEs {
 			'settings.routing.newGroup.fromFile' => 'Importar desde archivo',
 			'settings.routing.newGroup.fromLink' => 'Importar desde enlace',
 			'settings.routing.newGroup.create' => 'Crear',
+			'settings.routing.newGroup.createdOff' => 'El grupo estará desactivado',
 			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} entrada excluida', other: '${n} entradas excluidas', ), 
 			'settings.routing.preview.action' => 'Ver qué se aplica a un servidor',
 			'settings.routing.preview.title' => 'Qué se aplica',
@@ -3256,11 +3265,11 @@ extension on TranslationsEs {
 			'settings.routing.entryKind.ip' => 'Dirección IP',
 			'settings.routing.entryStatus.ipOnly' => 'Solo IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Anula la regla de ${provider}',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'No compatible con Android',
 			'settings.routing.entryLeftOut.proxy' => 'No compatible con el modo Proxy',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'No compatible con ${engine}',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Cadena no compatible con ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Falta el archivo geo',

@@ -16,7 +16,6 @@ import '../net/update_routes.dart'
 import '../repositories/geo_repository.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/store_failure.dart';
-import '../sources/routing_link_import.dart' show linkGeoAddressAllowed;
 import 'built_in_geo_renewal.dart';
 import 'geo_defaults.dart';
 import 'geo_fetch_result.dart' show GeoTransportFailed;
@@ -541,13 +540,12 @@ class GeoGroupFetcher {
       !await _triedWithoutResult(address) &&
       await _mayRunInBackground();
 
-  /// The rule a stored address is held to when no delivery or link is at hand to
-  /// judge it by: the user's own are dialled as typed, a link's under the link's
-  /// rule, and a provider's under the rule of the subscription it came from.
+  /// The rule a stored address is held to when no delivery is at hand to judge it
+  /// by: one of the user's own groups is dialled as stored, since the user typed
+  /// it or the import judged it, and a provider's under the rule of the
+  /// subscription it came from.
   bool Function(String url) _allowedFor(RuleGroupWithRules entry) {
-    final group = entry.group;
-    if (group.isDefault) return (_) => true;
-    if (group.providerId == null) return linkGeoAddressAllowed;
+    if (entry.group.providerId == null) return (_) => true;
     return (url) => storedGeoAddressAllowed(entry.subscriptionOrigin, url);
   }
 

@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
+import 'dart:io' show InternetAddress;
 
 import '../db/tables.dart';
 
@@ -65,6 +66,35 @@ String? encodeDnsResolvers(String text) {
   final entries = splitResolvers(text);
   return entries.isEmpty ? null : jsonEncode(entries);
 }
+
+/// One resolver per entry: an address with an optional port, or a URL of a
+/// scheme the cores speak.
+bool isDnsServerAddress(String entry) {
+  final value = entry.trim();
+  if (value.isEmpty) return false;
+  final url = RegExp(r'^(https|quic|tls|tcp|h3)://[^\s/]+(/\S*)?$');
+  if (url.hasMatch(value)) return true;
+  final bracketed = RegExp(
+    r'^\[([0-9a-fA-F:.]+)\](:\d{1,5})?$',
+  ).firstMatch(value);
+  if (bracketed != null) {
+    return InternetAddress.tryParse(bracketed.group(1)!) != null;
+  }
+  if (InternetAddress.tryParse(value) != null) return true;
+  final withPort = RegExp(r'^([0-9.]+):(\d{1,5})$').firstMatch(value);
+  return withPort != null &&
+      InternetAddress.tryParse(withPort.group(1)!) != null;
+}
+
+/// Whether a DNS record of the user's own may stand for [domain]. A name with a
+/// `:` is an engine's matcher (`geosite:`, `regexp:`), and one the engine cannot
+/// read keeps it from starting.
+bool isDnsRecordDomain(String domain) =>
+    domain.trim().isNotEmpty && !RegExp(r'[\s/:]').hasMatch(domain.trim());
+
+/// Whether a DNS record of the user's own may answer with [address].
+bool isDnsRecordAddress(String address) =>
+    InternetAddress.tryParse(address.trim()) != null;
 
 /// Whether the custom-hosts text is a value the store accepts: empty (which
 /// clears the column) or a JSON object every one of whose entries the assembler

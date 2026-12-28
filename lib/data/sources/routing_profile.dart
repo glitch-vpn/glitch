@@ -55,7 +55,61 @@ final class RoutingRuleUnclassified extends RoutingProfileFailure {
 /// [readProviderProfile] instead.
 Result<RuleGroupContent, RoutingProfileFailure> parseRoutingProfile(
   String json,
-) => _parse(json, tally: null);
+) => switch (_parse(json, tally: null)) {
+  Ok(:final value) when value.isEmpty => const Err(RoutingProfileEmpty()),
+  final read => read,
+};
+
+/// What the file of a group holds beside the profile a provider serves, under
+/// keys no other reader takes. [dnsHosts] is as written, each name with an
+/// address or a list of them.
+class RoutingFileSettings {
+  const RoutingFileSettings({
+    this.enabled = true,
+    this.appliesTo,
+    this.dnsHosts = const {},
+  });
+
+  final bool enabled;
+
+  /// The names of the providers whose servers the group applies to; null for
+  /// every server.
+  final List<String>? appliesTo;
+  final Map<String, Object?> dnsHosts;
+}
+
+/// Reads a file as [parseRoutingProfile] reads a link, with what
+/// [encodeRoutingProfile] writes beside the profile. A profile with nothing to
+/// apply is left for the caller to judge, since a file may hold settings alone.
+Result<(RuleGroupContent, RoutingFileSettings), RoutingProfileFailure>
+parseRoutingFile(String json) {
+  final RuleGroupContent content;
+  switch (_parse(json, tally: null)) {
+    case Ok(:final value):
+      content = value;
+    case Err(:final failure):
+      return Err(failure);
+  }
+
+  final map = jsonDecode(json) as Map<String, Object?>;
+  final hosts = switch (map['dns']) {
+    {'hosts': final Object? written} => written,
+    _ => map['DnsHosts'],
+  };
+  return Ok((
+    content,
+    RoutingFileSettings(
+      enabled: map['enabled'] != false,
+      // A scope that does not read applies nowhere rather than everywhere.
+      appliesTo: switch (map['appliesTo']) {
+        null => null,
+        final List<Object?> names => [...names.whereType<String>()],
+        _ => const [],
+      },
+      dnsHosts: hosts is Map<String, Object?> ? hosts : const {},
+    ),
+  ));
+}
 
 /// Reads a provider's profile, keeping every entry the app will apply and
 /// counting the others in [RuleGroupContent.droppedEntryCount]: an entry the
@@ -115,21 +169,14 @@ Result<RuleGroupContent, RoutingProfileFailure> _parse(
   } else {
     routes = const [];
   }
-  final Result<RuleGroupContent, RoutingProfileFailure> parsed;
-  switch (_isLegacy(decoded)
+  return switch (_isLegacy(decoded)
       ? _parseLegacy(decoded, tally)
       : _parseNative(decoded, tally)) {
-    case Ok(:final value) when routes.isNotEmpty:
-      parsed = Ok(value.withRules([...value.rules, ...routes]));
-    case final other:
-      parsed = other;
-  }
-  if (tally == null) {
-    if (parsed case Ok(:final value) when value.isEmpty) {
-      return const Err(RoutingProfileEmpty());
-    }
-  }
-  return parsed;
+    Ok(:final value) when routes.isNotEmpty => Ok(
+      value.withRules([...value.rules, ...routes]),
+    ),
+    final parsed => parsed,
+  };
 }
 
 /// The rules of a provider's profile the app applies, counting each it leaves
@@ -458,8 +505,15 @@ String? _strategy(Object? value, _DroppedEntries? tally) {
 /// serves and `parseRoutingProfile` reads back: the name, the geo addresses and
 /// the domain strategy when set, the resolvers under `dns` and the rules under
 /// `reject`, `direct` and `proxy` in their order. [dnsHosts] is the stored
-/// records, written beside the resolvers when there are any.
-String encodeRoutingProfile(RuleGroupContent content, {String? dnsHosts}) {
+/// records, written beside the resolvers when there are any. [enabled] and
+/// [appliesTo] are of [RoutingFileSettings], written only when they are not
+/// what a new group has.
+String encodeRoutingProfile(
+  RuleGroupContent content, {
+  String? dnsHosts,
+  bool enabled = true,
+  List<String>? appliesTo,
+}) {
   final profile = <String, Object?>{};
   if (content.name != null) profile['name'] = content.name;
   if (content.geoipUrl != null) profile['geoip'] = content.geoipUrl;
@@ -467,6 +521,8 @@ String encodeRoutingProfile(RuleGroupContent content, {String? dnsHosts}) {
   if (content.domainStrategy != null) {
     profile['domainStrategy'] = content.domainStrategy;
   }
+  if (!enabled) profile['enabled'] = false;
+  if (appliesTo != null) profile['appliesTo'] = appliesTo;
 
   final dns = <String, Object?>{};
   for (final (key, stored) in [

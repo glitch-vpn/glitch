@@ -52,6 +52,9 @@ class ResolverAdjustment {
 /// A profile is taken or refused whole, except for the two fields a provider's
 /// loses piecemeal: the resolvers and the domain strategy, which are named in
 /// [resolverAdjustments] and [droppedDomainStrategy].
+///
+/// A file the user picked ([readRoutingFile]) may set what they may type
+/// themselves, and loses piecemeal whatever the app does not take of it.
 class RoutingLinkImport {
   const RoutingLinkImport({
     required this.rules,
@@ -63,7 +66,25 @@ class RoutingLinkImport {
     this.domainStrategy,
     this.resolverAdjustments = const [],
     this.droppedDomainStrategy,
+    this.fromFile = false,
+    this.enabled = true,
+    this.appliesTo,
+    this.dnsRecords = const {},
+    this.refusedRecords = 0,
+    this.refusedGeoAddresses = const {},
   });
+
+  final bool fromFile;
+  final bool enabled;
+
+  /// The names of the providers whose servers the group applies to, as the file
+  /// wrote them; null for every server.
+  final List<String>? appliesTo;
+
+  /// Each name with its addresses.
+  final Map<String, List<String>> dnsRecords;
+  final int refusedRecords;
+  final Set<GeoAddressKind> refusedGeoAddresses;
 
   /// In the profile's order.
   final List<RuleSpec> rules;
@@ -134,15 +155,33 @@ final class RoutingLinkGeoAddressRefused extends RoutingLinkRefusal {
 Result<RoutingLinkImport, RoutingLinkRefusal> readRoutingLink(
   String profileJson,
 ) {
-  final parsed = parseRoutingProfile(profileJson);
-  final RuleGroupContent profile;
-  switch (parsed) {
-    case Ok(:final value):
-      profile = value;
-    case Err(:final failure):
-      return Err(RoutingLinkProfileRefused(failure));
-  }
+  return switch (parseRoutingProfile(profileJson)) {
+    Ok(:final value) => _readImport(value),
+    Err(:final failure) => Err(RoutingLinkProfileRefused(failure)),
+  };
+}
 
+/// Reads a file the user picked, such as one a group was exported to.
+///
+/// It may be somebody else's and does not say so, so what it may set beyond a
+/// link is what the user may type and the panel shows whole before the group is
+/// made: a geo address over `http` or on the home network, a resolver there or
+/// with a `#…`, DNS records.
+Result<RoutingLinkImport, RoutingLinkRefusal> readRoutingFile(
+  String profileJson,
+) => switch (parseRoutingFile(profileJson)) {
+  Ok(value: (final content, final settings)) => _readImport(
+    content,
+    file: settings,
+  ),
+  Err(:final failure) => Err(RoutingLinkProfileRefused(failure)),
+};
+
+Result<RoutingLinkImport, RoutingLinkRefusal> _readImport(
+  RuleGroupContent profile, {
+  RoutingFileSettings? file,
+}) {
+  final fromFile = file != null;
   final rules = <RuleSpec>[];
   final seen = <String>{};
   for (final rule in profile.rules) {
@@ -162,13 +201,16 @@ Result<RoutingLinkImport, RoutingLinkRefusal> readRoutingLink(
     );
   }
 
+  final refusedGeo = <GeoAddressKind>{};
   for (final (kind, url) in [
     (GeoAddressKind.geoip, profile.geoipUrl),
     (GeoAddressKind.geosite, profile.geositeUrl),
   ]) {
-    if (url != null && !linkGeoAddressAllowed(url)) {
-      return Err(RoutingLinkGeoAddressRefused(kind));
+    if (url == null || importedGeoAddressAllowed(url, fromFile: fromFile)) {
+      continue;
     }
+    if (!fromFile) return Err(RoutingLinkGeoAddressRefused(kind));
+    refusedGeo.add(kind);
   }
 
   final adjustments = <ResolverAdjustment>[];
@@ -177,7 +219,10 @@ Result<RoutingLinkImport, RoutingLinkRefusal> readRoutingLink(
     (ResolverRole.servers, profile.dnsServers),
     (ResolverRole.directServers, profile.dnsDirectServers),
   ]) {
-    final (:kept, :refused, :altered) = linkResolvers(storedResolvers(written));
+    final (:kept, :refused, :altered) = importedResolvers(
+      storedResolvers(written),
+      fromFile: fromFile,
+    );
     adjustments.addAll([
       for (final entry in refused)
         ResolverAdjustment(
@@ -205,16 +250,34 @@ Result<RoutingLinkImport, RoutingLinkRefusal> readRoutingLink(
     }
   }
 
+  final geoipUrl =
+      refusedGeo.contains(GeoAddressKind.geoip)
+          ? null
+          : profile.geoipUrl?.trim();
+  final geositeUrl =
+      refusedGeo.contains(GeoAddressKind.geosite)
+          ? null
+          : profile.geositeUrl?.trim();
+  final written = file?.dnsHosts ?? const <String, Object?>{};
+  final records = <String, List<String>>{
+    for (final MapEntry(key: name, :value) in written.entries)
+      if (_recordAddresses(name, value) case final addresses?)
+        name.trim(): addresses,
+  };
+
   final kept = RuleGroupContent(
     rules: rules,
-    geoipUrl: profile.geoipUrl,
-    geositeUrl: profile.geositeUrl,
+    geoipUrl: geoipUrl,
+    geositeUrl: geositeUrl,
     domainStrategy: strategy,
     dnsServers: lists[ResolverRole.servers]!.isEmpty ? null : '[]',
     dnsDirectServers: lists[ResolverRole.directServers]!.isEmpty ? null : '[]',
   );
   // What the profile carried may all have been dropped above.
-  if (kept.isEmpty) {
+  final holdsMore =
+      fromFile &&
+      (records.isNotEmpty || geoipUrl != null || geositeUrl != null);
+  if (kept.isEmpty && !holdsMore) {
     return const Err(RoutingLinkProfileRefused(RoutingProfileEmpty()));
   }
 
@@ -225,13 +288,19 @@ Result<RoutingLinkImport, RoutingLinkRefusal> readRoutingLink(
         final name? => clampedForDisplay(name, maximum: Providers.nameLimit),
         null => null,
       },
-      geoipUrl: profile.geoipUrl?.trim(),
-      geositeUrl: profile.geositeUrl?.trim(),
+      geoipUrl: geoipUrl,
+      geositeUrl: geositeUrl,
       dnsServers: lists[ResolverRole.servers]!,
       dnsDirectServers: lists[ResolverRole.directServers]!,
       domainStrategy: strategy,
       resolverAdjustments: adjustments,
       droppedDomainStrategy: droppedStrategy,
+      fromFile: fromFile,
+      enabled: file?.enabled ?? true,
+      appliesTo: file?.appliesTo,
+      dnsRecords: records,
+      refusedRecords: written.length - records.length,
+      refusedGeoAddresses: refusedGeo,
     ),
   );
 }
@@ -242,6 +311,81 @@ Result<RoutingLinkImport, RoutingLinkRefusal> readRoutingLink(
 Future<Result<RoutingLinkImport, RoutingLinkRefusal>?> readRoutingLinkOnWorker(
   String profileJson,
 ) => parseOnWorker(profileJson, readRoutingLink);
+
+/// [readRoutingFile] on a worker, as [readRoutingLinkOnWorker] is.
+Future<Result<RoutingLinkImport, RoutingLinkRefusal>?> readRoutingFileOnWorker(
+  String profileJson,
+) => parseOnWorker(profileJson, readRoutingFile);
+
+/// The most resolvers one list of a file gives, and the longest address or name
+/// it gives: the panel draws each of them whole.
+const maximumFileResolvers = 16;
+const maximumFileEntry = 512;
+
+/// Whether an import may name the geo address [url]. A login is refused in a
+/// file's: the request would carry it to a device of the home network that the
+/// file's author chose.
+bool importedGeoAddressAllowed(String url, {required bool fromFile}) =>
+    fromFile
+        ? isFetchableUrl(url) &&
+            url.trim().length <= maximumFileEntry &&
+            Uri.parse(url.trim()).userInfo.isEmpty
+        : linkGeoAddressAllowed(url);
+
+/// [linkResolvers] for a link; for a file every resolver the user might have
+/// typed, as written.
+({List<String> kept, List<String> refused, List<String> altered})
+importedResolvers(Iterable<String> entries, {required bool fromFile}) {
+  final strict = linkResolvers(entries);
+  if (!fromFile) return strict;
+
+  final kept = <String>{};
+  final refused = <String>[];
+  for (final entry in entries) {
+    final reads =
+        (isDnsServerAddress(entry) || strict.kept.contains(entry)) &&
+        entry.length <= maximumFileEntry &&
+        !holdsUrlUnsafe(entry) &&
+        (!entry.contains('://') || addressHost(entry).isNotEmpty);
+    if (reads && (kept.length < maximumFileResolvers || kept.contains(entry))) {
+      kept.add(entry);
+    } else {
+      refused.add(entry);
+    }
+  }
+  return (kept: [...kept], refused: refused, altered: const []);
+}
+
+/// Whether [resolver], set as one through the VPN, may be asked outside it: one
+/// of the home network, one dialled directly (`+local`), and one whose `#…`
+/// names the interface or proxy to dial through.
+bool resolverMayBypassVpn(String resolver) =>
+    resolver.contains('#') ||
+    resolver.split('://').first.toLowerCase().contains('+local') ||
+    resolverIsLocal(resolver) != false;
+
+/// Whether a file may set the DNS record [name] to [addresses].
+bool fileRecordAllowed(String name, List<String> addresses) =>
+    name.length <= maximumFileEntry &&
+    isDnsRecordDomain(name) &&
+    !holdsUrlUnsafe(name.trim()) &&
+    addresses.isNotEmpty &&
+    addresses.length <= maximumFileResolvers &&
+    addresses.every(isDnsRecordAddress);
+
+/// The addresses of a record as a file wrote them, one or a list; null when the
+/// record is not taken.
+List<String>? _recordAddresses(String name, Object? written) {
+  final entries = written is List ? written : [written];
+  final addresses = [
+    for (final entry in entries)
+      if (entry is String) entry.trim(),
+  ];
+  return addresses.length == entries.length &&
+          fileRecordAllowed(name, addresses)
+      ? addresses
+      : null;
+}
 
 /// A link's geo address is dialled with nothing vouching for it: https, on a
 /// host outside the user's own network.

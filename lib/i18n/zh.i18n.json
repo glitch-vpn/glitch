@@ -638,7 +638,11 @@
         "delete": "删除",
         "deleteTitle": "删除“$name”？",
         "deleteBody": "其规则会一并删除。",
-        "providerReset": "订阅更新时，更改会被重置"
+        "providerReset": "订阅更新时，更改会被重置",
+        "exportWithout": {
+          "other": "导出时不包含 $n 条规则？"
+        },
+        "notInFile": "文件中不会包含指向服务器、“自动”和代理链的规则"
       },
       "newGroup": {
         "name": "名称",
@@ -647,7 +651,8 @@
         "fromGroup": "从其他分组复制规则",
         "fromFile": "从文件导入",
         "fromLink": "从链接导入",
-        "create": "创建"
+        "create": "创建",
+        "createdOff": "分组将处于关闭状态"
       },
       "profile": {
         "leftOut": {

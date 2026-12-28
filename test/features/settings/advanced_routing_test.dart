@@ -3,9 +3,11 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show AsyncValueExtensions, ProviderScope;
@@ -785,6 +787,60 @@ void main() {
     expect(files.saved, [('Work.json', '{"export":2}')]);
   });
 
+  group('Export of rules to a server', () {
+    Future<FakeProfileFiles> export(
+      WidgetTester tester, {
+      bool nothingElse = false,
+    }) async {
+      final files = FakeProfileFiles();
+      await pumpPage(tester, files: files);
+      repository
+        ..rulesToServers = 2
+        ..exportsNothing = nothingElse;
+      await tester.tap(find.byType(GlitchOptionsMenu));
+      await pumpFrames(tester);
+      await tester.tap(find.text(labels.group.export));
+      await pumpFrames(tester, frames: 12);
+      return files;
+    }
+
+    testWidgets('says they stay out before the file is saved', (tester) async {
+      final files = await export(tester);
+
+      expect(find.text(labels.group.exportWithout(n: 2)), findsOneWidget);
+      expect(find.text(labels.group.notInFile), findsOneWidget);
+      expect(files.saved, isEmpty);
+
+      await tester.tap(find.widgetWithText(GlitchButton, labels.group.export));
+      await pumpFrames(tester, frames: 12);
+      expect(files.saved, hasLength(1));
+    });
+
+    testWidgets('can be turned back from', (tester) async {
+      final files = await export(tester);
+
+      await tester.tap(
+        find.widgetWithText(
+          GlitchButton,
+          AppLocale.en.translations.common.cancel,
+        ),
+      );
+      await pumpFrames(tester, frames: 12);
+
+      expect(files.saved, isEmpty);
+    });
+
+    testWidgets('saves no file when the group has nothing else', (
+      tester,
+    ) async {
+      final files = await export(tester, nothingElse: true);
+
+      expect(find.text(labels.group.notInFile), findsOneWidget);
+      expect(find.byType(GlitchToast), findsOneWidget);
+      expect(files.saved, isEmpty);
+    });
+  });
+
   testWidgets('Export is in every menu, Rename and Delete in own groups\'', (
     tester,
   ) async {
@@ -817,6 +873,110 @@ void main() {
     await pumpFrames(tester, frames: 12);
 
     expect(repository.created, [('Office', 1)]);
+  });
+
+  testWidgets('New group shows whole what a file sets before Create', (
+    tester,
+  ) async {
+    const geosite = 'http://192.168.1.5:8080/lists/geosite.dat?of=work';
+    const hidden = 'https://evil.example/q#DIRECT';
+    const domain = 'online.a-bank-with-a-long-name.example';
+    final files = FakeProfileFiles(
+      picked: PickedText(
+        jsonEncode({
+          'name': 'Office',
+          'enabled': false,
+          'appliesTo': ['Example VPN', 'Somebody else'],
+          'geosite': geosite,
+          'dns': {
+            'servers': ['https://dns.example/q', hidden, 'nonsense'],
+            'hosts': {domain: '203.0.113.5'},
+          },
+          'direct': ['example.org'],
+        }),
+      ),
+    );
+    await pumpPage(tester, files: files);
+
+    await tester.tap(find.text(labels.group.kNew));
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.text(labels.newGroup.fromFile));
+    await pumpFrames(tester, frames: 12);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await pumpFrames(tester, frames: 12);
+
+    final import = AppLocale.en.translations.routingImport;
+    for (final shown in [
+      geosite,
+      hidden,
+      domain,
+      '203.0.113.5',
+      labels.newGroup.createdOff,
+    ]) {
+      final text = find.text(shown);
+      expect(text, findsOneWidget, reason: shown);
+      expect(
+        tester.renderObject<RenderParagraph>(text).didExceedMaxLines,
+        isFalse,
+        reason: shown,
+      );
+      expect(tester.widget<Text>(text).overflow, isNull, reason: shown);
+    }
+    expect(find.text(import.dnsBypassVpn), findsOneWidget);
+    // The resolver that does not read, and the provider that is not here.
+    expect(find.text(labels.profile.leftOut(n: 1)), findsNWidgets(2));
+    expect(repository.created, isEmpty);
+
+    await tester.tap(find.widgetWithText(GlitchButton, labels.newGroup.create));
+    await pumpFrames(tester, frames: 12);
+    expect(repository.created, [('Office', 1)]);
+    expect(repository.createdScope, {42});
+  });
+
+  testWidgets('New group shows the address of a file\'s one long record', (
+    tester,
+  ) async {
+    final domain =
+        '${List.filled(12, 'a-long-label-of-a-name').join('.')}.example';
+    final files = FakeProfileFiles(
+      picked: PickedText(
+        jsonEncode({
+          'name': 'Office',
+          'dns': {
+            'hosts': {
+              domain: ['203.0.113.5', '203.0.113.6', '203.0.113.7'],
+            },
+          },
+        }),
+      ),
+    );
+    await pumpPage(tester, files: files);
+
+    await tester.tap(find.text(labels.group.kNew));
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.text(labels.newGroup.fromFile));
+    await pumpFrames(tester, frames: 12);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await pumpFrames(tester, frames: 12);
+
+    final list = find.ancestor(
+      of: find.text(domain),
+      matching: find.byType(ListView),
+    );
+    final position =
+        tester
+            .state<ScrollableState>(
+              find.descendant(
+                of: list.first,
+                matching: find.byType(Scrollable),
+              ),
+            )
+            .position;
+    expect(position.maxScrollExtent, 0);
   });
 
   // New group's goldens never pick a file, so a refusal and a closed picker

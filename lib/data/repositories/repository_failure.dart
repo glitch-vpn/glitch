@@ -137,9 +137,9 @@ final class RuleGroupScopeFixed extends RepositoryFailure {
   const RuleGroupScopeFixed();
 }
 
-/// Records are the user's own, so only the default group holds them.
-final class RecordsOnlyInDefaultGroup extends RepositoryFailure {
-  const RecordsOnlyInDefaultGroup();
+/// Records are the user's own, so a provider's group holds none.
+final class RecordsNotInProviderGroup extends RepositoryFailure {
+  const RecordsNotInProviderGroup();
 }
 
 final class RuleMissing extends RepositoryFailure {

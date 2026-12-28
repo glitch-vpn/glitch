@@ -27,9 +27,12 @@ import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../application/profile_files.dart';
 import '../application/routing_notifier.dart';
+import '../application/server_group_choices.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../i18n/translations.g.dart';
+import 'applies_to.dart' show groupScopeLabel;
+import 'routing_import_panel.dart' show RoutingFileContents;
 
 enum _Source { empty, group, file, link }
 
@@ -72,7 +75,14 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
           body: _NewGroupBody(
             draft: draft,
             copyable: copyable,
-            onPickFile: () => _pickFile(draft, files, toasts, translations),
+            onPickFile:
+                () => _pickFile(
+                  draft,
+                  files,
+                  ref.read(serverGroupChoicesProvider),
+                  toasts,
+                  translations,
+                ),
           ),
           footer: DisposesWith(
             notifier: draft,
@@ -102,6 +112,7 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
                             draft.fileProfile!,
                             draft.name.text,
                             defaultGroupTitle: defaultTitle,
+                            serverGroupIds: draft.fileScope,
                           );
                         } else {
                           final read = await _readLink(
@@ -154,7 +165,11 @@ Future<RoutingLinkImport?> _readLink(
 ) async {
   switch (await readIncomingLink(raw.trim())) {
     case IncomingRoutingProfile(:final json):
-      return _readProfile(json, toasts, translations);
+      return _accepted(
+        await readRoutingLinkOnWorker(json),
+        toasts,
+        translations,
+      );
     case IncomingImport() ||
         IncomingConfigs() ||
         IncomingDeviceLink() ||
@@ -164,12 +179,12 @@ Future<RoutingLinkImport?> _readLink(
   }
 }
 
-Future<RoutingLinkImport?> _readProfile(
-  String json,
+/// The profile of [read], or null once a toast says why there is none.
+RoutingLinkImport? _accepted(
+  Result<RoutingLinkImport, RoutingLinkRefusal>? read,
   GlitchToastMessenger? toasts,
   Translations translations,
-) async {
-  final read = await readRoutingLinkOnWorker(json);
+) {
   switch (read) {
     case null:
       _refuseProfile(toasts, translations);
@@ -188,6 +203,7 @@ Future<RoutingLinkImport?> _readProfile(
 Future<void> _pickFile(
   _NewGroupDraft draft,
   ProfileFiles files,
+  List<ServerGroupChoice> choices,
   GlitchToastMessenger? toasts,
   Translations translations,
 ) async {
@@ -198,14 +214,43 @@ Future<void> _pickFile(
       _refuseProfile(toasts, translations);
       return;
     case PickedText(:final text):
-      final read = await _readProfile(text, toasts, translations);
+      final read = _accepted(
+        await readRoutingFileOnWorker(text),
+        toasts,
+        translations,
+      );
       if (read == null) return;
+      final scope = _scopeOnThisDevice(read.appliesTo, choices);
       draft.fileProfile = read;
+      draft.fileScope = scope;
+      draft.fileScopeLabel = groupScopeLabel(
+        translations,
+        providerName: null,
+        isProvider: false,
+        serverGroupIds: scope,
+        choices: choices,
+      );
       if (draft.name.text.trim().isEmpty) {
         draft.name.text = read.suggestedName ?? '';
       }
       draft.pick(_Source.file);
   }
+}
+
+/// The providers a file's group applies to, null for every server. A name that
+/// no provider here has, or that several have, adds none: the group never
+/// applies to more than it did.
+Set<int>? _scopeOnThisDevice(
+  List<String>? names,
+  List<ServerGroupChoice> choices,
+) {
+  if (names == null) return null;
+  return {
+    for (final name in names)
+      if (choices.where((choice) => choice.provider.name == name).toList()
+          case [final only])
+        only.providerId,
+  };
 }
 
 class _NewGroupDraft extends ChangeNotifier {
@@ -218,6 +263,10 @@ class _NewGroupDraft extends ChangeNotifier {
   final link = TextEditingController();
   _Source source = _Source.empty;
   RoutingLinkImport? fileProfile;
+
+  /// Where [fileProfile]'s group will apply on this device, and in words.
+  Set<int>? fileScope;
+  String fileScopeLabel = '';
   int? copyFrom;
   bool creating = false;
   bool nameTaken = false;
@@ -364,6 +413,15 @@ class _NewGroupBody extends StatelessWidget {
             ),
           ),
         choice(_Source.file, labels.newGroup.fromFile),
+        if (draft.fileProfile case final file?
+            when draft.source == _Source.file)
+          RoutingFileContents(
+            file: file,
+            appliesTo: draft.fileScopeLabel,
+            providersLeftOut:
+                (file.appliesTo?.length ?? 0) - (draft.fileScope?.length ?? 0),
+            place: copyable.length + 1,
+          ),
         choice(_Source.link, labels.newGroup.fromLink),
         if (draft.source == _Source.link)
           Padding(

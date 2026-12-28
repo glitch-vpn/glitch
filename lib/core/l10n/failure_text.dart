@@ -113,7 +113,7 @@ extension RepositoryFailureText on RepositoryFailure {
     RuleGroupMissing() => t.routingRules.groupMissing,
     RuleGroupIsManaged(:final name) => t.routingRules.groupManaged(name: name),
     RuleGroupScopeFixed() ||
-    RecordsOnlyInDefaultGroup() => t.routingRules.groupMissing,
+    RecordsNotInProviderGroup() => t.routingRules.groupMissing,
     RuleMissing() => t.routingRules.ruleMissing,
     RuleValueEmpty() => t.routingRules.valueEmpty,
     AppRuleCannotReject() => t.routingRules.appCannotReject,
@@ -149,7 +149,7 @@ extension RepositoryFailureText on RepositoryFailure {
     RuleGroupMissing() ||
     RuleGroupIsManaged() ||
     RuleGroupScopeFixed() ||
-    RecordsOnlyInDefaultGroup() ||
+    RecordsNotInProviderGroup() ||
     RuleMissing() ||
     RuleValueEmpty() ||
     AppRuleCannotReject() ||

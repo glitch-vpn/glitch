@@ -646,7 +646,12 @@
         "delete": "Eliminar",
         "deleteTitle": "¿Eliminar «$name»?",
         "deleteBody": "Sus reglas se eliminan con él.",
-        "providerReset": "Los cambios se restablecen cuando se actualiza la suscripción"
+        "providerReset": "Los cambios se restablecen cuando se actualiza la suscripción",
+        "exportWithout": {
+          "one": "¿Exportar sin $n regla?",
+          "other": "¿Exportar sin $n reglas?"
+        },
+        "notInFile": "El archivo no incluirá las reglas hacia servidores, Auto y cadenas"
       },
       "newGroup": {
         "name": "Nombre",
@@ -655,7 +660,8 @@
         "fromGroup": "Copiar reglas de otro grupo",
         "fromFile": "Importar desde archivo",
         "fromLink": "Importar desde enlace",
-        "create": "Crear"
+        "create": "Crear",
+        "createdOff": "El grupo estará desactivado"
       },
       "profile": {
         "leftOut": {

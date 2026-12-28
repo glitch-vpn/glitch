@@ -10,12 +10,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/utils/picked_text_file.dart';
+import '../../../data/sources/payload_limit.dart';
 
 part 'profile_files.g.dart';
-
-/// The longest routing profile file the app reads: a profile is a few kilobytes
-/// of rules, so anything larger is not one.
-const maximumProfileFileBytes = 1024 * 1024;
 
 /// Where a routing profile leaves the app and comes back in: a file the user
 /// picks or saves. It is the seam a test overrides, as the system's dialogs
@@ -52,7 +49,7 @@ class SystemProfileFiles implements ProfileFiles {
 
   @override
   Future<PickedTextFile> pick() =>
-      pickTextFile(maximumBytes: maximumProfileFileBytes);
+      pickTextFile(maximumBytes: maximumPayloadBytes);
 }
 
 @Riverpod(keepAlive: true)

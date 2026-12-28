@@ -199,12 +199,7 @@ PlannedDns planDns({
   final defaultGroup =
       inForce.where((group) => group.group.isDefault).firstOrNull;
   return switch (depth) {
-    RoutingDepth.advanced => _advancedDns(
-      engine,
-      preferences,
-      inForce,
-      defaultGroup,
-    ),
+    RoutingDepth.advanced => _advancedDns(engine, preferences, inForce),
     RoutingDepth.standard => _standardDns(
       engine,
       preferences,
@@ -220,7 +215,6 @@ PlannedDns _advancedDns(
   VpnEngine? engine,
   AppPreferences preferences,
   List<RuleGroupWithRules> inForce,
-  RuleGroupWithRules? defaultGroup,
 ) {
   final servers = _firstResolvers(
     inForce,
@@ -236,7 +230,7 @@ PlannedDns _advancedDns(
   );
   return _planned(
     preferences,
-    defaultGroup,
+    inForce,
     servers: servers,
     direct: direct,
     strategy: strategy,
@@ -287,7 +281,7 @@ PlannedDns _standardDns(
   ];
   return _planned(
     preferences,
-    defaultGroup,
+    [if (defaultGroup != null) defaultGroup],
     servers: servers,
     direct: _firstResolvers(
       others,
@@ -302,7 +296,7 @@ PlannedDns _standardDns(
 
 PlannedDns _planned(
   AppPreferences preferences,
-  RuleGroupWithRules? defaultGroup, {
+  List<RuleGroupWithRules> recordsFrom, {
   required ({List<String> value, RuleGroupWithRules? from}) servers,
   required ({List<String> value, RuleGroupWithRules? from}) direct,
   required ({String value, RuleGroupWithRules? from}) strategy,
@@ -313,7 +307,11 @@ PlannedDns _planned(
   directServersFrom: direct.from,
   domainStrategy: strategy.value,
   domainStrategyFrom: strategy.from,
-  hosts: defaultGroup == null ? const {} : _hosts(defaultGroup.group.dnsHosts),
+  // A name two groups have a record for goes by the first.
+  hosts: {
+    for (final entry in recordsFrom.reversed)
+      if (entry.group.providerId == null) ..._hosts(entry.group.dnsHosts),
+  },
   mode: preferences.fakeIp ? VpnDnsMode.fakeIp : VpnDnsMode.normal,
 );
 

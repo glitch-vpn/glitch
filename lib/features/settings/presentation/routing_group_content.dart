@@ -10,9 +10,11 @@ import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_dialog.dart' show GlitchDialogTone;
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/inline_name_field.dart';
 import '../../../data/data_providers.dart';
@@ -67,18 +69,40 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
     );
   }
 
-  /// Writes the group out as the routing profile a provider serves.
+  /// Writes the group out as the routing profile a provider serves, once the
+  /// user has agreed to leave out the rules a file does not hold.
   Future<void> _export() async {
+    final t = context.t;
+    final labels = t.settings.routing;
     final report = repositoryFailureReporter(context);
+    final toasts = GlitchToastMessenger.maybeOf(context);
     final files = ref.read(profileFilesProvider);
-    final name =
-        _group.isDefault ? context.t.settings.routing.userRules : _group.label;
+    final name = _group.isDefault ? labels.userRules : _group.label;
     final document = await ref
         .read(ruleRepositoryProvider)
         .exportGroup(_group.id);
     switch (document) {
-      case Ok(:final value):
-        await files.save(profileFileName(name ?? ''), value);
+      case Ok(value: (document: null, :final rulesToServers)):
+        toasts?.show(
+          type: GlitchToastType.warning,
+          message: rulesToServers > 0 ? labels.group.notInFile : labels.noRules,
+        );
+      case Ok(value: (:final document?, :final rulesToServers)):
+        if (rulesToServers > 0) {
+          if (!mounted) return;
+          final confirmed = await showGlitchDialog(
+            context,
+            title: labels.group.exportWithout(n: rulesToServers),
+            body: labels.group.notInFile,
+            cancel: t.common.cancel,
+            verb: labels.group.export,
+            icon: context.tokens.icons.warning,
+            mode: context.shellMode,
+            tone: GlitchDialogTone.neutral,
+          );
+          if (!confirmed) return;
+        }
+        await files.save(profileFileName(name ?? ''), document);
       case Err():
         report(document);
     }

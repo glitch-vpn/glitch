@@ -434,8 +434,8 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   theirs. Standard's choice of resolvers is `app_settings.standard_dns` (`StandardDns`, `setStandardDns`); Custom's
   addresses are the default group's `dns_servers`. Those are what Advanced shows and asks, so `setDesktopAdvanced` writes the
   preset's address there on the way in (none for Automatic and Provider) and reads the choice back on the way out, and in
-  Advanced `setGroupDnsServers` on the default group stores the choice with the servers. `hosts` is the default group's alone (`RuleRepository.setGroupDnsHosts` refuses any other,
-  `RecordsOnlyInDefaultGroup`), and fake-ip is the user's global setting.
+  Advanced `setGroupDnsServers` on the default group stores the choice with the servers. `hosts` belongs to the user's own groups (`RuleRepository.setGroupDnsHosts` refuses a provider's,
+  `RecordsNotInProviderGroup`), and fake-ip is the user's global setting.
 
 ### Notices
 
@@ -527,9 +527,29 @@ subscription, the default group or the settings.
   (`RuleEntryInvalid`, `GeoAddressRefused`, `ResolverListRefused`, `DomainStrategyRefused`), as do an empty
   name and a taken one (`RuleGroupNameEmpty`, `RuleGroupNameTaken`); a write the store refuses halfway
   leaves no group.
-- The group's geo addresses are fetched like the user's, but under the link's rule: a stored address
-  that is not `https` off the user's network is not dialled (`linkGeoAddressAllowed`).
-  The default group's addresses, which the user typed, stay unrestricted.
+- The group's geo addresses are fetched like the user's: the write judged them (`importedGeoAddressAllowed`), so a
+  stored address of any group of the user's own is dialled as it stands.
+
+### A group's file
+
+`RuleRepository.exportGroup` writes a group as the profile document a provider serves, and New group reads a file back
+with `readRoutingFile` (`readRoutingFileOnWorker`) into the same `RoutingLinkImport`, `fromFile` set. A file does not say
+whose it is, so it is let set more than a link for one reason: the panel shows each address and record of it whole before
+Create (`RoutingFileContents`). A link, a provider's profile and `autorouting` keep their own readers.
+
+- A file may set what the user may type: a geo address over `http` or on the home network, a resolver there or with a
+  `#…`, DNS records (Happ's `DnsHosts` too). A geo address with a login is refused, since the request would carry it to a
+  device of the home network, as is a resolver that does not read, a record that leads to no address or one whose name holds
+  a `:`, an engine's matcher that can keep it from starting (`isDnsRecordDomain`, which holds typed names too); the panel says
+  what was left out, in its place, and the rest is taken. A home or `http` address is fetched like one the user typed.
+- Two keys only this reader takes, so every other reader sees an ordinary profile: `enabled` (written when off) and
+  `appliesTo` (the names of providers; a provider's group is written for its own). A name that no provider here has, or
+  that several have, adds none: the set is never widened, and one left empty applies nowhere. The group goes last, whatever
+  its place was.
+- The rules to a server, a provider's Auto or a chain stay out: found again by name they could go to another provider's
+  server without a word. `ExportedGroup.rulesToServers` counts them for the question before the file is saved, and a group with nothing
+  else gives no document. An app sent two ways is written once, by its first rule, which decides; a provider's resolver
+  is written without its `#…`, as a session asks it.
 
 ### A rule that routes to a named target
 

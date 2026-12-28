@@ -646,7 +646,12 @@
         "delete": "Löschen",
         "deleteTitle": "„$name“ löschen?",
         "deleteBody": "Ihre Regeln werden mit gelöscht.",
-        "providerReset": "Änderungen werden beim Aktualisieren des Abos zurückgesetzt"
+        "providerReset": "Änderungen werden beim Aktualisieren des Abos zurückgesetzt",
+        "exportWithout": {
+          "one": "Ohne $n Regel exportieren?",
+          "other": "Ohne $n Regeln exportieren?"
+        },
+        "notInFile": "Regeln zu Servern, Auto und Ketten werden nicht in der Datei sein"
       },
       "newGroup": {
         "name": "Name",
@@ -655,7 +660,8 @@
         "fromGroup": "Regeln aus anderer Gruppe kopieren",
         "fromFile": "Aus Datei importieren",
         "fromLink": "Über Link importieren",
-        "create": "Erstellen"
+        "create": "Erstellen",
+        "createdOff": "Die Gruppe wird ausgeschaltet sein"
       },
       "profile": {
         "leftOut": {

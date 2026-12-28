@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,9 +72,9 @@ class GroupDnsSection extends ConsumerWidget {
           directServers: true,
         ),
         _StrategyRow(groupId: group.id, stored: stored.domainStrategy),
-        if (group.isDefault)
+        if (!group.isProvider)
           _RecordsEditor(
-            key: ValueKey('hosts:${stored.dnsHosts}'),
+            key: ValueKey('hosts:${group.id}:${stored.dnsHosts}'),
             groupId: group.id,
             stored: stored.dnsHosts,
           ),
@@ -249,7 +248,7 @@ class _StrategyRow extends ConsumerWidget {
   }
 }
 
-/// The default group's own records: a domain and the addresses it resolves to,
+/// The records of a group of the user's own: a domain and the addresses it resolves to,
 /// one record per pair of fields. A record is written when a field loses focus.
 class _RecordsEditor extends ConsumerStatefulWidget {
   const _RecordsEditor({
@@ -282,13 +281,10 @@ class _Record {
       if (line.trim().isNotEmpty) line.trim(),
   ];
 
-  bool get domainReads {
-    final text = domain.text.trim();
-    return text.isEmpty || !RegExp(r'[\s/]').hasMatch(text);
-  }
+  bool get domainReads =>
+      domain.text.trim().isEmpty || isDnsRecordDomain(domain.text);
 
-  bool get addressesRead =>
-      addressEntries.every((entry) => InternetAddress.tryParse(entry) != null);
+  bool get addressesRead => addressEntries.every(isDnsRecordAddress);
 
   bool get reads => domainReads && addressesRead;
 

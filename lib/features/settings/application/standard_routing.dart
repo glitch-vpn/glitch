@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:io' show InternetAddress;
-
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/result.dart';
@@ -529,25 +527,6 @@ String? readSite(String text) {
 String? readAddress(String text) {
   final value = text.trim();
   return isWellFormedMatcher(RuleKind.ip, value) ? value : null;
-}
-
-/// One resolver per entry: an address with an optional port, or a URL of a
-/// scheme the cores speak.
-bool isDnsServerAddress(String entry) {
-  final value = entry.trim();
-  if (value.isEmpty) return false;
-  final url = RegExp(r'^(https|quic|tls|tcp|h3)://[^\s/]+(/\S*)?$');
-  if (url.hasMatch(value)) return true;
-  final bracketed = RegExp(
-    r'^\[([0-9a-fA-F:.]+)\](:\d{1,5})?$',
-  ).firstMatch(value);
-  if (bracketed != null) {
-    return InternetAddress.tryParse(bracketed.group(1)!) != null;
-  }
-  if (InternetAddress.tryParse(value) != null) return true;
-  final withPort = RegExp(r'^([0-9.]+):(\d{1,5})$').firstMatch(value);
-  return withPort != null &&
-      InternetAddress.tryParse(withPort.group(1)!) != null;
 }
 
 /// The entries of a custom resolver field that do not read, or none.
