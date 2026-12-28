@@ -11,15 +11,17 @@ import 'dart:convert';
 import 'dart:io' show InternetAddress, InternetAddressType;
 
 import 'document_server.dart';
+import 'harmless_settings.dart';
 import 'link_parser.dart'
     show
         LinkFailed,
         LinkParseResult,
         LinkParsed,
         decodeLinkFragment,
+        shadowsocksCipher,
         splitCountryFlag;
 import 'link_syntax.dart';
-import 'mihomo_document.dart' show carriesReality;
+import 'mihomo_document.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
 import 'share_link.dart';
@@ -428,6 +430,31 @@ DocumentProtection? _downloadProtection(
 
 bool isUnencryptedProxyLink(ServerProtocol protocol, String rawLink) =>
     proxyLinkProtection(protocol, rawLink).isUnencrypted;
+
+/// Whether a download may go through the server of [rawLink] past the Windows
+/// kill switch with nobody asked, where nothing leaves but the encrypted
+/// connections to the addresses the link gives the server, a download address of
+/// its own among them, and the lookups of their names. Two kinds do not carry:
+///
+/// - the network on the way would read whom the download is from;
+/// - the link holds a setting not known to be harmless
+///   ([holdsOnlyHarmlessSettings]), such as an ECH key to be asked for from
+///   whatever DNS server it names, or a form the service never opens, such as an
+///   Xray document with WireGuard.
+bool carriesPastKillSwitch(ServerProtocol protocol, String rawLink) =>
+    !_sendsInTheClear(protocol, rawLink) && holdsOnlyHarmlessSettings(rawLink);
+
+/// Whether the network on the way to the server reads which host a connection
+/// through it is for: the core's `pinger.SendsInTheClear`.
+bool _sendsInTheClear(ServerProtocol protocol, String rawLink) =>
+    isUnencryptedProxyLink(protocol, rawLink) ||
+    const {
+          ServerProtocol.shadowsocks,
+          ServerProtocol.shadowsocksR,
+        }.contains(protocol) &&
+        const {'', 'none', 'plain', 'dummy'}.contains(
+          _linkOption(documentCipher(rawLink) ?? shadowsocksCipher(rawLink)),
+        );
 
 String _linkOption(String? value) => trimLikeGo(value ?? '').toLowerCase();
 

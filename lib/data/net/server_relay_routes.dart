@@ -36,6 +36,9 @@ class ServerRelayRoutes {
   final DateTime Function() _now;
   final _held = <_RelayKey, _HeldRelay>{};
 
+  /// Those handed out no more that a download is still on.
+  final _dropped = <_HeldRelay>{};
+
   /// The route through [link], on the engine [engineMode] pins. A relay the core
   /// will not open, or whose address reads as none, is [UnusableUpdateRoute]: a
   /// download never goes round the server it was asked to go through.
@@ -55,23 +58,42 @@ class ServerRelayRoutes {
 
   /// Takes back [route] from a download that is done with it. The last one done
   /// closes the relay where its download [failed], so the next request opens
-  /// another.
-  void letGo(UpdateRoute route, {bool failed = false}) {
-    for (final held in [..._held.values]) {
+  /// another, and where it is not to be [kept].
+  void letGo(UpdateRoute route, {bool failed = false, bool kept = true}) {
+    for (final held in [..._held.values, ..._dropped]) {
       if (!identical(held.resolved, route)) continue;
       if (--held.users > 0) return;
       held.freeSince = _now();
-      if (!failed) return;
-      _held.removeWhere((_, other) => identical(other, held));
+      if (!_dropped.remove(held)) {
+        if (!failed && kept) return;
+        _held.removeWhere((_, other) => identical(other, held));
+      }
       unawaited(held.close());
       return;
     }
   }
 
+  /// Hands out no relay there is: whoever carried them has ended them, or what
+  /// they were opened under has changed. With [butInUse] one that a download is
+  /// on stays.
+  void dropAll({bool butInUse = false}) {
+    _held.removeWhere((_, held) {
+      if (held.users == 0) {
+        unawaited(held.close());
+      } else if (butInUse) {
+        return false;
+      } else {
+        _dropped.add(held);
+      }
+      return true;
+    });
+  }
+
   /// Closes every relay, whoever is on it.
   Future<void> close() async {
-    final all = [..._held.values];
+    final all = [..._held.values, ..._dropped];
     _held.clear();
+    _dropped.clear();
     await Future.wait(all.map((held) => held.close()));
   }
 

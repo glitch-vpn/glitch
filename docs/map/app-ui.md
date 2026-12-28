@@ -1866,8 +1866,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
     that warning, and Add there replaces it all the same (`AddConfigFlow.replacedProviderId`). Anything but a new
     subscription link opens the add stepper instead: another saved subscription is never written over.
   - The kill switch (Windows) goes before any reason but that of a download the person let past it (`NoServers.letThrough`),
+    and says nothing while the server chosen for downloads carries them (`windowsDownloadsHeld`),
     over Update alone: `heldDownload` (`held_download.dart`) gives the words and the button for every place.
-  - Every Update asks first (SP54, SP55, LS33, LS34): `refreshProvider` and `refreshEverySubscription` through
+  - Every Update tries first what needs no question (`refreshWithoutAsking`, `docs/map/data.md`, *Downloads through a server
+    past the Windows kill switch*), only the button showing it, then asks (SP54, SP55, LS33, LS34): `refreshProvider` and `refreshEverySubscription` through
     `BypassKillSwitch` (`bypass_question.dart`), which asks where `letThroughOffered` stands and the address has an origin, and
     makes the leave from the answer. It is the store's address, read at the press. Cancel says nothing, and a return
     from the provider's page, which nobody pressed for, neither asks nor updates. A connected session that lost its link
@@ -1903,8 +1905,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   tries show there, servers they bring open step 4, and the return from the provider's page starts a try, since the
   scheduler's own try on a return waits out a minute. The drawer draws the words and the buttons under the field, the
   sheet at its foot.
-- Add asks before it goes past the kill switch (AS37, AS38): `AddConfigFlow.askToBypass`, which the drawer sets to
-  `BypassKillSwitch.askToAdd`. Cancel leaves the flow at the step the press found it on, a confirmation of a link from
+- Add asks before it goes past the kill switch, unless the server chosen for downloads carries it (AS37, AS38): `AddConfigFlow.askToBypass`, which the drawer sets to
+  `BypassKillSwitch.askToAdd`. A press during a connect waits behind the loader and is asked about once that has failed
+  (`_fetchAllowed`). Cancel leaves the flow at the step the press found it on, a confirmation of a link from
   outside included. A redirect over plain `http` ends the fetch, and the flow asks again, with the origins allowed on the
   way to it kept in the next leave; cancelled, step 3.1 says that the kill switch blocks the download, over Try again.
 - Where nothing can be asked the kill switch refuses the fetch before anything is stored: the drawer and the link stay, and

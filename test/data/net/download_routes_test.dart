@@ -429,6 +429,28 @@ void main() {
       for (var n = first; n < end; n++) n,
     };
 
+    DownloadRoutes pastTheSwitch() => DownloadRoutes(
+      settings: settings,
+      configs: configs,
+      resetter: resetter,
+      relays: relays,
+      vpn: vpn,
+      downloadsOut: () => DownloadsOut.throughServers,
+    );
+
+    /// What a press on Update tries within [limit] while the kill switch holds
+    /// and the question is next.
+    Future<List<UpdateRoute>> pressed(Duration limit) =>
+        pastTheSwitch()
+            .attempts(
+              ProviderOwner(
+                emptyId,
+                throughItsServers: ServerSearch(limit: limit),
+              ),
+              _subscription,
+            )
+            .toList();
+
     test('asks eight of four thousand where one of them answers', () async {
       await addMany(4000);
       allAnswer(4000);
@@ -719,8 +741,9 @@ void main() {
       setUp(() => time = SpentTime());
 
       Future<Duration> timeOf(
-        Future<void> Function(DownloadRoutes routes) download,
-      ) => time.of(
+        Future<void> Function(DownloadRoutes routes) download, {
+        DownloadsOut out = DownloadsOut.freely,
+      }) => time.of(
         () => download(
           DownloadRoutes(
             settings: settings,
@@ -728,6 +751,7 @@ void main() {
             resetter: resetter,
             relays: relays,
             vpn: vpn,
+            downloadsOut: () => out,
             now: () => now,
             newStopwatch: time.newStopwatch,
           ),
@@ -760,13 +784,17 @@ void main() {
           );
 
           expect(tried.skip(1), hasLength(3));
+          expect(
+            tried.whereType<RelayedUpdates>().map((route) => route.search),
+            everyElement(isNull),
+          );
           expect(took, Duration(seconds: 3 * seconds));
         });
       }
 
       for (final count in [1, 50, 4000]) {
         test('$count servers that never answer hold a download for half a '
-            'minute at the most', () async {
+            'minute at the most, and the question for ten seconds', () async {
           await addMany(count);
           vpn.holdPingRun = true;
 
@@ -775,8 +803,69 @@ void main() {
                 routes.attempts(ProviderOwner(emptyId), _subscription).drain(),
           );
           expect(took, Duration(seconds: count == 1 ? 10 : 30));
+
+          final question = await timeOf(
+            (routes) =>
+                routes
+                    .attempts(
+                      ProviderOwner(
+                        emptyId,
+                        throughItsServers: ServerSearch(
+                          stopwatch: time.newStopwatch(),
+                        ),
+                      ),
+                      _subscription,
+                    )
+                    .drain(),
+            out: DownloadsOut.throughServers,
+          );
+          expect(question, const Duration(seconds: 10));
         });
       }
+    });
+
+    group('before the question', () {
+      test('asks eight, the same again, which a missing network explains, '
+          'then the next', () async {
+        await addMany(20);
+        final routes = pastTheSwitch();
+        Future<void> press() =>
+            routes
+                .attempts(
+                  ProviderOwner(emptyId, throughItsServers: ServerSearch()),
+                  _subscription,
+                )
+                .drain();
+
+        await press();
+        expect(asked(), between(0, 8));
+        await press();
+        expect(asked(), between(0, 8));
+        await press();
+        expect(asked(), between(0, 16));
+        expect(vpn.pingedLinks.map((links) => links.length), [8, 8, 8]);
+      });
+
+      test('gives up in time where none answers', () async {
+        await addMany(20);
+        vpn.holdPingRun = true;
+
+        expect(await pressed(const Duration(milliseconds: 50)), isEmpty);
+      });
+
+      test('counts a relay that does not open against that time', () async {
+        await addMany(3);
+        allAnswer(3);
+        vpn.relayOpening = Completer();
+
+        final attempts = await pressed(const Duration(milliseconds: 80));
+
+        expect(attempts, isNotEmpty);
+        expect(attempts, everyElement(isA<UnusableUpdateRoute>()));
+        vpn.relayOpening!.complete();
+        await pumpEventQueue();
+        expect(vpn.openRelays, isEmpty);
+      });
     });
   });
 

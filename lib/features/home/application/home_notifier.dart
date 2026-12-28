@@ -19,12 +19,14 @@ import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/geo/geo_defaults.dart' show builtInGeoFileAt;
 import '../../../data/geo/geo_file_waits.dart';
+import '../../../core/time/clock.dart';
 import '../../../data/geo/geo_pipeline.dart' show GeoAssets;
 import '../../../data/net/fetch_leave.dart';
 import '../../../data/net/first_fetch.dart';
 import '../../../data/net/no_servers.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/net/subscription_refresher.dart' show RefreshOutcome;
+import '../../../data/net/update_route.dart' show ServerSearch;
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
@@ -36,6 +38,8 @@ import '../../../data/repositories/store_failure.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/routing_link_import.dart';
+import '../../../data/sources/share_link_server.dart'
+    show carriesPastKillSwitch;
 import '../../../data/vpn/autostart_permissions.dart';
 import '../../../data/vpn/engine_support.dart' show engineFor, pinRefusing;
 import '../../../data/vpn/link_verdicts.dart';
@@ -47,6 +51,7 @@ import '../../../data/vpn/session_routing.dart';
 import '../../../data/vpn/vpn_consent_question.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
+import '../../../data/vpn/windows_service_presence.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/connect_cause.dart';
 import '../../../data/live_session.dart';
@@ -926,7 +931,8 @@ class HomeController extends _$HomeController {
   /// is what an abandoned add deletes. [cancelled] ends the retries when the
   /// caller no longer wants the fetch.
   ///
-  /// While the kill switch holds, nothing is stored or asked without
+  /// A connect or a disconnect under way behind the kill switch is waited for.
+  /// While the switch holds then, nothing is stored or asked without
   /// [letThrough], the person's leave to pass it. That fetch is made once, and
   /// its leave cancels it.
   Future<Result<FirstFetch, RepositoryFailure>> addSubscription(
@@ -935,8 +941,13 @@ class HomeController extends _$HomeController {
     bool Function()? cancelled,
     FetchLeave? letThrough,
   }) async {
-    if (letThrough == null && _windowsKillSwitchHolds) {
-      return const Err(KillSwitchHolding());
+    if (letThrough == null) {
+      if (_connectionDecidesTheWay) await connectionSettled();
+      if (!ref.mounted) return const Err(SubscriptionUrlInvalid());
+      if (_windowsKillSwitchHolds &&
+          await windowsHoldsPressedDownload(ref.container)) {
+        return const Err(KillSwitchHolding());
+      }
     }
     final created = await ref
         .read(subscriptionRepositoryProvider)
@@ -966,8 +977,13 @@ class HomeController extends _$HomeController {
     bool Function()? cancelled,
     FetchLeave? letThrough,
   }) async {
-    if (letThrough == null && _windowsKillSwitchHolds) {
-      return const Err(KillSwitchHolding());
+    if (letThrough == null) {
+      if (_connectionDecidesTheWay) await connectionSettled();
+      if (!ref.mounted) return const Err(SubscriptionUrlInvalid());
+      if (_windowsKillSwitchHolds &&
+          await windowsHoldsPressedDownload(ref.container)) {
+        return const Err(KillSwitchHolding());
+      }
     }
     final subscriptions = ref.read(subscriptionRepositoryProvider);
     final result = await ref
@@ -1111,8 +1127,11 @@ class HomeController extends _$HomeController {
   }
 
   /// Fetches the geo files the user's own rules wait for.
-  Result<void, RepositoryFailure> refreshOwnGeoFiles() {
-    if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
+  Future<Result<void, RepositoryFailure>> refreshOwnGeoFiles() async {
+    if (_windowsKillSwitchHolds &&
+        await windowsHoldsPressedDownload(ref.container)) {
+      return const Err(KillSwitchHolding());
+    }
     _fetchAwaitedGeoFiles(const {});
     return const Ok(null);
   }
@@ -1180,7 +1199,7 @@ class HomeController extends _$HomeController {
     FetchLeave? letThrough,
   }) {
     if (letThrough == null &&
-        !_windowsKillSwitchHolds &&
+        !ref.read(windowsDownloadsHeldProvider) &&
         !state.refreshing.contains(providerId)) {
       _fetchAwaitedGeoFiles({providerId});
     }
@@ -1191,7 +1210,9 @@ class HomeController extends _$HomeController {
     int providerId, {
     FetchLeave? letThrough,
   }) async {
-    if (letThrough == null && _windowsKillSwitchHolds) {
+    if (letThrough == null &&
+        _windowsKillSwitchHolds &&
+        await windowsHoldsPressedDownload(ref.container)) {
       return const Err(KillSwitchHolding());
     }
     // A second tap while the first fetch is open would dial the provider again
@@ -1216,10 +1237,15 @@ class HomeController extends _$HomeController {
   Future<Result<RefreshRefusals, RepositoryFailure>> _askProvider(
     int providerId, {
     required FetchLeave? letThrough,
+    ServerSearch? throughItsServers,
   }) async {
     final refreshed = await ref
         .read(refreshSchedulerProvider)
-        .refreshNow(providerId, letThrough: letThrough);
+        .refreshNow(
+          providerId,
+          letThrough: letThrough,
+          throughItsServers: throughItsServers,
+        );
     return switch (refreshed) {
       Ok(:final value) when value.isOvertaken => const Ok(
         RefreshRefusals(skipped: true),
@@ -1247,6 +1273,99 @@ class HomeController extends _$HomeController {
     };
   }
 
+  /// What a press on Update does before anybody is asked about going round the
+  /// kill switch. It waits for a connect or a disconnect under way. While the
+  /// switch holds then and downloads go «Directly», it updates those of
+  /// [providerIds] whose own servers bring the update: nothing goes round the
+  /// switch and the address reaches nobody but the provider, so there is nothing
+  /// to ask. The answers are of those that came. What did not come is neither
+  /// stored nor told: it goes the ordinary way or is asked about.
+  Future<EveryRefresh> refreshWithoutAsking(Set<int> providerIds) async {
+    bool mayCarry() =>
+        _windowsKillSwitchHolds &&
+        (ref.read(windowsKillSwitchProvider).service ==
+                WindowsServicePresence.stopped ||
+            ref.read(windowsServiceCarriesRelaysProvider));
+    final awaitsConnection = _connectionDecidesTheWay;
+    if (!awaitsConnection && !mayCarry()) return const {};
+    final waiting = providerIds.difference(state.refreshing);
+    final answers = <int, RefreshRefusals>{};
+    state = state.copyWith(refreshing: {...state.refreshing, ...waiting});
+    try {
+      if (awaitsConnection) {
+        await connectionSettled();
+        if (!ref.mounted || !mayCarry()) return const {};
+      }
+      final queue = (await _withServersToCarry(waiting)).iterator;
+      final newStopwatch = ref.read(newStopwatchProvider);
+      final elapsed = newStopwatch()..start();
+      Future<void> tryInTurn() async {
+        // One time for them all, however many there are and whatever they
+        // bring: the person waits for the question about the rest.
+        while (ref.mounted) {
+          final left = ServerSearch.defaultLimit - elapsed.elapsed;
+          if (left <= Duration.zero || !queue.moveNext()) return;
+          final id = queue.current;
+          final result = await _askProvider(
+            id,
+            letThrough: null,
+            throughItsServers: ServerSearch(
+              limit: left,
+              stopwatch: newStopwatch(),
+            ),
+          );
+          if (result case Ok(
+            :final value,
+          ) when !value.fetchFailed && !value.skipped) {
+            answers[value.providerId ?? id] = value;
+          }
+        }
+      }
+
+      await Future.wait([
+        for (var n = 0; n < _ownServersTogether; n++) tryInTurn(),
+      ]);
+    } finally {
+      if (ref.mounted) _endRefreshing(waiting);
+    }
+    return answers;
+  }
+
+  /// The service opens four relays at a time past the kill switch.
+  static const _ownServersTogether = 3;
+
+  /// Those of [providerIds] that have a server which can carry a download past
+  /// the kill switch, once the service that opens the relays is known to run.
+  Future<Set<int>> _withServersToCarry(Set<int> providerIds) async {
+    final Set<int> able;
+    try {
+      final preferences = await ref.read(settingsRepositoryProvider).read();
+      if (preferences.updateRoute != UpdateRouteChoice.directly) {
+        // A stopped service is started for the chosen server here, where the
+        // button already turns.
+        if (ref.mounted) await windowsHoldsPressedDownload(ref.container);
+        return const {};
+      }
+      able = {
+        for (final group
+            in await ref.read(configRepositoryProvider).loadProviders())
+          if (providerIds.contains(group.provider.id) &&
+              group.servers.any(
+                (server) =>
+                    carriesPastKillSwitch(server.protocol, server.rawLink),
+              ))
+            group.provider.id,
+      };
+    } on StoreFailure {
+      return const {};
+    }
+    if (able.isEmpty || !ref.mounted) return const {};
+    await ref.read(windowsKillSwitchProvider.notifier).startStoppedService();
+    return ref.mounted && ref.read(windowsServiceCarriesRelaysProvider)
+        ? able
+        : const {};
+  }
+
   /// Fetches every subscription now, all together: they are different hosts,
   /// so one slow provider does not hold up the rest. Only completed updates
   /// contribute an answer. An open fetch is not started again.
@@ -1254,11 +1373,15 @@ class HomeController extends _$HomeController {
   /// With [letThrough], the person's one answer made into a leave for each
   /// subscription that can have one, they go past the kill switch in turn, and
   /// no geo file with them. The first to find no service ends the round: the
-  /// leave says so, and it and those behind it have no answer.
+  /// leave says so, and it and those behind it have no answer. Those of [except]
+  /// are left as they are.
   Future<Result<EveryRefresh, RepositoryFailure>> refreshEverySubscription({
     Map<int, FetchLeave>? letThrough,
+    Set<int> except = const {},
   }) async {
-    if (letThrough == null && _windowsKillSwitchHolds) {
+    if (letThrough == null &&
+        _windowsKillSwitchHolds &&
+        await windowsHoldsPressedDownload(ref.container)) {
       return const Err(KillSwitchHolding());
     }
     final List<ProviderWithServers> groups;
@@ -1270,7 +1393,9 @@ class HomeController extends _$HomeController {
 
     final providerIds = {
       for (final group in groups)
-        if (group.provider.kind == ProviderKind.subscription) group.provider.id,
+        if (group.provider.kind == ProviderKind.subscription &&
+            !except.contains(group.provider.id))
+          group.provider.id,
     };
     final List<_ProviderAnswer> results;
     if (letThrough == null) {
@@ -1792,6 +1917,13 @@ class HomeController extends _$HomeController {
   }
 
   bool get _windowsKillSwitchHolds => ref.read(windowsKillSwitchHoldsProvider);
+
+  /// The kill switch is on while a connect or a disconnect runs, so a download
+  /// has no way until it ends.
+  bool get _connectionDecidesTheWay =>
+      !ref.read(windowsAutomaticTrafficAllowedProvider) &&
+      ref.read(windowsKillSwitchProvider).on &&
+      !_windowsKillSwitchHolds;
 
   ServiceResume get _resume => ref.read(serviceResumeProvider.notifier);
 

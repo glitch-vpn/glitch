@@ -10,6 +10,7 @@ import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:glitch_vpn_core/vpn_traffic_block_channel.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../support/fake_vpn_service.dart' show testNotificationTexts;
@@ -267,6 +268,37 @@ void main() {
       ).connectNeedsAdministrator(),
       isFalse,
     );
+  });
+
+  group('a stopped service whose block holds', () {
+    late StreamController<TrafficBlockEvent> reports;
+    setUp(() {
+      reports = StreamController.broadcast(sync: true);
+      addTearDown(reports.close);
+      when(() => core.onTrafficBlockChanged).thenAnswer((_) => reports.stream);
+    });
+
+    test('is started, and its word on the block waited for', () async {
+      final presence = FakeStartableServicePresence();
+      var done = false;
+      final starting =
+          _Build(presence, core: core).startServiceBehindBlock()
+            ..whenComplete(() => done = true).ignore();
+      await pumpEventQueue();
+      expect(presence.starts, 1);
+      expect(done, isFalse);
+
+      reports.add(TrafficBlockEvent.tryParse('{"on":true,"linkRelay":true}')!);
+      await starting;
+    });
+
+    test('is not waited for when it does not start', () async {
+      final presence = FakeStartableServicePresence(
+        startAnswer: Completer()..complete(false),
+      );
+      await _Build(presence, core: core).startServiceBehindBlock();
+      expect(reports.hasListener, isFalse);
+    });
   });
 
   test('a running service is used with no prompt', () async {

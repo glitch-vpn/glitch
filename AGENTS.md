@@ -171,6 +171,10 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   names, or of each of them for Update all, from the address they are shown to wherever the provider leads it over `https`, and over plain `http`
   to a host they were not shown only after another question, or where that of Update all said that not all is encrypted. Where the
   service was not there and nothing was sent, Try again of one subscription goes on with that answer (`docs/map/data.md`, *One download past the Windows kill switch*).
+  With «Through a server» chosen, downloads go on while it holds, by the service's connection to that server, and to the
+  download address of its own that an XHTTP server's link may give, and the lookup of their names by the device's DNS; a choice of several is pinged first, eight at a time and 48 for one download at most. With
+  «Directly» a pressed Update tries that subscription's own servers so, eight of them, before the question. A server that would
+  show the network whom a download is from, or whose link holds a setting not known to be harmless, such as a DNS server to ask, carries none (`docs/map/data.md`, *Downloads through a server past the Windows kill switch*).
   On Windows, while the VPN service is not running, a connection attempt to an address that belongs to nobody
   (`192.0.2.1`, `2001:db8::1`), by the app where the Kill switch's filters are installed and by the core's ping, to
   know whether they block. At most once a day, unless the user turns it

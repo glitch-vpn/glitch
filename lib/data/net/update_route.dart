@@ -145,9 +145,13 @@ final class ProxiedUpdates extends UpdateRoute {
 /// user's: such a route never carries an address on the user's network, and what
 /// it brings back is never judged as coming from there.
 final class RelayedUpdates extends UpdateRoute {
-  const RelayedUpdates(this.proxy);
+  const RelayedUpdates(this.proxy, {this.search});
 
   final ProxyAddress proxy;
+
+  /// The time a download has to begin by this route where the person is asked
+  /// next; null where a silence alone ends the try.
+  final ServerSearch? search;
 
   @override
   bool operator ==(Object other) =>
@@ -164,4 +168,38 @@ final class UnusableUpdateRoute extends UpdateRoute {
   const UnusableUpdateRoute([this.choice]);
 
   final UpdateRouteChoice? choice;
+}
+
+/// The time a download has to find a server that brings it before the person is
+/// asked for another way: the pings, relays and connections of every server
+/// tried. It stands still while the download comes.
+class ServerSearch {
+  ServerSearch({this.limit = defaultLimit, Stopwatch? stopwatch})
+    : _spent = stopwatch ?? Stopwatch();
+
+  static const defaultLimit = Duration(seconds: 10);
+
+  final Duration limit;
+  final Stopwatch _spent;
+  Duration _keptForOthers = Duration.zero;
+
+  Duration get left {
+    final left = limit - _spent.elapsed;
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  /// What the server being tried has of it.
+  Duration get leftForTry {
+    final left = this.left - _keptForOthers;
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  /// A server that lets a connection hang leaves half for those after it, unless
+  /// it is the [last].
+  void beginTry({required bool last}) =>
+      _keptForOthers = last ? Duration.zero : left ~/ 2;
+
+  void resume() => _spent.start();
+
+  void downloadBegan() => _spent.stop();
 }

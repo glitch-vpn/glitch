@@ -443,6 +443,18 @@ LinkParseResult _parseShadowsocks(String link) {
   );
 }
 
+/// The cipher that an `ss://` [link] names, empty where it reads as none.
+String shadowsocksCipher(String link) {
+  final written = _escapeUserInfoSlashes(link.split('#').first);
+  if (written == null) return '';
+  final body = written.substring('ss://'.length).split('?').first;
+  final authority = body.split('/').first;
+  final at = authority.lastIndexOf('@');
+  return at < 0
+      ? _cutAtColon(decodeBase64Flexible(body) ?? '').$1
+      : _sip002Credentials(authority.substring(0, at)).$1;
+}
+
 final _controlCharacter = RegExp(r'[\x00-\x1f\x7f]');
 
 /// Escapes a `/` that panels write in the userinfo, in standard base64 or in a

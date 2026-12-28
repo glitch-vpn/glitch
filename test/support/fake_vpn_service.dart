@@ -895,14 +895,16 @@ class FakeVpnService extends VpnService {
   @override
   Stream<TrafficBlockReport> get onTrafficBlockChanged => blockReports.stream;
 
-  void reportBlock({required bool on}) => blockReports.add(
-    TrafficBlockReport(
-      on: on,
-      localNetworks: false,
-      error: null,
-      awaitingKeep: null,
-      trial: null,
-      notKept: false,
-    ),
-  );
+  void reportBlock({required bool on, bool linkRelay = false}) =>
+      blockReports.add(
+        TrafficBlockReport(
+          on: on,
+          localNetworks: false,
+          error: null,
+          awaitingKeep: null,
+          trial: null,
+          notKept: false,
+          linkRelay: linkRelay,
+        ),
+      );
 }

@@ -16,15 +16,25 @@ import 'fake_windows_kill_switch.dart';
 
 /// The Windows kill switch on with no VPN up, in a test's hands. The test runs
 /// as Windows. [supported]: the service knows how to let one download through.
+/// [carriesRelays]: it opens relays past the switch.
 class KillSwitchHold {
   KillSwitchHold({
     bool supported = true,
+    bool carriesRelays = false,
     ConnectionPhase phase = ConnectionPhase.disconnected,
     this.linkLost = false,
     this.address = 'https://panel.example.com/sub',
     this.addressRead,
   }) : _phase = _Phase(phase),
-       vpn = FakeVpnService()..supportsFetchPass = supported;
+       vpn = FakeVpnService()..supportsFetchPass = supported,
+       killSwitch = FakeWindowsKillSwitch(
+         WindowsKillSwitchState(
+           service: WindowsServicePresence.running,
+           on: true,
+           linkRelay: carriesRelays,
+           reported: true,
+         ),
+       );
 
   final bool linkLost;
 
@@ -35,13 +45,7 @@ class KillSwitchHold {
   final Future<void>? addressRead;
   final FakeVpnService vpn;
   final _Phase _phase;
-  final killSwitch = FakeWindowsKillSwitch(
-    const WindowsKillSwitchState(
-      service: WindowsServicePresence.running,
-      on: true,
-      reported: true,
-    ),
-  );
+  final FakeWindowsKillSwitch killSwitch;
 
   set phase(ConnectionPhase phase) => _phase.phase = phase;
 

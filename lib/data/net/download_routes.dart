@@ -22,11 +22,27 @@ import '../repositories/server_selection.dart';
 import '../repositories/settings_repository.dart';
 import '../repositories/store_failure.dart';
 import '../repositories/update_route_resetter.dart';
+import '../sources/share_link_server.dart' show carriesPastKillSwitch;
 import '../vpn/engine_support.dart';
 import '../vpn/vpn_service.dart';
 import 'server_relay_routes.dart';
 import 'update_route.dart';
 import 'update_routes.dart';
+
+/// How the Windows kill switch and the session let a download leave.
+enum DownloadsOut {
+  /// By the way the person chose and every one after it.
+  freely,
+
+  /// Into the tunnel alone: its link is lost, and nothing goes round it.
+  intoTunnel,
+
+  /// The switch holds, and the core's service opens relays to encrypted servers
+  /// past it.
+  throughServers,
+
+  none,
+}
 
 /// The routes a download tries, as the user chose them.
 ///
@@ -45,15 +61,17 @@ import 'update_routes.dart';
 /// Of a pool of any size [maximumCandidates] are pinged together, the likeliest
 /// to work, and the first that answers is taken: a download needs a server that
 /// works, not the best one. When it fails the rest are asked again. Where none
-/// answers the next are asked, [maximumAsked] at the most. Turns of those never
-/// tried alternate with turns of those that gave nothing: a pool whose likeliest
-/// servers are blocked is gone through download by download, and one asked
-/// without a network, which looks the same, has the servers that work asked
-/// again by the second turn. A server known to work stands in front of both.
+/// answers the next are asked, [maximumAsked] at the most, unless the person is
+/// to be asked next. Turns of those never tried alternate with turns of those
+/// that gave nothing: a pool whose likeliest servers are blocked is gone through
+/// download by download, and one asked without a network, which looks the same,
+/// has the servers that work asked again by the second turn. A server known to
+/// work stands in front of both.
 ///
-/// Where [mayDial] is false there is no route at all. The Windows kill switch
-/// stops the app's own connections, but the service pings the servers past it.
-/// Where [mayPassTunnel] is false no server is pinged or gone through.
+/// [downloadsOut] is asked before every step. With [DownloadsOut.throughServers]
+/// a server counts only where [carriesPastKillSwitch], `proxy` has no route, and
+/// `directly` has the provider's own servers where somebody pressed
+/// ([ProviderOwner.throughItsServers]).
 class DownloadRoutes extends UpdateRoutes {
   DownloadRoutes({
     required SettingsRepository settings,
@@ -61,8 +79,7 @@ class DownloadRoutes extends UpdateRoutes {
     required UpdateRouteResetter resetter,
     required ServerRelayRoutes relays,
     required VpnService vpn,
-    bool Function() mayDial = _always,
-    bool Function() mayPassTunnel = _always,
+    DownloadsOut Function() downloadsOut = _freely,
     DateTime Function() now = DateTime.now,
     Stopwatch Function() newStopwatch = Stopwatch.new,
   }) : _settings = settings,
@@ -70,12 +87,11 @@ class DownloadRoutes extends UpdateRoutes {
        _resetter = resetter,
        _relays = relays,
        _vpn = vpn,
-       _mayDial = mayDial,
-       _mayPassTunnel = mayPassTunnel,
+       _downloadsOut = downloadsOut,
        _now = now,
        _newStopwatch = newStopwatch;
 
-  static bool _always() => true;
+  static DownloadsOut _freely() => DownloadsOut.freely;
 
   /// The most servers one download goes through before it gives up.
   static const maximumServerAttempts = 3;
@@ -83,11 +99,12 @@ class DownloadRoutes extends UpdateRoutes {
   /// The most servers pinged together: the least the core runs at once.
   static const maximumCandidates = 8;
 
-  /// The most servers one download asks.
+  /// The most servers one download asks where the person is not asked next.
   static const maximumAsked = 6 * maximumCandidates;
 
-  /// How long the pings of one download take in all. The tries of the servers
-  /// that answer are not counted: each has the time any download has.
+  /// How long the pings of one download take in all where the person is not
+  /// asked next. The tries of the servers that answer are not counted: each has
+  /// the time any download has.
   static const maximumAskingTime = Duration(seconds: 30);
 
   /// How long one ping run is waited for. The core ends its own sooner.
@@ -98,8 +115,7 @@ class DownloadRoutes extends UpdateRoutes {
   final UpdateRouteResetter _resetter;
   final ServerRelayRoutes _relays;
   final VpnService _vpn;
-  final bool Function() _mayDial;
-  final bool Function() _mayPassTunnel;
+  final DownloadsOut Function() _downloadsOut;
   final DateTime Function() _now;
   final Stopwatch Function() _newStopwatch;
 
@@ -137,22 +153,39 @@ class DownloadRoutes extends UpdateRoutes {
       yield const UnusableUpdateRoute();
       return;
     }
-    if (!_mayDial()) return;
+    final out = _downloadsOut();
+    if (out == DownloadsOut.none) return;
+    final pastKillSwitch = out == DownloadsOut.throughServers;
 
     switch (preferences.updateRoute) {
       case UpdateRouteChoice.directly:
+        if (pastKillSwitch) {
+          if (owner case ProviderOwner(
+            :final throughItsServers?,
+          ) when !isLocalHost(url.host)) {
+            yield* _throughFirstToAnswer(
+              await _serversOwnedBy(owner),
+              preferences,
+              out,
+              beforeQuestion: throughItsServers,
+            );
+          }
+          return;
+        }
         yield const DirectUpdates();
         if (!isLocalHost(url.host)) {
           if (owner is UserOwner && isBuiltInGeoAddress(url)) {
-            yield* _throughAnyServerInTurn(url, preferences.engineMode);
+            yield* _throughAnyServerInTurn(url, preferences.engineMode, out);
           } else {
             yield* _throughFirstToAnswer(
               await _serversOwnedBy(owner),
               preferences,
+              out,
             );
           }
         }
       case UpdateRouteChoice.proxy:
+        if (pastKillSwitch) return;
         yield switch (ProxyAddress.parse(preferences.updateProxy ?? '')) {
           Ok(:final value) => ProxiedUpdates(value),
           Err() => const UnusableUpdateRoute(UpdateRouteChoice.proxy),
@@ -162,32 +195,34 @@ class DownloadRoutes extends UpdateRoutes {
           yield const UnusableUpdateRoute();
           return;
         }
-        yield* _chosen(preferences.updateServer, preferences);
+        yield* _chosen(preferences.updateServer, preferences, out);
     }
   }
 
   Stream<UpdateRoute> _chosen(
     ServerSelection? selection,
     AppPreferences preferences,
+    DownloadsOut out,
   ) async* {
     final servers = switch (selection) {
       null => const <SavedServer>[],
       final chosen => _serversOf(storedServersOf(chosen, await _groups())),
     };
-    if (!_mayPassTunnel()) return;
+    if (!_mayPassTunnel(out)) return;
     final routes =
         selection?.pinnedServerId == null
-            ? _throughFirstToAnswer(servers, preferences)
+            ? _throughFirstToAnswer(servers, preferences, out)
             : _through(
-              servers.map((server) => server.rawLink),
+              _carrying(servers, out).map((server) => server.rawLink),
               preferences.engineMode,
+              out,
             );
     var isAnyTried = false;
     await for (final route in routes) {
       isAnyTried = true;
       yield route;
     }
-    if (!isAnyTried && _mayPassTunnel()) {
+    if (!isAnyTried && _mayPassTunnel(out)) {
       yield const UnusableUpdateRoute(UpdateRouteChoice.server);
     }
   }
@@ -199,6 +234,7 @@ class DownloadRoutes extends UpdateRoutes {
   Stream<UpdateRoute> _throughAnyServerInTurn(
     Uri url,
     EngineMode engineMode,
+    DownloadsOut out,
   ) async* {
     final groups = sourcesToPool(await _groups());
     final own = groups.where(
@@ -213,6 +249,7 @@ class DownloadRoutes extends UpdateRoutes {
     yield* _through(
       [...links.skip(start), ...links.take(start)],
       engineMode,
+      out,
       onTaken: (link) => _builtInGeoWentThrough[url] = link,
       onFailed: (link) => _builtInGeoFailedThrough = link,
     );
@@ -225,36 +262,56 @@ class DownloadRoutes extends UpdateRoutes {
     }
   }
 
+  /// Whether a download that began with [out] may go through one more server.
+  bool _mayPassTunnel(DownloadsOut out) {
+    final now = _downloadsOut();
+    return out == DownloadsOut.throughServers
+        ? now == out
+        : now == DownloadsOut.freely;
+  }
+
   /// A relay per server, the next only when the one before it failed.
   Stream<UpdateRoute> _through(
     Iterable<String> links,
-    EngineMode engineMode, {
+    EngineMode engineMode,
+    DownloadsOut out, {
     void Function(String link)? onTaken,
     void Function(String link)? onFailed,
   }) async* {
     for (final link in links.take(maximumServerAttempts)) {
-      if (!_mayPassTunnel()) return;
+      if (!_mayPassTunnel(out)) return;
       onTaken?.call(link);
-      yield* _throughOne(link, engineMode);
-      if (!_mayPassTunnel()) return;
+      yield* _throughOne(link, engineMode, out);
+      if (!_mayPassTunnel(out)) return;
       onFailed?.call(link);
     }
   }
 
   /// The servers that answer a ping first, each asked for only when the one
-  /// before it failed.
+  /// before it failed. With [beforeQuestion] the person is asked once that time
+  /// is over, so pings, relays and connections all go by it.
   Stream<UpdateRoute> _throughFirstToAnswer(
     List<SavedServer> servers,
     AppPreferences preferences,
-  ) async* {
-    if (servers.isEmpty || !_mayPassTunnel()) return;
+    DownloadsOut out, {
+    ServerSearch? beforeQuestion,
+  }) async* {
+    if (servers.isEmpty || !_mayPassTunnel(out)) return;
+    beforeQuestion?.resume();
     final asking = _newStopwatch();
-    final turns = await _turnsOf(servers);
+    Duration timeToAsk() =>
+        beforeQuestion?.left ?? maximumAskingTime - asking.elapsed;
+
+    final turns = await _turnsOf(
+      servers,
+      out,
+      most: beforeQuestion == null ? maximumAsked : maximumCandidates,
+    );
     var triesLeft = maximumServerAttempts;
     for (final (links: candidates, :gaveNothing) in turns) {
       while (candidates.isNotEmpty) {
-        final time = maximumAskingTime - asking.elapsed;
-        if (time <= Duration.zero || !_mayPassTunnel()) return;
+        final time = timeToAsk();
+        if (time <= Duration.zero || !_mayPassTunnel(out)) return;
         final key = _keyOf(candidates, preferences);
         asking.start();
         final answer = await _firstToAnswer(
@@ -263,20 +320,31 @@ class DownloadRoutes extends UpdateRoutes {
           preferences,
         ).timeout(time, onTimeout: () => _noAnswer);
         asking.stop();
-        if (answer.isCutShort || !_mayPassTunnel()) return;
+        if (answer.isCutShort || !_mayPassTunnel(out)) return;
         final link = answer.link;
         if (link == null) break;
 
         candidates.remove(link);
         triesLeft--;
+        beforeQuestion?.beginTry(
+          last:
+              triesLeft == 0 ||
+              candidates.isEmpty && identical(candidates, turns.last.links),
+        );
         _carried.add(link);
         final before = _gaveNothing.remove(link);
-        yield* _throughOne(link, preferences.engineMode);
+        yield* _throughOne(
+          link,
+          preferences.engineMode,
+          out,
+          search: beforeQuestion,
+        );
         _carried.remove(link);
         _firstAnswers.remove(key);
-        if (!_mayPassTunnel()) return;
+        if (!_mayPassTunnel(out)) return;
         _setBehind(link, times: (before?.times ?? 0) + 1);
         if (triesLeft == 0) return;
+        beforeQuestion?.resume();
         // Servers that answer every ping and bring nothing would take all the
         // tries of each download.
         if (gaveNothing && !identical(candidates, turns.last.links)) break;
@@ -285,16 +353,43 @@ class DownloadRoutes extends UpdateRoutes {
   }
 
   /// The route through [link]. The stream goes on past a route only when its
-  /// download failed, and is cancelled when it came.
-  Stream<UpdateRoute> _throughOne(String link, EngineMode engineMode) async* {
-    final route = await _relays.routeThrough(link, engineMode);
+  /// download failed, and is cancelled when it came. The service has few relays
+  /// to give past the kill switch, so there none is kept for the next download.
+  Stream<UpdateRoute> _throughOne(
+    String link,
+    EngineMode engineMode,
+    DownloadsOut out, {
+    ServerSearch? search,
+  }) async* {
+    final keepsRelay = out != DownloadsOut.throughServers;
+    final opening = _relays.routeThrough(link, engineMode);
+    var isLate = false;
+    final route =
+        search == null
+            ? await opening
+            : await opening.timeout(
+              search.leftForTry,
+              onTimeout: () {
+                isLate = true;
+                return const UnusableUpdateRoute(UpdateRouteChoice.server);
+              },
+            );
+    if (isLate) {
+      unawaited(opening.then((late) => _relays.letGo(late, failed: true)));
+    }
     var failed = false;
     try {
-      if (!_mayPassTunnel()) return;
-      yield route;
+      if (!_mayPassTunnel(out)) return;
+      yield switch (route) {
+        RelayedUpdates(:final proxy) when search != null => RelayedUpdates(
+          proxy,
+          search: search,
+        ),
+        _ => route,
+      };
       failed = true;
     } finally {
-      _relays.letGo(route, failed: failed);
+      _relays.letGo(route, failed: failed, kept: keepsRelay);
     }
   }
 
@@ -325,12 +420,27 @@ class DownloadRoutes extends UpdateRoutes {
     for (final group in groups) ...group.servers,
   ];
 
-  /// The links of [servers] to ask, [maximumCandidates] at a time and
-  /// [maximumAsked] in all. The two kinds of turn alternate, those not tried
-  /// first, each kind in the order of [likeliestServersFirst]. They share no
-  /// turn: the first that answers is taken, and that could be one that answers
-  /// every ping and brings no download.
-  Future<List<_Turn>> _turnsOf(List<SavedServer> servers) async {
+  Iterable<SavedServer> _carrying(
+    Iterable<SavedServer> servers,
+    DownloadsOut out,
+  ) =>
+      out == DownloadsOut.throughServers
+          ? servers.where(
+            (server) => carriesPastKillSwitch(server.protocol, server.rawLink),
+          )
+          : servers;
+
+  /// The links of [servers] to ask, [maximumCandidates] at a time and [most] in
+  /// all. The two kinds of turn alternate, those not tried first, each kind in
+  /// the order of [likeliestServersFirst]. They share no turn: the first that
+  /// answers is taken, and that could be one that answers every ping and brings
+  /// no download.
+  /// Where [most] is one turn, the downloads alternate.
+  Future<List<_Turn>> _turnsOf(
+    List<SavedServer> servers,
+    DownloadsOut out, {
+    required int most,
+  }) async {
     int? selected;
     try {
       selected = (await _settings.readSelection())?.pinnedServerId;
@@ -349,20 +459,40 @@ class DownloadRoutes extends UpdateRoutes {
     )) {
       byLink.putIfAbsent(server.rawLink, () => server);
     }
+    List<String> asked(Iterable<String> links) => [
+      for (final server in _carrying(
+        links.map((link) => byLink[link]!),
+        out,
+      ).take(most))
+        server.rawLink,
+    ];
 
     final known = {
       for (final MapEntry(key: link, value: server) in byLink.entries)
         if (server.id == connectedTo || _isKnownToWork(server)) link,
     };
-    if (byLink.keys.every(_gaveNothing.containsKey)) {
+    Iterable<String> untried() =>
+        byLink.keys.where((link) => !_gaveNothing.containsKey(link));
+    if (asked(untried()).isEmpty) {
       // All had their turn, so they begin anew.
       byLink.keys.forEach(_gaveNothing.remove);
     }
     bool isBehind(String link) =>
         _gaveNothing.containsKey(link) && !known.contains(link);
-    final front = byLink.keys.whereNot(isBehind).take(maximumAsked).toList();
-    final behind = byLink.keys.where(isBehind).take(maximumAsked).toList();
+    final front = asked(byLink.keys.whereNot(isBehind));
+    final behind = asked(byLink.keys.where(isBehind));
 
+    // Of a pool that has some behind, the last to give nothing tells which kind
+    // was asked last.
+    final isBehindNext =
+        most <= maximumCandidates &&
+        known.isEmpty &&
+        behind.isNotEmpty &&
+        _gaveNothing.entries
+                .lastWhere((entry) => byLink.containsKey(entry.key))
+                .value
+                .times ==
+            1;
     List<_Turn> turnsOf(List<String> links, {required bool gaveNothing}) => [
       for (final turn in links.slices(maximumCandidates))
         (links: turn, gaveNothing: gaveNothing),
@@ -372,9 +502,9 @@ class DownloadRoutes extends UpdateRoutes {
       turnsOf(behind, gaveNothing: true),
     ];
     final turns = <_Turn>[];
-    var left = maximumAsked;
-    for (var round = 0; round * maximumCandidates < maximumAsked; round++) {
-      for (final kind in kinds) {
+    var left = most;
+    for (var round = 0; round * maximumCandidates < most; round++) {
+      for (final kind in isBehindNext ? kinds.reversed : kinds) {
         if (left == 0 || round >= kind.length) continue;
         final (:links, :gaveNothing) = kind[round];
         turns.add((links: links.take(left).toList(), gaveNothing: gaveNothing));

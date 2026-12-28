@@ -1416,17 +1416,31 @@ class VpnService {
     if (presence != WindowsServicePresence.running || trafficBlock != null) {
       return;
     }
+    await _hearTrafficBlock();
+  }
+
+  /// Waits for the next event 601, once [after] has said that one is to come.
+  Future<void> _hearTrafficBlock({Future<bool> Function()? after}) async {
     final reported = Completer<void>();
     final subscription = onTrafficBlockChanged.listen((_) {
       if (!reported.isCompleted) reported.complete();
     });
     try {
+      if (after != null && !await after()) return;
       await reported.future.timeout(_trafficBlockReportTimeout);
     } on TimeoutException {
       // The service said nothing. The block is not known to be on.
     } finally {
       await subscription.cancel();
     }
+  }
+
+  /// Starts a stopped service behind a block that holds, as [openFetchPass]
+  /// does, and waits for its first word on the block.
+  Future<void> startServiceBehindBlock() async {
+    final service = _installedServicePresence;
+    if (service == null) return;
+    await _hearTrafficBlock(after: () => _startService(service));
   }
 
   /// Whether this process is Windows' administrator, or runs where there is

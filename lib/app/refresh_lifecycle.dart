@@ -14,31 +14,38 @@ import '../data/vpn/windows_kill_switch.dart';
 
 part 'refresh_lifecycle.g.dart';
 
-/// The foreground sweep and daily check share a gate. Android's
+/// The foreground sweep and the daily check, each behind its own gate of the
+/// Windows kill switch. Android's
 /// `BackgroundRefreshWorker` has its own lifecycle.
 @Riverpod(keepAlive: true)
 void refreshLifecycle(Ref ref) {
   final scheduler = ref.watch(refreshSchedulerProvider);
   var foreground = true;
   var running = false;
+  var checking = false;
 
-  void reconcile(bool trafficAllowed) {
-    final shouldRun = foreground && trafficAllowed;
-    if (running == shouldRun) return;
+  void reconcile() {
+    final trafficAllowed =
+        foreground && ref.read(windowsAutomaticTrafficAllowedProvider);
+    final shouldRun = foreground && ref.read(windowsDownloadsAllowedProvider);
+    final checksNow = trafficAllowed && !checking;
+    // A VPN that comes up over a chosen server's sweeps begins them anew: what
+    // that server did not bring is asked for by the new way.
+    if (shouldRun && (!running || checksNow)) scheduler.start();
+    if (!shouldRun && running) scheduler.stop();
     running = shouldRun;
-    if (shouldRun) {
-      scheduler.start();
+    checking = trafficAllowed;
+    if (checksNow) {
       unawaited(ref.read(appUpdateProvider.notifier).checkDaily());
-    } else {
-      scheduler.stop();
     }
   }
 
   void setForeground(bool value) {
     foreground = value;
-    reconcile(ref.read(windowsAutomaticTrafficAllowedProvider));
+    reconcile();
   }
 
+  ref.listen(windowsDownloadsAllowedProvider, (_, _) => reconcile());
   ref.listen(windowsAutomaticTrafficAllowedProvider, (
     previous,
     trafficAllowed,
@@ -46,7 +53,7 @@ void refreshLifecycle(Ref ref) {
     if (previous == null && !trafficAllowed) {
       unawaited(ref.read(appUpdateProvider.notifier).offerWaiting());
     }
-    reconcile(trafficAllowed);
+    reconcile();
   }, fireImmediately: true);
   final listener = AppLifecycleListener(
     // Focus returns without a pause or a hide, and the sweep is already
@@ -61,12 +68,11 @@ void refreshLifecycle(Ref ref) {
           ref.read(windowsKillSwitchProvider.notifier).refreshServicePresence(),
         );
       }
-      final trafficAllowed = ref.read(windowsAutomaticTrafficAllowedProvider);
-      if (running && trafficAllowed) {
+      if (running && ref.read(windowsDownloadsAllowedProvider)) {
         unawaited(scheduler.appReturned());
         unawaited(ref.read(appUpdateProvider.notifier).checkDaily());
       } else {
-        reconcile(trafficAllowed);
+        reconcile();
       }
     },
     onPause: () => setForeground(false),

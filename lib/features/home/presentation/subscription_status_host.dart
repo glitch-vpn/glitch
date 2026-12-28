@@ -79,8 +79,7 @@ GeoFilesNote geoFilesInUseNote(
             ? providerDisplayName(context.t, provider)
             : null,
     onRefresh: switch (provider) {
-      _ when !offersRefresh || ref.watch(windowsKillSwitchHoldsProvider) =>
-        null,
+      _ when !offersRefresh || ref.watch(windowsDownloadsHeldProvider) => null,
       final provider? when ofProvider =>
         () => refreshProvider(context, provider.id),
       _ => () => refreshOwnGeoFiles(context, ref),

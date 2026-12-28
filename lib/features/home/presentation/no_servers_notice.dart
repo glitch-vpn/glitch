@@ -137,7 +137,7 @@ EmptySubscriptionStatus? watchEmptySubscription(WidgetRef ref, int providerId) {
     subscriptionsProvider.select((rows) => rows.value?[providerId]),
   );
   if (subscription == null) return null;
-  final holds = ref.watch(windowsKillSwitchHoldsProvider);
+  final holds = ref.watch(windowsDownloadsHeldProvider);
   final offered = ref.watch(letThroughOfferedProvider);
   return EmptySubscriptionStatus(
     subscription: subscription,
