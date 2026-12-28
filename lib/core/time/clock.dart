@@ -15,6 +15,10 @@ part 'clock.g.dart';
 @Riverpod(keepAlive: true)
 DateTime Function() clock(Ref ref) => DateTime.now;
 
+/// How a span is measured. A provider so that a test sets how long it took.
+@Riverpod(keepAlive: true)
+Stopwatch Function() newStopwatch(Ref ref) => Stopwatch.new;
+
 /// The moment the widgets count their times from, read from [clock] afresh every
 /// minute: a day turns, an hour comes, and the device's clock or its time zone
 /// changes with no timer set for any of them. A tree nobody sees pauses its

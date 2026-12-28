@@ -180,6 +180,7 @@ areas:
       - lib/data/net/download_routes.dart
       - lib/data/net/server_relay_routes.dart
       - lib/data/repositories/update_route_resetter.dart
+      - test/support/spent_time.dart
       - test/data/net/download_routes_test.dart
       - test/data/net/server_relay_routes_test.dart
       - test/data/net/update_route_test.dart

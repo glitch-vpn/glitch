@@ -17,7 +17,6 @@ import '../repositories/settings_repository.dart';
 import '../sources/link_parser.dart';
 import 'diagnostics.dart';
 import 'diagnostics_time_left.dart';
-import 'engine_support.dart' show engineFor;
 import 'link_verdicts.dart';
 import 'record_redaction.dart';
 import 'route_targets.dart' show sessionEngine;
@@ -143,12 +142,12 @@ final class _Run implements DiagnosticsRun {
     _emit();
   }
 
-  /// Pings [links] in one call, handing each result with its position in
-  /// [links] to [onResult] as it arrives. Stopping the run cancels the
+  /// Pings [servers] in one run, handing each result with its position in
+  /// [servers] to [onResult] as it arrives. Stopping the run cancels the
   /// subscription, so the probe does not keep going after the user has
   /// stopped. A run the core refuses as a whole is a [PingRunFailed].
   Future<void> _pingAll(
-    List<String> links,
+    List<(String link, VpnEngine engine)> servers,
     void Function(PingResult result) onResult,
   ) async {
     final done = Completer<void>();
@@ -156,11 +155,7 @@ final class _Run implements DiagnosticsRun {
     StackTrace? failureTrace;
     var closed = false;
     final subscription = vpn
-        .measurePings(
-          links,
-          engine: engineFor(preferences.engineMode),
-          probeUrl: checkAddresses.first,
-        )
+        .measurePingsOnEngines(servers, probeUrl: checkAddresses.first)
         .listen(
           (result) {
             if (!_stopRequested) onResult(result);
@@ -297,17 +292,16 @@ final class _Run implements DiagnosticsRun {
   /// the server's own log.
   final _gatheredLogs = <int, List<SharedLogLine>>{};
 
-  /// Pings every server in one call. Each result stands in its server's state
-  /// as it comes. A server the run has no link for, or whose ping did not
-  /// answer, has a failure.
+  /// Pings every server in one run, each on the engine that carries it. Each
+  /// result stands in its server's state as it comes. A server the run has no
+  /// link for, that no engine carries, or whose ping did not answer, has a
+  /// failure.
   Future<List<_Ping>> _pingServers(List<SavedServer> saved) async {
-    final links = <String>[];
-    final serverOf = <int>[];
+    final linkOf = <int, String>{};
     for (final (index, server) in saved.indexed) {
       _gatheredLogs[index] = [];
       if (parseLink(server.rawLink) case LinkParsed(:final server)) {
-        links.add(server.rawLink);
-        serverOf.add(index);
+        linkOf[index] = server.rawLink;
       }
     }
     final unreachable = _Ping.failed(DiagnosticFailureKind.unreachable);
@@ -325,6 +319,19 @@ final class _Run implements DiagnosticsRun {
     }
 
     final needles = [for (final server in saved) server.host.toLowerCase()];
+    final engines = await _unlessStopped(
+      vpn.enginesCarrying(linkOf.values, preferences.engineMode),
+    );
+    final asked = <(String, VpnEngine)>[];
+    final serverOf = <int>[];
+    for (final MapEntry(key: index, value: link) in linkOf.entries) {
+      if (engines[link] case final engine?) {
+        asked.add((link, engine));
+        serverOf.add(index);
+      } else {
+        settle(index, _Ping.failed(DiagnosticFailureKind.other));
+      }
+    }
     final logSubscription = vpn.onLog.listen((line) {
       final raw = '${line.component} ${line.message}'.toLowerCase();
       for (final (index, needle) in needles.indexed) {
@@ -339,7 +346,7 @@ final class _Run implements DiagnosticsRun {
     try {
       final answered = <int>{};
       try {
-        await _pingAll(links, (result) {
+        await _pingAll(asked, (result) {
           if (result.index < 0 || result.index >= serverOf.length) return;
           final index = serverOf[result.index];
           answered.add(index);
