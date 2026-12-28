@@ -842,8 +842,11 @@ break device counting when a provider moves domains.
   built-ins their template adds. A failed document with neither a server entry nor a panel note is
   `noSubscription`. A server format the app cannot read remains `unreadable`.
   `direct` alone, `[]` and an empty `outbounds` say nothing, and the list stands.
-- The record lives with the process and not in the store: the reason of a try made before a restart says nothing
-  of the network the app wakes up on, and `RefreshScheduler.start` tries again at once. Until that try answers,
+- With servers, schema 55 keeps the device limit or spent allowance on the subscription and, for spent
+  traffic, the answer's expiry and reset instants. The same write replaces or clears them with the outcome.
+  After a restart and a background fetch the row supplies those facts even when a `410` stops the schedule.
+  No provider text or address is part of that record.
+- Without servers the record lives with the process. `RefreshScheduler.start` tries again at once. Until that try answers,
   `noServers` is null and `fetchingSubscriptionsProvider` holds the id. Under a `Retry-After` that still stands
   nothing is asked, and the reason is made from the status it came with.
 - A subscription with no servers is asked with no validators, and the validators of an answer with none are not

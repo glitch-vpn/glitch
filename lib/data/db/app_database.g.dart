@@ -5341,6 +5341,41 @@ class $SubscriptionsTable extends Subscriptions
         requiredDuringInsert: false,
         defaultValue: const Constant('ok'),
       ).withConverter<SubscriptionState>($SubscriptionsTable.$converterstate);
+  @override
+  late final GeneratedColumnWithTypeConverter<KeptListReason?, String>
+  keptListReason = GeneratedColumn<String>(
+    'kept_list_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<KeptListReason?>(
+    $SubscriptionsTable.$converterkeptListReasonn,
+  );
+  static const VerificationMeta _refusalExpiresAtMeta = const VerificationMeta(
+    'refusalExpiresAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> refusalExpiresAt =
+      GeneratedColumn<DateTime>(
+        'refusal_expires_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _refusalRefillAtMeta = const VerificationMeta(
+    'refusalRefillAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> refusalRefillAt =
+      GeneratedColumn<DateTime>(
+        'refusal_refill_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _supportUrlMeta = const VerificationMeta(
     'supportUrl',
   );
@@ -5473,6 +5508,9 @@ class $SubscriptionsTable extends Subscriptions
     lastFetchAt,
     lastSuccessAt,
     state,
+    keptListReason,
+    refusalExpiresAt,
+    refusalRefillAt,
     supportUrl,
     webPageUrl,
     trafficUp,
@@ -5576,6 +5614,24 @@ class $SubscriptionsTable extends Subscriptions
         lastSuccessAt.isAcceptableOrUnknown(
           data['last_success_at']!,
           _lastSuccessAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('refusal_expires_at')) {
+      context.handle(
+        _refusalExpiresAtMeta,
+        refusalExpiresAt.isAcceptableOrUnknown(
+          data['refusal_expires_at']!,
+          _refusalExpiresAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('refusal_refill_at')) {
+      context.handle(
+        _refusalRefillAtMeta,
+        refusalRefillAt.isAcceptableOrUnknown(
+          data['refusal_refill_at']!,
+          _refusalRefillAtMeta,
         ),
       );
     }
@@ -5714,6 +5770,20 @@ class $SubscriptionsTable extends Subscriptions
           data['${effectivePrefix}state'],
         )!,
       ),
+      keptListReason: $SubscriptionsTable.$converterkeptListReasonn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kept_list_reason'],
+        ),
+      ),
+      refusalExpiresAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}refusal_expires_at'],
+      ),
+      refusalRefillAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}refusal_refill_at'],
+      ),
       supportUrl: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}support_url'],
@@ -5766,6 +5836,14 @@ class $SubscriptionsTable extends Subscriptions
 
   static JsonTypeConverter2<SubscriptionState, String, String> $converterstate =
       const EnumNameConverter<SubscriptionState>(SubscriptionState.values);
+  static JsonTypeConverter2<KeptListReason, String, String>
+  $converterkeptListReason = const EnumNameConverter<KeptListReason>(
+    KeptListReason.values,
+  );
+  static JsonTypeConverter2<KeptListReason?, String?, String?>
+  $converterkeptListReasonn = JsonTypeConverter2.asNullable(
+    $converterkeptListReason,
+  );
 }
 
 class Subscription extends DataClass implements Insertable<Subscription> {
@@ -5795,6 +5873,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
   final DateTime? lastFetchAt;
   final DateTime? lastSuccessAt;
   final SubscriptionState state;
+  final KeptListReason? keptListReason;
+  final DateTime? refusalExpiresAt;
+  final DateTime? refusalRefillAt;
   final String? supportUrl;
   final String? webPageUrl;
   final int? trafficUp;
@@ -5822,6 +5903,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     this.lastFetchAt,
     this.lastSuccessAt,
     required this.state,
+    this.keptListReason,
+    this.refusalExpiresAt,
+    this.refusalRefillAt,
     this.supportUrl,
     this.webPageUrl,
     this.trafficUp,
@@ -5866,6 +5950,17 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       map['state'] = Variable<String>(
         $SubscriptionsTable.$converterstate.toSql(state),
       );
+    }
+    if (!nullToAbsent || keptListReason != null) {
+      map['kept_list_reason'] = Variable<String>(
+        $SubscriptionsTable.$converterkeptListReasonn.toSql(keptListReason),
+      );
+    }
+    if (!nullToAbsent || refusalExpiresAt != null) {
+      map['refusal_expires_at'] = Variable<DateTime>(refusalExpiresAt);
+    }
+    if (!nullToAbsent || refusalRefillAt != null) {
+      map['refusal_refill_at'] = Variable<DateTime>(refusalRefillAt);
     }
     if (!nullToAbsent || supportUrl != null) {
       map['support_url'] = Variable<String>(supportUrl);
@@ -5930,6 +6025,18 @@ class Subscription extends DataClass implements Insertable<Subscription> {
               ? const Value.absent()
               : Value(lastSuccessAt),
       state: Value(state),
+      keptListReason:
+          keptListReason == null && nullToAbsent
+              ? const Value.absent()
+              : Value(keptListReason),
+      refusalExpiresAt:
+          refusalExpiresAt == null && nullToAbsent
+              ? const Value.absent()
+              : Value(refusalExpiresAt),
+      refusalRefillAt:
+          refusalRefillAt == null && nullToAbsent
+              ? const Value.absent()
+              : Value(refusalRefillAt),
       supportUrl:
           supportUrl == null && nullToAbsent
               ? const Value.absent()
@@ -5990,6 +6097,13 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       state: $SubscriptionsTable.$converterstate.fromJson(
         serializer.fromJson<String>(json['state']),
       ),
+      keptListReason: $SubscriptionsTable.$converterkeptListReasonn.fromJson(
+        serializer.fromJson<String?>(json['keptListReason']),
+      ),
+      refusalExpiresAt: serializer.fromJson<DateTime?>(
+        json['refusalExpiresAt'],
+      ),
+      refusalRefillAt: serializer.fromJson<DateTime?>(json['refusalRefillAt']),
       supportUrl: serializer.fromJson<String?>(json['supportUrl']),
       webPageUrl: serializer.fromJson<String?>(json['webPageUrl']),
       trafficUp: serializer.fromJson<int?>(json['trafficUp']),
@@ -6019,6 +6133,11 @@ class Subscription extends DataClass implements Insertable<Subscription> {
       'state': serializer.toJson<String>(
         $SubscriptionsTable.$converterstate.toJson(state),
       ),
+      'keptListReason': serializer.toJson<String?>(
+        $SubscriptionsTable.$converterkeptListReasonn.toJson(keptListReason),
+      ),
+      'refusalExpiresAt': serializer.toJson<DateTime?>(refusalExpiresAt),
+      'refusalRefillAt': serializer.toJson<DateTime?>(refusalRefillAt),
       'supportUrl': serializer.toJson<String?>(supportUrl),
       'webPageUrl': serializer.toJson<String?>(webPageUrl),
       'trafficUp': serializer.toJson<int?>(trafficUp),
@@ -6044,6 +6163,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     Value<DateTime?> lastFetchAt = const Value.absent(),
     Value<DateTime?> lastSuccessAt = const Value.absent(),
     SubscriptionState? state,
+    Value<KeptListReason?> keptListReason = const Value.absent(),
+    Value<DateTime?> refusalExpiresAt = const Value.absent(),
+    Value<DateTime?> refusalRefillAt = const Value.absent(),
     Value<String?> supportUrl = const Value.absent(),
     Value<String?> webPageUrl = const Value.absent(),
     Value<int?> trafficUp = const Value.absent(),
@@ -6074,6 +6196,14 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     lastSuccessAt:
         lastSuccessAt.present ? lastSuccessAt.value : this.lastSuccessAt,
     state: state ?? this.state,
+    keptListReason:
+        keptListReason.present ? keptListReason.value : this.keptListReason,
+    refusalExpiresAt:
+        refusalExpiresAt.present
+            ? refusalExpiresAt.value
+            : this.refusalExpiresAt,
+    refusalRefillAt:
+        refusalRefillAt.present ? refusalRefillAt.value : this.refusalRefillAt,
     supportUrl: supportUrl.present ? supportUrl.value : this.supportUrl,
     webPageUrl: webPageUrl.present ? webPageUrl.value : this.webPageUrl,
     trafficUp: trafficUp.present ? trafficUp.value : this.trafficUp,
@@ -6117,6 +6247,18 @@ class Subscription extends DataClass implements Insertable<Subscription> {
               ? data.lastSuccessAt.value
               : this.lastSuccessAt,
       state: data.state.present ? data.state.value : this.state,
+      keptListReason:
+          data.keptListReason.present
+              ? data.keptListReason.value
+              : this.keptListReason,
+      refusalExpiresAt:
+          data.refusalExpiresAt.present
+              ? data.refusalExpiresAt.value
+              : this.refusalExpiresAt,
+      refusalRefillAt:
+          data.refusalRefillAt.present
+              ? data.refusalRefillAt.value
+              : this.refusalRefillAt,
       supportUrl:
           data.supportUrl.present ? data.supportUrl.value : this.supportUrl,
       webPageUrl:
@@ -6157,6 +6299,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           ..write('lastFetchAt: $lastFetchAt, ')
           ..write('lastSuccessAt: $lastSuccessAt, ')
           ..write('state: $state, ')
+          ..write('keptListReason: $keptListReason, ')
+          ..write('refusalExpiresAt: $refusalExpiresAt, ')
+          ..write('refusalRefillAt: $refusalRefillAt, ')
           ..write('supportUrl: $supportUrl, ')
           ..write('webPageUrl: $webPageUrl, ')
           ..write('trafficUp: $trafficUp, ')
@@ -6184,6 +6329,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
     lastFetchAt,
     lastSuccessAt,
     state,
+    keptListReason,
+    refusalExpiresAt,
+    refusalRefillAt,
     supportUrl,
     webPageUrl,
     trafficUp,
@@ -6210,6 +6358,9 @@ class Subscription extends DataClass implements Insertable<Subscription> {
           other.lastFetchAt == this.lastFetchAt &&
           other.lastSuccessAt == this.lastSuccessAt &&
           other.state == this.state &&
+          other.keptListReason == this.keptListReason &&
+          other.refusalExpiresAt == this.refusalExpiresAt &&
+          other.refusalRefillAt == this.refusalRefillAt &&
           other.supportUrl == this.supportUrl &&
           other.webPageUrl == this.webPageUrl &&
           other.trafficUp == this.trafficUp &&
@@ -6234,6 +6385,9 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
   final Value<DateTime?> lastFetchAt;
   final Value<DateTime?> lastSuccessAt;
   final Value<SubscriptionState> state;
+  final Value<KeptListReason?> keptListReason;
+  final Value<DateTime?> refusalExpiresAt;
+  final Value<DateTime?> refusalRefillAt;
   final Value<String?> supportUrl;
   final Value<String?> webPageUrl;
   final Value<int?> trafficUp;
@@ -6256,6 +6410,9 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.lastFetchAt = const Value.absent(),
     this.lastSuccessAt = const Value.absent(),
     this.state = const Value.absent(),
+    this.keptListReason = const Value.absent(),
+    this.refusalExpiresAt = const Value.absent(),
+    this.refusalRefillAt = const Value.absent(),
     this.supportUrl = const Value.absent(),
     this.webPageUrl = const Value.absent(),
     this.trafficUp = const Value.absent(),
@@ -6279,6 +6436,9 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     this.lastFetchAt = const Value.absent(),
     this.lastSuccessAt = const Value.absent(),
     this.state = const Value.absent(),
+    this.keptListReason = const Value.absent(),
+    this.refusalExpiresAt = const Value.absent(),
+    this.refusalRefillAt = const Value.absent(),
     this.supportUrl = const Value.absent(),
     this.webPageUrl = const Value.absent(),
     this.trafficUp = const Value.absent(),
@@ -6302,6 +6462,9 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Expression<DateTime>? lastFetchAt,
     Expression<DateTime>? lastSuccessAt,
     Expression<String>? state,
+    Expression<String>? keptListReason,
+    Expression<DateTime>? refusalExpiresAt,
+    Expression<DateTime>? refusalRefillAt,
     Expression<String>? supportUrl,
     Expression<String>? webPageUrl,
     Expression<int>? trafficUp,
@@ -6327,6 +6490,9 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       if (lastFetchAt != null) 'last_fetch_at': lastFetchAt,
       if (lastSuccessAt != null) 'last_success_at': lastSuccessAt,
       if (state != null) 'state': state,
+      if (keptListReason != null) 'kept_list_reason': keptListReason,
+      if (refusalExpiresAt != null) 'refusal_expires_at': refusalExpiresAt,
+      if (refusalRefillAt != null) 'refusal_refill_at': refusalRefillAt,
       if (supportUrl != null) 'support_url': supportUrl,
       if (webPageUrl != null) 'web_page_url': webPageUrl,
       if (trafficUp != null) 'traffic_up': trafficUp,
@@ -6352,6 +6518,9 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
     Value<DateTime?>? lastFetchAt,
     Value<DateTime?>? lastSuccessAt,
     Value<SubscriptionState>? state,
+    Value<KeptListReason?>? keptListReason,
+    Value<DateTime?>? refusalExpiresAt,
+    Value<DateTime?>? refusalRefillAt,
     Value<String?>? supportUrl,
     Value<String?>? webPageUrl,
     Value<int?>? trafficUp,
@@ -6375,6 +6544,9 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
       lastFetchAt: lastFetchAt ?? this.lastFetchAt,
       lastSuccessAt: lastSuccessAt ?? this.lastSuccessAt,
       state: state ?? this.state,
+      keptListReason: keptListReason ?? this.keptListReason,
+      refusalExpiresAt: refusalExpiresAt ?? this.refusalExpiresAt,
+      refusalRefillAt: refusalRefillAt ?? this.refusalRefillAt,
       supportUrl: supportUrl ?? this.supportUrl,
       webPageUrl: webPageUrl ?? this.webPageUrl,
       trafficUp: trafficUp ?? this.trafficUp,
@@ -6426,6 +6598,19 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
         $SubscriptionsTable.$converterstate.toSql(state.value),
       );
     }
+    if (keptListReason.present) {
+      map['kept_list_reason'] = Variable<String>(
+        $SubscriptionsTable.$converterkeptListReasonn.toSql(
+          keptListReason.value,
+        ),
+      );
+    }
+    if (refusalExpiresAt.present) {
+      map['refusal_expires_at'] = Variable<DateTime>(refusalExpiresAt.value);
+    }
+    if (refusalRefillAt.present) {
+      map['refusal_refill_at'] = Variable<DateTime>(refusalRefillAt.value);
+    }
     if (supportUrl.present) {
       map['support_url'] = Variable<String>(supportUrl.value);
     }
@@ -6473,6 +6658,9 @@ class SubscriptionsCompanion extends UpdateCompanion<Subscription> {
           ..write('lastFetchAt: $lastFetchAt, ')
           ..write('lastSuccessAt: $lastSuccessAt, ')
           ..write('state: $state, ')
+          ..write('keptListReason: $keptListReason, ')
+          ..write('refusalExpiresAt: $refusalExpiresAt, ')
+          ..write('refusalRefillAt: $refusalRefillAt, ')
           ..write('supportUrl: $supportUrl, ')
           ..write('webPageUrl: $webPageUrl, ')
           ..write('trafficUp: $trafficUp, ')
@@ -15552,6 +15740,9 @@ typedef $$SubscriptionsTableCreateCompanionBuilder =
       Value<DateTime?> lastFetchAt,
       Value<DateTime?> lastSuccessAt,
       Value<SubscriptionState> state,
+      Value<KeptListReason?> keptListReason,
+      Value<DateTime?> refusalExpiresAt,
+      Value<DateTime?> refusalRefillAt,
       Value<String?> supportUrl,
       Value<String?> webPageUrl,
       Value<int?> trafficUp,
@@ -15576,6 +15767,9 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder =
       Value<DateTime?> lastFetchAt,
       Value<DateTime?> lastSuccessAt,
       Value<SubscriptionState> state,
+      Value<KeptListReason?> keptListReason,
+      Value<DateTime?> refusalExpiresAt,
+      Value<DateTime?> refusalRefillAt,
       Value<String?> supportUrl,
       Value<String?> webPageUrl,
       Value<int?> trafficUp,
@@ -15672,6 +15866,22 @@ class $$SubscriptionsTableFilterComposer
   get state => $composableBuilder(
     column: $table.state,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<KeptListReason?, KeptListReason, String>
+  get keptListReason => $composableBuilder(
+    column: $table.keptListReason,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get refusalExpiresAt => $composableBuilder(
+    column: $table.refusalExpiresAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get refusalRefillAt => $composableBuilder(
+    column: $table.refusalRefillAt,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<String> get supportUrl => $composableBuilder(
@@ -15807,6 +16017,21 @@ class $$SubscriptionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get keptListReason => $composableBuilder(
+    column: $table.keptListReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get refusalExpiresAt => $composableBuilder(
+    column: $table.refusalExpiresAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get refusalRefillAt => $composableBuilder(
+    column: $table.refusalRefillAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get supportUrl => $composableBuilder(
     column: $table.supportUrl,
     builder: (column) => ColumnOrderings(column),
@@ -15934,6 +16159,22 @@ class $$SubscriptionsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<SubscriptionState, String> get state =>
       $composableBuilder(column: $table.state, builder: (column) => column);
 
+  GeneratedColumnWithTypeConverter<KeptListReason?, String>
+  get keptListReason => $composableBuilder(
+    column: $table.keptListReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get refusalExpiresAt => $composableBuilder(
+    column: $table.refusalExpiresAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get refusalRefillAt => $composableBuilder(
+    column: $table.refusalRefillAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get supportUrl => $composableBuilder(
     column: $table.supportUrl,
     builder: (column) => column,
@@ -16045,6 +16286,9 @@ class $$SubscriptionsTableTableManager
                 Value<DateTime?> lastFetchAt = const Value.absent(),
                 Value<DateTime?> lastSuccessAt = const Value.absent(),
                 Value<SubscriptionState> state = const Value.absent(),
+                Value<KeptListReason?> keptListReason = const Value.absent(),
+                Value<DateTime?> refusalExpiresAt = const Value.absent(),
+                Value<DateTime?> refusalRefillAt = const Value.absent(),
                 Value<String?> supportUrl = const Value.absent(),
                 Value<String?> webPageUrl = const Value.absent(),
                 Value<int?> trafficUp = const Value.absent(),
@@ -16067,6 +16311,9 @@ class $$SubscriptionsTableTableManager
                 lastFetchAt: lastFetchAt,
                 lastSuccessAt: lastSuccessAt,
                 state: state,
+                keptListReason: keptListReason,
+                refusalExpiresAt: refusalExpiresAt,
+                refusalRefillAt: refusalRefillAt,
                 supportUrl: supportUrl,
                 webPageUrl: webPageUrl,
                 trafficUp: trafficUp,
@@ -16091,6 +16338,9 @@ class $$SubscriptionsTableTableManager
                 Value<DateTime?> lastFetchAt = const Value.absent(),
                 Value<DateTime?> lastSuccessAt = const Value.absent(),
                 Value<SubscriptionState> state = const Value.absent(),
+                Value<KeptListReason?> keptListReason = const Value.absent(),
+                Value<DateTime?> refusalExpiresAt = const Value.absent(),
+                Value<DateTime?> refusalRefillAt = const Value.absent(),
                 Value<String?> supportUrl = const Value.absent(),
                 Value<String?> webPageUrl = const Value.absent(),
                 Value<int?> trafficUp = const Value.absent(),
@@ -16113,6 +16363,9 @@ class $$SubscriptionsTableTableManager
                 lastFetchAt: lastFetchAt,
                 lastSuccessAt: lastSuccessAt,
                 state: state,
+                keptListReason: keptListReason,
+                refusalExpiresAt: refusalExpiresAt,
+                refusalRefillAt: refusalRefillAt,
                 supportUrl: supportUrl,
                 webPageUrl: webPageUrl,
                 trafficUp: trafficUp,
