@@ -44,7 +44,7 @@
 
 - The words, the state and the button are the add stepper's (K7, step 3.1): «Download blocked by Kill switch», under it «spellbox.io, once without the VPN»,
   Allow (SS58, LS23; the table SP38; the first run's row too). One press lets one download of that one subscription out, and the kill switch stays on.
-  A redirect asks again, naming its host, in a toast with the same button; so do «Kill switch blocked the download», «Download interrupted» and «The VPN
+  A redirect over https and a new address go with the same Allow; one over plain http asks again, naming its host, in a toast with the same button; so do «Kill switch blocked the download», «Download interrupted» and «The VPN
   service isn't running» over Try again, while the offer stands in its place. There is no Later: nothing is being added. What the provider answered has
   its own reason above, with Update.
 - Where it cannot be let through — an address in the local network, a core without passes — «Connect or turn off Kill switch», and the button Kill switch

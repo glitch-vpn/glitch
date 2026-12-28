@@ -2077,7 +2077,6 @@ class _Translations$subscription$noServers$letThrough$es extends Translations$su
 	@override String onceTo({required Object host}) => '${host}, una vez sin VPN';
 	@override String onceToUnencrypted({required Object host}) => '${host}, una vez sin VPN ni cifrado';
 	@override String redirect({required Object host}) => 'Redirección a ${host}';
-	@override String get once => 'una vez sin VPN';
 	@override String get onceUnencrypted => 'una vez sin VPN ni cifrado';
 	@override String get allow => 'Permitir';
 	@override String get notLetThrough => 'El kill switch bloqueó la descarga';
@@ -2969,7 +2968,6 @@ extension on TranslationsEs {
 			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, una vez sin VPN',
 			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, una vez sin VPN ni cifrado',
 			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Redirección a ${host}',
-			'subscription.noServers.letThrough.once' => 'una vez sin VPN',
 			'subscription.noServers.letThrough.onceUnencrypted' => 'una vez sin VPN ni cifrado',
 			'subscription.noServers.letThrough.allow' => 'Permitir',
 			'subscription.noServers.letThrough.notLetThrough' => 'El kill switch bloqueó la descarga',
@@ -3238,9 +3236,9 @@ extension on TranslationsEs {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Sin efecto con el Auto general',
 			'settings.routing.outOfForce.chosenServers' => 'Sin efecto en los servidores elegidos',
 			'settings.routing.outOfForce.providerAuto' => 'Auto de este proveedor',
+			'settings.routing.priority' => 'Prioridad',
 			_ => null,
 		} ?? switch (path) {
-			'settings.routing.priority' => 'Prioridad',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Regla eliminada', other: '${n} reglas eliminadas', ), 
 			'settings.routing.splitTunneling' => 'Túnel dividido',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} app', other: '${n} apps', ), 

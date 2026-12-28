@@ -344,7 +344,6 @@
         "onceTo": "$host, один раз без VPN",
         "onceToUnencrypted": "$host, один раз без VPN и шифрования",
         "redirect": "Перенаправление на $host",
-        "once": "один раз без VPN",
         "onceUnencrypted": "один раз без VPN и шифрования",
         "allow": "Разрешить",
         "notLetThrough": "Kill switch не пропустил загрузку",

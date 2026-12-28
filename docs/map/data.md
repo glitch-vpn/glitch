@@ -744,17 +744,18 @@ break device counting when a provider moves domains.
   asked. With the person's leave for that one download (`FetchLeave`, `fetch_leave.dart`) the same calls go through:
   `addSubscription`, `replaceSubscriptionLink` and `refreshSubscription` take `letThrough`. The block itself stays as
   it is. Nothing scheduled carries a leave, nor does Update all over several.
-- A leave names origins: scheme, host and port. `HttpSubscriptionTransport` sends nothing to an origin it does not
-  name. A redirect to another origin ends the fetch as `NeedsOrigin`, even with a move pending.
-  If the primary brings no servers and no further redirect needs approval, `NeedsNewAddress`
-  asks for a separate Allow for the pending address, even on the same origin, unless this download already
-  reached it through a redirect.
-  That press lets only the new address through. Try again after a missing service keeps that choice.
-  When the primary brought servers the move waits for the next ordinary update.
-- One Allow is one download, a redirect within the same origin included: every press makes a leave, and it goes with one
-  request. The retry after a second Allow may ask the first host again. After `NoServiceAnswer`, when nothing was
-  sent, Try again makes a leave for the same origins without showing them anew. One cancelled before it asks for a pass
-  asks for none.
+- A leave covers one download of one subscription, wherever its provider leads it over `https`: the address shown, the
+  redirects, and the new address an answer names or the store remembers, asked as in any update (the person,
+  2026-12-28: whoever answered the first address has seen the device's own already). `judgeMove` and `redirectTarget`
+  refuse what they always do. Over plain `http` a leave reaches the origins it names alone (scheme, host and port): a
+  redirect to another ends the fetch as `NeedsOrigin`, nothing is sent there, and the next Allow names both.
+- The download has the limits of any update: `maximumRedirects` addresses, and the one `totalTimeout`, which
+  `FetchLeave.taken` measures without the waits for a turn. The refresher cancels the leave as it returns, landed or
+  failed, so nothing is asked with it again; every press makes another. Where the first address brought servers and the
+  service lets the new one through no more, the servers are stored and the move waits for the next update.
+- After `NoServiceAnswer`, when nothing was sent, Try again makes a leave for the same origins without showing them
+  anew. Once a host was connected to (`FetchLeave.isUsed`), a service that is gone is `NotLetThrough`, which asks anew.
+  A leave cancelled before it asks for a pass asks for none.
 - The way is the service's: `VpnService.openFetchPass` gives a loopback SOCKS5 listener for one TCP connection to one
   public host, dialled outside the tunnel. The service limits neither what is sent on it nor who of the user's programs
   asks; that it carries one request is this transport's doing. The route chosen for downloads is not used. An
@@ -770,7 +771,7 @@ break device counting when a provider moves domains.
   ends the pass. `FetchLeave.cancel` closes the socket at once, in the middle of the SOCKS or the TLS handshake as well:
   one left open would hold the only pass for up to two minutes. `SecureSocket` lets nobody close the socket it was given
   before TLS is done, so `connectThroughSocks5(closesDuringTls: true)` puts a loopback connection between.
-- One request is all that is made: no second address, no `autorouting` profile, no geo file, no retry, no validators. The
+- Nothing else goes with it: no `fallback-url`, no `autorouting` profile, no geo file, no retry, no validators. The
   routing profile of the answer waits too, so a landed one leaves neither `lastFetchAt` nor validators, and the next
   refresh, at the connect, is due and full. A `410` beside a fallback that was not asked ends nothing.
 - That empty `lastFetchAt` is the mark of rules still owed. An ordinary try that ends `Transient` leaves it empty while
@@ -784,9 +785,9 @@ break device counting when a provider moves domains.
 - What the leave itself ended on is `FetchLeave.end`, written by the transport and nowhere in the store or the results:
   `NeedsOrigin`, `NotLetThrough` (the service refused), `NoServiceAnswer` (nothing was sent: the service did not start,
   or does not answer, as one older than the core) and `BrokenOff` (a cancel, or a connection cut after it was made, the
-  TLS handshake included; the app cannot tell the service's cut from the host's). With it set, the refresh writes
-  nothing. A refused certificate is a TLS failure and an address that was not reached `unreachable`, as in any fetch;
-  such a reason carries `NoServers.letThrough`.
+  TLS handshake included; the app cannot tell the service's cut from the host's). With it set, the refresh stores the
+  new address it was told of and nothing else. A refused certificate is a TLS failure and an address that was not
+  reached `unreachable`, as in any fetch; such a reason carries `NoServers.letThrough`.
 - `letThroughOffered` (`let_through_offer.dart`) says when the service would let one through: Windows, a switch that is
   on and kept, a core with passes, and nothing connected or the link lost. `letThroughOriginOf` names no origin for an
   address on the user's network. An installed service older than the core is seen only at the CONNECT, as

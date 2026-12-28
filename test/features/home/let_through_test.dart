@@ -93,73 +93,29 @@ void main() {
             .createSubscription(_url),
       ).providerId;
 
-  test(
-    'a move between two paths on the same host need separate presses, including a service retry',
-    () async {
-      const target = 'https://panel.example.com/new';
-      final transport = FakeSubscriptionTransport([
-        fetchResponse(410, headers: const {'new-url': target}),
-        cutBy(const NoServiceAnswer()),
-        fetchResponse(200, body: oneServerLink),
-      ]);
-      final container = over(const [], transport: transport);
-      final home = container.read(homeControllerProvider.notifier);
-      final first = leave();
-      final failed =
-          valueOf(await home.addSubscription(_url, letThrough: first))
-              as FirstFetchFailed;
-      expect(first.end, isA<NeedsNewAddress>());
-      expect(transport.calls, hasLength(1));
-      FetchLeave again(FetchLeave last) =>
-          heldDownload(
-            AppLocale.en.translations,
-            origin: fetchOriginOf(Uri.parse(_url)),
-            held: true,
-            offered: true,
-            holds: true,
-            last: last,
-          )!.leave()!;
-      final second = again(first);
-      expect(second.forMove, isTrue);
-      valueOf(
-        await home.refreshSubscription(failed.providerId, letThrough: second),
-      );
-      expect(second.end, isA<NoServiceAnswer>());
-      final third = again(second);
-      expect(third.forMove, isTrue);
-      valueOf(
-        await home.refreshSubscription(failed.providerId, letThrough: third),
-      );
-      expect(transport.calls.map((call) => call.url.toString()), [
-        _url,
-        target,
-        target,
-      ]);
-      expect((await db.select(db.subscriptions).getSingle()).url, target);
-    },
-  );
+  test('one Allow follows the new address, and the next update asks', () async {
+    const target = 'https://new.example.com/list';
+    final transport = FakeSubscriptionTransport([
+      fetchResponse(410, headers: const {'new-url': target}),
+      fetchResponse(200, body: oneServerLink),
+    ]);
+    final container = over(const [], transport: transport);
+    final home = container.read(homeControllerProvider.notifier);
+    final given = leave();
 
-  test(
-    'Allow asks about the current redirect before a remembered move',
-    () async {
-      final origin = Uri.parse('https://new.example.com');
-      final container = over([cutBy(NeedsOrigin(origin))]);
-      final id = await stored(container);
-      await (db.update(db.subscriptions)
-        ..where((row) => row.providerId.equals(id))).write(
-        const SubscriptionsCompanion(
-          moveUrl: Value('https://old.example.com/plan'),
-        ),
-      );
-      final given = leave();
-      valueOf(
-        await container
-            .read(homeControllerProvider.notifier)
-            .refreshSubscription(id, letThrough: given),
-      );
-      expect((given.end! as NeedsOrigin).origin, origin);
-    },
-  );
+    final landed = valueOf(await home.addSubscription(_url, letThrough: given));
+
+    expect(landed, isA<FirstFetchLanded>());
+    expect(given.end, isNull);
+    expect(transport.calls.map((call) => '${call.url}'), [_url, target]);
+    final row = await db.select(db.subscriptions).getSingle();
+    expect(row.url, target);
+    expect(
+      failureOf(await home.refreshSubscription(row.providerId)),
+      isA<KillSwitchHolding>(),
+    );
+    expect(transport.calls, hasLength(2));
+  });
 
   group('an add while the kill switch holds', () {
     test('stores and asks nothing until it is let through', () async {
@@ -215,7 +171,7 @@ void main() {
 
     test('keeps the subscription whatever its leave ended on', () async {
       final container = over([
-        cutBy(NeedsOrigin(letThroughOriginOf('https://cdn.example.com/')!)),
+        cutBy(NeedsOrigin(letThroughOriginOf('http://cdn.example.com/')!)),
       ]);
 
       final fetched = valueOf(

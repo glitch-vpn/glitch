@@ -235,12 +235,11 @@ void main() {
       expect(requests, hasLength(1));
     });
 
-    test('sends nothing to an origin that was not told', () async {
+    test('sends nothing to an http origin that was not told', () async {
       final told = at('provider.test');
       for (final other in [
         at('another.test'),
         at('provider.test', port: host.port + 1),
-        at('provider.test', scheme: 'https'),
       ]) {
         await fetch(other, leaveFor([told]));
 
@@ -288,7 +287,7 @@ void main() {
     );
 
     test(
-      'to an origin that was not told names it and sends it nothing',
+      'to an http origin that was not told names it and sends it nothing',
       () async {
         final target = at('cdn.test', path: '/moved');
         redirectTo(target);
@@ -302,15 +301,6 @@ void main() {
         expect((await fetch(url, leaveFor([url, target]))).text, 'moved');
       },
     );
-
-    test('from http to https of the same host is another origin', () async {
-      redirectTo(at('provider.test', scheme: 'https', path: '/moved'));
-      final url = at('provider.test');
-
-      await fetch(url, leaveFor([url]));
-
-      expect((given.end! as NeedsOrigin).origin.scheme, 'https');
-    });
 
     test('into the user\'s network is not followed', () async {
       redirectTo(at('192.168.1.1', path: '/moved'));
@@ -358,7 +348,7 @@ void main() {
     });
 
     test(
-      'a permanent redirect reports the move without asking its host',
+      'a permanent redirect reports the move though its host fails',
       () async {
         SecurityContext.defaultContext.setTrustedCertificatesBytes(
           utf8.encode(providerCertificate),
@@ -379,7 +369,11 @@ void main() {
         final url = at('provider.test', scheme: 'https', port: secure.port);
         final response = await fetch(url, leaveFor([url]));
         expect(response.movedTo, target);
-        expect(passes.asked, ['provider.test:${secure.port}']);
+        expect(response.status, isA<TransportFailed>());
+        expect(passes.asked, [
+          'provider.test:${secure.port}',
+          'new.test:${host.port}',
+        ]);
       },
     );
 

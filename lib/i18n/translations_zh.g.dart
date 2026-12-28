@@ -2057,7 +2057,6 @@ class _Translations$subscription$noServers$letThrough$zh extends Translations$su
 	@override String onceTo({required Object host}) => '${host}，仅此一次不使用 VPN';
 	@override String onceToUnencrypted({required Object host}) => '${host}，仅此一次不使用 VPN 且不加密';
 	@override String redirect({required Object host}) => '重定向到 ${host}';
-	@override String get once => '仅此一次不使用 VPN';
 	@override String get onceUnencrypted => '仅此一次不使用 VPN 且不加密';
 	@override String get allow => '允许';
 	@override String get notLetThrough => '断网保护未放行下载';
@@ -2947,7 +2946,6 @@ extension on TranslationsZh {
 			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}，仅此一次不使用 VPN',
 			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}，仅此一次不使用 VPN 且不加密',
 			'subscription.noServers.letThrough.redirect' => ({required Object host}) => '重定向到 ${host}',
-			'subscription.noServers.letThrough.once' => '仅此一次不使用 VPN',
 			'subscription.noServers.letThrough.onceUnencrypted' => '仅此一次不使用 VPN 且不加密',
 			'subscription.noServers.letThrough.allow' => '允许',
 			'subscription.noServers.letThrough.notLetThrough' => '断网保护未放行下载',
@@ -3216,9 +3214,9 @@ extension on TranslationsZh {
 			'settings.routing.outOfForce.everyProviderAuto' => '在通用“自动”下不生效',
 			'settings.routing.outOfForce.chosenServers' => '对所选服务器不生效',
 			'settings.routing.outOfForce.providerAuto' => '此提供商的自动',
+			'settings.routing.priority' => '优先级',
 			_ => null,
 		} ?? switch (path) {
-			'settings.routing.priority' => '优先级',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已移除 ${n} 条规则', ), 
 			'settings.routing.splitTunneling' => '分流',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个应用', ), 

@@ -323,7 +323,6 @@
         "onceTo": "$host, bir kez VPN olmadan",
         "onceToUnencrypted": "$host, bir kez VPN ve şifreleme olmadan",
         "redirect": "Yönlendirilen adres: $host",
-        "once": "bir kez VPN olmadan",
         "onceUnencrypted": "bir kez VPN ve şifreleme olmadan",
         "allow": "İzin ver",
         "notLetThrough": "Kill switch indirmeyi engelledi",

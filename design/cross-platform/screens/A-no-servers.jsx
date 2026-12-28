@@ -53,7 +53,7 @@ Object.assign(XP.screens, {
   AS29: () => <SimpleHome drawer={<WindowDrawer reason={KILL_SWITCH_DOWNLOAD.ask} />} />,
   AS30: () => <SimpleHome drawer={<WindowDrawer reason={NO_SERVERS.devices} message={PROVIDER_SAID} />} />,
   AS31: () => <SimpleHome drawer={<WindowDrawer reason={KILL_SWITCH_DOWNLOAD.askHttp} value={SAMPLE_LINK.replace('https:', 'http:')} />} />,
-  AS32: () => <SimpleHome drawer={<WindowDrawer reason={KILL_SWITCH_DOWNLOAD.redirect} />} />,
+  AS32: () => <SimpleHome drawer={<WindowDrawer reason={KILL_SWITCH_DOWNLOAD.redirect} value={SAMPLE_LINK.replace('https:', 'http:')} />} />,
   AS33: () => <SimpleHome drawer={<WindowDrawer reason={KILL_SWITCH_DOWNLOAD.notLetThrough} />} />,
   AS34: () => <SimpleHome drawer={<WindowDrawer reason={KILL_SWITCH_DOWNLOAD.interrupted} />} />,
   AS35: () => <SimpleHome drawer={<WindowDrawer reason={KILL_SWITCH_DOWNLOAD.noPass} />} />,

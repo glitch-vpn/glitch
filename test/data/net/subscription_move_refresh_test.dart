@@ -524,6 +524,7 @@ void main() {
               SubscriptionsCompanion(moveUrl: Value(next.toString())),
             );
             final transport = FakeSubscriptionTransport([
+              fetchResponse(404),
               fetchResponse(
                 200,
                 body: oneServerLink,
@@ -535,9 +536,7 @@ void main() {
                   .refresher(over: transport)
                   .refresh(
                     id,
-                    letThrough: FetchLeave({
-                      fetchOriginOf(next),
-                    }, forMove: true),
+                    letThrough: FetchLeave({fetchOriginOf(original)}),
                   ),
             );
           } else {
@@ -646,6 +645,7 @@ void main() {
                   SubscriptionsCompanion(moveUrl: Value(next.toString())),
                 );
                 final transport = FakeSubscriptionTransport([
+                  fetchResponse(404),
                   fetchResponse(
                     200,
                     body: oneServerLink,
@@ -657,9 +657,7 @@ void main() {
                       .refresher(over: transport)
                       .refresh(
                         id,
-                        letThrough: FetchLeave({
-                          fetchOriginOf(next),
-                        }, forMove: true),
+                        letThrough: FetchLeave({fetchOriginOf(original)}),
                       ),
                 );
               } else {

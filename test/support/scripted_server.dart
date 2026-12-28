@@ -83,7 +83,9 @@ class CapturedRequest {
 /// real 304 / Retry-After / chunked / empty bodies — the things a fake
 /// transport cannot reproduce.
 class ScriptedServer {
-  ScriptedServer._(this._server, {bool secure = false}) : _secure = secure {
+  ScriptedServer._(this._server, {bool secure = false, String? name})
+    : _secure = secure,
+      _name = name ?? InternetAddress.loopbackIPv4.address {
     _server.listen(_handle);
   }
 
@@ -104,7 +106,25 @@ class ScriptedServer {
     );
   }
 
+  /// One that shows the certificate of `provider.test`, a public name that only
+  /// a fetch through a pass resolves.
+  static Future<ScriptedServer> provider() async {
+    SecurityContext.defaultContext.setTrustedCertificatesBytes(
+      utf8.encode(providerCertificate),
+    );
+    return ScriptedServer._(
+      await HttpServer.bindSecure(
+        InternetAddress.loopbackIPv4,
+        0,
+        providerServerContext(),
+      ),
+      secure: true,
+      name: 'provider.test',
+    );
+  }
+
   final bool _secure;
+  final String _name;
   final HttpServer _server;
   final Queue<ScriptedResponse> _scripted = Queue<ScriptedResponse>();
   final List<CapturedRequest> requests = <CapturedRequest>[];
@@ -123,7 +143,7 @@ class ScriptedServer {
 
   Uri url([String path = '/sub']) => Uri(
     scheme: _secure ? 'https' : 'http',
-    host: InternetAddress.loopbackIPv4.address,
+    host: _name,
     port: port,
     path: path,
   );

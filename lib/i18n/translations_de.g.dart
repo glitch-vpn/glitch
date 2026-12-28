@@ -2077,7 +2077,6 @@ class _Translations$subscription$noServers$letThrough$de extends Translations$su
 	@override String onceTo({required Object host}) => '${host}, einmal ohne VPN';
 	@override String onceToUnencrypted({required Object host}) => '${host}, einmal ohne VPN und Verschlüsselung';
 	@override String redirect({required Object host}) => 'Weiterleitung zu ${host}';
-	@override String get once => 'einmal ohne VPN';
 	@override String get onceUnencrypted => 'einmal ohne VPN und Verschlüsselung';
 	@override String get allow => 'Erlauben';
 	@override String get notLetThrough => 'Kill Switch hat den Download blockiert';
@@ -2969,7 +2968,6 @@ extension on TranslationsDe {
 			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, einmal ohne VPN',
 			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, einmal ohne VPN und Verschlüsselung',
 			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Weiterleitung zu ${host}',
-			'subscription.noServers.letThrough.once' => 'einmal ohne VPN',
 			'subscription.noServers.letThrough.onceUnencrypted' => 'einmal ohne VPN und Verschlüsselung',
 			'subscription.noServers.letThrough.allow' => 'Erlauben',
 			'subscription.noServers.letThrough.notLetThrough' => 'Kill Switch hat den Download blockiert',
@@ -3238,9 +3236,9 @@ extension on TranslationsDe {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Unter dem allgemeinen Auto nicht aktiv',
 			'settings.routing.outOfForce.chosenServers' => 'Für die gewählten Server nicht aktiv',
 			'settings.routing.outOfForce.providerAuto' => 'Auto dieses Anbieters',
+			'settings.routing.priority' => 'Priorität',
 			_ => null,
 		} ?? switch (path) {
-			'settings.routing.priority' => 'Priorität',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Regel entfernt', other: '${n} Regeln entfernt', ), 
 			'settings.routing.splitTunneling' => 'Split-Tunneling',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} App', other: '${n} Apps', ), 

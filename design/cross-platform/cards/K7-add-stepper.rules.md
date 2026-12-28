@@ -96,7 +96,7 @@
 - The kill switch (Windows) holds the download: this step, never a toast over a closed drawer, and the link stays. Nothing is asked, looked up or
   stored before the press. Approved 2026-12-24, #1059: under the title, body-s muted-fg, the host and «once without the VPN», for an http link «once without
   the VPN or encryption», and one button, Allow, with no icon (AS29, AS31). Allow lets that one download out over step 3's loader; the kill switch stays on.
-  A redirect to a host that was not named asks again, naming it (AS32), with its port where that is not the scheme's own. A download the
+  A redirect over https and a new address go with the same Allow; one over plain http to a host that was not named asks again, naming it (AS32), with its port where that is not the scheme's own. A download the
   service did not let through (AS33) or that was cut (AS34) says so over Try again, which asks to allow anew; any other end has its own reason above.
   Allow starts a stopped service by itself. One that does not start or does not answer says «The VPN service isn't running», «Restart the
   computer», over Try again, which goes on with what was allowed (AS36). After the first press the subscription is stored, so

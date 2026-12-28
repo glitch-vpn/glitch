@@ -3561,9 +3561,6 @@ class Translations$subscription$noServers$letThrough$en {
 	/// en: 'Redirect to $host'
 	String redirect({required Object host}) => 'Redirect to ${host}';
 
-	/// en: 'once without the VPN'
-	String get once => 'once without the VPN';
-
 	/// en: 'once without the VPN or encryption'
 	String get onceUnencrypted => 'once without the VPN or encryption';
 
@@ -4866,7 +4863,6 @@ extension on Translations {
 			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, once without the VPN',
 			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, once without the VPN or encryption',
 			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Redirect to ${host}',
-			'subscription.noServers.letThrough.once' => 'once without the VPN',
 			'subscription.noServers.letThrough.onceUnencrypted' => 'once without the VPN or encryption',
 			'subscription.noServers.letThrough.allow' => 'Allow',
 			'subscription.noServers.letThrough.notLetThrough' => 'Kill switch blocked the download',
@@ -5135,9 +5131,9 @@ extension on Translations {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Not in force under the general Auto',
 			'settings.routing.outOfForce.chosenServers' => 'Not in force for the chosen servers',
 			'settings.routing.outOfForce.providerAuto' => 'This provider\'s Auto',
+			'settings.routing.priority' => 'Priority',
 			_ => null,
 		} ?? switch (path) {
-			'settings.routing.priority' => 'Priority',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Rule removed', other: '${n} rules removed', ), 
 			'settings.routing.splitTunneling' => 'Split tunneling',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} app', other: '${n} apps', ), 

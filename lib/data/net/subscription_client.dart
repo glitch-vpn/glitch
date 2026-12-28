@@ -111,7 +111,7 @@ abstract interface class SubscriptionTransport {
   /// does not connect.
   ///
   /// With [letThrough] the request passes the Windows kill switch, straight to
-  /// the origins it names, whatever route the user chose. It is made once and
+  /// the addresses it allows, whatever route the user chose. It is made once and
   /// sends no validators. [within] is this request's share of the update.
   Future<FetchResponse> get(
     Uri url, {
@@ -185,8 +185,9 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     FetchLeave? letThrough,
     Duration within = subscriptionTimeout,
   }) {
+    final timeLimit = within < totalTimeout ? within : totalTimeout;
     if (letThrough != null) {
-      return _getLetThrough(url, owner, letThrough, hwid: hwid);
+      return _getLetThrough(url, owner, letThrough, timeLimit, hwid: hwid);
     }
 
     // Expiry must close this download's dial without closing a concurrent one.
@@ -195,7 +196,6 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       connectionTimeout: _stallTimeout,
     );
     _downloadsInFlight.add(client);
-    final timeLimit = within < totalTimeout ? within : totalTimeout;
     var trail = HopTrail();
     var localRoute = false;
     final elapsed = Stopwatch()..start();
@@ -271,12 +271,13 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
   }
 
   /// Fetches [url] past the kill switch, each hop over a pass and a client of
-  /// its own: a pass is one connection to one host. An origin [leave] does not
-  /// name is not dialled.
+  /// its own: a pass is one connection to one host. An address [leave] does not
+  /// allow is not dialled.
   Future<FetchResponse> _getLetThrough(
     Uri url,
     UpdateOwner owner,
-    FetchLeave leave, {
+    FetchLeave leave,
+    Duration timeLimit, {
     required String? hwid,
   }) async {
     final previous = _lastLetThrough;
@@ -297,6 +298,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
         Err() => throw const Socks5Refused('address'),
       };
       final request = await client!.getUrl(address).timeout(_passTimeout);
+      leave.isUsed = true;
       request.persistentConnection = false;
       request.followRedirects = false;
       request.headers.set(HttpHeaders.acceptHeader, '*/*');
@@ -313,7 +315,8 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     try {
       await previous;
       // The wait for a turn spends none of the download's own time.
-      deadline = Timer(totalTimeout, () {
+      leave.taken.start();
+      deadline = Timer(timeLimit, () {
         expired = true;
         client?.close(force: true);
       });
@@ -356,9 +359,10 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       leave.end =
           leave.isCancelled
               ? const BrokenOff()
-              : _letThroughEndOf(error, providerAsked: hop > 0);
+              : _letThroughEndOf(error, isUsed: leave.isUsed);
       return failed(transportFailureOf(error));
     } finally {
+      leave.taken.stop();
       deadline?.cancel();
       client?.close(force: true);
       done.complete();
@@ -382,12 +386,9 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
             );
 
   /// What [error] says of the leave, or null where the address is the reason.
-  /// A connection that ended is all the app sees, whoever ended it. Once the
-  /// [providerAsked] has answered with a redirect, the leave is used.
-  static LetThroughEnd? _letThroughEndOf(
-    Object error, {
-    required bool providerAsked,
-  }) {
+  /// A connection that ended is all the app sees, whoever ended it. A leave that
+  /// [isUsed] cannot be tried again without asking the person.
+  static LetThroughEnd? _letThroughEndOf(Object error, {required bool isUsed}) {
     final reply = switch (error) {
       Socks5Refused(:final code?) => FetchPassReply.fromCode(code),
       PlatformException(code: 'FETCH_PASS_NO_SERVICE') =>
@@ -396,7 +397,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       _ => null,
     };
     return switch (reply) {
-      FetchPassReply.noService when !providerAsked => const NoServiceAnswer(),
+      FetchPassReply.noService when !isUsed => const NoServiceAnswer(),
       FetchPassReply.offline ||
       FetchPassReply.addressRejected ||
       FetchPassReply.unreachable => null,
