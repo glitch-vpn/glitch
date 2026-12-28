@@ -64,7 +64,7 @@ ProviderFactWords providerFactText(
     expiresAt: subscription?.expiresAt,
     now: now,
     usage: usageOf(subscription),
-    isRefilled: subscription?.noServers?.isRefilledAt(now) ?? false,
+    isRefilled: subscription?.isRefilledAt(now) ?? false,
   )) {
     ProviderPaymentRequired() => (
       text: labels.meta.paymentRequired,

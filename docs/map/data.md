@@ -859,9 +859,10 @@ break device counting when a provider moves domains.
   which follows K3's: a `5xx`, a `408` or a `429` goes before the header of a device limit.
 - A device limit still explains a refusal when the previous servers remain selectable (`NoServers.keepsServers`).
   A header beside incoming servers gives no such reason.
-- When a refusal reports spent traffic, the answer carries its own refill and expiry dates. A past end wins.
+- When an answer reports spent traffic, it carries its own refill and expiry dates. A past end wins.
   Once the refill date has come the traffic is no longer called spent, asked again or not: what else the answer stated is told
-  (`NoServers.reasonAt`), for a refusal, a `402` and a `200` alike. A refill already past as the answer came is dropped.
+  (`NoServers.reasonAt` without a new list, `SubscriptionStateText.isRefilledAt` with one), for a refusal,
+  a `402` and a `200` alike. A refill already past as the answer came is dropped.
   The saved allowance stays as it was. An earlier expiry fills in only when the refusal supplies no cause.
 - A `402` alone means `paymentRequired`. A past end in the answer takes precedence, followed by
   spent traffic. With no servers, payment offers the same renewal and support steps as a past end.

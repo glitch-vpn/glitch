@@ -54,6 +54,9 @@ List<DateTime?> deadlineMoments(SubscriptionWithProvider? subscription) => [
 ];
 
 extension SubscriptionStateText on SubscriptionWithProvider {
+  bool isRefilledAt(DateTime now) =>
+      noServers?.isRefilledAt(now) ?? hasRefilled(refillAt, now);
+
   /// A specific answer can explain why a list still stands even when the
   /// refresh state alone would say the plan ended.
   NoServersWords? answerWords(
@@ -83,7 +86,7 @@ extension SubscriptionStateText on SubscriptionWithProvider {
           expiresAt: expiresAt,
           now: now,
           usage: usageOf(this),
-          isRefilled: noServers?.isRefilledAt(now) ?? false,
+          isRefilled: isRefilledAt(now),
         )) {
           ProviderExpiry(deadline: DeadlineLapsed()) => labels.expired,
           ProviderTrafficEnded() => labels.noServers.trafficUsed,

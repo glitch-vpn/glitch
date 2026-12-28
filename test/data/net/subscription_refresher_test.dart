@@ -3509,6 +3509,68 @@ Endpoint = awg.example.invalid:51820
       },
     );
 
+    for (final onPage in [true, false]) {
+      test('a 402 with servers stops reporting spent traffic on the '
+          '${onPage ? "page" : "list"} at reset', () async {
+        final id = await create();
+        final refill = now.add(const Duration(days: 2));
+        final response = fetchResponse(
+          402,
+          body: servers,
+          headers: {
+            'subscription-userinfo': 'download=10; total=10',
+            'subscription-refill-date':
+                '${refill.millisecondsSinceEpoch ~/ 1000}',
+          },
+        );
+        await refresherWith([response]).refresh(id);
+        final t = AppLocale.en.buildSync();
+        final row = await projected();
+        final group = (await configs.loadProvider(id))!;
+        expect(group.servers, hasLength(1));
+        String? status(DateTime at) =>
+            onPage
+                ? row.line(t.subscription, at)
+                : providerFactText(
+                  t,
+                  group: group,
+                  subscription: row,
+                  now: at,
+                ).text;
+        expect(status(now), onPage ? 'Traffic used up' : 'traffic ended');
+        expect(
+          status(refill),
+          onPage
+              ? 'Payment required. Contact the provider'
+              : 'Payment required',
+        );
+      });
+    }
+
+    test(
+      'a 402 with servers ignores a reset already past on arrival',
+      () async {
+        final id = await create();
+        await refresherWith([
+          fetchResponse(
+            402,
+            body: servers,
+            headers: {
+              'subscription-userinfo': 'download=10; total=10',
+              'subscription-refill-date':
+                  '${now.millisecondsSinceEpoch ~/ 1000 - 1}',
+            },
+          ),
+        ]).refresh(id);
+        final row = await projected();
+        expect(row.refillAt, isNull);
+        expect(
+          row.line(AppLocale.en.buildSync().subscription, now),
+          'Traffic used up',
+        );
+      },
+    );
+
     for (final (code, body, holdsServers, once) in [
       (200, '', false, '0 servers'),
       (200, 'ssr://bad', false, 'Unsupported server format'),

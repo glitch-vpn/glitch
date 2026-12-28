@@ -112,6 +112,9 @@ class SubscriptionMetadata {
   /// `subscription-userinfo` field.
   final DateTime? refillAt;
 
+  DateTime? nextRefillAfter(DateTime now) =>
+      refillAt?.isAfter(now) ?? false ? refillAt : null;
+
   /// The provider's `announce`, as plain text clamped to
   /// [Subscriptions.announceLimit].
   final String? announce;
