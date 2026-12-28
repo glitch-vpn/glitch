@@ -677,6 +677,7 @@ class AddConfigFlow extends ChangeNotifier {
     if (providerId == null) return const Ok(null);
     _stopping = true;
     final deleted = await _deleteSubscription(providerId);
+    if (deleted case Err(failure: ProviderMissing())) return const Ok(null);
     if (deleted is Err) _stopping = false;
     return deleted;
   }

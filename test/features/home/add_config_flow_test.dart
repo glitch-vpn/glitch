@@ -1189,7 +1189,8 @@ void main() {
         'Stop cancels even when deletion fails and the panel stays open',
         () async {
           final flow = newFlow(
-            deleteSubscription: (id) async => Err(ProviderMissing(id)),
+            deleteSubscription:
+                (_) async => const Err(ProviderIsConnected('Remote')),
           );
           answers = [const Err(KillSwitchHolding())];
           flow.input.text = link;
@@ -1205,6 +1206,27 @@ void main() {
           expect(leaves.last!.isCancelled, isTrue);
           held!.complete();
           await download;
+        },
+      );
+
+      test(
+        'Stop succeeds when a join already removed the new subscription',
+        () async {
+          final flow = newFlow(
+            deleteSubscription: (id) async => Err(ProviderMissing(id)),
+          );
+          answers = [const Err(KillSwitchHolding())];
+          flow.input.text = link;
+          await pumpEventQueue();
+          await flow.submit();
+          held = Completer<void>();
+          final download = allow(flow);
+          await pumpEventQueue();
+          final stopped = await flow.stopFetching();
+          held!.complete();
+          await download;
+          expect(stopped, isA<Ok<void, RepositoryFailure>>());
+          expect(leaves.last!.isCancelled, isTrue);
         },
       );
 
