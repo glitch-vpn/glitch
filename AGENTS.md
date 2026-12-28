@@ -66,7 +66,9 @@ or code paths (the person, 2026-12-24, after three such findings in one day were
 The goal is a client that works well, and the first release can wait for it (the person, 2026-12-24). Beside the
 defects above, what leaves somebody without a working VPN, lets traffic past it, loses what they have or makes the app
 say what is not so is mended before the candidate; everything else is Later. There is no bin «after the candidate»,
-and a date is never the reason.
+and a date is never the reason. A candidate is the release: it is put off for a defect with which the release could not
+go out, and it holds all that was planned for it, with no second one for the rest. A time named to the person is theirs
+to move: say at once what threatens it, and ask (the person, 2026-12-28).
 
 ## How work runs
 
