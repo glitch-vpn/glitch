@@ -16,6 +16,7 @@ import '../../../data/db/tables.dart' show ConnectionMode;
 import '../../../data/live_session.dart';
 import '../../../data/net/fetch_leave.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/home_notifier.dart';
 import '../application/let_through_offer.dart';
 import '../application/live_node.dart';
 
@@ -30,7 +31,7 @@ String _shortName(String name) {
       : shown.toString();
 }
 
-/// The question a press on Update or Add asks while the kill switch
+/// The question a press on Update, Update all or Add asks while the kill switch
 /// holds with no VPN up (K15): whether to download past it. A press that has its
 /// way through the VPN, or that nothing can be let past, asks nothing and goes
 /// the ordinary way.
@@ -48,6 +49,13 @@ class BypassKillSwitch {
     if (defaultTargetPlatform != TargetPlatform.windows) return false;
     await _container.read(fetchPassSupportedProvider.future);
     return _navigator.mounted && _container.read(letThroughOfferedProvider);
+  }
+
+  /// Whether what was just allowed still needs its leave: a connect that began
+  /// under the question is waited for, and may have brought the VPN up.
+  Future<bool> _needsLeave() async {
+    await _container.read(homeControllerProvider.notifier).connectionSettled();
+    return _isOffered();
   }
 
   /// Asks about a link that is being added.
@@ -103,7 +111,42 @@ class BypassKillSwitch {
     return (
       isCancelled: false,
       leave:
-          await _isOffered() ? FetchLeave({...?last?.origins, origin}) : null,
+          await _needsLeave() ? FetchLeave({...?last?.origins, origin}) : null,
+    );
+  }
+
+  /// Asks once about an update of all the subscriptions at [urls], by their
+  /// providers' ids: a leave for each that can be let past, or null where they
+  /// all go the ordinary way.
+  Future<({bool isCancelled, Map<int, FetchLeave>? leaves})> askToUpdateAll(
+    Map<int, String> urls,
+  ) async {
+    const ordinary = (isCancelled: false, leaves: null);
+    final origins = {
+      for (final MapEntry(key: id, value: url) in urls.entries)
+        if (letThroughOriginOf(url) case final origin?) id: origin,
+    };
+    if (origins.isEmpty || !await _isOffered()) return ordinary;
+
+    final words = _translations.subscription.bypassKillSwitch;
+    final areEncrypted = origins.values.every(
+      (origin) => origin.isScheme('https'),
+    );
+    if (!await _ask(
+      title: words.updateAll,
+      request: areEncrypted ? words.requests : words.requestsPartlyUnencrypted,
+      verb: _translations.serverSelection.updateAll,
+      isAdded: false,
+    )) {
+      return (isCancelled: true, leaves: null);
+    }
+    if (!await _needsLeave()) return ordinary;
+    return (
+      isCancelled: false,
+      leaves: {
+        for (final MapEntry(key: id, value: origin) in origins.entries)
+          id: FetchLeave({origin}, reachesAnyHttp: !areEncrypted),
+      },
     );
   }
 

@@ -1295,9 +1295,12 @@ class _Translations$subscription$bypassKillSwitch$ru extends Translations$subscr
 
 	// Translations
 	@override String update({required Object name}) => 'Обновить «${name}» в обход Kill switch?';
+	@override String get updateAll => 'Обновить все подписки в обход Kill switch?';
 	@override String get add => 'Добавить подписку в обход Kill switch?';
 	@override String request({required Object host}) => 'Запрос к ${host} пойдёт без VPN.';
 	@override String requestUnencrypted({required Object host}) => 'Запрос к ${host} пойдёт без VPN и шифрования.';
+	@override String get requests => 'Запросы к провайдерам пойдут без VPN.';
+	@override String get requestsPartlyUnencrypted => 'Запросы к провайдерам пойдут без VPN, не все с шифрованием.';
 	@override String connectToUpdate({required Object request}) => '${request} Чтобы обновить через VPN, сначала подключитесь.';
 	@override String connectToLoad({required Object request}) => '${request} Чтобы загрузить через VPN, сначала подключитесь.';
 }
@@ -3045,9 +3048,12 @@ extension on TranslationsRu {
 			'subscription.noServers.letThrough.notLetThrough' => 'Kill switch не пропустил загрузку',
 			'subscription.noServers.letThrough.interrupted' => 'Загрузка прервана',
 			'subscription.bypassKillSwitch.update' => ({required Object name}) => 'Обновить «${name}» в обход Kill switch?',
+			'subscription.bypassKillSwitch.updateAll' => 'Обновить все подписки в обход Kill switch?',
 			'subscription.bypassKillSwitch.add' => 'Добавить подписку в обход Kill switch?',
 			'subscription.bypassKillSwitch.request' => ({required Object host}) => 'Запрос к ${host} пойдёт без VPN.',
 			'subscription.bypassKillSwitch.requestUnencrypted' => ({required Object host}) => 'Запрос к ${host} пойдёт без VPN и шифрования.',
+			'subscription.bypassKillSwitch.requests' => 'Запросы к провайдерам пойдут без VPN.',
+			'subscription.bypassKillSwitch.requestsPartlyUnencrypted' => 'Запросы к провайдерам пойдут без VPN, не все с шифрованием.',
 			'subscription.bypassKillSwitch.connectToUpdate' => ({required Object request}) => '${request} Чтобы обновить через VPN, сначала подключитесь.',
 			'subscription.bypassKillSwitch.connectToLoad' => ({required Object request}) => '${request} Чтобы загрузить через VPN, сначала подключитесь.',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Попытка ${time}, следующая ${next}',
@@ -3311,11 +3317,11 @@ extension on TranslationsRu {
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил с сервером — в таблице', one: '${n} правило с сервером — в таблице', few: '${n} правила с сервером — в таблице', many: '${n} правил с сервером — в таблице', other: '${n} правила с сервером — в таблице', ), 
 			'settings.routing.adsPreset' => 'Реклама и трекеры',
 			'settings.routing.ownServers' => 'Только его серверы',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Не действуют под общим Авто',
 			'settings.routing.outOfForce.chosenServers' => 'Не действуют для выбранных серверов',
 			'settings.routing.outOfForce.providerAuto' => 'Авто этого провайдера',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.priority' => 'Приоритет',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Удалено ${n} правил', one: 'Удалено ${n} правило', few: 'Удалено ${n} правила', many: 'Удалено ${n} правил', other: 'Удалено ${n} правила', ), 
 			'settings.routing.splitTunneling' => 'Раздельное туннелирование',

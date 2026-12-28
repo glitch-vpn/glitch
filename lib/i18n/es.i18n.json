@@ -332,9 +332,12 @@
     },
     "bypassKillSwitch": {
       "update": "¿Actualizar «$name» omitiendo el kill switch?",
+      "updateAll": "¿Actualizar todas las suscripciones omitiendo el kill switch?",
       "add": "¿Añadir la suscripción omitiendo el kill switch?",
       "request": "La solicitud a $host se envía sin VPN.",
       "requestUnencrypted": "La solicitud a $host se envía sin VPN ni cifrado.",
+      "requests": "Las solicitudes a los proveedores se envían sin VPN.",
+      "requestsPartlyUnencrypted": "Las solicitudes a los proveedores se envían sin VPN, no todas cifradas.",
       "connectToUpdate": "$request Para actualizar a través de la VPN, conéctate primero.",
       "connectToLoad": "$request Para cargar la suscripción a través de la VPN, conéctate primero."
     },

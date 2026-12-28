@@ -326,9 +326,12 @@
     },
     "bypassKillSwitch": {
       "update": "“$name” Kill switch atlanarak güncellensin mi?",
+      "updateAll": "Tüm abonelikler Kill switch atlanarak güncellensin mi?",
       "add": "Abonelik Kill switch atlanarak eklensin mi?",
       "request": "$host adresine istek VPN olmadan gönderilir.",
       "requestUnencrypted": "$host adresine istek VPN ve şifreleme olmadan gönderilir.",
+      "requests": "Sağlayıcılara istekler VPN olmadan gönderilir.",
+      "requestsPartlyUnencrypted": "Sağlayıcılara istekler VPN olmadan, bazıları şifrelenmeden gönderilir.",
       "connectToUpdate": "$request VPN üzerinden güncellemek için önce bağlanın.",
       "connectToLoad": "$request VPN üzerinden yüklemek için önce bağlanın."
     },

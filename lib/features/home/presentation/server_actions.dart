@@ -525,10 +525,10 @@ ToastContent _updateReport(
 
 /// The reset of the lists' head and the pull of the phone's lists. The number of
 /// subscriptions that could not be updated is said when there is one, and what
-/// the answers refused as after an update of one. The Windows kill switch lets
-/// one download past at a press, so the only subscription there is updated as
-/// from its own button, which offers that, and over several the toast leads to
-/// the switch.
+/// the answers refused as after an update of one. Behind the Windows kill switch
+/// one question covers them all; the only subscription there is asked about by
+/// its name, as from its own button. One that nothing can let past the switch
+/// counts as not updated.
 Future<void> refreshEverySubscription(
   BuildContext context,
   HomeController controller,
@@ -544,29 +544,67 @@ Future<void> refreshEverySubscription(
     return;
   }
   final showHeld = _heldToast(context);
-  final result = await controller.refreshEverySubscription();
+  final question = BypassKillSwitch(context);
 
-  switch (result) {
-    case Err(failure: KillSwitchHolding()):
-      showHeld(
-        heldDownload(
-          translations,
-          origin: null,
-          held: true,
-          offered: false,
-          holds: true,
-        )!,
-      );
-    case Err():
-      report(result);
-    case Ok(:final value):
-      toastRefusals(
-        navigator,
-        value,
-        container: container,
-        subscriptions: subscriptions,
-      );
+  Future<void> update() async {
+    Map<int, FetchLeave>? leaves;
+    if (defaultTargetPlatform == TargetPlatform.windows) {
+      final repository = container.read(subscriptionRepositoryProvider);
+      final urls = <int, String>{};
+      for (final id in stored) {
+        try {
+          urls[id] = await repository.subscriptionUrl(id);
+        } on StoreFailure {
+          // Deleted meanwhile, or the update itself says what is wrong.
+        }
+      }
+      final answer = await question.askToUpdateAll(urls);
+      if (answer.isCancelled) return;
+      leaves = answer.leaves;
+    }
+    final result = await controller.refreshEverySubscription(
+      letThrough: leaves,
+    );
+
+    switch (result) {
+      case Err(failure: KillSwitchHolding()):
+        showHeld(
+          heldDownload(
+            translations,
+            origin: null,
+            held: true,
+            offered: false,
+            holds: true,
+          )!,
+        );
+      case Err():
+        report(result);
+      case Ok(:final value):
+        toastRefusals(
+          navigator,
+          value,
+          container: container,
+          subscriptions: subscriptions,
+        );
+        final unserved = leaves?.values.where(
+          (leave) => leave.end is NoServiceAnswer,
+        );
+        if (unserved == null || unserved.isEmpty) return;
+        showHeld(
+          heldDownload(
+            translations,
+            origin: null,
+            held: true,
+            offered: container.read(letThroughOfferedProvider),
+            holds: container.read(windowsKillSwitchHoldsProvider),
+            last: unserved.first,
+          )!,
+          onAgain: (_) => unawaited(update()),
+        );
+    }
   }
+
+  await update();
 }
 
 /// The pulse of the lists' head: every provider's servers, measured in turn.

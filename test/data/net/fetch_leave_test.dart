@@ -206,6 +206,25 @@ void main() {
       ]);
     });
 
+    test('keeps its turn from one address to the next', () async {
+      final url = at('provider.test');
+      final moved = at('moved.test');
+      final other = at('other.test');
+      final leave = leaveFor([url, moved]);
+
+      await transport.getForUser(url, letThrough: leave);
+      final waiting = fetch(other, leaveFor([other]));
+      await pumpEventQueue();
+      await transport.getForUser(moved, letThrough: leave);
+      expect(requests.map((request) => request.requestedUri.host), [
+        url.host,
+        moved.host,
+      ]);
+
+      leave.cancel();
+      expect((await waiting).text, 'the list');
+    });
+
     test('a cancelled wait never opens another pass', () async {
       final first = at('first.test');
       final second = at('second.test');
@@ -252,6 +271,16 @@ void main() {
         expect((given.end! as NeedsOrigin).origin, fetchOriginOf(other));
       }
       expect(passes.asked, isEmpty);
+    });
+
+    test('reaches any http origin where the person was told that not all is '
+        'encrypted', () async {
+      final url = at('provider.test');
+      final leave = FetchLeave({
+        letThroughOriginOf('http://panel.example.com/sub')!,
+      }, reachesAnyHttp: true);
+
+      expect((await fetch(url, leave)).text, 'the list');
     });
 
     test('is never made to an address on the user\'s network', () async {

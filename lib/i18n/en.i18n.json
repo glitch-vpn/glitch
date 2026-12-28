@@ -332,9 +332,12 @@
     },
     "bypassKillSwitch": {
       "update": "Update \"$name\" bypassing Kill switch?",
+      "updateAll": "Update all subscriptions bypassing Kill switch?",
       "add": "Add subscription bypassing Kill switch?",
       "request": "The request to $host goes without the VPN.",
       "requestUnencrypted": "The request to $host goes without the VPN or encryption.",
+      "requests": "The requests to the providers go without the VPN.",
+      "requestsPartlyUnencrypted": "The requests to the providers go without the VPN, not all encrypted.",
       "connectToUpdate": "$request To update through the VPN, connect first.",
       "connectToLoad": "$request To load it through the VPN, connect first."
     },

@@ -743,12 +743,18 @@ break device counting when a provider moves domains.
 - While the switch holds with no VPN up, an add and an update answer `KillSwitchHolding` before anything is stored or
   asked. With the person's leave for that one download (`FetchLeave`, `fetch_leave.dart`) the same calls go through:
   `addSubscription`, `replaceSubscriptionLink` and `refreshSubscription` take `letThrough`. The block itself stays as
-  it is. Nothing scheduled carries a leave, nor does Update all over several.
+  it is. Nothing scheduled carries a leave.
+- Update all over several is one question and one leave for each subscription (`refreshEverySubscription(letThrough:)`),
+  one download after another. Before each the notifier waits out a connect or a disconnect under way: once a VPN is up, or
+  nothing can be let past, the rest go the ordinary way, the one the connect cut among them. A subscription that has no
+  leave (an address on the user's network) goes with that rest, and counts as not updated while the switch holds. The
+  first `NoServiceAnswer` ends the round.
 - A leave covers one download of one subscription, wherever its provider leads it over `https`: the address shown, the
   redirects, and the new address an answer names or the store remembers, asked as in any update (the person,
   2026-12-28: whoever answered the first address has seen the device's own already). `judgeMove` and `redirectTarget`
   refuse what they always do. Over plain `http` a leave reaches the origins it names alone (scheme, host and port): a
-  redirect to another ends the fetch as `NeedsOrigin`, nothing is sent there, and the next question names it.
+  redirect to another ends the fetch as `NeedsOrigin`, nothing is sent there, and the next question names it. Under Update
+  all, where one of the addresses is `http` and the question said that not all is encrypted, a leave has `reachesAnyHttp`.
 - The download has the limits of any update: five addresses of five redirects each (`maximumRedirects` bounds both), and
   the one `totalTimeout` for them all, which
   `FetchLeave.taken` measures without the waits for a turn. The refresher cancels the leave as it returns, landed or
@@ -768,7 +774,8 @@ break device counting when a provider moves domains.
   empty list for none. One the core cannot ask (`h3://`, `udp://`) is sent too, and the DNS for direct traffic where
   that is all somebody set: left out, they would read as no choice. One its provider or link may not name counts as
   none, and so does one stored while the DNS setting in use does not read it.
-- Allowed downloads take turns, since the service gives one pass at a time. Each hop has a pass and a client of its own,
+- Allowed downloads take turns, since the service gives one pass at a time. A turn lasts until the leave is cancelled, from
+  the first address to the last: a list in hand would otherwise wait unsaved behind another download. Each hop has a pass and a client of its own,
   closed before the next opens, and a refused pass is asked for once more. A byte sent before the reply to the CONNECT
   ends the pass. `FetchLeave.cancel` closes the socket at once, in the middle of the SOCKS or the TLS handshake as well:
   one left open would hold the only pass for up to two minutes. `SecureSocket` lets nobody close the socket it was given

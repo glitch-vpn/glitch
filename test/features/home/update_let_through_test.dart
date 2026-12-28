@@ -58,6 +58,10 @@ class _Controller extends HomeController {
   final bool refuses;
   final asked = <(int, FetchLeave?)>[];
 
+  /// The leaves each Update all went with.
+  final rounds = <Map<int, FetchLeave>?>[];
+  LetThroughEnd? roundEnd;
+
   @override
   Future<_Refreshed> refreshSubscription(
     int providerId, {
@@ -72,8 +76,19 @@ class _Controller extends HomeController {
   }
 
   @override
-  Future<Result<EveryRefresh, RepositoryFailure>>
-  refreshEverySubscription() async => const Err(KillSwitchHolding());
+  Future<Result<EveryRefresh, RepositoryFailure>> refreshEverySubscription({
+    Map<int, FetchLeave>? letThrough,
+  }) async {
+    rounds.add(letThrough);
+    if (letThrough == null && refuses) return const Err(KillSwitchHolding());
+    final end = roundEnd;
+    if (end != null) letThrough!.values.first.end = end;
+    return Ok({
+      if (end == null)
+        for (final id in letThrough?.keys ?? const <int>[])
+          id: RefreshRefusals.empty,
+    });
+  }
 }
 
 void main() {
@@ -424,6 +439,30 @@ void main() {
     variant: windows,
   );
 
+  for (final (phase, way) in [
+    (ConnectionPhase.connected, 'goes through the VPN'),
+    (ConnectionPhase.error, 'goes with the leave given'),
+  ]) {
+    testWidgets('an answer given while a connect runs waits for it, and on '
+        '${phase.name} $way', (tester) async {
+      final hold = KillSwitchHold();
+      final controller = await pump(tester, hold: hold, refuses: false);
+      await refreshGroup(tester);
+      hold.phase = ConnectionPhase.connecting;
+      await pumpFrames(tester);
+      await answer(tester, update);
+      expect(controller.asked, isEmpty);
+
+      hold.phase = phase;
+      await pumpFrames(tester);
+      expect(
+        controller.asked.single.$2?.origins,
+        phase == ConnectionPhase.connected ? isNull : {own},
+      );
+      expect(find.byType(GlitchDialog), findsNothing);
+    }, variant: windows);
+  }
+
   testWidgets('a lost link asks at once, and sends nobody to connect', (
     tester,
   ) async {
@@ -468,6 +507,76 @@ void main() {
     expectQuestion(tester, _asks.request(host: host));
   }, variant: windows);
 
+  for (final (address, request, isEncrypted) in [
+    ('https://panel.example.com/sub', _asks.requests, true),
+    ('http://panel.example.com/sub', _asks.requestsPartlyUnencrypted, false),
+  ]) {
+    testWidgets('Update all over several asks once, $address', (tester) async {
+      final controller = await pump(
+        tester,
+        subscriptions: several,
+        hold: KillSwitchHold(address: address),
+      );
+      await updateAll(tester, controller);
+      final dialog = tester.widget<GlitchDialog>(find.byType(GlitchDialog));
+      expect(dialog.title, _asks.updateAll);
+      expect(dialog.body, _asks.connectToUpdate(request: request));
+
+      await answer(tester, _t.serverSelection.updateAll);
+      final leaves = controller.rounds.single!;
+      expect(leaves.keys, [1, 2]);
+      expect(leaves[1], isNot(same(leaves[2])));
+      for (final leave in leaves.values) {
+        expect(leave.origins, {letThroughOriginOf(address)});
+        expect(leave.allows(cdn), !isEncrypted);
+      }
+      expect(find.byType(GlitchDialog), findsNothing);
+      expect(find.byType(GlitchToast), findsNothing);
+    }, variant: windows);
+  }
+
+  testWidgets('Cancel on Update all updates nothing and says nothing', (
+    tester,
+  ) async {
+    final controller = await pump(tester, subscriptions: several);
+    await updateAll(tester, controller);
+    await answer(tester, cancel);
+    expect(controller.rounds, isEmpty);
+    expect(find.byType(GlitchToast), findsNothing);
+  }, variant: windows);
+
+  testWidgets('Update all answered while a connect runs waits for it', (
+    tester,
+  ) async {
+    final hold = KillSwitchHold();
+    final controller = await pump(
+      tester,
+      subscriptions: several,
+      hold: hold,
+      refuses: false,
+    );
+    await updateAll(tester, controller);
+    hold.phase = ConnectionPhase.connecting;
+    await pumpFrames(tester);
+    await answer(tester, _t.serverSelection.updateAll);
+    expect(controller.rounds, isEmpty);
+
+    hold.phase = ConnectionPhase.connected;
+    await pumpFrames(tester);
+    expect(controller.rounds, [null]);
+  }, variant: windows);
+
+  testWidgets('Update all without a service says so once', (tester) async {
+    final controller = await pump(tester, subscriptions: several)
+      ..roundEnd = const NoServiceAnswer();
+    await updateAll(tester, controller);
+    await answer(tester, _t.serverSelection.updateAll);
+    expect(said(tester), unavailable);
+
+    await press(tester, _t.appUpdate.tryAgain);
+    expect(find.byType(GlitchDialog), findsOneWidget);
+  }, variant: windows);
+
   group('the Kill switch button, pressed over what was opened since,', () {
     BuildContext page(WidgetTester tester) =>
         tester.element(find.byType(HomeShell));
@@ -477,6 +586,7 @@ void main() {
         tester,
         mode: ShellMode.desktopSimple,
         subscriptions: several,
+        hold: KillSwitchHold(supported: false),
       );
       await updateAll(tester, controller);
     }
@@ -554,34 +664,36 @@ void main() {
     }, variant: windows);
   });
 
-  testWidgets('Update all over several leads to the kill switch', (
-    tester,
-  ) async {
-    final controller = await pump(
-      tester,
-      mode: ShellMode.desktopSimple,
-      subscriptions: several,
-      hold: KillSwitchHold(supported: false),
-    );
-    showServerSelection(tester.element(find.byType(Overlay).last));
-    await pumpFrames(tester);
-    await tester.tap(find.byTooltip(_t.serverSelection.updateAll).last);
-    await pumpFrames(tester);
-    expect(said(tester), '${_words.killSwitch}\n${_words.connectOrTurnOff}');
-    await press(tester, _t.settings.killSwitch.title);
-    expect(
-      ProviderScope.containerOf(
-        tester.element(find.byType(HomeShell)),
-      ).read(shellControllerProvider).destination,
-      ShellDestination.settings,
-    );
-    expect(find.byType(ProviderChoiceBody), findsNothing);
-    expect(
-      find.text(_t.settings.killSwitch.title).hitTestable(),
-      findsOneWidget,
-    );
-    expect(controller.asked, isEmpty);
-  }, variant: windows);
+  testWidgets(
+    'Update all that nothing can let past leads to the kill switch',
+    (tester) async {
+      final controller = await pump(
+        tester,
+        mode: ShellMode.desktopSimple,
+        subscriptions: several,
+        hold: KillSwitchHold(supported: false),
+      );
+      showServerSelection(tester.element(find.byType(Overlay).last));
+      await pumpFrames(tester);
+      await tester.tap(find.byTooltip(_t.serverSelection.updateAll).last);
+      await pumpFrames(tester);
+      expect(said(tester), '${_words.killSwitch}\n${_words.connectOrTurnOff}');
+      await press(tester, _t.settings.killSwitch.title);
+      expect(
+        ProviderScope.containerOf(
+          tester.element(find.byType(HomeShell)),
+        ).read(shellControllerProvider).destination,
+        ShellDestination.settings,
+      );
+      expect(find.byType(ProviderChoiceBody), findsNothing);
+      expect(
+        find.text(_t.settings.killSwitch.title).hitTestable(),
+        findsOneWidget,
+      );
+      expect(controller.asked, isEmpty);
+    },
+    variant: windows,
+  );
 
   testWidgets('a stepper closed for the kill switch\'s row leaves its link to '
       'the next one', (tester) async {

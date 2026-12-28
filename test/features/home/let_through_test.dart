@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -278,6 +280,160 @@ void main() {
       await Future.wait([ordinary, ...letThrough]);
 
       expect(transport.calls.map((call) => call.letThrough), [null, ...leaves]);
+    });
+  });
+
+  group('Update all past the kill switch', () {
+    const urls = [
+      'https://one.example.com/sub',
+      'http://two.example.com/sub',
+      'https://three.example.com/sub',
+    ];
+
+    Future<List<int>> storedAll(ProviderContainer container) async => [
+      for (final url in urls)
+        valueOf(
+          await container
+              .read(subscriptionRepositoryProvider)
+              .createSubscription(url),
+        ).providerId,
+    ];
+
+    Map<int, FetchLeave> leavesFor(List<int> ids) => {
+      for (final (index, id) in ids.indexed)
+        id: FetchLeave({letThroughOriginOf(urls[index])!}),
+    };
+
+    /// As Home does while the question stands over it.
+    Future<HomeController> home(ProviderContainer container) async {
+      container.listen(letThroughOfferedProvider, (_, _) {});
+      await container.read(fetchPassSupportedProvider.future);
+      return container.read(homeControllerProvider.notifier);
+    }
+
+    test('goes one after another, each with its own leave', () async {
+      final transport = HeldSubscriptionTransport([
+        fetchResponse(200, body: oneServerLink),
+        fetchResponse(403),
+        fetchResponse(200, body: oneServerLink),
+      ]);
+      final container = over(const [], transport: transport);
+      final ids = await storedAll(container);
+      final leaves = leavesFor(ids);
+      final controller = await home(container);
+
+      final update = controller.refreshEverySubscription(letThrough: leaves);
+      await transport.entered.future;
+      await pumpEventQueue();
+      expect(
+        container.read(homeControllerProvider).refreshing,
+        ids.toSet(),
+        reason: 'the button shows the whole round',
+      );
+      transport.release();
+      final answers = valueOf(await update);
+
+      expect(transport.calls.map((call) => call.letThrough), leaves.values);
+      expect(
+        [for (final id in ids) answers[id]!.fetchFailed],
+        [false, true, false],
+      );
+      expect(container.read(homeControllerProvider).refreshing, isEmpty);
+    });
+
+    for (final (name, end) in <(String, LetThroughEnd?)>[
+      ('after the first', null),
+      ('and cuts the first', const BrokenOff()),
+      ('and the service refuses the first', const NotLetThrough()),
+    ]) {
+      test(
+        'a VPN that comes up $name takes the rest the ordinary way',
+        () async {
+          final connecting = Completer<void>();
+          final transport = InterceptingSubscriptionTransport(
+            [
+              if (end == null)
+                fetchResponse(200, body: oneServerLink)
+              else
+                cutBy(end),
+              fetchResponse(200, body: oneServerLink),
+            ],
+            host: 'one.example.com',
+            onRequest: () async {
+              if (connecting.isCompleted) return;
+              vpn.emit(VpnStatus.connecting);
+              await pumpEventQueue();
+              connecting.complete();
+            },
+          );
+          final container = over(const [], transport: transport);
+          final ids = await storedAll(container);
+          final controller = await home(container);
+
+          final update = controller.refreshEverySubscription(
+            letThrough: leavesFor(ids),
+          );
+          await connecting.future;
+          await pumpEventQueue(times: 200);
+          expect(
+            transport.calls,
+            hasLength(1),
+            reason: 'the connect is awaited',
+          );
+          vpn.emit(VpnStatus.connected);
+          final answers = valueOf(await update);
+          await container.read(geoGroupFetcherProvider).idle;
+
+          final [first, ...rest] = transport.calls;
+          expect(first.letThrough, isNotNull);
+          expect(rest.map((call) => call.letThrough), everyElement(isNull));
+          expect(rest, hasLength(end == null ? 2 : 3));
+          expect(answers.values.map((answer) => answer.fetchFailed), [
+            false,
+            false,
+            false,
+          ]);
+        },
+      );
+    }
+
+    test('without a service nobody is asked after the first', () async {
+      final transport = FakeSubscriptionTransport([
+        cutBy(const NoServiceAnswer()),
+      ]);
+      final container = over(const [], transport: transport);
+      final ids = await storedAll(container);
+      final leaves = leavesFor(ids);
+      final controller = await home(container);
+
+      final answers = valueOf(
+        await controller.refreshEverySubscription(letThrough: leaves),
+      );
+
+      expect(transport.calls, hasLength(1));
+      expect(answers, isEmpty);
+      expect(leaves.values.first.end, isA<NoServiceAnswer>());
+    });
+
+    test('one that has no leave is told as not updated', () async {
+      final transport = FakeSubscriptionTransport([
+        fetchResponse(200, body: oneServerLink),
+      ]);
+      final container = over(const [], transport: transport);
+      final ids = await storedAll(container);
+      final controller = await home(container);
+
+      final answers = valueOf(
+        await controller.refreshEverySubscription(
+          letThrough: leavesFor(ids)..remove(ids.last),
+        ),
+      );
+
+      expect(transport.calls, hasLength(2));
+      expect(
+        [for (final id in ids) answers[id]!.fetchFailed],
+        [false, false, true],
+      );
     });
   });
 

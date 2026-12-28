@@ -347,9 +347,12 @@
     },
     "bypassKillSwitch": {
       "update": "Обновить «$name» в обход Kill switch?",
+      "updateAll": "Обновить все подписки в обход Kill switch?",
       "add": "Добавить подписку в обход Kill switch?",
       "request": "Запрос к $host пойдёт без VPN.",
       "requestUnencrypted": "Запрос к $host пойдёт без VPN и шифрования.",
+      "requests": "Запросы к провайдерам пойдут без VPN.",
+      "requestsPartlyUnencrypted": "Запросы к провайдерам пойдут без VPN, не все с шифрованием.",
       "connectToUpdate": "$request Чтобы обновить через VPN, сначала подключитесь.",
       "connectToLoad": "$request Чтобы загрузить через VPN, сначала подключитесь."
     },
