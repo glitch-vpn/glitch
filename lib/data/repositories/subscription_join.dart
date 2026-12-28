@@ -62,7 +62,11 @@ class _SubscriptionJoin {
         ),
       );
     }
-    await _notices(keep, remove);
+    await _notices(
+      keep,
+      remove,
+      older.lastSuccessAt == younger.lastSuccessAt ? null : latest.providerId,
+    );
     await db
         .update(db.subscriptions)
         .replace(
@@ -280,7 +284,7 @@ class _SubscriptionJoin {
     );
   }
 
-  Future<void> _notices(int keep, int remove) async {
+  Future<void> _notices(int keep, int remove, int? latest) async {
     final standing =
         await (db.select(db.notices)..where(
           (row) =>
@@ -291,8 +295,16 @@ class _SubscriptionJoin {
         (row) => row.providerId == keep && row.kind == notice.kind,
       );
       if (existing == null) continue;
+      final newer =
+          latest == null
+              ? notice.arrivedAt.isAfter(existing.arrivedAt) ||
+                  notice.arrivedAt == existing.arrivedAt &&
+                      notice.id > existing.id
+              : latest == remove;
+      final withdrawn =
+          notice.kind == NoticeKind.announcement && newer ? existing : notice;
       await (db.update(db.notices)..where(
-        (row) => row.id.equals(notice.id),
+        (row) => row.id.equals(withdrawn.id),
       )).write(NoticesCompanion(withdrawnAt: Value(DateTime.now())));
       // Withdrawn notices are still visible in history.
       if (existing.dedupeKey == notice.dedupeKey) {
