@@ -13,6 +13,7 @@ import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
@@ -32,7 +33,7 @@ import '../../support/pump_screen.dart';
 
 final _t = AppLocale.en.translations;
 final _words = _t.subscription.noServers;
-final _letThrough = _words.letThrough;
+final _asks = _t.subscription.bypassKillSwitch;
 
 typedef _Refreshed = Result<RefreshRefusals, RepositoryFailure>;
 
@@ -74,13 +75,15 @@ class _Controller extends HomeController {
 void main() {
   setUpAll(loadAppFonts);
   const windows = TargetPlatformVariant({TargetPlatform.windows});
-  final cdn = fetchOriginOf(Uri.parse('http://cdn.example.com/list'));
   final own = letThroughOriginOf('https://$emptyHost/sub/8f3ac91e')!;
 
   Finder button(String label) => find.widgetWithText(GlitchButton, label);
-  final allow = button(_letThrough.allow);
   final update = button(_t.serverSelection.update);
   final setting = button(_t.settings.killSwitch.title);
+  final confirm = find.descendant(
+    of: find.byType(GlitchDialog),
+    matching: update,
+  );
 
   Future<({_Controller controller, NoServersStore store})> pump(
     WidgetTester tester, {
@@ -105,7 +108,7 @@ void main() {
   }
 
   for (final MapEntry(key: name, value: home) in _homes.entries) {
-    testWidgets('$name offers one download past the kill switch', (
+    testWidgets('$name keeps the reason over one Update, which asks', (
       tester,
     ) async {
       final (:controller, store: _) = await pump(
@@ -114,12 +117,17 @@ void main() {
         noServers: unreachable,
       );
       expect(findOutsideSummary(_words.killSwitch), findsOneWidget);
-      expect(find.text(_letThrough.onceTo(host: emptyHost)), findsOneWidget);
+      expect(find.text(_words.connectOrTurnOff), findsNothing);
       expect(find.text(_words.unreachable), findsNothing);
-      expect(update, findsNothing);
+
+      await tester.tap(update);
+      await pumpFrames(tester);
+      final dialog = tester.widget<GlitchDialog>(find.byType(GlitchDialog));
+      expect(dialog.title, _asks.update(name: emptyHost));
+      expect(dialog.body, _asks.request(host: emptyHost));
       expect(controller.leaves, isEmpty);
 
-      await tester.tap(allow);
+      await tester.tap(confirm);
       await pumpFrames(tester);
       expect(controller.leaves.single!.origins, {own});
       expect(find.byType(GlitchToast), findsNothing);
@@ -127,36 +135,32 @@ void main() {
     }, variant: windows);
   }
 
-  testWidgets('what the download ended on is said, and the offer stays', (
+  testWidgets('what the download ended on is said, and the reason stays', (
     tester,
   ) async {
-    final (:controller, store: _) = await pump(
-      tester,
-      answers: [failedUpdateEndedBy(NeedsOrigin(cdn))],
-    );
-    await tester.tap(allow);
+    await pump(tester, answers: [failedUpdateEndedBy(const BrokenOff())]);
+    await tester.tap(update);
     await pumpFrames(tester);
-    final toast = find.byType(GlitchToast);
+    await tester.tap(confirm);
+    await pumpFrames(tester);
     expect(
-      tester.widget<GlitchToast>(toast).message,
-      '${_letThrough.redirect(host: cdn.host)}\n${_letThrough.onceUnencrypted}',
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
+      _words.letThrough.interrupted,
     );
-    expect(find.text(_letThrough.onceTo(host: emptyHost)), findsOneWidget);
-
-    await tester.tap(find.descendant(of: toast, matching: allow));
-    await pumpFrames(tester);
-    expect(controller.leaves.last!.origins, {own, cdn});
-    expect(toast, findsNothing);
+    expect(findOutsideSummary(_words.killSwitch), findsOneWidget);
+    expect(update, findsOneWidget);
   }, variant: windows);
 
   testWidgets('shows the download while it runs, and once', (tester) async {
     final answer = Completer<_Refreshed>();
     final (:controller, :store) = await pump(tester, answers: [answer.future]);
-    await tester.tap(allow);
+    await tester.tap(update);
+    await pumpFrames(tester);
+    await tester.tap(confirm);
     store.fetching = {2};
     await pumpFrames(tester);
     expect(find.text(_t.addConfig.fetching), findsOneWidget);
-    expect(tester.widget<GlitchButton>(allow).loading, isTrue);
+    expect(tester.widget<GlitchButton>(update).loading, isTrue);
 
     answer.complete(failedUpdateEndedBy(const BrokenOff()));
     store.fetching = const {};
@@ -170,7 +174,9 @@ void main() {
   ) async {
     final store = NoServersStore(emptySubscription(null));
     final (:controller, store: _) = await pump(tester, store: store);
-    await tester.tap(allow);
+    await tester.tap(update);
+    await pumpFrames(tester);
+    await tester.tap(confirm);
     store.row = emptySubscription(
       const NoServers(NoServersReason.empty, letThrough: true),
     );
@@ -180,29 +186,25 @@ void main() {
 
     await tester.tap(update);
     await pumpFrames(tester);
-    expect(controller.leaves.last, isNull);
-    expect(allow, findsOneWidget);
+    expect(controller.leaves, hasLength(1));
+    expect(confirm, findsOneWidget);
   }, variant: windows);
 
-  testWidgets(
-    'once the switch is off the offer goes and Update is ordinary',
-    (tester) async {
-      final hold = KillSwitchHold();
-      final (:controller, store: _) = await pump(
-        tester,
-        hold: hold,
-        noServers: unreachable,
-        refuses: false,
-      );
-      hold.killSwitch.setOn(false);
-      await pumpFrames(tester);
-      expect(allow, findsNothing);
-      await tester.tap(update);
-      await pumpFrames(tester);
-      expect(controller.leaves, [null]);
-    },
-    variant: windows,
-  );
+  testWidgets('once the switch is off Update asks nothing', (tester) async {
+    final hold = KillSwitchHold();
+    final (:controller, store: _) = await pump(
+      tester,
+      hold: hold,
+      noServers: unreachable,
+      refuses: false,
+    );
+    hold.killSwitch.setOn(false);
+    await pumpFrames(tester);
+    await tester.tap(update);
+    await pumpFrames(tester);
+    expect(find.byType(GlitchDialog), findsNothing);
+    expect(controller.leaves, [null]);
+  }, variant: windows);
 
   testWidgets(
     'the empty provider closes its panel for the Kill switch row',
@@ -247,7 +249,7 @@ void main() {
       );
       expect(findOutsideSummary(_words.killSwitch), findsOneWidget);
       expect(find.text(_words.connectOrTurnOff), findsOneWidget);
-      expect(allow, findsNothing);
+      expect(update, findsNothing);
 
       final container = ProviderScope.containerOf(
         tester.element(find.byType(HomeShell)),
@@ -266,23 +268,29 @@ void main() {
   }
 
   testWidgets(
-    'in the table under a provider that works, the group offers it',
+    'in the table under a provider that works, the group\'s line asks',
     (tester) async {
-      final controller = _Controller([failedUpdateEndedBy(NeedsOrigin(cdn))]);
+      final controller = _Controller([]);
       await pumpEmptySubscriptionHome(
         tester,
         store: NoServersStore(emptySubscription(null)),
         groups: [workingProvider(), spellbox()],
         mode: ShellMode.desktopAdvanced,
-        hold: KillSwitchHold(),
+        hold: KillSwitchHold(address: 'https://$emptyHost/sub/8f3ac91e'),
         extraOverrides: [homeControllerProvider.overrideWith(() => controller)],
       );
       expect(findOutsideSummary(_words.killSwitch), findsOneWidget);
-      expect(find.text(_letThrough.onceTo(host: emptyHost)), findsOneWidget);
-      await tester.tap(allow);
+      await tester.tap(update);
+      await pumpFrames(tester);
+      final dialog = tester.widget<GlitchDialog>(find.byType(GlitchDialog));
+      expect(
+        dialog.body,
+        _asks.connectToUpdate(request: _asks.request(host: emptyHost)),
+      );
+      await tester.tap(confirm);
       await pumpFrames(tester);
       expect(controller.leaves.single!.origins, {own});
-      expect(find.byType(GlitchToast), findsOneWidget);
+      expect(find.byType(GlitchToast), findsNothing);
     },
     variant: windows,
   );

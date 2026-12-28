@@ -32,11 +32,13 @@ class Socks5Refused implements Exception {
 ///
 /// With [closesDuringTls] a cancel closes the connection in the middle of the
 /// TLS handshake too, at the cost of one more connection on loopback.
+/// [onConnected] hears that the proxy has connected to the target, before TLS.
 Future<ConnectionTask<Socket>> connectThroughSocks5(
   Uri target,
   ProxyAddress proxy, {
   required Duration timeout,
   bool closesDuringTls = false,
+  void Function()? onConnected,
 }) async {
   final dialing = Socket.startConnect(proxy.host, proxy.port);
   Socket? open;
@@ -51,6 +53,7 @@ Future<ConnectionTask<Socket>> connectThroughSocks5(
       raw.destroy();
       rethrow;
     }
+    onConnected?.call();
     if (target.scheme == 'https') {
       if (closesDuringTls) {
         final near = await _bridgedTo(_ResumedSocket(raw, inbox));

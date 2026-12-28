@@ -320,14 +320,17 @@
       "connectOrTurnOff": "Bağlanın veya Kill switch'i kapatın",
       "restartComputer": "Bilgisayarı yeniden başlatın",
       "letThrough": {
-        "onceTo": "$host, bir kez VPN olmadan",
-        "onceToUnencrypted": "$host, bir kez VPN ve şifreleme olmadan",
-        "redirect": "Yönlendirilen adres: $host",
-        "onceUnencrypted": "bir kez VPN ve şifreleme olmadan",
-        "allow": "İzin ver",
         "notLetThrough": "Kill switch indirmeyi engelledi",
         "interrupted": "İndirme kesildi"
       }
+    },
+    "bypassKillSwitch": {
+      "update": "“$name” Kill switch atlanarak güncellensin mi?",
+      "add": "Abonelik Kill switch atlanarak eklensin mi?",
+      "request": "$host adresine istek VPN olmadan gönderilir.",
+      "requestUnencrypted": "$host adresine istek VPN ve şifreleme olmadan gönderilir.",
+      "connectToUpdate": "$request VPN üzerinden güncellemek için önce bağlanın.",
+      "connectToLoad": "$request VPN üzerinden yüklemek için önce bağlanın."
     },
     "triedAtNext": "Son deneme $time, sonraki $next",
     "triedAt": "Son deneme $time",

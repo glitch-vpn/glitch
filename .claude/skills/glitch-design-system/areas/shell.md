@@ -35,7 +35,7 @@ Shell cards, from flow S's K-card rules:
   content fades into `bg`, 36, over the status bar while there is more below (`OverStatusBar`), and under the header on a page with no
   strip (K37); not at the window's edge in Advanced. A drawer's scrim is cut by the corners, and its line goes on along the
   header and the status bar.
-- **K9 status** (with the kill switch holding and no tunnel up, one more line, «Internet blocked by kill switch»: Flow S step 29, SS36–SS38, SP28, SM54; `areas/settings.md`, K15): desktop simple — under the mascot, centred: the status in body-s `muted-fg`, 8 under
+- **K9 status** (with the kill switch holding and no tunnel up, one more line, «Internet blocked by kill switch»: Flow S step 29, SS36, SS37, SP28, SM54; `areas/settings.md`, K15): desktop simple — under the mascot, centred: the status in body-s `muted-fg`, 8 under
   it the server's name in headline 20/28 `fg`; mobile — «Connected» in body-s `muted-fg`, 8 on the
   timer code-s `accent-green`, 8 under it the name in headline, 8 under that the traffic in code-s
   `strong-muted` (`arrow_downward` 12 and the value, 24, `arrow_upward` 12 and the value). The status

@@ -159,7 +159,7 @@ UI-kit component goes into its card and its replica together.
 | prefix | flow | desktop simple 744×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|
 | A | Add Config («Add Config») | AS0–AS26 | AP0–AP3, AP5–AP16 | AM0–AM29, AM31–AM34 |
-| S | Server selection («Server selection») | SS1–SS5, SS7–SS38 | SP1–SP3, SP5–SP28 | SM1–SM7, SM9–SM54 |
+| S | Server selection («Server selection») | SS1–SS5, SS7–SS37 | SP1–SP3, SP5–SP28 | SM1–SM7, SM9–SM54 |
 | N | Settings | NS1–NS18, NS21–NS29 | NP1–NP42 | NM1–NM62 |
 | U | Notifications | US1–US16 | UP1 | UM1–UM7, UM9–UM24 |
 | I | Connection info («Connection info») | — | IP1–IP13 | IM1–IM14 |

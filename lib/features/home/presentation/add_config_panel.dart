@@ -25,6 +25,7 @@ import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/config_sender.dart';
 import '../application/home_notifier.dart';
+import '../application/let_through_offer.dart';
 import '../application/pasted_link_reader.dart';
 import '../application/qr_scan_flow.dart';
 import '../application/qr_scanner.dart';
@@ -32,6 +33,7 @@ import '../application/send_to_tv_flow.dart';
 import '../application/send_to_tv_from_options.dart';
 import '../application/subscription_details.dart';
 import 'add_config_stepper.dart';
+import 'bypass_question.dart';
 
 /// Where the open add stepper's flow is kept, so that every way of opening one
 /// finds the stepper already on screen; and the Send to TV step a config's own
@@ -205,6 +207,7 @@ Future<void> showAddConfigPanel(
   final container = ProviderScope.containerOf(context, listen: false);
   final navigator = Navigator.of(context);
   final open = container.read(openAddConfigProvider);
+  flow.askToBypass = BypassKillSwitch(context).askToAdd;
 
   return showGlitchPanel<void>(
     context,
@@ -377,7 +380,11 @@ class _AddConfigExitGuardState extends ConsumerState<AddConfigExitGuard> {
     );
     _lifecycle = AppLifecycleListener(
       onResume: () {
-        if (widget.flow.takeReturnFromPage()) widget.onTryAgain();
+        // Nobody pressed for it, so it asks nothing.
+        if (widget.flow.takeReturnFromPage() &&
+            !ref.read(letThroughOfferedProvider)) {
+          widget.onTryAgain();
+        }
       },
     );
   }

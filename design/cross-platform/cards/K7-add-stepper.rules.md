@@ -93,20 +93,18 @@
 - A link refused for good: Paste link stands in the step's place and the Paste row goes, since both would paste (AM40).
 - In the drawer the words stand 24 under the field, not at its foot: in a window 730 high the two were 400 apart. On the phone they keep the bottom, where the
   loader was.
-- The kill switch (Windows) holds the download: this step, never a toast over a closed drawer, and the link stays. Nothing is asked, looked up or
-  stored before the press. Approved 2026-12-24, #1059: under the title, body-s muted-fg, the host and «once without the VPN», for an http link «once without
-  the VPN or encryption», and one button, Allow, with no icon (AS29, AS31). Allow lets that one download out over step 3's loader; the kill switch stays on.
-  A redirect over https and a new address go with the same Allow; one over plain http to a host that was not named asks again, naming it (AS32), with its port where that is not the scheme's own. A download the
-  service did not let through (AS33) or that was cut (AS34) says so over Try again, which asks to allow anew; any other end has its own reason above.
-  Allow starts a stopped service by itself. One that does not start or does not answer says «The VPN service isn't running», «Restart the
-  computer», over Try again, which goes on with what was allowed (AS36). After the first press the subscription is stored, so
-  Later is back. With the VPN up or the switch off meanwhile the title stands alone over Try again, an ordinary download. Where it cannot be let
-  through (an address in the local network, a core without passes) «Connect or turn off Kill switch» stands under the title, and the button Kill switch closes
-  the drawer and opens the switch's row in Settings › Connection, with no question: the next Add opens with the link in its field (AS35). Rejected: Turn off and load, which opened the
+- The kill switch (Windows) holds the download: Add asks in the dialog of K3 «The question before an update goes round the kill switch», over the drawer at
+  step 2.2 or 2.3 (AS37, AS38). Nothing is looked up or stored before the answer. Add goes on to step 3, Cancel is back in the drawer with the link in its
+  field; the kill switch stays on. A redirect over plain http to a host that was not named asks again; cancelled, this step says «Download blocked by Kill
+  switch» over Try again. A download the service did not let through (AS33) or that was cut (AS34) says so over Try again, which asks anew; any other end
+  has its own reason above.
+  Add starts a stopped service by itself. One that does not start or does not answer says «The VPN service isn't running», «Restart the
+  computer», over Try again, which goes on with what was allowed (AS36). After the first answer the subscription is stored, so
+  Later stands beside it. Where it cannot be let
+  through (an address in the local network, a core without passes) nothing is asked: this step says «Connect or turn off Kill switch» under the title, and the button Kill switch closes
+  the drawer and opens the switch's row in Settings › Connection, with no question: the next Add opens with the link in its field (AS35). With the VPN up or
+  the switch off meanwhile the title stands alone over Try again, an ordinary download. Rejected: Turn off and load, which opened the
   whole computer for one download.
-- Proposal #1355: Add itself asks, in the dialog of K3 «The question before an update goes round the kill switch», over the drawer at step 2.2 or 2.3
-  (AS37, AS38). Add goes on to step 3, Cancel is back in the drawer with the link in its field, and the step that only asked (AS29, AS31) goes. Try again
-  after a download that was not let through or was cut asks in the same dialog.
 - On a small phone at a large text size the sheet opens on what happened, the field a scroll up, and the technical reason is left out (AM44).
 - Paste with nothing on the clipboard says «No link or config found» only where the field holds no link that may still work.
 - On the TV nothing on the step is out of the remote's reach: the line breaks of the provider's words become spaces, so its support address

@@ -27,13 +27,14 @@ Uri? letThroughOriginOf(String url) {
 class FetchLeave {
   FetchLeave(this.origins);
 
-  /// What the person was shown, the only origins it may reach over plain `http`.
+  /// What the person was asked about, the only origins it may reach over plain
+  /// `http`.
   final Set<Uri> origins;
 
   /// The time this download has had, without its waits for a turn.
   final taken = Stopwatch();
 
-  /// Whether a host of this download has been connected to.
+  /// Whether a host of this download has been connected to, TLS or not.
   bool isUsed = false;
 
   /// Why the download ended without an answer, where the reason is the leave's

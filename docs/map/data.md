@@ -748,13 +748,15 @@ break device counting when a provider moves domains.
   redirects, and the new address an answer names or the store remembers, asked as in any update (the person,
   2026-12-28: whoever answered the first address has seen the device's own already). `judgeMove` and `redirectTarget`
   refuse what they always do. Over plain `http` a leave reaches the origins it names alone (scheme, host and port): a
-  redirect to another ends the fetch as `NeedsOrigin`, nothing is sent there, and the next Allow names both.
-- The download has the limits of any update: `maximumRedirects` addresses, and the one `totalTimeout`, which
+  redirect to another ends the fetch as `NeedsOrigin`, nothing is sent there, and the next question names it.
+- The download has the limits of any update: five addresses of five redirects each (`maximumRedirects` bounds both), and
+  the one `totalTimeout` for them all, which
   `FetchLeave.taken` measures without the waits for a turn. The refresher cancels the leave as it returns, landed or
   failed, so nothing is asked with it again; every press makes another. Where the first address brought servers and the
   service lets the new one through no more, the servers are stored and the move waits for the next update.
 - After `NoServiceAnswer`, when nothing was sent, Try again makes a leave for the same origins without showing them
-  anew. Once a host was connected to (`FetchLeave.isUsed`), a service that is gone is `NotLetThrough`, which asks anew.
+  anew. Once the service has connected a host (`FetchLeave.isUsed`, set at the reply to the CONNECT, before TLS), a service
+  that is gone is `NotLetThrough`, which asks anew.
   A leave cancelled before it asks for a pass asks for none.
 - The way is the service's: `VpnService.openFetchPass` gives a loopback SOCKS5 listener for one TCP connection to one
   public host, dialled outside the tunnel. The service limits neither what is sent on it nor who of the user's programs

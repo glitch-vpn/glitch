@@ -326,14 +326,17 @@
       "connectOrTurnOff": "Conéctate o desactiva Kill switch",
       "restartComputer": "Reinicia el ordenador",
       "letThrough": {
-        "onceTo": "$host, una vez sin VPN",
-        "onceToUnencrypted": "$host, una vez sin VPN ni cifrado",
-        "redirect": "Redirección a $host",
-        "onceUnencrypted": "una vez sin VPN ni cifrado",
-        "allow": "Permitir",
         "notLetThrough": "El kill switch bloqueó la descarga",
         "interrupted": "Descarga interrumpida"
       }
+    },
+    "bypassKillSwitch": {
+      "update": "¿Actualizar «$name» omitiendo el kill switch?",
+      "add": "¿Añadir la suscripción omitiendo el kill switch?",
+      "request": "La solicitud a $host se envía sin VPN.",
+      "requestUnencrypted": "La solicitud a $host se envía sin VPN ni cifrado.",
+      "connectToUpdate": "$request Para actualizar a través de la VPN, conéctate primero.",
+      "connectToLoad": "$request Para cargar la suscripción a través de la VPN, conéctate primero."
     },
     "triedAtNext": "Último intento $time, próximo $next",
     "triedAt": "Último intento $time",

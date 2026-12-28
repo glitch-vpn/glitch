@@ -418,6 +418,7 @@ class _Translations$subscription$de extends Translations$subscription$en {
 	@override String updatedAt({required Object date}) => 'Aktualisiert am ${date}';
 	@override String get geoFilesNotDownloaded => 'Noch nicht heruntergeladen';
 	@override late final _Translations$subscription$noServers$de noServers = _Translations$subscription$noServers$de._(_root);
+	@override late final _Translations$subscription$bypassKillSwitch$de bypassKillSwitch = _Translations$subscription$bypassKillSwitch$de._(_root);
 	@override String triedAtNext({required Object time, required Object next}) => 'Versucht ${time}, erneut ${next}';
 	@override String triedAt({required Object time}) => 'Versucht ${time}';
 	@override String get pasteLink => 'Link einfügen';
@@ -1238,6 +1239,21 @@ class _Translations$subscription$noServers$de extends Translations$subscription$
 	@override String get connectOrTurnOff => 'Verbinden oder Kill Switch ausschalten';
 	@override String get restartComputer => 'Computer neu starten';
 	@override late final _Translations$subscription$noServers$letThrough$de letThrough = _Translations$subscription$noServers$letThrough$de._(_root);
+}
+
+// Path: subscription.bypassKillSwitch
+class _Translations$subscription$bypassKillSwitch$de extends Translations$subscription$bypassKillSwitch$en {
+	_Translations$subscription$bypassKillSwitch$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String update({required Object name}) => '„${name}“ am Kill Switch vorbei aktualisieren?';
+	@override String get add => 'Abo am Kill Switch vorbei hinzufügen?';
+	@override String request({required Object host}) => 'Die Anfrage an ${host} läuft ohne VPN.';
+	@override String requestUnencrypted({required Object host}) => 'Die Anfrage an ${host} läuft ohne VPN und Verschlüsselung.';
+	@override String connectToUpdate({required Object request}) => '${request} Zum Aktualisieren über das VPN zuerst verbinden.';
+	@override String connectToLoad({required Object request}) => '${request} Zum Laden über das VPN zuerst verbinden.';
 }
 
 // Path: serverSelection.serverMenu
@@ -2074,11 +2090,6 @@ class _Translations$subscription$noServers$letThrough$de extends Translations$su
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String onceTo({required Object host}) => '${host}, einmal ohne VPN';
-	@override String onceToUnencrypted({required Object host}) => '${host}, einmal ohne VPN und Verschlüsselung';
-	@override String redirect({required Object host}) => 'Weiterleitung zu ${host}';
-	@override String get onceUnencrypted => 'einmal ohne VPN und Verschlüsselung';
-	@override String get allow => 'Erlauben';
 	@override String get notLetThrough => 'Kill Switch hat den Download blockiert';
 	@override String get interrupted => 'Download abgebrochen';
 }
@@ -2965,13 +2976,14 @@ extension on TranslationsDe {
 			'subscription.noServers.killSwitch' => 'Kill Switch blockiert Download',
 			'subscription.noServers.connectOrTurnOff' => 'Verbinden oder Kill Switch ausschalten',
 			'subscription.noServers.restartComputer' => 'Computer neu starten',
-			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, einmal ohne VPN',
-			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, einmal ohne VPN und Verschlüsselung',
-			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Weiterleitung zu ${host}',
-			'subscription.noServers.letThrough.onceUnencrypted' => 'einmal ohne VPN und Verschlüsselung',
-			'subscription.noServers.letThrough.allow' => 'Erlauben',
 			'subscription.noServers.letThrough.notLetThrough' => 'Kill Switch hat den Download blockiert',
 			'subscription.noServers.letThrough.interrupted' => 'Download abgebrochen',
+			'subscription.bypassKillSwitch.update' => ({required Object name}) => '„${name}“ am Kill Switch vorbei aktualisieren?',
+			'subscription.bypassKillSwitch.add' => 'Abo am Kill Switch vorbei hinzufügen?',
+			'subscription.bypassKillSwitch.request' => ({required Object host}) => 'Die Anfrage an ${host} läuft ohne VPN.',
+			'subscription.bypassKillSwitch.requestUnencrypted' => ({required Object host}) => 'Die Anfrage an ${host} läuft ohne VPN und Verschlüsselung.',
+			'subscription.bypassKillSwitch.connectToUpdate' => ({required Object request}) => '${request} Zum Aktualisieren über das VPN zuerst verbinden.',
+			'subscription.bypassKillSwitch.connectToLoad' => ({required Object request}) => '${request} Zum Laden über das VPN zuerst verbinden.',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Versucht ${time}, erneut ${next}',
 			'subscription.triedAt' => ({required Object time}) => 'Versucht ${time}',
 			'subscription.pasteLink' => 'Link einfügen',
@@ -3236,9 +3248,9 @@ extension on TranslationsDe {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Unter dem allgemeinen Auto nicht aktiv',
 			'settings.routing.outOfForce.chosenServers' => 'Für die gewählten Server nicht aktiv',
 			'settings.routing.outOfForce.providerAuto' => 'Auto dieses Anbieters',
-			'settings.routing.priority' => 'Priorität',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.priority' => 'Priorität',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Regel entfernt', other: '${n} Regeln entfernt', ), 
 			'settings.routing.splitTunneling' => 'Split-Tunneling',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} App', other: '${n} Apps', ), 

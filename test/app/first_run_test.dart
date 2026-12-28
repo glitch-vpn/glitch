@@ -366,7 +366,7 @@ void main() {
     }
 
     for (final supported in [true, false]) {
-      final way = supported ? 'offers its download' : 'leads to Settings';
+      final way = supported ? 'keeps Update' : 'leads to Settings';
       testWidgets(
         'an empty subscription under the kill switch $way',
         (tester) async {
@@ -383,11 +383,8 @@ void main() {
           final words = _t.subscription.noServers;
           expect(find.text(words.killSwitch), findsOneWidget);
           if (supported) {
-            expect(
-              find.text(words.letThrough.onceTo(host: emptyHost)),
-              findsOneWidget,
-            );
-            expect(find.text(words.letThrough.allow), findsOneWidget);
+            expect(find.text(words.connectOrTurnOff), findsNothing);
+            expect(find.text(_t.serverSelection.update), findsOneWidget);
             return;
           }
 

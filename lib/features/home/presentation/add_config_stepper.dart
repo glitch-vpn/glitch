@@ -816,7 +816,7 @@ class _NoServersActions extends ConsumerWidget {
     final held = onHeldPress == null ? null : _watchHeldDownload(ref, flow, t);
     final (icon, label, onPressed) = switch (step) {
       _ when held != null => (
-        held.isRetry ? icons.refresh : null,
+        held.opensSetting ? null : icons.refresh,
         held.button,
         () => onHeldPress!(held),
       ),

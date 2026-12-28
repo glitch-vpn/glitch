@@ -393,7 +393,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   asked only when the switch turns on. Service not running: the toggle locked off at 0.4, «The VPN service isn't running» as its line; a portable build has no row.
   Local networks stay reachable under the block (no «Allow local network» row); in Proxy and System proxy nothing connects while the switch is on; hotspot
   guests go out only through the VPN (K37, HS8; q179). Under the block, a ping, an app update check or diagnostics gets «Kill switch is on. Connect first.»
-  Subscription updates follow K3 «The kill switch holds the download» (SS38, SP39). Windows posts no notification: the tray's tooltip and menu carry the line (K49). Rejected: a standing line
+  Subscription updates follow K3 «The question before an update goes round the kill switch» (SP54, SP55). Windows posts no notification: the tray's tooltip and menu carry the line (K49). Rejected: a standing line
   under the row, a toast or an OK-only notice instead of the dialog, a Windows notification when the block starts holding, a fifth tray icon.
   **Launch at sign-in beside it** (q157, q166): turning the kill switch on turns «Launch at sign-in» (K49) on with it, the dialog saying so in one sentence; turning
   that off while the switch is on is allowed and raises the F8 warning toast «Kill switch stays on after a restart» with «Show» over General (NS26, NP40); Show

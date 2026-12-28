@@ -1,4 +1,4 @@
-// Area: add | AM37–AM44, AS28–AS36, AP17, TV189, TV190 · Adding a subscription that brings no servers (K7, step 3.1): what
+// Area: add | AM37–AM44, AS28, AS30, AS33–AS36, AP17, TV189, TV190 · Adding a subscription that brings no servers (K7, step 3.1): what
 // happened and one step, the link staying in the field; and the two texts step 1 cannot take, a link for another
 // app and two links at once.
 
@@ -50,10 +50,7 @@ Object.assign(XP.screens, {
   ),
 
   AS28: () => <SimpleHome drawer={<WindowDrawer reason={NO_SERVERS.unreachable} />} />,
-  AS29: () => <SimpleHome drawer={<WindowDrawer reason={KILL_SWITCH_DOWNLOAD.ask} />} />,
   AS30: () => <SimpleHome drawer={<WindowDrawer reason={NO_SERVERS.devices} message={PROVIDER_SAID} />} />,
-  AS31: () => <SimpleHome drawer={<WindowDrawer reason={KILL_SWITCH_DOWNLOAD.askHttp} value={SAMPLE_LINK.replace('https:', 'http:')} />} />,
-  AS32: () => <SimpleHome drawer={<WindowDrawer reason={KILL_SWITCH_DOWNLOAD.redirect} value={SAMPLE_LINK.replace('https:', 'http:')} />} />,
   AS33: () => <SimpleHome drawer={<WindowDrawer reason={KILL_SWITCH_DOWNLOAD.notLetThrough} />} />,
   AS34: () => <SimpleHome drawer={<WindowDrawer reason={KILL_SWITCH_DOWNLOAD.interrupted} />} />,
   AS35: () => <SimpleHome drawer={<WindowDrawer reason={KILL_SWITCH_DOWNLOAD.noPass} />} />,

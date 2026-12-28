@@ -49,7 +49,7 @@ the F6 sheet without × on the phone.
   a permission refused for good opens the app's system settings. AM19 no camera, or another app holds it: the
   same without the button, «Camera is unavailable»; the way out is swipe, back and the scrim, and from a form ←
   to the fields (AM34).
-- **Step 3.1 (AM37–AM41, AM44, AS28–AS30, AP17; TV189, TV190):** no servers came: what happened, the provider's
+- **Step 3.1 (AM37–AM41, AM44, AS28, AS30, AP17; TV189, TV190):** no servers came: what happened, the provider's
   own words, and the one step that works from there beside Later (K7, the reasons in K3). Closing keeps the subscription on
   Home and asks nothing, unless the kill switch refused the request and the link is not stored.
 - **Link opened from outside:** a `glitch://` link. No «Opened from another app» line. AS8 / AP7 /

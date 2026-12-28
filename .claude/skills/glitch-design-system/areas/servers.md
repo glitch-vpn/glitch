@@ -42,7 +42,7 @@ Auto rows use a single line with the title and ping (K39). They have no menu.
 | 26 | Home, Power Comet in motion | SM39–SM44 |
 | 27 | Connect while connecting | SS31, SS32, SM45, SM46 (and TV3, TV88, TV115, TV126, TV127, LS12, LM26) |
 | 28 | Edit an own server's config | SS33, SS34, SP26, SM47–SM51, SM53 (and TB34, TB35, TV51, TV162–TV164) |
-| 29 | The kill switch holds traffic | SS36–SS38, SP28, SM54 |
+| 29 | The kill switch holds traffic | SS36, SS37, SP28, SM54 |
 
 The page's frame list puts the phone's frames in the order SM9, SM1, SM2, SM6, SM7, SM3, SM4, SM10, SM11,
 SM5, SM12, SM13, SM14, SM15, SM16, SM17, SM18, SM19, SM20, SM21, SM22, SM23. Every step has a rule except 14 (its frame SP6 is described in step 13); step 8 is gone (#735) and the numbers after it keep theirs; steps 6, 7, 9, 10 and 11 are phone-only.
@@ -277,7 +277,7 @@ Step rules:
     On the TV no editor: a room sees the screen, so no key stands on it (B-0648), and a D-pad cannot type a config of sixteen lines; Edit config
     waits for the new config from another device, naming the server (TV162), confirms what arrived without its text, with Save (TV163), and says
     why it cannot use a text that does not fit (TV164). Why, and what was rejected: the K7 rules, «Edit config».
-29. **The kill switch holds traffic** (K15, B-0186, approved 2026-12-09, q159; the line is a draft; SS36–SS38, SP28, SM54). With no tunnel up and the kill
+29. **The kill switch holds traffic** (K15, B-0186, approved 2026-12-09, q159; the line is a draft; SS36, SS37, SP28, SM54). With no tunnel up and the kill
     switch holding, nothing reaches the internet, and Home says why: «Internet blocked by kill switch», block 12 and body-s in `strong-muted` —
     the setting doing its job, not a fault, so no yellow, which on Home means connecting. It takes the first empty line under K9's status: not
     connected the empty name line (SS36, SM54), after an error a 16 line of its own under the server on the desktop (SS37) and the traffic line on
@@ -285,7 +285,7 @@ Step rules:
     Reconnecting carry none: the loader already says traffic waits. It is a line, not a link: Connect, the screen's one action, ends it. On
     Windows the service reports the block, so the line stands whenever the switch is on and the tunnel is down, after a restart too. On Android
     it stands only after a session that saw lockdown, until the app leaves the foreground: back from the background the app cannot know whether
-    the user turned lockdown off. Blocked subscription updates follow K3 «The kill switch holds the download» (SS38, SP39). K15's rules cover
+    the user turned lockdown off. Blocked subscription updates follow K3 «The question before an update goes round the kill switch» (SP54, SP55). K15's rules cover
     other requests and the line in the tray's tooltip and menu.
 
 K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping-protocol.jsx` to `K12-servers-table.jsx`,

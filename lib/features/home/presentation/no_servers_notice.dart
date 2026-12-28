@@ -160,6 +160,7 @@ EmptySubscriptionStatus? watchEmptySubscription(WidgetRef ref, int providerId) {
               held: true,
               offered: offered,
               holds: holds,
+              again: ref.context.t.serverSelection.update,
             )
             : null,
     said: switch (subscription.noServers) {
@@ -174,7 +175,7 @@ EmptySubscriptionStatus? watchEmptySubscription(WidgetRef ref, int providerId) {
 }
 
 /// The press of [EmptySubscriptionStatus.held]'s button. What the kill switch
-/// still has to say after it is a toast.
+/// still has to say after an update is a toast.
 void pressHeldUpdate(
   BuildContext context,
   WidgetRef ref,
@@ -188,14 +189,7 @@ void pressHeldUpdate(
     );
     return;
   }
-  unawaited(
-    refreshProvider(
-      context,
-      providerId,
-      letThrough: held.leave(),
-      toastsFetchFailure: false,
-    ),
-  );
+  unawaited(refreshProvider(context, providerId, toastsFetchFailure: false));
 }
 
 /// Why a subscription has no servers, and the step from there (K3): the fact,
@@ -270,6 +264,8 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
   Future<void> _returnFromPage(Future<bool> page) async {
     if (!await page || !mounted || _providerPage != page) return;
     _providerPage = null;
+    // Nobody pressed for it, so it asks nothing.
+    if (ref.read(letThroughOfferedProvider)) return;
     await _update();
   }
 

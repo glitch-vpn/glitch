@@ -416,6 +416,7 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String updatedAt({required Object date}) => '更新于 ${date}';
 	@override String get geoFilesNotDownloaded => '尚未下载';
 	@override late final _Translations$subscription$noServers$zh noServers = _Translations$subscription$noServers$zh._(_root);
+	@override late final _Translations$subscription$bypassKillSwitch$zh bypassKillSwitch = _Translations$subscription$bypassKillSwitch$zh._(_root);
 	@override String triedAtNext({required Object time, required Object next}) => '上次尝试 ${time}，下次 ${next}';
 	@override String triedAt({required Object time}) => '上次尝试 ${time}';
 	@override String get pasteLink => '粘贴链接';
@@ -1223,6 +1224,21 @@ class _Translations$subscription$noServers$zh extends Translations$subscription$
 	@override String get connectOrTurnOff => '请连接 VPN 或关闭断网保护';
 	@override String get restartComputer => '请重启电脑';
 	@override late final _Translations$subscription$noServers$letThrough$zh letThrough = _Translations$subscription$noServers$letThrough$zh._(_root);
+}
+
+// Path: subscription.bypassKillSwitch
+class _Translations$subscription$bypassKillSwitch$zh extends Translations$subscription$bypassKillSwitch$en {
+	_Translations$subscription$bypassKillSwitch$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String update({required Object name}) => '绕过断网保护更新“${name}”？';
+	@override String get add => '绕过断网保护添加订阅？';
+	@override String request({required Object host}) => '对 ${host} 的请求将不经过 VPN。';
+	@override String requestUnencrypted({required Object host}) => '对 ${host} 的请求将不经过 VPN，也不加密。';
+	@override String connectToUpdate({required Object request}) => '${request}如需通过 VPN 更新，请先连接。';
+	@override String connectToLoad({required Object request}) => '${request}如需通过 VPN 加载，请先连接。';
 }
 
 // Path: serverSelection.serverMenu
@@ -2054,11 +2070,6 @@ class _Translations$subscription$noServers$letThrough$zh extends Translations$su
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String onceTo({required Object host}) => '${host}，仅此一次不使用 VPN';
-	@override String onceToUnencrypted({required Object host}) => '${host}，仅此一次不使用 VPN 且不加密';
-	@override String redirect({required Object host}) => '重定向到 ${host}';
-	@override String get onceUnencrypted => '仅此一次不使用 VPN 且不加密';
-	@override String get allow => '允许';
 	@override String get notLetThrough => '断网保护未放行下载';
 	@override String get interrupted => '下载已中断';
 }
@@ -2943,13 +2954,14 @@ extension on TranslationsZh {
 			'subscription.noServers.killSwitch' => '断网保护阻止了下载',
 			'subscription.noServers.connectOrTurnOff' => '请连接 VPN 或关闭断网保护',
 			'subscription.noServers.restartComputer' => '请重启电脑',
-			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}，仅此一次不使用 VPN',
-			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}，仅此一次不使用 VPN 且不加密',
-			'subscription.noServers.letThrough.redirect' => ({required Object host}) => '重定向到 ${host}',
-			'subscription.noServers.letThrough.onceUnencrypted' => '仅此一次不使用 VPN 且不加密',
-			'subscription.noServers.letThrough.allow' => '允许',
 			'subscription.noServers.letThrough.notLetThrough' => '断网保护未放行下载',
 			'subscription.noServers.letThrough.interrupted' => '下载已中断',
+			'subscription.bypassKillSwitch.update' => ({required Object name}) => '绕过断网保护更新“${name}”？',
+			'subscription.bypassKillSwitch.add' => '绕过断网保护添加订阅？',
+			'subscription.bypassKillSwitch.request' => ({required Object host}) => '对 ${host} 的请求将不经过 VPN。',
+			'subscription.bypassKillSwitch.requestUnencrypted' => ({required Object host}) => '对 ${host} 的请求将不经过 VPN，也不加密。',
+			'subscription.bypassKillSwitch.connectToUpdate' => ({required Object request}) => '${request}如需通过 VPN 更新，请先连接。',
+			'subscription.bypassKillSwitch.connectToLoad' => ({required Object request}) => '${request}如需通过 VPN 加载，请先连接。',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => '上次尝试 ${time}，下次 ${next}',
 			'subscription.triedAt' => ({required Object time}) => '上次尝试 ${time}',
 			'subscription.pasteLink' => '粘贴链接',
@@ -3214,9 +3226,9 @@ extension on TranslationsZh {
 			'settings.routing.outOfForce.everyProviderAuto' => '在通用“自动”下不生效',
 			'settings.routing.outOfForce.chosenServers' => '对所选服务器不生效',
 			'settings.routing.outOfForce.providerAuto' => '此提供商的自动',
-			'settings.routing.priority' => '优先级',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.priority' => '优先级',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已移除 ${n} 条规则', ), 
 			'settings.routing.splitTunneling' => '分流',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个应用', ), 

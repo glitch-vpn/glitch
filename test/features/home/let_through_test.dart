@@ -20,8 +20,6 @@ import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/let_through_offer.dart';
-import 'package:glitch/features/home/presentation/held_download.dart';
-import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -93,29 +91,34 @@ void main() {
             .createSubscription(_url),
       ).providerId;
 
-  test('one Allow follows the new address, and the next update asks', () async {
-    const target = 'https://new.example.com/list';
-    final transport = FakeSubscriptionTransport([
-      fetchResponse(410, headers: const {'new-url': target}),
-      fetchResponse(200, body: oneServerLink),
-    ]);
-    final container = over(const [], transport: transport);
-    final home = container.read(homeControllerProvider.notifier);
-    final given = leave();
+  test(
+    'one leave follows the new address, and the next update needs another',
+    () async {
+      const target = 'https://new.example.com/list';
+      final transport = FakeSubscriptionTransport([
+        fetchResponse(410, headers: const {'new-url': target}),
+        fetchResponse(200, body: oneServerLink),
+      ]);
+      final container = over(const [], transport: transport);
+      final home = container.read(homeControllerProvider.notifier);
+      final given = leave();
 
-    final landed = valueOf(await home.addSubscription(_url, letThrough: given));
+      final landed = valueOf(
+        await home.addSubscription(_url, letThrough: given),
+      );
 
-    expect(landed, isA<FirstFetchLanded>());
-    expect(given.end, isNull);
-    expect(transport.calls.map((call) => '${call.url}'), [_url, target]);
-    final row = await db.select(db.subscriptions).getSingle();
-    expect(row.url, target);
-    expect(
-      failureOf(await home.refreshSubscription(row.providerId)),
-      isA<KillSwitchHolding>(),
-    );
-    expect(transport.calls, hasLength(2));
-  });
+      expect(landed, isA<FirstFetchLanded>());
+      expect(given.end, isNull);
+      expect(transport.calls.map((call) => '${call.url}'), [_url, target]);
+      final row = await db.select(db.subscriptions).getSingle();
+      expect(row.url, target);
+      expect(
+        failureOf(await home.refreshSubscription(row.providerId)),
+        isA<KillSwitchHolding>(),
+      );
+      expect(transport.calls, hasLength(2));
+    },
+  );
 
   group('an add while the kill switch holds', () {
     test('stores and asks nothing until it is let through', () async {
@@ -192,44 +195,7 @@ void main() {
 
   group('an update while the kill switch holds', () {
     test(
-      'one Allow reaches the address just put in place of the old one',
-      () async {
-        const target = 'https://new.example.com:8443/list';
-        final transport = FakeSubscriptionTransport([
-          fetchResponse(200, body: oneServerLink),
-        ]);
-        final container = over(const [], transport: transport);
-        final id = await stored(container);
-        final home = container.read(homeControllerProvider.notifier);
-        final repository = container.read(subscriptionRepositoryProvider);
-        valueOf(
-          await container
-              .read(refreshSchedulerProvider)
-              .changeAddress(id, () => repository.replaceAddress(id, target)),
-        );
-
-        final held =
-            (await readHeldUpdate(
-              container,
-              AppLocale.en.translations,
-              id,
-              refused: true,
-              last: null,
-            ))!;
-        expect(held.detail, contains('new.example.com:8443'));
-        final given = FetchLeave(held.origins!);
-        final result = valueOf(
-          await home.refreshSubscription(id, letThrough: given),
-        );
-        expect(result.fetchFailed, isFalse);
-        final call = transport.calls.single;
-        expect(call.url, Uri.parse(target));
-        expect(call.letThrough!.origins, {fetchOriginOf(call.url)});
-      },
-    );
-
-    test(
-      'a second Allow during the same update sends no second request',
+      'a second leave during the same update sends no second request',
       () async {
         final transport = HeldSubscriptionTransport([
           fetchResponse(200, body: oneServerLink),
@@ -245,20 +211,6 @@ void main() {
         expect(transport.calls, hasLength(1));
       },
     );
-
-    test('a failed Android update never asks about Windows passes', () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      final container = over(const []);
-      final id = await stored(container);
-      await readHeldUpdate(
-        container,
-        AppLocale.en.translations,
-        id,
-        refused: false,
-        last: null,
-      );
-      expect(container.exists(fetchPassSupportedProvider), isFalse);
-    });
 
     test('goes with a leave alone', () async {
       final transport = FakeSubscriptionTransport([
@@ -335,9 +287,13 @@ void main() {
       overrides: [vpnServiceProvider.overrideWithValue(vpn)],
     );
     final settings = container.read(settingsRepositoryProvider);
-    Future<void> download() => container
-        .read(subscriptionTransportProvider)
-        .getForUser(Uri.parse(_url), letThrough: leave());
+    Future<void> download() async {
+      final given = leave();
+      await container
+          .read(subscriptionTransportProvider)
+          .getForUser(Uri.parse(_url), letThrough: given);
+      given.cancel();
+    }
 
     await download();
     valueOf(await settings.setStandardDns(StandardDns.quad9));
@@ -361,9 +317,11 @@ void main() {
     });
 
     Future<List<String>> sent([UpdateOwner owner = const UserOwner()]) async {
+      final given = leave();
       await container
           .read(subscriptionTransportProvider)
-          .get(Uri.parse(_url), owner: owner, letThrough: leave());
+          .get(Uri.parse(_url), owner: owner, letThrough: given);
+      given.cancel();
       return vpn.fetchPassServers.last;
     }
 

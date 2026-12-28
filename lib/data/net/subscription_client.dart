@@ -294,11 +294,10 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       final pass = await _openFetchPass!(address, owner);
       if (leave.isCancelled || expired) throw const SocketException.closed();
       client = switch (ProxyAddress.parse(pass.address)) {
-        Ok(:final value) => _clientOver(value),
+        Ok(:final value) => _clientOver(value, leave),
         Err() => throw const Socks5Refused('address'),
       };
       final request = await client!.getUrl(address).timeout(_passTimeout);
-      leave.isUsed = true;
       request.persistentConnection = false;
       request.followRedirects = false;
       request.headers.set(HttpHeaders.acceptHeader, '*/*');
@@ -373,7 +372,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
   /// 12 seconds, and TLS follows it.
   Duration get _passTimeout => const Duration(seconds: 12) + _stallTimeout;
 
-  HttpClient _clientOver(ProxyAddress pass) =>
+  HttpClient _clientOver(ProxyAddress pass, FetchLeave leave) =>
       HttpClient()
         ..userAgent = _userAgent
         ..findProxy = ((_) => 'DIRECT')
@@ -383,6 +382,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
               pass,
               timeout: _passTimeout,
               closesDuringTls: true,
+              onConnected: () => leave.isUsed = true,
             );
 
   /// What [error] says of the leave, or null where the address is the reason.

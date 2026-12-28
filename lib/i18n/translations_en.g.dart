@@ -747,6 +747,7 @@ class Translations$subscription$en {
 	String get geoFilesNotDownloaded => 'Not downloaded yet';
 
 	late final Translations$subscription$noServers$en noServers = Translations$subscription$noServers$en.internal(_root);
+	late final Translations$subscription$bypassKillSwitch$en bypassKillSwitch = Translations$subscription$bypassKillSwitch$en.internal(_root);
 
 	/// en: 'Last try $time, next $next'
 	String triedAtNext({required Object time, required Object next}) => 'Last try ${time}, next ${next}';
@@ -2223,6 +2224,33 @@ class Translations$subscription$noServers$en {
 	late final Translations$subscription$noServers$letThrough$en letThrough = Translations$subscription$noServers$letThrough$en.internal(_root);
 }
 
+// Path: subscription.bypassKillSwitch
+class Translations$subscription$bypassKillSwitch$en {
+	Translations$subscription$bypassKillSwitch$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Update "$name" bypassing Kill switch?'
+	String update({required Object name}) => 'Update "${name}" bypassing Kill switch?';
+
+	/// en: 'Add subscription bypassing Kill switch?'
+	String get add => 'Add subscription bypassing Kill switch?';
+
+	/// en: 'The request to $host goes without the VPN.'
+	String request({required Object host}) => 'The request to ${host} goes without the VPN.';
+
+	/// en: 'The request to $host goes without the VPN or encryption.'
+	String requestUnencrypted({required Object host}) => 'The request to ${host} goes without the VPN or encryption.';
+
+	/// en: '$request To update through the VPN, connect first.'
+	String connectToUpdate({required Object request}) => '${request} To update through the VPN, connect first.';
+
+	/// en: '$request To load it through the VPN, connect first.'
+	String connectToLoad({required Object request}) => '${request} To load it through the VPN, connect first.';
+}
+
 // Path: serverSelection.serverMenu
 class Translations$serverSelection$serverMenu$en {
 	Translations$serverSelection$serverMenu$en.internal(this._root);
@@ -3552,21 +3580,6 @@ class Translations$subscription$noServers$letThrough$en {
 
 	// Translations
 
-	/// en: '$host, once without the VPN'
-	String onceTo({required Object host}) => '${host}, once without the VPN';
-
-	/// en: '$host, once without the VPN or encryption'
-	String onceToUnencrypted({required Object host}) => '${host}, once without the VPN or encryption';
-
-	/// en: 'Redirect to $host'
-	String redirect({required Object host}) => 'Redirect to ${host}';
-
-	/// en: 'once without the VPN or encryption'
-	String get onceUnencrypted => 'once without the VPN or encryption';
-
-	/// en: 'Allow'
-	String get allow => 'Allow';
-
 	/// en: 'Kill switch blocked the download'
 	String get notLetThrough => 'Kill switch blocked the download';
 
@@ -4860,13 +4873,14 @@ extension on Translations {
 			'subscription.noServers.killSwitch' => 'Download blocked by Kill switch',
 			'subscription.noServers.connectOrTurnOff' => 'Connect or turn off Kill switch',
 			'subscription.noServers.restartComputer' => 'Restart the computer',
-			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, once without the VPN',
-			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, once without the VPN or encryption',
-			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Redirect to ${host}',
-			'subscription.noServers.letThrough.onceUnencrypted' => 'once without the VPN or encryption',
-			'subscription.noServers.letThrough.allow' => 'Allow',
 			'subscription.noServers.letThrough.notLetThrough' => 'Kill switch blocked the download',
 			'subscription.noServers.letThrough.interrupted' => 'Download interrupted',
+			'subscription.bypassKillSwitch.update' => ({required Object name}) => 'Update "${name}" bypassing Kill switch?',
+			'subscription.bypassKillSwitch.add' => 'Add subscription bypassing Kill switch?',
+			'subscription.bypassKillSwitch.request' => ({required Object host}) => 'The request to ${host} goes without the VPN.',
+			'subscription.bypassKillSwitch.requestUnencrypted' => ({required Object host}) => 'The request to ${host} goes without the VPN or encryption.',
+			'subscription.bypassKillSwitch.connectToUpdate' => ({required Object request}) => '${request} To update through the VPN, connect first.',
+			'subscription.bypassKillSwitch.connectToLoad' => ({required Object request}) => '${request} To load it through the VPN, connect first.',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Last try ${time}, next ${next}',
 			'subscription.triedAt' => ({required Object time}) => 'Last try ${time}',
 			'subscription.pasteLink' => 'Paste link',
@@ -5131,9 +5145,9 @@ extension on Translations {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Not in force under the general Auto',
 			'settings.routing.outOfForce.chosenServers' => 'Not in force for the chosen servers',
 			'settings.routing.outOfForce.providerAuto' => 'This provider\'s Auto',
-			'settings.routing.priority' => 'Priority',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.priority' => 'Priority',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Rule removed', other: '${n} rules removed', ), 
 			'settings.routing.splitTunneling' => 'Split tunneling',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} app', other: '${n} apps', ), 
