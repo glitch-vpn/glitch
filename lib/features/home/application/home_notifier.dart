@@ -951,50 +951,37 @@ class HomeController extends _$HomeController {
       return const Err(KillSwitchHolding());
     }
     final subscriptions = ref.read(subscriptionRepositoryProvider);
-    final Subscription? stored;
-    try {
-      stored = await subscriptions.storedAt(url);
-    } on StoreFailure catch (failure) {
-      return Err(StoreUnavailable(failure));
-    }
-    if (!ref.mounted) return const Err(SubscriptionUrlInvalid());
-
-    final another = stored != null && stored.providerId != providerId;
-    var stillWaits = true;
-    Future<Result<void, RepositoryFailure>> replace() async {
-      try {
-        stillWaits = (await subscriptions.withoutServers()).any(
-          (subscription) => subscription.providerId == providerId,
+    final result = await ref
+        .read(refreshSchedulerProvider)
+        .changeAddress(
+          providerId,
+          () => subscriptions.replaceAddress(providerId, url),
         );
-      } on StoreFailure catch (failure) {
-        return Err(StoreUnavailable(failure));
-      }
-      if (!stillWaits) return const Ok(null);
-      return another
-          ? deleteProvider(providerId)
-          : subscriptions.replaceAddress(providerId, url);
-    }
-
-    // The fetch that is open at the old address may be the one that brings
-    // servers, so they are looked for once it has answered.
-    final replaced =
-        another
-            ? await replace()
-            : await ref
-                .read(refreshSchedulerProvider)
-                .changeAddress(providerId, replace);
-    if (replaced case Err(:final failure)) return Err(failure);
     if (!ref.mounted) return const Err(SubscriptionUrlInvalid());
-    if (!stillWaits) {
-      return addSubscription(
-        url,
-        onCreated: onCreated,
-        cancelled: cancelled,
-        letThrough: letThrough,
-      );
+    switch (result) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(value: HasServers()):
+        return addSubscription(
+          url,
+          onCreated: onCreated,
+          cancelled: cancelled,
+          letThrough: letThrough,
+        );
+      case Ok(value: AlreadyStored(providerId: final other)):
+        final deleted = await ref
+            .read(configRepositoryProvider)
+            .deleteProvider(providerId, onlyIfEmpty: true);
+        if (deleted case Err(:final failure)) return Err(failure);
+        if (!ref.mounted) return const Err(SubscriptionUrlInvalid());
+        await _dropUnreachableSelection();
+        providerId = other;
+      case Ok(value: AddressReplaced()):
+        break;
     }
+    if (!ref.mounted) return const Err(SubscriptionUrlInvalid());
     return _fetchAdded(
-      another ? stored.providerId : providerId,
+      providerId,
       cancelled: cancelled ?? () => false,
       letThrough: letThrough,
     );
@@ -1017,6 +1004,7 @@ class HomeController extends _$HomeController {
     final NoServers? noServers;
     switch (refreshed) {
       case Ok(:final value):
+        providerId = value.providerId ?? providerId;
         noServers = value.noServers;
       // The user stopped the add and its group is gone.
       case Err(failure: ProviderMissing()):
@@ -1201,8 +1189,10 @@ class HomeController extends _$HomeController {
       return switch (refreshed) {
         Ok(:final value) => Ok(
           RefreshRefusals(
-            fetches: {providerId: value.failure},
-            refusedProviderIds: {if (value.refused.isNotEmpty) providerId},
+            fetches: {value.providerId ?? providerId: value.failure},
+            refusedProviderIds: {
+              if (value.refused.isNotEmpty) value.providerId ?? providerId,
+            },
             refused: value.refused,
             routingRefused: value.routingRefused,
             fetchFailed: value.failure != null,

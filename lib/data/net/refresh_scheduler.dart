@@ -226,9 +226,9 @@ class RefreshScheduler {
   /// the fetch open at the old one has written its answer. A fetch asked for
   /// meanwhile waits for the write, so no answer lands under an address it did
   /// not come from. A `Retry-After` was the old address's and goes with it.
-  Future<Result<void, RepositoryFailure>> changeAddress(
+  Future<Result<AddressChange, RepositoryFailure>> changeAddress(
     int providerId,
-    Future<Result<void, RepositoryFailure>> Function() write,
+    Future<Result<AddressChange, RepositoryFailure>> Function() write,
   ) async {
     while (true) {
       final open = _open[providerId] ?? _addressChanges[providerId];
@@ -236,9 +236,9 @@ class RefreshScheduler {
       await open;
     }
 
-    Future<Result<void, RepositoryFailure>> change() async {
+    Future<Result<AddressChange, RepositoryFailure>> change() async {
       final written = await write();
-      if (written is Ok) {
+      if (written case Ok(value: AddressReplaced())) {
         // Whoever asks for the hold next asks after this.
         unawaited(_holds.replace(providerId, null, now: _nowUtc()));
       }
