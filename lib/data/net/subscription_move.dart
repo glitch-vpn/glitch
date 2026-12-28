@@ -2,18 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:async';
-
 import '../../core/utils/untrusted_input.dart';
-import '../sources/incoming_link.dart';
 import '../sources/link_parser.dart';
 import '../sources/link_syntax.dart';
 import 'address_policy.dart';
 
 /// A subscription asking to relocate: `new-url` moves the whole address,
-/// `new-domain` only its host. It is surfaced for a confirmation step the user
-/// drives and never acted on here — a move applied silently loses every
-/// user who never confirmed it. No `toString`: [newUrl] authorises a fetch the
+/// `new-domain` only its host. No `toString`: [newUrl] authorises a fetch the
 /// way the stored address does.
 class PendingMove {
   const PendingMove({this.newUrl, this.newDomain});
@@ -22,72 +17,29 @@ class PendingMove {
   final String? newDomain;
 }
 
-/// A [PendingMove] judged against the address stored today and the fetch that
-/// named it: the full address it would move to, what the user is told about it,
-/// and whether every hop was on the user's network, which the same judgement is
-/// made from again when it is applied. [target] is a credential like the stored
-/// address, so only [maskedCurrent] and [maskedTarget] may be drawn, and there
-/// is no `toString`.
+/// The address a response's `new-url` or `new-domain` moves [storedUrl] to,
+/// judged against it and the fetch that carried the name ([source]: the host
+/// that answered and its hops), or null when nothing is to move.
 ///
-/// A [refused] target names the user's own network from a subscription that is
-/// not on it. The local-address rule keys off the stored address, so storing it
-/// would let the provider's `autorouting`, geo and `fallback-url` addresses
-/// reach that network from then on; it is shown and never stored.
-class MoveProposal {
-  const MoveProposal({
-    required this.target,
-    required this.maskedCurrent,
-    required this.maskedTarget,
-    required this.warning,
-    required this.refused,
-    required this.arrivedOverHttp,
-    required this.everyHopOnUsersNetwork,
-  });
-
-  final String target;
-  final String maskedCurrent;
-  final String maskedTarget;
-
-  /// What a pasted address would earn a warning for: the confirmation warns as
-  /// the add field does.
-  final SubscriptionAddressWarning? warning;
-  final bool refused;
-
-  /// The stored address or the host that answered is `http`, so whoever could
-  /// write on that path could have named the move. It only decides what the
-  /// confirmation says; nothing that judges a move reads it.
-  final bool arrivedOverHttp;
-  final bool everyHopOnUsersNetwork;
-}
-
-/// What a response's `new-url` or `new-domain` comes to against [storedUrl] and
-/// the fetch that carried it ([source]: the host that answered and its hops),
-/// or null when nothing is to be offered.
-///
-/// A move that arrived over `http` — the stored address or the host that
-/// answered is `http` — is offered like any other and comes back
-/// [MoveProposal.arrivedOverHttp], so the confirmation says so. That is the
-/// only thing the scheme of either decides here: every other rule below holds
-/// for it as for `https`, and a cleartext first hop that chooses a later
-/// `https` one is held by the same `allowsAddress`. A redirect from `https` to
-/// `http` is refused by the transport. Nothing is offered for a value the add
-/// field would not take, a host the engines would read differently, a scheme
-/// the fetch's own security would not follow, an address that is the stored
-/// one, or a stored address that cannot be read. `new-url` wins when both are
-/// named.
-///
-/// A target on the user's own network that the stored address and the fetch are
-/// not on comes back [MoveProposal.refused], to be shown and never stored.
+/// Nothing moves from a stored address or an answering host on `http`, which
+/// whoever writes on that path can speak for, nor to a value the add field
+/// would not take, a host the engines would read differently, the stored
+/// address itself, or a target on the user's own network that the stored
+/// address and the fetch are not both on: the local-address rule keys off the
+/// stored address, so storing it would let the provider's `autorouting`, geo
+/// and `fallback-url` addresses reach that network from then on. `new-url` wins
+/// when both are named.
 ///
 /// An unreadable value is dropped rather than failing the refresh: the field is
 /// a stranger's and optional.
-MoveProposal? judgeMove({
+String? judgeMove({
   required String storedUrl,
   required PendingMove move,
   required NamingSource source,
 }) {
   final stored = Uri.tryParse(storedUrl.trim());
   if (stored == null || !_isFetchable(storedUrl.trim())) return null;
+  if (stored.scheme != 'https' || source.origin.scheme != 'https') return null;
 
   // The address that is replaced counts as much as the host that answered, and
   // a fetch answered by a fallback host is judged against both.
@@ -104,24 +56,15 @@ MoveProposal? judgeMove({
   };
   if (target == null || target.toString() == stored.toString()) return null;
 
-  final refused =
-      isLocalHost(target.host) &&
-      !(source.onUsersNetwork && held.onUsersNetwork);
-  if (!refused &&
-      !(source.allowsAddress(target) && held.allowsAddress(target))) {
+  if (isLocalHost(target.host) &&
+      !(source.onUsersNetwork && held.onUsersNetwork)) {
+    return null;
+  }
+  if (!(source.allowsAddress(target) && held.allowsAddress(target))) {
     return null;
   }
 
-  return MoveProposal(
-    target: target.toString(),
-    maskedCurrent: maskedAddressOf(stored),
-    maskedTarget: maskedAddressOf(target),
-    warning: SubscriptionAddressWarning.of(target),
-    refused: refused,
-    arrivedOverHttp:
-        stored.scheme != 'https' || source.origin.scheme != 'https',
-    everyHopOnUsersNetwork: source.everyHopOnUsersNetwork,
-  );
+  return target.toString();
 }
 
 bool _isFetchable(String address) =>
@@ -175,87 +118,4 @@ Uri? _withHost(Uri stored, String domain) {
   } on Object {
     return null;
   }
-}
-
-class MoveOffer {
-  const MoveOffer({required this.providerId, required this.proposal});
-
-  final int providerId;
-  final MoveProposal proposal;
-}
-
-/// The moves the user has not answered, held in memory: a refresh offers one
-/// when its response names a new address. A Keep ends the offers for that
-/// subscription until the app restarts, which asks once more rather than
-/// persisting an address the user turned down.
-class MoveOffers {
-  final Map<int, MoveProposal> _pending = {};
-  final Set<int> _kept = {};
-  final StreamController<void> _changes = StreamController<void>.broadcast(
-    sync: true,
-  );
-
-  MoveOffer? get next =>
-      _pending.entries.isEmpty
-          ? null
-          : MoveOffer(
-            providerId: _pending.keys.first,
-            proposal: _pending.values.first,
-          );
-
-  /// What is waiting for [providerId] now, which is not what a panel opened
-  /// earlier was shown if a later response named another address.
-  MoveProposal? pendingFor(int providerId) => _pending[providerId];
-
-  /// [next] now and after every change.
-  Stream<MoveOffer?> watch() {
-    late final StreamController<MoveOffer?> controller;
-    StreamSubscription<void>? changes;
-    controller = StreamController<MoveOffer?>(
-      onListen: () {
-        controller.add(next);
-        changes = _changes.stream.listen((_) => controller.add(next));
-      },
-      onCancel: () => changes?.cancel(),
-    );
-    return controller.stream;
-  }
-
-  /// Reads what a response named over the fetch [source]. No move, or one that
-  /// is not to be offered, withdraws an offer still waiting; a subscription the
-  /// user kept is offered nothing more.
-  void consider(
-    int providerId,
-    String storedUrl,
-    PendingMove? move,
-    NamingSource source,
-  ) {
-    final proposal =
-        move == null || _kept.contains(providerId)
-            ? null
-            : judgeMove(storedUrl: storedUrl, move: move, source: source);
-
-    final before = _pending[providerId];
-    if (proposal == null) {
-      if (_pending.remove(providerId) != null) _changes.add(null);
-      return;
-    }
-    if (before?.target == proposal.target) return;
-    _pending[providerId] = proposal;
-    _changes.add(null);
-  }
-
-  /// The user kept the current address: nothing more is offered for it.
-  void keep(int providerId) {
-    _kept.add(providerId);
-    if (_pending.remove(providerId) != null) _changes.add(null);
-  }
-
-  /// The offer is answered some other way, such as a move applied.
-  void resolve(int providerId) {
-    _kept.remove(providerId);
-    if (_pending.remove(providerId) != null) _changes.add(null);
-  }
-
-  void dispose() => unawaited(_changes.close());
 }

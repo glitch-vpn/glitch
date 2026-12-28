@@ -372,33 +372,20 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
 
 ### What a provider may set
 
-- `new-url`, `new-domain` and `fallback-url` are honoured, `new-url` after the user confirms. Every
+- `new-url`, `new-domain` and `fallback-url` are honoured. Every
   `hide-*` parameter is ignored.
-- **A move is offered, never applied by a refresh.** `judgeMove` (`net/subscription_move.dart`) reads a
+- **A new address is held to the fetch that named it.** `judgeMove` (`net/subscription_move.dart`) reads a
   response's `new-url` (else `new-domain`, the stored address with its host replaced and nothing else
   of it) against the stored address and the `NamingSource` of the fetch that carried it (the host that
   answered, a fallback included, and the hops it took), as every other address a response names is
-  judged (*The subscription transport*). A move that arrived over `http`, the stored address or the
-  host that answered, is offered like any other and comes back `arrivedOverHttp`, which the
-  confirmation answers with a yellow ring and `subscriptionMove.insecureOffer`; no rule reads the
-  flag, and it is the one thing the scheme decides. An `https` to `http` redirect is refused by the
-  transport, and a cleartext first hop can choose a later `https` one, so a hop's scheme proves
-  nothing and a target is held to `https` by the stored address or an `https` hop. The target is taken
-  only by the rules a pasted address meets (`isFetchableUrl`, a length cap, an ASCII host) and the
-  link host grammar (`hasWellFormedAuthority`), with no `%` in its host and no trailing `..`. A target
-  on the user's network that the stored address and the fetch are not both on comes back `refused`,
-  shown and never stored, since storing it would unlock local `autorouting`, geo and `fallback-url`
-  addresses for that provider. A target whose scheme the fetch's security would not follow, such as
-  `http` under `https`, an address equal to the stored one, and anything the transport would refuse
-  offers nothing.
-- `MoveOffers` holds the proposals in memory. A `200` without a move withdraws one that waits, a `304`
-  neither offers nor withdraws, and a later response naming another address replaces it. A Keep ends
-  the offers for that subscription until the app restarts. `SubscriptionRepository.applyMove` takes
-  the proposal and judges again against the address stored then, with whether the fetch stayed on the
-  user's network and never with a carried flag, so a refused target or one that no longer passes is
-  not stored. It writes the address and drops what the old address named: the validators,
-  `fallback-url` and the routing profile address. The screen applies only the target still waiting for
-  that subscription, not the one it opened on.
+  judged (*The subscription transport*), and answers the target or nothing. A stored address or an
+  answering host on `http` moves nothing. The target is taken only by the rules a pasted address meets
+  (`isFetchableUrl`, a length cap, an ASCII host) and the link host grammar (`hasWellFormedAuthority`),
+  with no `%` in its host and no trailing `..`. A target on the user's network that the stored address
+  and the fetch are not both on moves nothing, since storing it would unlock local `autorouting`, geo
+  and `fallback-url` addresses for that provider. So does a target whose scheme the fetch's security
+  would not follow, such as `http` under `https`, an address equal to the stored one, and anything the
+  transport would refuse.
 - A provider's text reaches the user in one place: its `announce` appears in the notification centre
   (F8's inbox) as plain text, marked as the provider's, at most 300 characters (`Subscriptions.announceLimit`).
   A link in it is the markup's `[text](address)` with an http or https address and opens only through the
@@ -796,7 +783,7 @@ break device counting when a provider moves domains.
   default port and the name after `#` aside), and `addSubscription` fetches that one anew. A new link for a
   subscription that still has no servers replaces its address (`replaceSubscriptionLink`; one whose old address brought
   some meanwhile keeps both, and the link is added on its own): the name goes back to the host, and the plan, the
-  expiry, the provider's addresses, the routing rules it delivered, the move it offered and its standing notices go with
+  expiry, the provider's addresses, the routing rules it delivered and its standing notices go with
   the old link, since the new one may be another provider's. The user's interval, announcement switch and rule group
   switch stay. A provider's own move keeps all of it.
 - The [fake-provider walk's debug override](../qa/fake-provider.md#walking-automatic-refresh) replaces
@@ -883,7 +870,7 @@ break device counting when a provider moves domains.
   when its turn comes. The timer is set again after every fetch and every sweep, and both before and after the tries
   of a wake, since one of them can hang past another's hour.
 - Whoever asks for a provider whose fetch is open gets the answer of that fetch. An address is therefore changed
-  through `RefreshScheduler.changeAddress` (a new link, a move): it waits for the open fetch, and the next one waits
+  through `RefreshScheduler.changeAddress` (a new link): it waits for the open fetch, and the next one waits
   for the write.
 
 ### Failures

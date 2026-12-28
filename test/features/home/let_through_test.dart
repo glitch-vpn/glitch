@@ -10,9 +10,7 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectionMode, StandardDns;
 import 'package:glitch/data/live_session.dart';
-import 'package:glitch/data/net/address_policy.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
-import 'package:glitch/data/net/subscription_move.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/update_routes.dart';
@@ -170,7 +168,7 @@ void main() {
 
   group('an update while the kill switch holds', () {
     test(
-      'one Allow reaches the address just accepted from the provider',
+      'one Allow reaches the address just put in place of the old one',
       () async {
         const target = 'https://new.example.com:8443/list';
         final transport = FakeSubscriptionTransport([
@@ -179,17 +177,11 @@ void main() {
         final container = over(const [], transport: transport);
         final id = await stored(container);
         final home = container.read(homeControllerProvider.notifier);
-        final proposal =
-            judgeMove(
-              storedUrl: _url,
-              move: const PendingMove(newUrl: target),
-              source: NamingSource.direct(Uri.parse(_url)),
-            )!;
         final repository = container.read(subscriptionRepositoryProvider);
         valueOf(
           await container
               .read(refreshSchedulerProvider)
-              .changeAddress(id, () => repository.applyMove(id, proposal)),
+              .changeAddress(id, () => repository.replaceAddress(id, target)),
         );
 
         final held =

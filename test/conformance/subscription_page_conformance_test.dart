@@ -21,7 +21,6 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/address_policy.dart';
 import 'package:glitch/data/net/refresh_scheduler.dart';
-import 'package:glitch/data/net/subscription_move.dart';
 import 'package:glitch/data/net/subscription_refresher.dart';
 import 'package:glitch/data/repositories/active_connection.dart'
     show asPoolLink;
@@ -34,7 +33,6 @@ import 'package:glitch/data/sources/subscription_body.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
-import '../support/fake_transport.dart';
 import '../support/link_verdicts.dart';
 import '../support/results.dart';
 import '../support/routing_fixtures.dart';
@@ -657,79 +655,6 @@ rules:
       );
     });
 
-    // A move is offered only over a fetch held to https, so these run against a
-    // public https address that a scripted transport answers.
-    Future<MoveProposal> offerOver(int id, Map<String, String> headers) async {
-      final transport = FakeSubscriptionTransport([
-        fetchResponse(
-          200,
-          body: _vless,
-          headers: headers,
-          everyHopOnUsersNetwork: false,
-        ),
-      ]);
-      valueOf(await harness.refresher(over: transport).refresh(id));
-      return harness.moveOffers.next!.proposal;
-    }
-
-    test('new-url: the subscription has moved, and the stored URL changes once '
-        'the user confirms', () async {
-      final id = await harness.create(
-        Uri.parse('https://panel.example.com/sub/token'),
-      );
-      final proposal = await offerOver(id, {
-        'new-url': 'https://moved.example.com/moved',
-      });
-
-      valueOf(await harness.subscriptions.applyMove(id, proposal));
-
-      expect((await harness.rowOf(id)).url, 'https://moved.example.com/moved');
-    });
-
-    test('new-domain: once the user confirms, only the host of the stored URL '
-        'is replaced', () async {
-      final stored = Uri.parse('https://panel.example.com/sub/token');
-      final id = await harness.create(stored);
-      final proposal = await offerOver(id, {'new-domain': 'moved.example.com'});
-
-      valueOf(await harness.subscriptions.applyMove(id, proposal));
-
-      expect(
-        (await harness.rowOf(id)).url,
-        stored.replace(host: 'moved.example.com').toString(),
-      );
-    });
-
-    test('new-url: the move is surfaced and the stored URL is '
-        'unchanged', () async {
-      final moved = await harness.extraServer();
-      final stored = harness.server.url();
-      final id = await harness.create(stored);
-      final outcome = await serve(
-        id,
-        _vless,
-        headers: {'new-url': moved.url('/moved').toString()},
-      );
-
-      expect(outcome.move?.newUrl, moved.url('/moved').toString());
-      expect((await harness.rowOf(id)).url, stored.toString());
-      expect(moved.requests, isEmpty);
-    });
-
-    test('new-domain: the move is surfaced and the stored URL is '
-        'unchanged', () async {
-      final stored = harness.server.url();
-      final id = await harness.create(stored);
-      final outcome = await serve(
-        id,
-        _vless,
-        headers: const {'new-domain': 'moved.example.com'},
-      );
-
-      expect(outcome.move?.newDomain, 'moved.example.com');
-      expect((await harness.rowOf(id)).url, stored.toString());
-    });
-
     test('fallback-url: kept from the response, and never replaces the '
         'subscription\'s address', () async {
       final fallback = await harness.extraServer();
@@ -759,10 +684,9 @@ rules:
 
       harness.server.script(ScriptedResponse.empty(503));
       fallback.script(ScriptedResponse.text(200, _trojan));
-      final outcome = valueOf(await harness.refresher().refresh(id));
+      valueOf(await harness.refresher().refresh(id));
 
       expect(fallback.requests, hasLength(1));
-      expect(outcome.move, isNull);
       expect((await harness.rowOf(id)).url, stored.toString());
     });
   });

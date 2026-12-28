@@ -990,7 +990,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   deleted — the data layer moves the choice on and says so through `updateRouteResetsProvider`;
   `UpdateRouteResetListener` (`lib/app/`, mounted over the home in `glitch_app.dart`, so it listens from launch)
   answers with the F8 warning toast «Updates now go through $provider Auto» or «Updates now go directly» (NM21, NM22), and holds it
-  while a container is open, Download updates' own sheet included, as `MoveOfferListener` holds an offer. The
+  while a container is open, Download updates' own sheet included. The
   provider's name is drawn through `displayedText`. The phone also has «Background downloads on Wi-Fi only» in
   both depths, off by default, after the strategy rows; the desktop has none. `docs/map/data.md` says what each
   does.
@@ -1329,10 +1329,6 @@ Entries of an answer that did not read are told by the toast of Update, of one s
 - A number fitted rather than measured says so where it is declared, so the next design pass knows to
   measure it. Where a line cannot hold its parts at the narrowest frame, which part gives way is the
   design's call: ask.
-- A provider's move (`MoveOfferListener`, `showSubscriptionMove`) opens in that container over the home
-  once nothing else is open; an offer that finds a container open waits for the home's `didPopNext`
-  (`appRouteObserverProvider`, a navigator observer on the `MaterialApp`). Move applies and refetches; every other way out is Keep.
-  The address a move names reaches the widget layer, masked, and in full only on show or copy.
 
 ### Home with Play
 
@@ -1853,7 +1849,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   - The kill switch (Windows) goes before any reason but that of a download the person let past it (`NoServers.letThrough`),
     with the add stepper's words and button: `heldDownload` (`held_download.dart`) gives both for every place.
   - Any Update the kill switch holds, and any let-through one that its leave ended, says so in a toast with the same button (SP39):
-    `refreshProvider`, for the table's group, the choice, Details and an address the provider moved to. Update all offers the
+    `refreshProvider`, for the table's group, the choice and Details. Update all offers the
     download where one subscription is in, and over several leads to the kill switch's row, since one press lets out one download.
     That button closes what stands over the page, from any of its steps, down to a container that asks before it closes (`openKillSwitchSetting`,
     `SteppedRoute.asksBeforeClosing`).

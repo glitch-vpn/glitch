@@ -79,7 +79,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$notificationCentre$en notificationCentre = Translations$notificationCentre$en.internal(_root);
 	late final Translations$subscriptionDetails$en subscriptionDetails = Translations$subscriptionDetails$en.internal(_root);
 	late final Translations$linkConfirm$en linkConfirm = Translations$linkConfirm$en.internal(_root);
-	late final Translations$subscriptionMove$en subscriptionMove = Translations$subscriptionMove$en.internal(_root);
 	late final Translations$hotspot$en hotspot = Translations$hotspot$en.internal(_root);
 	late final Translations$proxy$en proxy = Translations$proxy$en.internal(_root);
 	late final Translations$deviceLink$en deviceLink = Translations$deviceLink$en.internal(_root);
@@ -1407,32 +1406,6 @@ class Translations$linkConfirm$en {
 	// Translations
 	late final Translations$linkConfirm$section$en section = Translations$linkConfirm$section$en.internal(_root);
 	late final Translations$linkConfirm$row$en row = Translations$linkConfirm$row$en.internal(_root);
-}
-
-// Path: subscriptionMove
-class Translations$subscriptionMove$en {
-	Translations$subscriptionMove$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'New subscription address'
-	String get title => 'New subscription address';
-
-	late final Translations$subscriptionMove$row$en row = Translations$subscriptionMove$row$en.internal(_root);
-
-	/// en: 'Move'
-	String get move => 'Move';
-
-	/// en: 'Keep current address'
-	String get keep => 'Keep current address';
-
-	/// en: 'Can't move to a local address'
-	String get refused => 'Can\'t move to a local address';
-
-	/// en: 'offered over an insecure http link'
-	String get insecureOffer => 'offered over an insecure http link';
 }
 
 // Path: hotspot
@@ -3239,21 +3212,6 @@ class Translations$linkConfirm$row$en {
 
 	/// en: 'Path'
 	String get path => 'Path';
-}
-
-// Path: subscriptionMove.row
-class Translations$subscriptionMove$row$en {
-	Translations$subscriptionMove$row$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Current'
-	String get current => 'Current';
-
-	/// en: 'New'
-	String get proposed => 'New';
 }
 
 // Path: hotspot.state
@@ -5432,13 +5390,6 @@ extension on Translations {
 			'linkConfirm.row.name' => 'Name',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Path',
-			'subscriptionMove.title' => 'New subscription address',
-			'subscriptionMove.row.current' => 'Current',
-			'subscriptionMove.row.proposed' => 'New',
-			'subscriptionMove.move' => 'Move',
-			'subscriptionMove.keep' => 'Keep current address',
-			'subscriptionMove.refused' => 'Can\'t move to a local address',
-			'subscriptionMove.insecureOffer' => 'offered over an insecure http link',
 			'hotspot.title' => 'Wi-Fi hotspot',
 			'hotspot.state.running' => 'Running',
 			'hotspot.state.runningNoInternet' => 'Running without internet',

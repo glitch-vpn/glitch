@@ -75,7 +75,6 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$notificationCentre$de notificationCentre = _Translations$notificationCentre$de._(_root);
 	@override late final _Translations$subscriptionDetails$de subscriptionDetails = _Translations$subscriptionDetails$de._(_root);
 	@override late final _Translations$linkConfirm$de linkConfirm = _Translations$linkConfirm$de._(_root);
-	@override late final _Translations$subscriptionMove$de subscriptionMove = _Translations$subscriptionMove$de._(_root);
 	@override late final _Translations$hotspot$de hotspot = _Translations$hotspot$de._(_root);
 	@override late final _Translations$proxy$de proxy = _Translations$proxy$de._(_root);
 	@override late final _Translations$deviceLink$de deviceLink = _Translations$deviceLink$de._(_root);
@@ -785,21 +784,6 @@ class _Translations$linkConfirm$de extends Translations$linkConfirm$en {
 	// Translations
 	@override late final _Translations$linkConfirm$section$de section = _Translations$linkConfirm$section$de._(_root);
 	@override late final _Translations$linkConfirm$row$de row = _Translations$linkConfirm$row$de._(_root);
-}
-
-// Path: subscriptionMove
-class _Translations$subscriptionMove$de extends Translations$subscriptionMove$en {
-	_Translations$subscriptionMove$de._(TranslationsDe root) : this._root = root, super.internal(root);
-
-	final TranslationsDe _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Neue Abo-Adresse';
-	@override late final _Translations$subscriptionMove$row$de row = _Translations$subscriptionMove$row$de._(_root);
-	@override String get move => 'Verschieben';
-	@override String get keep => 'Aktuelle Adresse behalten';
-	@override String get refused => 'Verschieben auf eine lokale Adresse nicht möglich';
-	@override String get insecureOffer => 'über einen unsicheren http-Link angeboten';
 }
 
 // Path: hotspot
@@ -1875,17 +1859,6 @@ class _Translations$linkConfirm$row$de extends Translations$linkConfirm$row$en {
 	@override String get name => 'Name';
 	@override String get sni => 'SNI';
 	@override String get path => 'Pfad';
-}
-
-// Path: subscriptionMove.row
-class _Translations$subscriptionMove$row$de extends Translations$subscriptionMove$row$en {
-	_Translations$subscriptionMove$row$de._(TranslationsDe root) : this._root = root, super.internal(root);
-
-	final TranslationsDe _root; // ignore: unused_field
-
-	// Translations
-	@override String get current => 'Aktuell';
-	@override String get proposed => 'Neu';
 }
 
 // Path: hotspot.state
@@ -3518,13 +3491,6 @@ extension on TranslationsDe {
 			'linkConfirm.row.name' => 'Name',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Pfad',
-			'subscriptionMove.title' => 'Neue Abo-Adresse',
-			'subscriptionMove.row.current' => 'Aktuell',
-			'subscriptionMove.row.proposed' => 'Neu',
-			'subscriptionMove.move' => 'Verschieben',
-			'subscriptionMove.keep' => 'Aktuelle Adresse behalten',
-			'subscriptionMove.refused' => 'Verschieben auf eine lokale Adresse nicht möglich',
-			'subscriptionMove.insecureOffer' => 'über einen unsicheren http-Link angeboten',
 			'hotspot.title' => 'WLAN-Hotspot',
 			'hotspot.state.running' => 'Läuft',
 			'hotspot.state.runningNoInternet' => 'Läuft ohne Internet',

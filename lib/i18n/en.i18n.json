@@ -1111,17 +1111,6 @@
       "path": "Path"
     }
   },
-  "subscriptionMove": {
-    "title": "New subscription address",
-    "row": {
-      "current": "Current",
-      "proposed": "New"
-    },
-    "move": "Move",
-    "keep": "Keep current address",
-    "refused": "Can't move to a local address",
-    "insecureOffer": "offered over an insecure http link"
-  },
   "hotspot": {
     "title": "Wi-Fi hotspot",
     "state": {

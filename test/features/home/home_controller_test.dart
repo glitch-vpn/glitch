@@ -21,10 +21,8 @@ import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_file_tags.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
-import 'package:glitch/data/net/address_policy.dart';
 import 'package:glitch/data/net/background_download_gate.dart';
 import 'package:glitch/data/net/subscription_client.dart' show FetchResponse;
-import 'package:glitch/data/net/subscription_move.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/net/response_policy.dart'
     show
@@ -6359,38 +6357,6 @@ void main() {
       expect(await subscriptions.watchAll().first, hasLength(1));
     });
 
-    test('another link takes the waiting offer of the old one to move away, '
-        'the same link leaves it', () async {
-      final other = overTransport(
-        FakeSubscriptionTransport([fetchResponse(503)]),
-      );
-      final notifier = other.read(homeControllerProvider.notifier);
-      const old = 'https://panel.example.com/old';
-      final id =
-          (valueOf(await notifier.addSubscription(old)) as FirstFetchFailed)
-              .providerId;
-      final offers = other.read(moveOffersProvider)..consider(
-        id,
-        old,
-        const PendingMove(newUrl: 'https://moved.example.com/sub'),
-        NamingSource(
-          Uri.parse(old),
-          everyHopOnUsersNetwork: false,
-          anyHopHttps: true,
-        ),
-      );
-      expect(offers.pendingFor(id), isNotNull);
-
-      await notifier.replaceSubscriptionLink(id, old);
-      expect(offers.pendingFor(id), isNotNull);
-
-      await notifier.replaceSubscriptionLink(
-        id,
-        'https://panel.example.com/new',
-      );
-      expect(offers.pendingFor(id), isNull);
-    });
-
     test('starts no ping when the first fetch fails', () async {
       final measuring = FakeVpnService();
       final other = overTransport(
@@ -6768,34 +6734,31 @@ void main() {
       },
     );
 
-    test(
-      'hands on each refused entry and a refused profile without the move',
-      () async {
-        final transport = FakeSubscriptionTransport([
-          fetchResponse(
-            200,
-            body: 'ssr://c3NyLmV4YW1wbGUuY29tOjQ0Mw\n$oneServerLink',
-            headers: const {'routing': '{"name": "empty"}'},
-          ),
-        ]);
-        final other = overTransport(transport);
-        final id =
-            valueOf(
-              await other
-                  .read(subscriptionRepositoryProvider)
-                  .createSubscription('https://panel.example.com/sub'),
-            ).providerId;
+    test('hands on each refused entry and a refused profile', () async {
+      final transport = FakeSubscriptionTransport([
+        fetchResponse(
+          200,
+          body: 'ssr://c3NyLmV4YW1wbGUuY29tOjQ0Mw\n$oneServerLink',
+          headers: const {'routing': '{"name": "empty"}'},
+        ),
+      ]);
+      final other = overTransport(transport);
+      final id =
+          valueOf(
+            await other
+                .read(subscriptionRepositoryProvider)
+                .createSubscription('https://panel.example.com/sub'),
+          ).providerId;
 
-        final refusals = valueOf(
-          await other
-              .read(homeControllerProvider.notifier)
-              .refreshSubscription(id),
-        );
+      final refusals = valueOf(
+        await other
+            .read(homeControllerProvider.notifier)
+            .refreshSubscription(id),
+      );
 
-        expect(refusals.refused, [isA<UnsupportedScheme>()]);
-        expect(refusals.routingRefused, isA<RoutingLinkProfileRefused>());
-      },
-    );
+      expect(refusals.refused, [isA<UnsupportedScheme>()]);
+      expect(refusals.routingRefused, isA<RoutingLinkProfileRefused>());
+    });
   });
 
   group('Auto waits on core verdicts', () {

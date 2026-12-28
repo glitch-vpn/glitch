@@ -34,7 +34,6 @@ import 'net/refresh_scheduler.dart';
 import 'net/retry_holds.dart';
 import 'net/server_relay_routes.dart';
 import 'net/subscription_client.dart';
-import 'net/subscription_move.dart';
 import 'net/subscription_refresher.dart';
 import 'net/update_routes.dart';
 import 'notices/notice_push_texts.dart';
@@ -391,18 +390,6 @@ SubscriptionTransport subscriptionTransport(Ref ref) {
   return transport;
 }
 
-/// The moves providers have asked for and the user has not answered.
-@Riverpod(keepAlive: true)
-MoveOffers moveOffers(Ref ref) {
-  final offers = MoveOffers();
-  ref.onDispose(offers.dispose);
-  return offers;
-}
-
-/// The move to put to the user next, or null; follows every change.
-@Riverpod(keepAlive: true)
-Stream<MoveOffer?> moveOffer(Ref ref) => ref.watch(moveOffersProvider).watch();
-
 @Riverpod(keepAlive: true)
 SubscriptionRefresher subscriptionRefresher(Ref ref) {
   final clock = ref.watch(clockProvider);
@@ -417,7 +404,6 @@ SubscriptionRefresher subscriptionRefresher(Ref ref) {
     rules: ref.watch(ruleRepositoryProvider),
     nowUtc: () => clock().toUtc(),
     geoFetcher: ref.watch(geoGroupFetcherProvider),
-    moveOffers: ref.watch(moveOffersProvider),
     isOffline: ref.watch(deviceNetworkProvider).isOffline,
     trafficSpell:
         () =>

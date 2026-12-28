@@ -1111,17 +1111,6 @@
       "path": "Pfad"
     }
   },
-  "subscriptionMove": {
-    "title": "Neue Abo-Adresse",
-    "row": {
-      "current": "Aktuell",
-      "proposed": "Neu"
-    },
-    "move": "Verschieben",
-    "keep": "Aktuelle Adresse behalten",
-    "refused": "Verschieben auf eine lokale Adresse nicht möglich",
-    "insecureOffer": "über einen unsicheren http-Link angeboten"
-  },
   "hotspot": {
     "title": "WLAN-Hotspot",
     "state": {

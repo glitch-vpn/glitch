@@ -8,7 +8,6 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/no_servers.dart';
-import 'package:glitch/data/net/subscription_move.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
@@ -902,7 +901,7 @@ void main() {
     });
 
     test("another link takes the old one's routing rules away and leaves "
-        "the user's switch, a provider's own move keeps them", () async {
+        "the user's switch", () async {
       final rules = RuleRepository(db);
       final id = (await create('https://old.example.com/sub')).providerId;
       valueOf(
@@ -923,22 +922,6 @@ void main() {
       Future<RuleGroupWithRules> delivered() async => (await rules.loadGroups())
           .singleWhere((group) => group.group.providerId == id);
       valueOf(await rules.setGroupEnabled((await delivered()).group.id, false));
-
-      valueOf(
-        await repository.applyMove(
-          id,
-          const MoveProposal(
-            target: 'https://moved.example.com/sub',
-            maskedCurrent: '',
-            maskedTarget: '',
-            warning: null,
-            refused: false,
-            arrivedOverHttp: false,
-            everyHopOnUsersNetwork: false,
-          ),
-        ),
-      );
-      expect((await delivered()).rules, hasLength(1));
 
       valueOf(
         await repository.replaceAddress(id, 'https://new.example.com/sub'),

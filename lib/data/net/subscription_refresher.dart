@@ -33,13 +33,11 @@ import 'no_servers.dart';
 import 'response_policy.dart';
 import 'retry_holds.dart';
 import 'subscription_client.dart';
-import 'subscription_move.dart';
 import 'update_routes.dart' show ProviderOwner;
 
-/// The success payload of a refresh. [move] is set when the response asked to
-/// relocate; [retryAfter] carries a transient response's `Retry-After`, and
-/// [held] is what still holds the provider's next try back after this one. [failure] is set
-/// when the fetch did not land: what the response, or its absence, came to.
+/// The success payload of a refresh. [retryAfter] carries a transient
+/// response's `Retry-After`, and [held] is what still holds the provider's next
+/// try back after this one. [failure] is set when the fetch did not land: what the response, or its absence, came to.
 /// [noServers] is set when the answer, or its absence, brought no servers,
 /// whether or not the ones from before still stand: why, as kept with the
 /// subscription. [refused] holds unreadable entries with their reasons. A 402
@@ -49,7 +47,6 @@ import 'update_routes.dart' show ProviderOwner;
 /// Windows kill switch let nothing out for a part of the try.
 class RefreshOutcome {
   const RefreshOutcome({
-    this.move,
     this.retryAfter,
     this.held,
     this.failure,
@@ -60,7 +57,6 @@ class RefreshOutcome {
     this.wasCutOff = false,
   });
 
-  final PendingMove? move;
   final Duration? retryAfter;
   final RetryHold? held;
   final FetchFailure? failure;
@@ -87,7 +83,6 @@ class SubscriptionRefresher {
     required RuleRepository rules,
     required DateTime Function() nowUtc,
     GeoGroupFetcher? geoFetcher,
-    MoveOffers? moveOffers,
     bool recordsNoAnswer = true,
     Future<bool> Function() isOffline = _neverOffline,
     int? Function() trafficSpell = _oneSpell,
@@ -95,7 +90,6 @@ class SubscriptionRefresher {
        _trafficSpell = trafficSpell,
        _recordsNoAnswer = recordsNoAnswer,
        _geoFetcher = geoFetcher,
-       _moveOffers = moveOffers,
        _transport = transport,
        _subscriptions = subscriptions,
        _configs = configs,
@@ -118,9 +112,6 @@ class SubscriptionRefresher {
   /// with no network at that moment says nothing about the subscription.
   final bool _recordsNoAnswer;
 
-  /// Where a response's `new-url` or `new-domain` is offered to the user.
-  final MoveOffers? _moveOffers;
-
   /// Whether the system says that the device has no network at all.
   final Future<bool> Function() _isOffline;
 
@@ -133,8 +124,8 @@ class SubscriptionRefresher {
   /// Whether the Windows kill switch lets downloads out now.
   bool get isLetOut => _trafficSpell() != null;
 
-  /// [Ok] carries a [RefreshOutcome] — a [PendingMove] when the response asked
-  /// to relocate, and a `Retry-After` when a transient response named one. A
+  /// [Ok] carries a [RefreshOutcome], with a `Retry-After` when a transient
+  /// response named one. A
   /// store that refuses a write comes back as an [Err] the caller can log or
   /// ignore — a refresh is a background action.
   ///
@@ -414,19 +405,6 @@ class SubscriptionRefresher {
     );
   }
 
-  /// A response that carries no move withdraws one still waiting; a `304` reads
-  /// no headers, so it neither offers nor withdraws.
-  PendingMove? _offerMove(
-    int providerId,
-    Subscription row,
-    SubscriptionMetadata metadata,
-    NamingSource source,
-  ) {
-    final move = _moveFrom(metadata);
-    _moveOffers?.consider(providerId, row.url, move, source);
-    return move;
-  }
-
   Future<Result<RefreshOutcome, RepositoryFailure>> _apply(
     int providerId,
     Subscription row,
@@ -484,7 +462,6 @@ class SubscriptionRefresher {
             isLetThrough: isLetThrough,
           ),
           (routingRefused) => RefreshOutcome(
-            move: _offerMove(providerId, row, metadata, source),
             noServers: noServers,
             refused: read.refused,
             routingRefused: routingRefused,
@@ -513,7 +490,6 @@ class SubscriptionRefresher {
             isLetThrough: isLetThrough,
           ),
           (routingRefused) => RefreshOutcome(
-            move: _offerMove(providerId, row, metadata, source),
             noServers: noServers,
             refused: read.refused,
             routingRefused: routingRefused,
@@ -1085,11 +1061,6 @@ ResponseBody _classify(
 
   return ResponseBody.unreadable;
 }
-
-PendingMove? _moveFrom(SubscriptionMetadata metadata) =>
-    metadata.newUrl == null && metadata.newDomain == null
-        ? null
-        : PendingMove(newUrl: metadata.newUrl, newDomain: metadata.newDomain);
 
 Result<RefreshOutcome, RepositoryFailure> _then<T>(
   Result<T, RepositoryFailure> written,
