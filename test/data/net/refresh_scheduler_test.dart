@@ -906,8 +906,7 @@ void main() {
         expect(scheduler.trying.value, isEmpty);
       });
 
-      test('at a new address never has the answer of the old one, whoever '
-          'asks meanwhile', () async {
+      test('an open refresh that brings servers keeps its address', () async {
         final id = await stored();
         final held = HeldSubscriptionTransport([
           fetchResponse(
@@ -933,12 +932,12 @@ void main() {
         );
         held.release();
         await first;
-        valueOf(await changed);
+        expect(valueOf(await changed), isA<HasServers>());
         final second = await scheduler.refreshNow(id);
 
         expect(held.calls.map((call) => call.url.host), [
           'panel.example.com',
-          'new.example.com',
+          'panel.example.com',
         ]);
         expect(valueOf(second).noServers!.reason, NoServersReason.refused);
       });

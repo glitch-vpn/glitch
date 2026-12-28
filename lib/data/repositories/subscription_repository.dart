@@ -86,6 +86,38 @@ class SubscriptionWithProvider {
   final DateTime? refillAt;
 }
 
+/// Checked under the same lock as replacing or removing an empty subscription.
+Future<bool> subscriptionHasServers(AppDatabase db, int providerId) async {
+  final servers = db.servers;
+  final query =
+      db.selectOnly(servers)
+        ..addColumns([servers.id])
+        ..where(
+          servers.providerId.equals(providerId) &
+              servers.pendingRemoval.equals(false),
+        )
+        ..limit(1);
+  return await query.getSingleOrNull() != null;
+}
+
+sealed class AddressChange {
+  const AddressChange();
+}
+
+final class AddressReplaced extends AddressChange {
+  const AddressReplaced();
+}
+
+final class HasServers extends AddressChange {
+  const HasServers();
+}
+
+final class AlreadyStored extends AddressChange {
+  const AlreadyStored(this.providerId);
+
+  final int providerId;
+}
+
 class SubscriptionRepository {
   SubscriptionRepository(this._db)
     : _notices = NoticeRepository(_db),
@@ -532,7 +564,7 @@ class SubscriptionRepository {
   /// it, its name, plan, expiry, routing rules and notices included, since the
   /// new one may be another provider's; what the user chose stays. A link that spells the
   /// address already stored changes nothing.
-  Future<Result<void, RepositoryFailure>> replaceAddress(
+  Future<Result<AddressChange, RepositoryFailure>> replaceAddress(
     int providerId,
     String url,
   ) async {
@@ -543,16 +575,23 @@ class SubscriptionRepository {
     if (!isFetchableUrl(address)) return const Err(UrlSchemeUnsupported());
 
     return guardedWrite(
-      () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      () => _db.transaction<Result<AddressChange, RepositoryFailure>>(() async {
         final row = await _find(providerId);
         if (row == null) return Err(ProviderMissing(providerId));
+        if (await subscriptionHasServers(_db, providerId)) {
+          return const Ok(HasServers());
+        }
+        final stored = await _storedAt(address);
+        if (stored != null && stored.providerId != providerId) {
+          return Ok(AlreadyStored(stored.providerId));
+        }
         if (fetchedAddress(row.url) == fetchedAddress(address)) {
-          return const Ok(null);
+          return const Ok(AddressReplaced());
         }
 
         // First, so that a refused write leaves the rest as it was.
         final cleared = await _rules.clearProviderGroup(providerId);
-        if (cleared case Err()) return cleared;
+        if (cleared case Err(:final failure)) return Err(failure);
 
         _setNoServers(providerId, null);
         await _db
@@ -569,7 +608,7 @@ class SubscriptionRepository {
             );
         await _nameProvider(providerId, Uri.parse(address).host);
         await _notices.withdrawAll(providerId);
-        return const Ok(null);
+        return const Ok(AddressReplaced());
       }),
     );
   }

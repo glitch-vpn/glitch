@@ -6313,6 +6313,65 @@ void main() {
       expect(flow.storedProviderId, storedId);
     });
 
+    test(
+      'adding an old address lands on the subscription already at its destination',
+      () async {
+        const current = 'https://panel.example.com/current';
+        final other = overTransport(
+          FakeSubscriptionTransport([
+            fetchResponse(200, body: oneServerLink),
+            fetchResponse(410, headers: const {'new-url': current}),
+            fetchResponse(200, body: oneServerLink),
+          ]),
+        );
+        final home = other.read(homeControllerProvider.notifier);
+        final first =
+            valueOf(await home.addSubscription(current)) as FirstFetchLanded;
+        final second =
+            valueOf(await home.addSubscription('https://panel.example.com/old'))
+                as FirstFetchLanded;
+        expect(second.added.providerId, first.added.providerId);
+        expect(
+          await other.read(subscriptionRepositoryProvider).watchAll().first,
+          hasLength(1),
+        );
+      },
+    );
+
+    test(
+      'a link that filled while replacement waited keeps its servers',
+      () async {
+        final transport = HeldSubscriptionTransport([
+          fetchResponse(200, body: oneServerLink),
+        ]);
+        final other = overTransport(transport);
+        final home = other.read(homeControllerProvider.notifier);
+        final repository = other.read(subscriptionRepositoryProvider);
+        final waiting = valueOf(
+          await repository.createSubscription(
+            'https://panel.example.com/waiting',
+          ),
+        );
+        const current = 'https://panel.example.com/current';
+        final present = valueOf(await repository.createSubscription(current));
+        final open = home.refreshSubscription(waiting.providerId);
+        await transport.entered.future;
+        final replacing = home.replaceSubscriptionLink(
+          waiting.providerId,
+          current,
+        );
+        await pumpEventQueue();
+        transport.release();
+        await open;
+        final added = valueOf(await replacing) as FirstFetchLanded;
+        expect(added.added.providerId, present.providerId);
+        expect(
+          (await home.arrivedSubscription(waiting.providerId))?.serverCount,
+          1,
+        );
+      },
+    );
+
     test('a new link takes the place of a refused one, and one that is stored '
         'already leaves a single subscription', () async {
       final other = overTransport(

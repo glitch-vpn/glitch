@@ -897,43 +897,48 @@ class ConfigRepository {
         }),
       );
 
-  Future<Result<void, RepositoryFailure>> deleteProvider(int providerId) =>
-      _announcingMoves(() async {
-        final provider = await _findProvider(providerId);
-        if (provider == null) return Err(ProviderMissing(providerId));
-        if (!provider.deletable) return Err(ProviderIsPermanent(provider.name));
-        if (await _carriesConnection(providerId)) {
-          return Err(ProviderIsConnected(provider.name));
-        }
+  Future<Result<void, RepositoryFailure>> deleteProvider(
+    int providerId, {
+    bool onlyIfEmpty = false,
+  }) => _announcingMoves(() async {
+    final provider = await _findProvider(providerId);
+    if (provider == null) return Err(ProviderMissing(providerId));
+    if (!provider.deletable) return Err(ProviderIsPermanent(provider.name));
+    if (await _carriesConnection(providerId)) {
+      return Err(ProviderIsConnected(provider.name));
+    }
 
-        return _db.transaction<Result<void, RepositoryFailure>>(() async {
-          final change = ConfigRowsChanged(providerIds: [providerId]);
-          final children =
-              _db.selectOnly(_db.servers)
-                ..addColumns([_db.servers.id])
-                ..where(_db.servers.providerId.equals(providerId))
-                ..limit(_configWritePage);
-          int removed;
-          do {
-            removed = await _db.writeConfigRows(
-              change,
-              () =>
-                  (_db.delete(_db.servers)
-                    ..where((row) => row.id.isInQuery(children))).go(),
-            );
-            if (removed == _configWritePage) await nextStoredConfigPortion();
-          } while (removed == _configWritePage);
-          await _db.writeConfigRows(
-            change,
-            () =>
-                (_db.delete(_db.providers)
-                  ..where((row) => row.id.equals(providerId))).go(),
-          );
-          await _moveUpdateRoute();
-          await _settleFavouritesChoice();
-          return const Ok(null);
-        });
-      });
+    return _db.transaction<Result<void, RepositoryFailure>>(() async {
+      if (onlyIfEmpty && await subscriptionHasServers(_db, providerId)) {
+        return const Ok(null);
+      }
+      final change = ConfigRowsChanged(providerIds: [providerId]);
+      final children =
+          _db.selectOnly(_db.servers)
+            ..addColumns([_db.servers.id])
+            ..where(_db.servers.providerId.equals(providerId))
+            ..limit(_configWritePage);
+      int removed;
+      do {
+        removed = await _db.writeConfigRows(
+          change,
+          () =>
+              (_db.delete(_db.servers)
+                ..where((row) => row.id.isInQuery(children))).go(),
+        );
+        if (removed == _configWritePage) await nextStoredConfigPortion();
+      } while (removed == _configWritePage);
+      await _db.writeConfigRows(
+        change,
+        () =>
+            (_db.delete(_db.providers)
+              ..where((row) => row.id.equals(providerId))).go(),
+      );
+      await _moveUpdateRoute();
+      await _settleFavouritesChoice();
+      return const Ok(null);
+    });
+  });
 
   Future<Result<void, RepositoryFailure>> renameProvider(
     int providerId,
