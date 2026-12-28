@@ -47,7 +47,12 @@ NoServersWords noServersWords(
       detail: null,
     ),
     NoServersReason.deviceLimit => (title: words.deviceLimit, detail: null),
-    NoServersReason.ended => _ended(t, subscription, now),
+    NoServersReason.ended => (title: words.expired, detail: null),
+    NoServersReason.trafficUsed => _spent(t, noServers, now),
+    NoServersReason.noSubscription => (
+      title: words.noSubscription,
+      detail: null,
+    ),
     NoServersReason.refused => (
       title: failure?.localized(t) ?? t.addConfig.failure.other,
       detail: null,

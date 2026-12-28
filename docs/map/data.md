@@ -831,7 +831,9 @@ break device counting when a provider moves domains.
   readable server makes a list unreadable, a broken link of a known kind (`vless://example.com`) as much as a kind the
   app does not know, and so does a `#` line that sets nothing. Only an answer that says it as a whole is empty: nothing in the body or
   only lines that set something, a Clash list that stands once and is empty with no `proxy-providers` beside it, or a list of notes with the
-  built-ins their template adds. `direct` alone, `[]` and an empty `outbounds` say nothing, and the list stands.
+  built-ins their template adds. A failed document with neither a server entry nor a panel note is
+  `noSubscription`. A server format the app cannot read remains `unreadable`.
+  `direct` alone, `[]` and an empty `outbounds` say nothing, and the list stands.
 - The record lives with the process and not in the store: the reason of a try made before a restart says nothing
   of the network the app wakes up on, and `RefreshScheduler.start` tries again at once. Until that try answers,
   `noServers` is null and `fetchingSubscriptionsProvider` holds the id. Under a `Retry-After` that still stands

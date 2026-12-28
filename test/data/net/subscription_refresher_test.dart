@@ -9,7 +9,9 @@ import 'dart:math';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/l10n/no_servers_text.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_group_fetcher.dart';

@@ -315,6 +315,7 @@
       "expired": "订阅已到期",
       "trafficUsed": "流量已用完",
       "resets": "$date 重置",
+      "noSubscription": "此链接下没有订阅",
       "unsupportedFormat": "不支持的服务器格式",
       "killSwitch": "断网保护阻止了下载",
       "connectOrTurnOff": "请连接 VPN 或关闭断网保护",

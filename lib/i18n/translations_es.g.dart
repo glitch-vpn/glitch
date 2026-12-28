@@ -1249,6 +1249,7 @@ class _Translations$subscription$noServers$es extends Translations$subscription$
 	@override String get expired => 'Suscripción vencida';
 	@override String get trafficUsed => 'Tráfico agotado';
 	@override String resets({required Object date}) => 'Se restablece ${date}';
+	@override String get noSubscription => 'No hay ninguna suscripción en este enlace';
 	@override String get unsupportedFormat => 'Formato no admitido';
 	@override String get killSwitch => 'Descarga bloqueada por Kill switch';
 	@override String get connectOrTurnOff => 'Conéctate o desactiva Kill switch';
@@ -2989,6 +2990,7 @@ extension on TranslationsEs {
 			'subscription.noServers.expired' => 'Suscripción vencida',
 			'subscription.noServers.trafficUsed' => 'Tráfico agotado',
 			'subscription.noServers.resets' => ({required Object date}) => 'Se restablece ${date}',
+			'subscription.noServers.noSubscription' => 'No hay ninguna suscripción en este enlace',
 			'subscription.noServers.unsupportedFormat' => 'Formato no admitido',
 			'subscription.noServers.killSwitch' => 'Descarga bloqueada por Kill switch',
 			'subscription.noServers.connectOrTurnOff' => 'Conéctate o desactiva Kill switch',
@@ -3264,9 +3266,9 @@ extension on TranslationsEs {
 			'settings.routing.ownServers' => 'Solo sus servidores',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Sin efecto con el Auto general',
 			'settings.routing.outOfForce.chosenServers' => 'Sin efecto en los servidores elegidos',
-			'settings.routing.outOfForce.providerAuto' => 'Auto de este proveedor',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.outOfForce.providerAuto' => 'Auto de este proveedor',
 			'settings.routing.priority' => 'Prioridad',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Regla eliminada', other: '${n} reglas eliminadas', ), 
 			'settings.routing.splitTunneling' => 'Túnel dividido',

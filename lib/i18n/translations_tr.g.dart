@@ -1234,6 +1234,7 @@ class _Translations$subscription$noServers$tr extends Translations$subscription$
 	@override String get expired => 'Abonelik süresi doldu';
 	@override String get trafficUsed => 'Trafik bitti';
 	@override String resets({required Object date}) => 'Sıfırlanma ${date}';
+	@override String get noSubscription => 'Bu bağlantıda abonelik yok';
 	@override String get unsupportedFormat => 'Sunucu biçimi desteklenmiyor';
 	@override String get killSwitch => 'Kill switch indirmeyi engelliyor';
 	@override String get connectOrTurnOff => 'Bağlanın veya Kill switch\'i kapatın';
@@ -2968,6 +2969,7 @@ extension on TranslationsTr {
 			'subscription.noServers.expired' => 'Abonelik süresi doldu',
 			'subscription.noServers.trafficUsed' => 'Trafik bitti',
 			'subscription.noServers.resets' => ({required Object date}) => 'Sıfırlanma ${date}',
+			'subscription.noServers.noSubscription' => 'Bu bağlantıda abonelik yok',
 			'subscription.noServers.unsupportedFormat' => 'Sunucu biçimi desteklenmiyor',
 			'subscription.noServers.killSwitch' => 'Kill switch indirmeyi engelliyor',
 			'subscription.noServers.connectOrTurnOff' => 'Bağlanın veya Kill switch\'i kapatın',
@@ -3243,9 +3245,9 @@ extension on TranslationsTr {
 			'settings.routing.ownServers' => 'Yalnızca kendi sunucuları',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Genel Otomatik\'te geçerli değil',
 			'settings.routing.outOfForce.chosenServers' => 'Seçilen sunucularda geçerli değil',
-			'settings.routing.outOfForce.providerAuto' => 'Bu sağlayıcının Otomatik\'i',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.outOfForce.providerAuto' => 'Bu sağlayıcının Otomatik\'i',
 			'settings.routing.priority' => 'Öncelik',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural kaldırıldı', ), 
 			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',

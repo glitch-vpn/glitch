@@ -16,7 +16,7 @@ final class FetchAgain extends NoServersStep {
   const FetchAgain();
 }
 
-/// The provider refused the link for good, so another takes its place.
+/// The address cannot supply a subscription.
 final class PasteAnotherLink extends NoServersStep {
   const PasteAnotherLink();
 }
@@ -41,7 +41,8 @@ String? supportAddressFor(
   return switch (reason) {
     NoServersReason.offline ||
     NoServersReason.unreachable ||
-    NoServersReason.providerDown => null,
+    NoServersReason.providerDown ||
+    NoServersReason.noSubscription => null,
     NoServersReason.deviceLimit ||
     NoServersReason.ended ||
     NoServersReason.refused ||
@@ -65,7 +66,7 @@ NoServersStep noServersStepFor(
     NoServersReason.offline ||
     NoServersReason.unreachable ||
     NoServersReason.providerDown => const <(ProviderPage, String?)>[],
-    NoServersReason.refused => null,
+    NoServersReason.refused || NoServersReason.noSubscription => null,
     NoServersReason.deviceLimit => [
       (ProviderPage.account, account),
       (ProviderPage.support, support),

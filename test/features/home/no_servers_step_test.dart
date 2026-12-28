@@ -27,6 +27,8 @@ void main() {
       NoServersReason.unreachable: isA<FetchAgain>(),
       NoServersReason.providerDown: isA<FetchAgain>(),
       NoServersReason.deviceLimit: opens(ProviderPage.account, _account),
+      NoServersReason.noSubscription: isA<PasteAnotherLink>(),
+      NoServersReason.trafficUsed: opens(ProviderPage.renew, _account),
       NoServersReason.ended: opens(ProviderPage.renew, _account),
       NoServersReason.refused: isA<PasteAnotherLink>(),
       NoServersReason.unreadable: opens(ProviderPage.support, _support),

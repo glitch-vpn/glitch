@@ -336,6 +336,7 @@
       "expired": "Подписка истекла",
       "trafficUsed": "Трафик исчерпан",
       "resets": "Сброс $date",
+      "noSubscription": "По ссылке нет подписки",
       "unsupportedFormat": "Формат серверов не поддерживается",
       "killSwitch": "Загрузка заблокирована Kill switch",
       "connectOrTurnOff": "Подключитесь или выключите Kill switch",

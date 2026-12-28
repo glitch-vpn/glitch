@@ -1295,6 +1295,7 @@ class _Translations$subscription$noServers$ru extends Translations$subscription$
 	@override String get expired => 'Подписка истекла';
 	@override String get trafficUsed => 'Трафик исчерпан';
 	@override String resets({required Object date}) => 'Сброс ${date}';
+	@override String get noSubscription => 'По ссылке нет подписки';
 	@override String get unsupportedFormat => 'Формат серверов не поддерживается';
 	@override String get killSwitch => 'Загрузка заблокирована Kill switch';
 	@override String get connectOrTurnOff => 'Подключитесь или выключите Kill switch';
@@ -3055,6 +3056,7 @@ extension on TranslationsRu {
 			'subscription.noServers.expired' => 'Подписка истекла',
 			'subscription.noServers.trafficUsed' => 'Трафик исчерпан',
 			'subscription.noServers.resets' => ({required Object date}) => 'Сброс ${date}',
+			'subscription.noServers.noSubscription' => 'По ссылке нет подписки',
 			'subscription.noServers.unsupportedFormat' => 'Формат серверов не поддерживается',
 			'subscription.noServers.killSwitch' => 'Загрузка заблокирована Kill switch',
 			'subscription.noServers.connectOrTurnOff' => 'Подключитесь или выключите Kill switch',
@@ -3330,9 +3332,9 @@ extension on TranslationsRu {
 			'settings.routing.ownServers' => 'Только его серверы',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Не действуют под общим Авто',
 			'settings.routing.outOfForce.chosenServers' => 'Не действуют для выбранных серверов',
-			'settings.routing.outOfForce.providerAuto' => 'Авто этого провайдера',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.outOfForce.providerAuto' => 'Авто этого провайдера',
 			'settings.routing.priority' => 'Приоритет',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Удалено ${n} правил', one: 'Удалено ${n} правило', few: 'Удалено ${n} правила', many: 'Удалено ${n} правил', other: 'Удалено ${n} правила', ), 
 			'settings.routing.splitTunneling' => 'Раздельное туннелирование',

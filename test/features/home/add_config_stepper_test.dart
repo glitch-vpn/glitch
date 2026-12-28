@@ -837,38 +837,50 @@ void main() {
           expect(tryAgain, findsOneWidget);
         });
 
-        testWidgets('a refused link is pasted over', (tester) async {
-          final run = await open(tester, refused);
-          expect(find.text(_translations.accessibility.paste), findsNothing);
-          final paste = find.text(words.pasteLink);
+        for (final answer in [
+          refused,
+          const NoServers(NoServersReason.noSubscription),
+        ]) {
+          testWidgets(
+            'Paste link replaces the address after ${answer.reason.name}',
+            (tester) async {
+              final run = await open(tester, answer);
+              expect(tryAgain, findsNothing);
+              expect(
+                find.text(_translations.accessibility.paste),
+                findsNothing,
+              );
+              final paste = find.text(words.pasteLink);
 
-          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-            SystemChannels.platform,
-            (call) async =>
-                call.method == 'Clipboard.getData'
-                    ? {'text': run.clipboard}
-                    : null,
-          );
-          addTearDown(
-            () => tester.binding.defaultBinaryMessenger
-                .setMockMethodCallHandler(SystemChannels.platform, null),
-          );
+              tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+                SystemChannels.platform,
+                (call) async =>
+                    call.method == 'Clipboard.getData'
+                        ? {'text': run.clipboard}
+                        : null,
+              );
+              addTearDown(
+                () => tester.binding.defaultBinaryMessenger
+                    .setMockMethodCallHandler(SystemChannels.platform, null),
+              );
 
-          run.clipboard = _subscriptionLink;
-          await tester.tap(paste);
-          await _pumpStep(tester);
-          expect(
-            run.fetchedUrls,
-            hasLength(2),
-            reason: 'the same is asked for',
-          );
+              run.clipboard = _subscriptionLink;
+              await tester.tap(paste);
+              await _pumpStep(tester);
+              expect(
+                run.fetchedUrls,
+                hasLength(2),
+                reason: 'the same is asked for',
+              );
 
-          run.clipboard = '${_subscriptionLink}00';
-          await tester.tap(paste);
-          await _pumpStep(tester);
-          expect(run.flow.step, AddConfigStep.subscription);
-          expect(run.flow.input.text, '${_subscriptionLink}00');
-        });
+              run.clipboard = '${_subscriptionLink}00';
+              await tester.tap(paste);
+              await _pumpStep(tester);
+              expect(run.flow.step, AddConfigStep.subscription);
+              expect(run.flow.input.text, '${_subscriptionLink}00');
+            },
+          );
+        }
 
         testWidgets('Paste, and QR where there is a camera, come back once a '
             'refused link is changed or emptied', (tester) async {

@@ -1234,6 +1234,7 @@ class _Translations$subscription$noServers$zh extends Translations$subscription$
 	@override String get expired => '订阅已到期';
 	@override String get trafficUsed => '流量已用完';
 	@override String resets({required Object date}) => '${date} 重置';
+	@override String get noSubscription => '此链接下没有订阅';
 	@override String get unsupportedFormat => '不支持的服务器格式';
 	@override String get killSwitch => '断网保护阻止了下载';
 	@override String get connectOrTurnOff => '请连接 VPN 或关闭断网保护';
@@ -2967,6 +2968,7 @@ extension on TranslationsZh {
 			'subscription.noServers.expired' => '订阅已到期',
 			'subscription.noServers.trafficUsed' => '流量已用完',
 			'subscription.noServers.resets' => ({required Object date}) => '${date} 重置',
+			'subscription.noServers.noSubscription' => '此链接下没有订阅',
 			'subscription.noServers.unsupportedFormat' => '不支持的服务器格式',
 			'subscription.noServers.killSwitch' => '断网保护阻止了下载',
 			'subscription.noServers.connectOrTurnOff' => '请连接 VPN 或关闭断网保护',
@@ -3242,9 +3244,9 @@ extension on TranslationsZh {
 			'settings.routing.ownServers' => '仅其服务器',
 			'settings.routing.outOfForce.everyProviderAuto' => '在通用“自动”下不生效',
 			'settings.routing.outOfForce.chosenServers' => '对所选服务器不生效',
-			'settings.routing.outOfForce.providerAuto' => '此提供商的自动',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.outOfForce.providerAuto' => '此提供商的自动',
 			'settings.routing.priority' => '优先级',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已移除 ${n} 条规则', ), 
 			'settings.routing.splitTunneling' => '分流',

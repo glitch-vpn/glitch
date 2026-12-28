@@ -38,6 +38,9 @@ enum NoServersReason {
   /// The answer lists servers, none of which this app reads.
   unreadable,
 
+  /// The document contains neither server entries nor a list with none.
+  noSubscription,
+
   /// The answer lists none.
   empty,
 }
@@ -180,6 +183,11 @@ NoServers noServersIn({
       NoServersReason.ended,
     _ when refused => NoServersReason.refused,
     _ when unread.isNotEmpty => NoServersReason.unreadable,
+    _
+        when body != null &&
+            body.failures.isNotEmpty &&
+            body.placeholders.isEmpty =>
+      NoServersReason.noSubscription,
     _ => NoServersReason.empty,
   };
 

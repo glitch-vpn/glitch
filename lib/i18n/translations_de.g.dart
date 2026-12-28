@@ -1249,6 +1249,7 @@ class _Translations$subscription$noServers$de extends Translations$subscription$
 	@override String get expired => 'Abo abgelaufen';
 	@override String get trafficUsed => 'Traffic aufgebraucht';
 	@override String resets({required Object date}) => 'Reset am ${date}';
+	@override String get noSubscription => 'Unter diesem Link gibt es kein Abonnement';
 	@override String get unsupportedFormat => 'Falsches Serverformat';
 	@override String get killSwitch => 'Kill Switch blockiert Download';
 	@override String get connectOrTurnOff => 'Verbinden oder Kill Switch ausschalten';
@@ -2989,6 +2990,7 @@ extension on TranslationsDe {
 			'subscription.noServers.expired' => 'Abo abgelaufen',
 			'subscription.noServers.trafficUsed' => 'Traffic aufgebraucht',
 			'subscription.noServers.resets' => ({required Object date}) => 'Reset am ${date}',
+			'subscription.noServers.noSubscription' => 'Unter diesem Link gibt es kein Abonnement',
 			'subscription.noServers.unsupportedFormat' => 'Falsches Serverformat',
 			'subscription.noServers.killSwitch' => 'Kill Switch blockiert Download',
 			'subscription.noServers.connectOrTurnOff' => 'Verbinden oder Kill Switch ausschalten',
@@ -3264,9 +3266,9 @@ extension on TranslationsDe {
 			'settings.routing.ownServers' => 'Nur seine Server',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Unter dem allgemeinen Auto nicht aktiv',
 			'settings.routing.outOfForce.chosenServers' => 'Für die gewählten Server nicht aktiv',
-			'settings.routing.outOfForce.providerAuto' => 'Auto dieses Anbieters',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.outOfForce.providerAuto' => 'Auto dieses Anbieters',
 			'settings.routing.priority' => 'Priorität',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Regel entfernt', other: '${n} Regeln entfernt', ), 
 			'settings.routing.splitTunneling' => 'Split-Tunneling',
