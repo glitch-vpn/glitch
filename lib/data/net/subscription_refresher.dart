@@ -634,19 +634,22 @@ class SubscriptionRefresher {
     // nothing of why there were none, and those of an answer that was let
     // through one that leaves its rules unread. Those of a cut list would keep
     // the rest of it away for good.
-    final direct = !fromFallback && !response.redirected;
+    final fromStoredAddress = !fromFallback && !response.redirected;
     final forgetsValidators =
-        !direct || noServers != null || isLetThrough || response.mayBeCut;
+        !fromStoredAddress ||
+        noServers != null ||
+        isLetThrough ||
+        response.mayBeCut;
     final written = await _subscriptions.applySuccess(
       providerId,
       at: now,
       listUpdated: listUpdated,
       etag:
-          direct && setAside
+          fromStoredAddress && setAside
               ? row.etag
               : (forgetsValidators ? null : response.etag),
       lastModified:
-          direct && setAside
+          fromStoredAddress && setAside
               ? row.lastModified
               : (forgetsValidators ? null : response.lastModified),
       title: metadata.title,

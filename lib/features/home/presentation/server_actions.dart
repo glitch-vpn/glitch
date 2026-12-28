@@ -330,15 +330,16 @@ void toastRefusals(
       toasts?.dismissTopic(updateFailureTopic(entry.key));
     }
   }
-  final failure =
+  final failedFetch =
       failed == 1
           ? refusals.fetches.entries
               .where((entry) => entry.value != null)
               .singleOrNull
           : null;
-  final topic = failure == null ? null : updateFailureTopic(failure.key);
+  final topic =
+      failedFetch == null ? null : updateFailureTopic(failedFetch.key);
   var showCount = failed > 1 || (failed == 1 && !refusals.createdRefusalNotice);
-  if (failure
+  if (failedFetch
       case MapEntry(key: final id, value: FetchFailure(status: final status?))
       when showCount &&
           container != null &&
@@ -374,7 +375,7 @@ void toastRefusals(
       if (subscriptions?[id] case final subscription?)
         displayedText(subscription.providerName),
   }.join(', ');
-  final unread = namesOf(refusals.refusedProviderIds);
+  final unreadNames = namesOf(refusals.refusedProviderIds);
   final failedNames = namesOf([
     for (final entry in refusals.fetches.entries)
       if (entry.value != null) entry.key,
@@ -385,13 +386,13 @@ void toastRefusals(
     // The toast is cut at its last line, so what matters most comes first.
     message: [
       if (showCount) ...[
-        if (unread.isNotEmpty && failedNames.isNotEmpty) failedNames,
+        if (unreadNames.isNotEmpty && failedNames.isNotEmpty) failedNames,
         translations.serverSelection.updateAllFailed(n: failed),
         if (chosenUpdateRouteLabel(translations, refusals.chosenRoute)
             case final route?)
           '${translations.settings.updates.title} · $route',
       ],
-      if (unread.isNotEmpty) unread,
+      if (unreadNames.isNotEmpty) unreadNames,
       if (refusals.refused.isNotEmpty)
         translations.addConfig.rejected(count: refusals.refused.length),
       if (refusals.routingRefused case final profile?)
