@@ -1,4 +1,19 @@
 # K3 · Empty state — rules under the card
+Status: proposal #61
+
+## Opening saved data (proposal #61, lost-key)
+- At launch, K3 takes the place of Home until the app can read its data. The lock is 32 in muted-fg,
+  16 above the heading. One action, full width on a phone. The window controls stay available.
+- No answer from the system (OM27, OS5). Try again opens the same data. A timeout, an unknown error
+  or repeated failures never establish that the key is gone. No reset action here.
+- The key is missing or known to be unusable here (OM28, OS6). Start over opens F13. Avoid guessing
+  who changed a password or moved a folder. On Windows only where a password reset could explain it,
+  mention recovery before the press. The old password belongs in Windows, never in Glitch. After
+  restoring access, reopening the app reads the original data.
+- OM29, OS7. Cancel, Back, Esc or closing the window preserves the files. Cancel takes keyboard focus.
+  Only Delete data clears the local store and starts first run. Nothing cancels a subscription with its provider.
+- A retry loop gives no way out after key loss. Reinstalling can leave the same data in place.
+  An automatic reset can destroy recoverable data.
 
 ## Text
 

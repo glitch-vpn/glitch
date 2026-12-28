@@ -177,7 +177,7 @@ function PhoneGeneralGroup({ mode = 'standard' }) {
 // app, whose pick closes the app. Every choice stands on the page but Interface scale (K14). The tablet's has Language
 // too, first of the app's look, and `wide` puts the swatches at the row's end. `pressed`: the tile under a finger, by its
 // id; `column`: the tiles as columns, where their names do not fit (large text).
-function PhoneInterfaceStyled({ style = 'button', look = 'dog', theme = 'dark', scale = '1', mimic = 'glitch', reduceMotion = false, language = null, wide = false, pressed = null, column = false }) {
+function PhoneInterfaceStyled({ style = 'button', look = 'dog', theme = 'dark', scale = '1', mimic = 'glitch', mimicDescription, reduceMotion = false, language = null, wide = false, pressed = null, column = false }) {
   return (
     <Sections>
       <SettingsGroup>
@@ -191,7 +191,7 @@ function PhoneInterfaceStyled({ style = 'button', look = 'dog', theme = 'dark', 
         <ReduceMotionRow on={reduceMotion} description={REDUCE_MOTION_DRAFT} />
       </SettingsGroup>
       <SettingsGroup>
-        <MimicRow selected={mimic} pressed={pressed} column={column} />
+        <MimicRow description={mimicDescription} selected={mimic} pressed={pressed} column={column} />
       </SettingsGroup>
     </Sections>
   );

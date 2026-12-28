@@ -195,3 +195,9 @@ chosen by the Connect button setting (K43, `areas/settings.md`), not by the mode
   Slice (a disc caught on a glitch frame: a second slice beside the still wordmark); Visor (the mascot's visor without the dog:
   an unfinished mascot); Kinescope (a CRT screen with scan lines: the fine texture ripples on the stick and in light themes);
   Signal (the same disc in two rings); a glass disc and a neon blur (no blur in the system, and on the stick it is dearest).
+
+## Opening saved data (K3, proposal #61, lost-key)
+
+Before Home, a keychain that did not answer has Try again alone (OM27, OS5). Only a known missing or
+unusable key gives Start over (OM28, OS6). Show the Windows password hint only where recovery is possible.
+F13 names the local loss and focuses Cancel (OM29, OS7). Only Delete data clears the store for first run.

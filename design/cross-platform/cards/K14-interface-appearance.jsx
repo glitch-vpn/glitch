@@ -179,9 +179,9 @@ function MimicChoices({ selected = 'glitch', pressed = null, column = false }) {
 
 // The row: the label line with its description, the tiles 12 under it. A tap on another app asks first (MimicDialog); a
 // tap on the one in use does nothing.
-function MimicRow({ selected = 'glitch', pressed = null, column = false }) {
+function MimicRow({ selected = 'glitch', pressed = null, column = false, description = MIMIC.description }) {
   return (
-    <SettingsGroupRow icon={MIMIC.icon} label={MIMIC.label} description={MIMIC.description}>
+    <SettingsGroupRow icon={MIMIC.icon} label={MIMIC.label} description={description}>
       <MimicChoices selected={selected} pressed={pressed} column={column} />
     </SettingsGroupRow>
   );
@@ -215,9 +215,12 @@ const MIMIC_BODY = {
   proxy: 'The app closes. The proxy stays on.',
 };
 
-function MimicDialog({ to = 'weather', session = 'vpn', stacked = false }) {
+function MimicDialog({ to = 'weather', session = 'vpn', stacked = false, disclosure = false }) {
   const app = MIMICS.find((mimic) => mimic.id === to);
-  return <Dialog tone="neutral" icon="visibility_off" title={`Switch to ${app.name}?`} body={MIMIC_BODY[session]} verb="Switch" stacked={stacked} />;
+  const body = disclosure && to !== 'glitch'
+    ? `${MIMIC_BODY[session]} Android still shows Glitch in notifications and the app list.`
+    : MIMIC_BODY[session];
+  return <Dialog tone="neutral" icon="visibility_off" title={`Switch to ${app.name}?`} body={body} verb="Switch" stacked={stacked} />;
 }
 
 function ScaleRow({ selected = '1', density, width = SETTINGS_COLUMN - 24 }) {

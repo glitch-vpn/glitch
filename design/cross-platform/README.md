@@ -250,6 +250,7 @@ Each card's rules are in `.rules.md` beside it. The Receive frames open K28's re
 | `screens/S-desktop-send-to-tv.jsx`, `screens/S-phone-send-to-tv.jsx` | SS17, SS18 and SM24–SM26, Send to TV from a config's options (K38) |
 | `flows/flow-S.js` | Flow S's head, labels and rows of frames |
 | `flows/flow-S-steps-choice.js`, `flows/flow-S-steps-favourites.js` | Flow S's steps: 1–15, Home and the choice; 16–23, favourites, a server's options, Send to TV |
+| `screens/S-update-refused.jsx`, `flows/flow-S-steps-refusal.js` | SM103, SM104, SS68, TB58, TV212, the provider's reply with servers still available |
 | `screens/S-no-servers.jsx`, `flows/flow-S-steps-no-servers.js` | Every Home and the first run while a subscription is in and has no servers; the flow file adds the rows of flows L, B, T and O too |
 | `cards/K42-play-button.jsx` | K42's Play/Stop button (approved 2026-12-01 B-0605): its states in its look «Lens», hover, press, focus and disabled, what a screen reader says, and where it stands; its rules in `K42-play-button.rules.md` |
 | `cards/K42-play-home.jsx` | K42, Home with Play (approved 2026-12-01 B-0605): the bottom bar with Play, the status at the top of the page, the countries strip, the provider chosen in the phone's head through a sheet, the desktop's providers' tree, the search |
@@ -309,6 +310,8 @@ Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM2
 | `cards/K21-phone-routing.jsx` | K21, the phone's Routing screen: the link rows, the CONNECTION page, Advanced with its rule rows, bar and form |
 | `system/settings-pages.jsx` | The settings window and page every frame over Settings stands on — here and in the diagnostics flow — on the desktop and the phone, the frames' samples and the cuts their scrolled pages stand at |
 | `screens/N-desktop-settings.jsx`, `screens/N-phone-settings.jsx` | Settings on desktop and phone, including Disguise as app (NM60, NM86, NM87) and custom DNS records (NP58, NM93) |
+| `screens/N-chain-back.jsx` | NM98, NP62, TV211, Back from a chain before Done |
+| `screens/N-disguise.jsx` | NM99–NM105, the disguise question, the notification and Android VPN settings |
 | `screens/N-routing-files.jsx`, `flows/flow-N-steps-84-86.js` | NM88–NM92, NM94–NM97, NP53–NP57, NP59–NP61, exporting and importing groups |
 | `flows/flow-N.js` | Flow N's head, labels and rows of frames (its Android TV and tablet rows are the views `#tv`'s and the tablet's) |
 | `flows/flow-N-steps-1-12.js`, `-13-43.js`, `-44-74.js` | Flow N's steps by number: the desktop's tabs; the phone's screens, Routing's groups, Download updates; the settings added after |
@@ -329,6 +332,7 @@ draw the settings cards from the TV's and the tablet's files.
 | `system/small-phone.jsx` | A small phone at a large text size: `SmallPhone`, a stage of 320 × 480 with Android's bars and its keyboard round any phone frame, and `LargeText`, which grows a frame's text as the system's text size does |
 | `cards/K1-window-header.jsx` | K1, the window and the header: the logo and its art, the window controls, the bell, win-header, the iOS status bar, the phone's header and a pushed screen's header |
 | `cards/K2-rail.jsx` | K2, the rail with the hotspot's item, the quick theme toggler, the phone's bottom navigation |
+| `screens/O-saved-data.jsx`, `flows/flow-O.js` | OM27–OM29, OS5–OS7, opening saved data before Home |
 | `cards/K3-empty-state.jsx`, `data/no-servers-reasons.js` | K3, the empty state, No servers; the same place while a subscription is in and has none, and the reasons it names |
 | `cards/K4-status-bar.jsx` | K4, bottom-status-bar: the traffic bar, the status row and its details, the subscriptions' bar, the advanced footer, the connection mode's chip and line |
 | `cards/K5-advanced-table.jsx` | K5, the servers table's measures and columns, its toolbar and head, the connection details |

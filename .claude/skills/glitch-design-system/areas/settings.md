@@ -179,6 +179,10 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   «The app closes.» alone without a session (NM60), also while connecting. While connected or switching,
   add «The VPN stays on.» (NM87) or «The proxy stays on.» (NM86) according to the live session.
   The ring stays on the tile in use. Cancel keeps the disguise, Switch applies it.
+- **K14 disguise on Android** (proposal #61, NM99–NM105). The row is limited to the Home screen.
+  Before switching to a disguise, add «Android still shows Glitch in notifications and the app list.»
+  Keep the live session sentence. Change the notification at once, the session name at the next
+  connection, with no reconnect. See `notifications.md`.
 - **K14 Reduce motion** (B-0579; the person approved the row and its frames NS16, NM51, TV93 on 2026-11-30, q32). A row
   with an F3 toggle turns on the Reduce motion look (K40): the still wordmark and the still mascot. The mode only stops, it swaps nothing (B-0618,
   2026-12-02); which look Connect takes is the Connect button row (K43). It
@@ -645,6 +649,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   server». Under them, while fewer than three, the F1 link «Add server» (`add`), a body-s `muted-fg` line
   «Traffic leaves through the last server». The footer — the F1 secondary «Done» across the width, disabled
   until two servers are set; Done returns to the rule with the chain. Strings are drafts.
+  **Back from a changed chain** (proposal #1292, NM98, NP62, TV211) asks «Discard changes?» over the
+  picker. Cancel keeps the hops, Discard returns to the unchanged rule. Closing the whole panel skips it.
 - **K17 geo files:** a geodat is a header, the file's name in row-title at the left and, at the right
   edge, the refresh — an F1 ghost icon-btn `reset` (28 on the desktop, 32 on the phone) that turns into the
   loader (3 bars) while the file downloads; it has no card of its own. 8 under it the URL in the F2
