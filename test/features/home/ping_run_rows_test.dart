@@ -512,7 +512,6 @@ class _ProviderListState extends ConsumerState<_ProviderList> {
         pickServer: (_, _, {onPicked}) async {},
         rename: (_) {},
         renamingServerId: null,
-        failedUpdateId: null,
         scrollToCountry: (_) {},
         onUserScroll: (_) => false,
         onListChanged: () {},

@@ -35,13 +35,12 @@ void main() {
   ) async {
     final context = await pump(tester);
 
-    showNoticeToast(
-      context,
+    noticeToast(
       type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: 'We move **Frankfurt** to [new hardware](https://a.example/x)',
       openCentre: () {},
-    );
+    ).show(context);
     await tester.pump();
 
     expect(find.text('SecureNet VPN'), findsOneWidget);
@@ -52,13 +51,12 @@ void main() {
     final context = await pump(tester);
     var opened = 0;
 
-    showNoticeToast(
-      context,
+    noticeToast(
       type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: 'Maintenance on Friday',
       openCentre: () => opened++,
-    );
+    ).show(context);
     await tester.pump();
     await tester.tap(find.text('Maintenance on Friday'));
     await tester.pumpAndSettle();
@@ -73,13 +71,12 @@ void main() {
     final context = await pump(tester);
     var opened = 0;
 
-    showNoticeToast(
-      context,
+    noticeToast(
       type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: 'Maintenance on Friday',
       openCentre: () => opened++,
-    );
+    ).show(context);
     await tester.pump();
     await tester.tap(
       find.bySemanticsLabel(AppLocale.en.translations.accessibility.close),
@@ -95,13 +92,12 @@ void main() {
   ) async {
     final context = await pump(tester);
 
-    showNoticeToast(
-      context,
+    noticeToast(
       type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: List.filled(40, 'plenty').join(' '),
       openCentre: () {},
-    );
+    ).show(context);
     await tester.pump();
 
     final message = tester.widget<Text>(find.textContaining('plenty').first);
@@ -114,16 +110,66 @@ void main() {
   ) async {
     final context = await pump(tester);
 
-    showSeveralNoticesToast(
+    severalNoticesToast(
       context,
       providerNames: const ['Alpha', 'Beta', 'Alpha'],
       count: 3,
       openCentre: () {},
-    );
+    ).show(context);
     await tester.pump();
 
     expect(find.text('3 new notifications'), findsOneWidget);
     expect(find.text('Alpha, Beta'), findsOneWidget);
+  });
+
+  testWidgets('the list ends between names when another would not fit', (
+    tester,
+  ) async {
+    final context = await pump(tester);
+    severalNoticesToast(
+      context,
+      providerNames: ['Alpha', 'W' * 120],
+      count: 2,
+      openCentre: () {},
+    ).show(context);
+    await tester.pump();
+    expect(find.text('Alpha …'), findsOneWidget);
+  });
+
+  testWidgets('a name that needs two lines is still shown whole', (
+    tester,
+  ) async {
+    final context = await pump(tester);
+    final name = List.filled(6, 'Provider').join(' ');
+    expect(toastProviderNames(context, [name], pushed: true), name);
+  });
+
+  testWidgets('only the count remains when no name fits', (tester) async {
+    final context = await pump(tester);
+    severalNoticesToast(
+      context,
+      providerNames: ['W' * 128, 'M' * 128],
+      count: 2,
+      openCentre: () {},
+    ).show(context);
+    await tester.pump();
+    expect(find.text('2 new notifications'), findsOneWidget);
+    expect(find.byType(Text), findsOneWidget);
+  });
+
+  testWidgets('a long first name leaves room for the next whole name', (
+    tester,
+  ) async {
+    final context = await pump(tester);
+    severalNoticesToast(
+      context,
+      providerNames: ['W' * 128, 'Beta'],
+      count: 2,
+      openCentre: () {},
+    ).show(context);
+    await tester.pump();
+    expect(find.textContaining('Beta'), findsOneWidget);
+    expect(find.textContaining('WW'), findsNothing);
   });
 
   testWidgets('an app notice carries its kind glyph before the title', (
@@ -131,14 +177,13 @@ void main() {
   ) async {
     final context = await pump(tester);
 
-    showNoticeToast(
-      context,
+    noticeToast(
       type: GlitchToastType.error,
       title: 'VPN Cloud',
       text: "Couldn't update the subscription",
       icon: context.tokens.icons.noticeRefused,
       openCentre: () {},
-    );
+    ).show(context);
     await tester.pump();
 
     expect(find.byIcon(context.tokens.icons.noticeRefused), findsOneWidget);
@@ -149,13 +194,12 @@ void main() {
   ) async {
     final context = await pump(tester, mode: ShellMode.desktopSimple);
 
-    showNoticeToast(
-      context,
+    noticeToast(
       type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: 'Maintenance on Friday',
       openCentre: () {},
-    );
+    ).show(context);
     await tester.pump();
 
     final box = tester.getRect(find.byType(GlitchToast));
@@ -168,13 +212,12 @@ void main() {
     tester,
   ) async {
     final context = await pump(tester, mode: ShellMode.desktopSimple);
-    showNoticeToast(
-      context,
+    noticeToast(
       type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: 'Maintenance on Friday',
       openCentre: () {},
-    );
+    ).show(context);
     await tester.pump();
 
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -197,13 +240,12 @@ void main() {
   ) async {
     final context = await pump(tester);
 
-    showNoticeToast(
-      context,
+    noticeToast(
       type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: 'a **b** _c_ [d](https://x.example/y)',
       openCentre: () {},
-    );
+    ).show(context);
     await tester.pump();
 
     final text = tester.widget<Text>(find.textContaining('a b c d'));
@@ -220,12 +262,12 @@ void main() {
   ) async {
     final context = await pump(tester);
 
-    showSeveralNoticesToast(
+    severalNoticesToast(
       context,
       providerNames: const [],
       count: 2,
       openCentre: () {},
-    );
+    ).show(context);
     await tester.pump();
 
     expect(find.text('2 new notifications'), findsOneWidget);
@@ -239,15 +281,14 @@ void main() {
       var action = 0;
       var opened = 0;
 
-      showNoticeToast(
-        context,
+      noticeToast(
         type: GlitchToastType.info,
         title: 'Example VPN',
         text: 'This subscription has ended',
         actionLabel: 'Renew',
         onAction: () => action++,
         openCentre: () => opened++,
-      );
+      ).show(context);
       await tester.pump();
       await tester.tap(find.text('Renew'));
       await tester.pumpAndSettle();

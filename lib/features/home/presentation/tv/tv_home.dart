@@ -28,7 +28,7 @@ import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_container_route.dart';
 import '../../../../core/ui/glitch_content_warning.dart';
 import '../../../../core/ui/glitch_dialog.dart';
-import '../../../../core/ui/glitch_toast.dart';
+import '../provider_servers.dart' show updateWarning;
 import '../../../../core/ui/keyboard_focus.dart';
 import '../../../../core/ui/remote_controls.dart';
 import '../../../../core/ui/store_failure_card.dart';
@@ -62,7 +62,8 @@ import '../server_actions.dart'
         measureGroupPings,
         measureServerPing,
         providerMenu,
-        toastRefusals,
+        refreshProvider,
+        refreshEverySubscription,
         toggleServerFavourite;
 import 'tv_edit_config.dart';
 import 'tv_focus_hub.dart';
@@ -193,8 +194,6 @@ class _TvHomeState extends ConsumerState<TvHome> with HeldServerOrder<TvHome> {
   /// What [_placeOf] said of the focus at the last rebuild.
   Object? _focusPlace;
 
-  /// The tile whose last Update failed; the warning stays under its head.
-  Object? _failedUpdateId;
   _Model? _model;
 
   @override
@@ -844,7 +843,6 @@ class _TvHomeState extends ConsumerState<TvHome> with HeldServerOrder<TvHome> {
     setState(() {
       _listedId = _openId;
       _countryInView.value = null;
-      _failedUpdateId = _failedUpdateId == _openId ? _failedUpdateId : null;
     });
   }
 
@@ -1168,38 +1166,14 @@ class _TvHomeState extends ConsumerState<TvHome> with HeldServerOrder<TvHome> {
   }
 
   Future<void> _update() async {
-    final model = _model!;
-    final id = model.listId;
-    final report = repositoryFailureReporter(context);
-    final toasts = GlitchToastMessenger.maybeOf(context);
-    final translations = context.t;
-    var failed = false;
-    var refusals = RefreshRefusals.empty;
-    switch (id) {
+    switch (_model!.listId) {
       case autoTileId:
-        final result = await _controller.refreshEverySubscription();
-        report(result);
-        if (result case Ok(:final value)) {
-          failed = value.failed > 0;
-          refusals = value.refusals;
-        }
+        await refreshEverySubscription(context, _controller);
       case ProviderGroupKey(:final providerId):
-        final result = await _controller.refreshSubscription(providerId);
-        report(result);
-        if (result case Ok(:final value)) {
-          failed = value.fetchFailed;
-          refusals = value;
-        }
+        await refreshProvider(context, providerId, toastsFetchFailure: false);
       case FavouritesGroupKey():
         return;
     }
-    toastRefusals(
-      toasts,
-      translations,
-      refusals,
-      subscriptions: model.subscriptions,
-    );
-    if (mounted) setState(() => _failedUpdateId = failed ? id : null);
   }
 
   Future<void> _fetchServers(int providerId) async {
@@ -1551,8 +1525,8 @@ class _Pane extends ConsumerWidget {
               hub.current?.zone == TvZone.ping,
         ),
         SizedBox(height: tokens.metrics.spacingSm),
-        if (state._failedUpdateId == id) ...[
-          GlitchContentWarning(text: translations.subscription.updateFailed),
+        if (updateWarning(context, ref, group) case final warning?) ...[
+          GlitchContentWarning(text: warning),
           SizedBox(height: tokens.metrics.spacingSm),
         ],
         if (model.hasAuto ||

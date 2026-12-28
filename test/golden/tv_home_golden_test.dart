@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
@@ -439,7 +440,13 @@ void main() {
   // still on Update.
   // Design golden: TV65 goldens/tv_home_tv65
   _frames('tv65', 'an update that failed', (tester, variant) async {
-    await openDetails(tester, variant);
+    CountingRefresh.reset();
+    await pumpTvProviders(
+      tester,
+      variant: variant,
+      state: SubscriptionState.transient,
+    );
+    await openGlitchDetails(tester);
     CountingRefresh.fetchFails = true;
     await pressKeys(tester, [_select]);
     await pumpFrames(tester, frames: 6);

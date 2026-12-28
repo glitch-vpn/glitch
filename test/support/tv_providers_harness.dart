@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/net/device_network.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -19,6 +20,7 @@ import 'package:glitch/i18n/translations.g.dart';
 
 import 'fixtures.dart';
 import 'home_harness.dart';
+import 'no_servers_store.dart';
 import 'pump_screen.dart';
 import 'tv_harness.dart';
 
@@ -58,6 +60,9 @@ Future<TvProviders> pumpTvProviders(
   WidgetTester tester, {
   ThemeVariant variant = ThemeVariant.dark,
   bool withOwn = true,
+  NoServersStore? rows,
+  DeviceNetwork network = const UnknownDeviceNetwork(),
+  SubscriptionState state = SubscriptionState.ok,
 }) async {
   final store = inMemoryStore();
   for (final (id, name) in [(2, 'Example VPN'), (3, 'SecureNet VPN')]) {
@@ -88,9 +93,12 @@ Future<TvProviders> pumpTvProviders(
     selection: null,
     variant: variant,
     db: store,
+    noServersStore: rows,
+    network: network,
     subscriptions: {
       2: subscriptionWithProvider(
         providerId: 2,
+        state: state,
         providerName: 'Example VPN',
         subscriptionHost: 'panel.glitch.example',
         lastSuccessAt: DateTime(2026, 8, 26, 8, 40),

@@ -155,14 +155,10 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   void initState() {
     super.initState();
     listScroll.addListener(followList);
-    listPlace.failedUpdateId.addListener(_updateWarning);
   }
-
-  void _updateWarning() => setState(() {});
 
   @override
   void dispose() {
-    listPlace.failedUpdateId.removeListener(_updateWarning);
     listScroll.dispose();
     countryScroll.dispose();
     countryInView.dispose();
@@ -314,12 +310,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     if (provider == null) return;
     // Where there are no servers the page itself says why.
     final saysWhy = isEmptySubscription(built.groups[listed]!);
-    final failed = await refreshProvider(
-      context,
-      provider.id,
-      toastsFetchFailure: !saysWhy,
-    );
-    listPlace.failedUpdateId.value = failed && !saysWhy ? listed : null;
+    await refreshProvider(context, provider.id, toastsFetchFailure: !saysWhy);
   }
 
   Future<void> pingAll(Object listed) => switch (listed) {
@@ -336,7 +327,6 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     pickServer: pickServer,
     rename: rename,
     renamingServerId: renamingServerId,
-    failedUpdateId: listPlace.failedUpdateId.value,
     scrollToCountry: scrollToCountry,
     onUserScroll: onUserScroll,
     onListChanged: _followOnceLaidOut,
@@ -570,7 +560,6 @@ class ProviderServersHandlers {
     required this.pickServer,
     required this.rename,
     required this.renamingServerId,
-    required this.failedUpdateId,
     required this.scrollToCountry,
     required this.onUserScroll,
     required this.onListChanged,
@@ -590,8 +579,6 @@ class ProviderServersHandlers {
   final void Function(int? serverId) rename;
   final int? renamingServerId;
 
-  /// The tile whose last Update failed.
-  final Object? failedUpdateId;
   final ValueChanged<String> scrollToCountry;
   final bool Function(UserScrollNotification notification) onUserScroll;
 
@@ -611,7 +598,6 @@ class ProviderServersHandlers {
         pickServer: pickServer ?? this.pickServer,
         rename: rename,
         renamingServerId: renamingServerId,
-        failedUpdateId: failedUpdateId,
         scrollToCountry: scrollToCountry,
         onUserScroll: onUserScroll,
         onListChanged: onListChanged,
@@ -1109,10 +1095,18 @@ watchShelf(
   return (subscriptions: subscriptions, tiles: tiles, openId: openId);
 }
 
+/// The warning a Home that lists servers draws under the head of [group], which
+/// a page with no servers leaves to its own words.
+String? updateWarning(BuildContext context, WidgetRef ref, ServerGroup? group) {
+  final id = group?.provider?.id;
+  if (group == null || id == null || isEmptySubscription(group)) return null;
+  return watchUpdateWarning(context, ref, id, onHome: true);
+}
+
 /// The provider's block of a Home with Play: the open provider's head, the
 /// failed update's warning and the search inside the provider. [actions] is
 /// where the layouts differ.
-class ProviderTopBlock extends StatelessWidget {
+class ProviderTopBlock extends ConsumerWidget {
   const ProviderTopBlock({
     required this.model,
     required this.handlers,
@@ -1135,8 +1129,7 @@ class ProviderTopBlock extends StatelessWidget {
   final PaneActions actions;
 
   @override
-  Widget build(BuildContext context) {
-    final translations = context.t;
+  Widget build(BuildContext context, WidgetRef ref) {
     final group = model.openGroup;
 
     return Column(
@@ -1150,8 +1143,8 @@ class ProviderTopBlock extends StatelessWidget {
           pickOpen: pickOpen,
           actions: actions,
         ),
-        if (handlers.failedUpdateId == model.openId)
-          GlitchContentWarning(text: translations.subscription.updateFailed),
+        if (updateWarning(context, ref, group) case final warning?)
+          GlitchContentWarning(text: warning),
         if (group != null && group.servers.isNotEmpty)
           OpenTileSearchField(
             key: ValueKey(model.openId),

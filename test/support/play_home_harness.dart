@@ -15,6 +15,7 @@ import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/net/device_network.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -24,6 +25,7 @@ import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 
 import 'fake_vpn_service.dart';
+import 'no_servers_store.dart';
 import 'pump_screen.dart';
 import 'tv_harness.dart';
 
@@ -47,6 +49,8 @@ Future<FakeVpnService> pumpPlayHome(
   /// The store's groups as they change, in place of [groups].
   Stream<List<ProviderWithServers>>? groupsStream,
   Map<int, SubscriptionWithProvider>? subscriptions,
+  NoServersStore? noServersStore,
+  DeviceNetwork network = const UnknownDeviceNetwork(),
   ServerSelection? selection = const SelectedServer(11),
   ThemeVariant variant = ThemeVariant.dark,
   AppLocale locale = AppLocale.en,
@@ -75,6 +79,8 @@ Future<FakeVpnService> pumpPlayHome(
     groupsStream: groupsStream,
     scale: scale,
     subscriptions: subscriptions,
+    noServersStore: noServersStore,
+    network: network,
     selection: selection,
     variant: variant,
     locale: locale,

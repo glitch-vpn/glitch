@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -23,6 +24,7 @@ import 'package:glitch/i18n/translations.g.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
 import '../../support/lazy_list_rows.dart';
+import '../../support/no_servers_store.dart';
 import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
 import '../../support/small_phone.dart';
@@ -403,8 +405,10 @@ void main() {
     addTearDown(CountingRefresh.reset);
     CountingRefresh.fetchFails = true;
     useSystemBars(tester, _bars);
+    final rows = NoServersStore(subscriptionWithProvider(providerId: 2));
     await pumpPlayHome(
       tester,
+      noServersStore: rows,
       // The least that holds the state: a line more in the block takes it.
       size: const Size(360, 660 + 48),
       groups: homeGroups(long: true),
@@ -421,6 +425,10 @@ void main() {
     final block = tester.getSize(_block).height;
     await tester.tap(
       find.bySemanticsLabel(AppLocale.en.translations.serverSelection.update),
+    );
+    rows.row = subscriptionWithProvider(
+      providerId: 2,
+      state: SubscriptionState.transient,
     );
     await pumpFrames(tester);
     expect(tester.getSize(_block).height, greaterThan(block));
@@ -753,8 +761,10 @@ void main() {
     addTearDown(CountingRefresh.reset);
     CountingRefresh.fetchFails = true;
     useSystemBars(tester, _bars);
+    final rows = NoServersStore(subscriptionWithProvider(providerId: 2));
     await pumpPlayHome(
       tester,
+      noServersStore: rows,
       size: _roomForFour,
       groups: homeGroups(long: true),
       selection: null,
@@ -770,6 +780,10 @@ void main() {
 
     await tester.tap(
       find.bySemanticsLabel(AppLocale.en.translations.serverSelection.update),
+    );
+    rows.row = subscriptionWithProvider(
+      providerId: 2,
+      state: SubscriptionState.transient,
     );
     await pumpFrames(tester);
 

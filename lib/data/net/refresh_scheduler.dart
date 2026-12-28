@@ -158,12 +158,14 @@ class RefreshScheduler {
 
   final ValueNotifier<Set<int>> _trying = ValueNotifier(const {});
 
-  final Map<int, List<ParseFailure>> _refused = {};
+  final Map<int, RefreshOutcome> _answers = {};
+
+  RefreshOutcome? lastAnswer(int providerId) => _answers[providerId];
 
   /// The entries that did not read in the last answer of [providerId], whoever
   /// asked for it.
   List<ParseFailure> refusedOf(int providerId) =>
-      _refused[providerId] ?? const [];
+      _answers[providerId]?.refused ?? const [];
 
   /// The providers a fetch is open for, whoever asked for it.
   ValueListenable<Set<int>> get trying => _trying;
@@ -277,7 +279,7 @@ class RefreshScheduler {
         if (result case Ok(:final value) when !value.isOvertaken) {
           final owner = value.providerId;
           wasCutOff = value.wasCutOff;
-          _refused[owner] = value.refused;
+          _answers[owner] = value;
           await _holds.replace(owner, value.held, now: _nowUtc());
         }
         return result;

@@ -186,13 +186,12 @@ void main() {
           variant: variant.value,
           tickersEnabled: true,
         );
-        showNoticeToast(
-          tester.element(find.byKey(const Key('toast-body'))),
+        noticeToast(
           type: GlitchToastType.info,
           title: 'SecureNet VPN',
           text: _markedText,
           openCentre: () {},
-        );
+        ).show(tester.element(find.byKey(const Key('toast-body'))));
         await pumpFrames(tester, frames: 6);
         await expectLater(
           find.byType(MaterialApp),
@@ -213,13 +212,12 @@ void main() {
         variant: variant.value,
         tickersEnabled: true,
       );
-      showNoticeToast(
-        tester.element(find.byKey(const Key('toast-body'))),
+      noticeToast(
         type: GlitchToastType.info,
         title: 'SecureNet VPN',
         text: _markedText,
         openCentre: () {},
-      );
+      ).show(tester.element(find.byKey(const Key('toast-body'))));
       await pumpFrames(tester, frames: 6);
       await expectLater(
         find.byType(MaterialApp),

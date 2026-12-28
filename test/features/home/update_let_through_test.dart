@@ -292,7 +292,10 @@ void main() {
     );
     await tester.tap(find.byTooltip(_t.accessibility.update).first);
     await pumpFrames(tester);
-    expect(said(tester), _t.serverSelection.updateAllFailed(n: 1));
+    expect(
+      said(tester),
+      'Example VPN\n${_t.serverSelection.updateAllFailed(n: 1)}',
+    );
     expect(inToast(_letThrough.allow), findsNothing);
   }, variant: windows);
 

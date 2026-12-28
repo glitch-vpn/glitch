@@ -6490,8 +6490,11 @@ void main() {
             ).providerId;
         final home = other.read(homeControllerProvider.notifier);
         final answer = valueOf(await home.refreshSubscription(added));
-        expect(answer.fetches.keys, [kept]);
-        expect(answer.refusedProviderIds, {kept});
+        final scheduler = other.read(refreshSchedulerProvider);
+        expect(answer.providerId, kept);
+        expect(answer.refused.single.entry, 'hy://…');
+        expect(scheduler.refusedOf(kept), same(answer.refused));
+        expect(scheduler.lastAnswer(added), isNull);
         expect(other.read(homeControllerProvider).refreshing, isEmpty);
       },
     );
@@ -6857,17 +6860,64 @@ void main() {
           final subscriptions = other.read(subscriptionRepositoryProvider);
           await subscriptions.createSubscription('https://one.example.com/sub');
           await subscriptions.createSubscription('https://two.example.com/sub');
-          final (:failed, :refusals) = valueOf(
+          final answers = valueOf(
             await other
                 .read(homeControllerProvider.notifier)
                 .refreshEverySubscription(),
           );
           await other.read(geoGroupFetcherProvider).idle;
-          expect(failed, 2);
-          expect(refusals.chosenRoute, mixed ? null : UpdateRouteChoice.proxy);
+          expect(
+            answers.values.where((answer) => answer.fetchFailed),
+            hasLength(2),
+          );
+          expect(
+            answers.values
+                .map((answer) => answer.chosenRoute)
+                .toSet()
+                .singleOrNull,
+            mixed ? null : UpdateRouteChoice.proxy,
+          );
         },
       );
     }
+
+    test(
+      'Update all replaces the survivor’s failure with the joined entries',
+      () async {
+        const current = 'https://panel.example.com/current';
+        final other = overTransport(
+          FakeSubscriptionTransport([
+            fetchResponse(503),
+            fetchResponse(410, headers: const {'new-url': current}),
+            fetchResponse(200, body: '$oneServerLink\nhy://a@c.example:1'),
+          ]),
+        );
+        final subscriptions = other.read(subscriptionRepositoryProvider);
+        final kept = valueOf(await subscriptions.createSubscription(current));
+        await subscriptions.createSubscription('https://panel.example.com/old');
+        final home = other.read(homeControllerProvider.notifier);
+        final answers = valueOf(await home.refreshEverySubscription());
+        expect(answers.keys, [kept.providerId]);
+        expect(answers.values.single.fetchFailed, isFalse);
+        expect(answers.values.single.refused.single.entry, 'hy://…');
+      },
+    );
+
+    test('Update all omits a provider deleted during its fetch', () async {
+      final transport = HeldSubscriptionTransport([fetchResponse(503)]);
+      final other = overTransport(transport);
+      final subscription = valueOf(
+        await other
+            .read(subscriptionRepositoryProvider)
+            .createSubscription('https://one.example.com/sub'),
+      );
+      final home = other.read(homeControllerProvider.notifier);
+      final update = home.refreshEverySubscription();
+      await transport.entered.future;
+      valueOf(await home.deleteProvider(subscription.providerId));
+      transport.release();
+      expect(valueOf(await update), isEmpty);
+    });
 
     test('refreshes every subscription together and counts the failures, '
         'leaving the own configs out', () async {
@@ -6883,14 +6933,20 @@ void main() {
           .addConfigs('vless://uuid@a.example.com:443#A');
       transport.calls.clear();
 
-      final (:failed, :refusals) = valueOf(
+      final answers = valueOf(
         await other
             .read(homeControllerProvider.notifier)
             .refreshEverySubscription(),
       );
 
-      expect(failed, 1);
-      expect(refusals.refused.single.entry, 'hy://…');
+      expect(
+        answers.values.where((answer) => answer.fetchFailed),
+        hasLength(1),
+      );
+      expect(
+        answers.values.expand((answer) => answer.refused).single.entry,
+        'hy://…',
+      );
       expect(transport.calls.map((call) => call.url.host).toSet(), {
         'good.example.com',
         'bad.example.com',
@@ -6915,8 +6971,8 @@ void main() {
         final second = notifier.refreshEverySubscription();
 
         transport.release();
-        expect(valueOf(await first).failed, 0);
-        expect(valueOf(await second).failed, 0);
+        expect(valueOf(await first).values.single.fetchFailed, isFalse);
+        expect(valueOf(await second), isEmpty);
         expect(transport.calls, hasLength(1));
       },
     );

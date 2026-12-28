@@ -192,8 +192,10 @@ final class FirstFetchFailed extends FirstFetch {
 /// refusal of an entry, so [isEmpty] ignores it.
 class RefreshRefusals {
   const RefreshRefusals({
-    this.fetches = const {},
-    this.refusedProviderIds = const {},
+    this.providerId,
+    this.skipped = false,
+    this.offline = false,
+    this.definitive = false,
     this.refused = const [],
     this.routingRefused,
     this.fetchFailed = false,
@@ -204,11 +206,13 @@ class RefreshRefusals {
 
   static const empty = RefreshRefusals();
 
-  /// A completed fetch per provider, null on success. An update already
-  /// under way contributes nothing until its own answer comes.
-  final Map<int, FetchFailure?> fetches;
+  /// The subscription that kept the answer after any join.
+  final int? providerId;
 
-  final Set<int> refusedProviderIds;
+  /// A duplicate press or a fetch overtaken by another write has no result.
+  final bool skipped;
+  final bool offline;
+  final bool definitive;
   final List<ParseFailure> refused;
   final RoutingLinkRefusal? routingRefused;
   final bool fetchFailed;
@@ -225,10 +229,8 @@ class RefreshRefusals {
   bool get isNotEmpty => !isEmpty;
 }
 
-/// What an update of every subscription came to: how many could not be fetched,
-/// and what the others' answers refused. It holds a route only where every
-/// failure shares it.
-typedef EveryRefresh = ({int failed, RefreshRefusals refusals});
+/// Each completed update keeps its provider, including the entries it refused.
+typedef EveryRefresh = Map<int, RefreshRefusals>;
 
 /// What a server picked from the list of [group] records as its origin: the
 /// built-in group's key, and null for a provider's, whose list is the server's
@@ -1190,7 +1192,7 @@ class HomeController extends _$HomeController {
     // A second tap while the first fetch is open would dial the provider again
     // and stack a second toast over the first one's.
     if (state.refreshing.contains(providerId)) {
-      return const Ok(RefreshRefusals.empty);
+      return const Ok(RefreshRefusals(skipped: true));
     }
 
     state = state.copyWith(refreshing: {...state.refreshing, providerId});
@@ -1199,11 +1201,18 @@ class HomeController extends _$HomeController {
           .read(refreshSchedulerProvider)
           .refreshNow(providerId, letThrough: letThrough);
       return switch (refreshed) {
+        Ok(:final value) when value.isOvertaken => const Ok(
+          RefreshRefusals(skipped: true),
+        ),
         Ok(:final value) => Ok(
           RefreshRefusals(
-            fetches: {value.providerId: value.failure},
-            refusedProviderIds: {
-              if (value.refused.isNotEmpty) value.providerId,
+            providerId: value.providerId,
+            offline: value.noServers?.reason == NoServersReason.offline,
+            definitive: switch (value.failure?.status) {
+              final status? => SubscriptionRepository.isDefinitiveRefusal(
+                status,
+              ),
+              null => false,
             },
             refused: value.refused,
             routingRefused: value.routingRefused,
@@ -1228,9 +1237,8 @@ class HomeController extends _$HomeController {
   }
 
   /// Fetches every subscription now, all together: they are different hosts,
-  /// so one slow provider does not hold up the rest. Answers how many could
-  /// not be updated, and what the answers refused, taken together. A
-  /// subscription already being refreshed is not dialled again.
+  /// so one slow provider does not hold up the rest. Only completed updates
+  /// contribute an answer. An open fetch is not started again.
   Future<Result<EveryRefresh, RepositoryFailure>>
   refreshEverySubscription() async {
     if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
@@ -1246,40 +1254,33 @@ class HomeController extends _$HomeController {
         if (group.provider.kind == ProviderKind.subscription) group.provider.id,
     };
     _fetchAwaitedGeoFiles(providerIds);
+    final scheduler = ref.read(refreshSchedulerProvider);
     final results = await Future.wait([
-      for (final providerId in providerIds) _refreshSubscription(providerId),
+      for (final providerId in providerIds)
+        _refreshSubscription(providerId).then((result) {
+          final owner = switch (result) {
+            Ok(:final value) => value.providerId ?? providerId,
+            Err() => providerId,
+          };
+          return (owner, result, scheduler.lastAnswer(owner));
+        }),
     ]);
-    final failures = <UpdateRouteChoice?>[];
-    for (final result in results) {
+    final answers = <int, RefreshRefusals>{};
+    for (final (id, result, answer) in results) {
+      // A faster provider may already have answered a retry.
+      if (scheduler.lastAnswer(id) != answer) continue;
       switch (result) {
         case Err(failure: KillSwitchHolding()):
           return const Err(KillSwitchHolding());
+        case Err(failure: ProviderMissing()):
+          continue;
         case Err():
-          failures.add(null);
+          answers[id] = const RefreshRefusals(fetchFailed: true);
         case Ok(:final value):
-          if (value.fetchFailed) failures.add(value.chosenRoute);
+          if (!value.skipped) answers[id] = value;
       }
     }
-    final answers = [
-      for (final result in results)
-        if (result case Ok(:final value)) value,
-    ];
-    return Ok((
-      failed: failures.length,
-      refusals: RefreshRefusals(
-        fetches: {for (final answer in answers) ...answer.fetches},
-        createdRefusalNotice: answers.any(
-          (answer) => answer.createdRefusalNotice,
-        ),
-        refusedProviderIds: {
-          for (final answer in answers) ...answer.refusedProviderIds,
-        },
-        refused: [for (final answer in answers) ...answer.refused],
-        routingRefused:
-            answers.map((answer) => answer.routingRefused).nonNulls.firstOrNull,
-        chosenRoute: failures.toSet().singleOrNull,
-      ),
-    ));
+    return Ok(answers);
   }
 
   Future<Result<SavedServer, RepositoryFailure>> deleteServer(

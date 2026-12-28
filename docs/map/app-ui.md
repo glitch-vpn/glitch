@@ -1306,10 +1306,10 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   where a harness builds its own `MaterialApp` without the layer.
   **On the television** every toast is F8's `remote` (`GlitchToast.remote`): the desktop's toast up to
   `televisionMaxWidth` (420) with padding 0 12 and no ×, drawn at the foot of the title-safe area on the main
-  column's start edge (`TvLayout`), one at a time. A toast with an action replaces whatever stands; one without an action that arrives while an
-  action toast holds the D-pad waits behind it (`_ToastHost._waiting`, one slot, the newest waiting toast replacing
-  an older one) and shows when that one closes, so an Undo the remote cannot press again is never lost; otherwise
-  the newest replaces the one before. One without an action runs the timer; one with an action has no timer. Its action takes the D-pad one frame after it is drawn (`_RemoteToastCard`: an explicit
+  column's start edge (`TvLayout`), one at a time. Actions take priority. Update reports and
+  refusal notices each get a turn in arrival order, including those interrupted by an action. Other timed
+  toasts keep only the newest while they wait for the D-pad or an update report. Only a toast without an
+  action runs the timer. An action takes the D-pad one frame after it is drawn (`_RemoteToastCard`, an explicit
   `requestFocus`, since `autofocus` yields to a scope that already holds focus), the arrows are consumed inside
   it, and OK runs the action and removes it. Back is answered by `GlitchToastHost`, which stands above
   `MaterialApp` as a `WidgetsBindingObserver` so it is asked before the app's navigator: a route's `PopScope`
@@ -1348,7 +1348,12 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   column is left out whole (the traffic bar with its figures), never cut; the phone's and the portrait tablet's head (the name a picker) runs
   its facts under the buttons, the whole width, and the expiry gives way before the traffic. A feature
   added to one Home is added there. While Home is open, `HomeShell` holds `ProviderListPlace` (`provider_list_place.dart`).
-  A tablet's turn draws another page with the same search, server first in sight, ranking history and failed update.
+  A tablet's turn keeps the search, server first in sight and ranking history. The warning on the
+  open provider and in TV Details reads the stored subscription through the same `line` as K4 and K11, and only
+  after an update that failed: a 402 is an answer, and the head's figures tell it. On the desktop's List K4's bar
+  keeps its figures while the open head has the warning, and says the line itself under another head or a search.
+  While the device is offline Home says so once. When it returns the stored failure still stands until an
+  update succeeds.
   The movement clock belongs to the page. Another provider drops the search and the place.
   A layout differs only in how it places the parts (a countries column or a strip). The
   status at the top of a Home with Play is `PlayStatusHead`; the television's and the mascot Home's are `HomeHero`'s and
@@ -1654,17 +1659,19 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   passes no star and no options. In a chain's list the server of another place is dimmed under «Already in the chain»
   (`ServerChoiceRow.unavailable`) and takes no press; the place's own server is the selected row.
   A subscription is refreshed by the reset beside it: in K11's summary and in the header of its K12 group
-  (`refreshProvider`; an own group has none). Update and Update all say how many subscriptions failed,
-  except when the only failure is a definitive refusal. Its toast names the provider and opens the
-  notification centre at that refusal. Another refusal updates the same item and shows its toast
-  again without another push. After dismissal the toast still names the provider and leaves the item hidden.
-  A successful refresh, manual or scheduled, clears that provider's failure toast, including one behind another toast.
+  (`refreshProvider`; an own group has none). Update and Update all name the providers whose downloads
+  failed. Offline they say «No internet» once. A definitive refusal opens its item in the notification
+  centre. Repeat refusals share one toast that opens the newest of those items, without another push.
+  A dismissed item stays hidden and the update names its provider in the error toast.
+  A successful refresh, manual or scheduled, clears that provider's warning and its part of any toast,
+  including one behind another toast or waiting on TV. `showReport` removes that provider in place.
+  The names, counts and tap follow the providers left. The position and countdown stay the same.
   Updates already in progress contribute no result to a second press.
   `EveryProviderActions` is the pair over every provider —
   K5's toolbar beside the search, and the provider choice's header (`GlitchPanelContent.actions`, drawn by
   `GlitchContainerHeader` between the title and the close button, in the sheet and the drawer alike) — reset runs `refreshEverySubscription` (the subscriptions
-  together, with any entries that did not read in the same toast). The first line names the providers with
-  unreadable entries. The count includes unnamed entries, whose placeholder and reason stay out of the toast.
+  together, with any entries that did not read in the same toast). The providers with unreadable entries
+  precede the count of those entries. It includes unnamed entries, whose placeholder and reason stay out of the toast.
   A 402 without servers reports the plan's status alone. The pulse runs
   `measureEveryProviderPings` (the providers one after another, so the core never gets two runs at once).
   Update shows the loader while its refresh runs. Ping all, while a run is open, is the stop face:

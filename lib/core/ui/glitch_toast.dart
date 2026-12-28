@@ -592,8 +592,8 @@ class GlitchToastMessenger {
 
   /// An action toast calls [onAction] when pressed and [onDiscard] if it
   /// leaves the stack without a press. On a television a toast
-  /// replaces the one before it, except that a toast with no action waits
-  /// behind one that holds the D-pad; one with an action has no timeout. A null
+  /// with no action waits for the D-pad and any update reports ahead of it.
+  /// One with an action has no timeout. A null
   /// [duration] is [GlitchToast.timeout] of the toast's laid-out lines on the
   /// desktop and the television, and the phone's 3 s or 5 s. [topic] names what
   /// the toast is about, for [dismissTopic].
@@ -607,78 +607,65 @@ class GlitchToastMessenger {
     Duration? duration,
     String? topic,
   }) {
-    final toast = _ToastMessage(
-      type: type,
-      title: title,
-      message: message,
-      actionLabel: actionLabel,
-      onAction: onAction,
-      onTap: null,
-      onDiscard: onDiscard,
-      body: null,
-      icon: null,
-      iconColor: null,
-      remote: onTelevision,
-      duration: duration,
-      topic: topic,
+    _host.add(
+      _ToastMessage(
+        content: ToastContent(
+          type: type,
+          title: title,
+          message: message,
+          actionLabel: actionLabel,
+          onAction: onAction,
+        ),
+        onDiscard: onDiscard,
+        remote: onTelevision,
+        duration: duration,
+        topic: topic,
+      ),
     );
-    _host.add(toast);
   }
 
   /// Takes away every toast raised with [topic], those behind the newest too.
   void dismissTopic(String topic) => _host.dismissTopic(topic);
 
-  /// Raises [GlitchToast.pushed]: the toast of a notice that arrived while the
-  /// app is on screen. A press runs [onTap] and closes it; on the television it
-  /// takes no press and no focus.
-  void showPushed({
-    String? topic,
-    required GlitchToastType type,
-    required String title,
-    required List<NoticeSpan> body,
-    required VoidCallback onTap,
-    IconData? icon,
-    Color? iconColor,
-    String? actionLabel,
-    VoidCallback? onAction,
+  /// A report keeps its place and countdown when a topic leaves it.
+  void showReport<T>(
+    Iterable<T> items, {
+    required String? Function(T) topicOf,
+    required ToastContent Function(List<T>) describe,
   }) {
+    final remaining = items.toList();
+    if (remaining.isEmpty) return;
+    final topics = remaining.map(topicOf).nonNulls.toSet();
+    for (final topic in topics) {
+      dismissTopic(topic);
+    }
     _host.add(
       _ToastMessage(
-        topic: topic,
-        type: type,
-        title: title,
-        message: null,
-        actionLabel: onTelevision ? null : actionLabel,
-        onAction: onTelevision ? null : onAction,
-        onTap: onTap,
-        body: body,
-        icon: icon,
-        iconColor: iconColor,
+        content: describe(remaining),
         remote: onTelevision,
-        duration: null,
+        topics: topics,
+        without: (topic) {
+          remaining.removeWhere((item) => topicOf(item) == topic);
+          return remaining.isEmpty ? null : describe(remaining);
+        },
       ),
     );
   }
 }
 
-class _ToastMessage {
-  _ToastMessage({
+class ToastContent {
+  const ToastContent({
     required this.type,
-    required this.title,
-    required this.message,
-    required this.actionLabel,
-    required this.onAction,
-    required this.onTap,
-    required this.body,
-    required this.icon,
-    required this.iconColor,
-    required this.remote,
-    required this.duration,
-    this.onDiscard,
-    this.topic,
+    this.title,
+    this.message,
+    this.actionLabel,
+    this.onAction,
+    this.onTap,
+    this.body,
+    this.icon,
+    this.iconColor,
   });
 
-  final String? topic;
   final GlitchToastType type;
   final String? title;
   final String? message;
@@ -688,47 +675,75 @@ class _ToastMessage {
   final List<NoticeSpan>? body;
   final IconData? icon;
   final Color? iconColor;
+
+  void show(BuildContext context) {
+    final messenger = GlitchToastMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger._host.add(
+      _ToastMessage(content: this, remote: messenger.onTelevision),
+    );
+  }
+}
+
+class _ToastMessage {
+  _ToastMessage({
+    required this.content,
+    required this.remote,
+    this.duration,
+    this.onDiscard,
+    this.topic,
+    this.topics = const {},
+    this.without,
+  });
+
+  ToastContent content;
+  final String? topic;
+  final Set<String> topics;
+  final ToastContent? Function(String)? without;
   final bool remote;
   final Duration? duration;
   VoidCallback? onDiscard;
 
   VoidCallback takeAction() {
     onDiscard = null;
-    return onAction!;
+    return content.onAction!;
   }
 
   /// Fraction of the countdown already spent. The card writes it when a newer
   /// toast replaces it with the shape behind, and the next card starts there.
   double spent = 0;
 
-  bool get pushed => body != null;
+  bool get pushed => content.body != null;
 
   /// An action toast and a push toast stay as long as an action toast does.
-  bool get staysLonger => onAction != null || pushed;
+  bool get staysLonger => holdsDPad || pushed;
 
   /// An action toast on the television holds the D-pad until it is answered.
-  bool get holdsDPad => onAction != null;
+  bool get holdsDPad => content.onAction != null && !pushed;
 }
 
 class _ToastHost {
   final ValueNotifier<List<_ToastMessage>> messages = ValueNotifier(const []);
   bool _disposed = false;
 
-  /// The television's one toast that arrived while an action toast held the
-  /// D-pad; the newest such toast replaces an older one.
-  _ToastMessage? _waiting;
+  final _waiting = <_ToastMessage>[];
 
   void add(_ToastMessage message) {
     if (_disposed) return message.onDiscard?.call();
-    final holding = remote;
-    if (message.remote &&
-        !message.holdsDPad &&
-        holding != null &&
-        holding.holdsDPad) {
-      _waiting = message;
-      return;
+    final showing = remote;
+    if (message.remote && showing != null) {
+      // Keep each update report until it has had the television's one slot.
+      if (message.holdsDPad) {
+        if (showing.topics.isNotEmpty) _waiting.insert(0, showing);
+        _waiting.removeWhere((entry) => entry.topics.isEmpty);
+      } else if (showing.holdsDPad || showing.topics.isNotEmpty) {
+        if (message.topics.isEmpty) {
+          _waiting.removeWhere((entry) => entry.topics.isEmpty);
+        }
+        _waiting.add(message);
+        return;
+      }
     }
-    if (message.remote) _waiting = null;
     _show(message);
   }
 
@@ -764,17 +779,25 @@ class _ToastHost {
         if (entry != message) entry,
     ];
     message.onDiscard?.call();
-    final waiting = _waiting;
-    if (waiting != null && message.remote) {
-      _waiting = null;
-      _show(waiting);
-    }
+    if (message.remote && _waiting.isNotEmpty) _show(_waiting.removeAt(0));
   }
 
   void dismissTopic(String topic) {
-    if (_waiting?.topic == topic) _waiting = null;
-    for (final message in messages.value) {
-      if (message.topic == topic) dismiss(message);
+    for (final message in [...messages.value, ..._waiting]) {
+      if (message.topics.contains(topic)) {
+        message.topics.remove(topic);
+        final remaining = message.without!(topic);
+        if (remaining != null) {
+          message.content = remaining;
+          if (messages.value.contains(message)) {
+            messages.value = [...messages.value];
+          }
+          continue;
+        }
+      } else if (message.topic != topic) {
+        continue;
+      }
+      if (!_waiting.remove(message)) dismiss(message);
     }
   }
 
@@ -1016,7 +1039,7 @@ class _ToastLayer extends StatelessWidget {
       return Positioned.fill(
         key: key,
         child: IgnorePointer(
-          child: peeking(GlitchToastBehind(type: message.type)),
+          child: peeking(GlitchToastBehind(type: message.content.type)),
         ),
       );
     }
@@ -1079,7 +1102,7 @@ class _RemoteToastCardState extends State<_RemoteToastCard> {
 
   @override
   Widget build(BuildContext context) {
-    final message = widget.message;
+    final message = widget.message.content;
 
     return Focus(
       canRequestFocus: false,
@@ -1276,7 +1299,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
 
   void _runTap() {
     if (_dismissed) return;
-    final tap = widget.message.onTap!;
+    final tap = widget.message.content.onTap!;
     _dismiss();
     tap();
   }
@@ -1313,7 +1336,8 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final message = widget.message;
+    final message = widget.message.content;
+    final remote = widget.message.remote;
 
     return FractionalTranslation(
       translation: Offset(_swipe, 0),
@@ -1322,13 +1346,13 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
         child: MouseRegion(
           // The timer of a push toast stands while the pointer is on it.
           onEnter:
-              message.pushed
+              message.body != null
                   ? (_) {
                     _gestureHoldsClock = true;
                     _countdown.stop();
                   }
                   : null,
-          onExit: message.pushed ? (_) => _resume() : null,
+          onExit: message.body != null ? (_) => _resume() : null,
           child: GestureDetector(
             onHorizontalDragStart: _onDragStart,
             onHorizontalDragUpdate: _onDragUpdate,
@@ -1337,23 +1361,24 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
               animation: _countdown,
               builder: (context, _) {
                 final progress = 1 - _countdown.value;
-                if (message.pushed) {
+                if (message.body != null) {
                   return GlitchToast.pushed(
                     type: message.type,
                     title: message.title!,
                     body: message.body!,
                     icon: message.icon,
                     iconColor: message.iconColor,
-                    actionLabel: message.actionLabel,
-                    onAction: message.onAction == null ? null : _runAction,
+                    actionLabel: remote ? null : message.actionLabel,
+                    onAction:
+                        remote || message.onAction == null ? null : _runAction,
                     progress: progress,
-                    remote: message.remote,
-                    onDismiss: message.remote ? null : _dismiss,
-                    onTap: message.remote ? null : _runTap,
+                    remote: remote,
+                    onDismiss: remote ? null : _dismiss,
+                    onTap: remote ? null : _runTap,
                     textKey: _textKey,
                   );
                 }
-                if (message.remote) {
+                if (remote) {
                   return GlitchToast.remote(
                     type: message.type,
                     title: message.title,

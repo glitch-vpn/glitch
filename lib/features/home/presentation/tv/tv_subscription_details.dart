@@ -288,10 +288,6 @@ class _BlocksState extends ConsumerState<_Blocks> {
   /// The Updates block, which comes into view whole with Update.
   final _updatesKey = GlobalKey();
 
-  /// The last update did not reach the subscription: the warning stands under
-  /// Updates until the next one answers.
-  bool _updateFailed = false;
-
   @override
   void dispose() {
     if (widget.updateFocus == null) _updateFocus.dispose();
@@ -299,12 +295,11 @@ class _BlocksState extends ConsumerState<_Blocks> {
   }
 
   Future<void> _update() async {
-    final failed = await refreshProvider(
+    await refreshProvider(
       context,
       widget.details.subscription.providerId,
       toastsFetchFailure: false,
     );
-    if (mounted) setState(() => _updateFailed = failed);
   }
 
   Future<void> _setInterval(RefreshInterval interval) async {
@@ -339,7 +334,6 @@ class _BlocksState extends ConsumerState<_Blocks> {
           details: details,
           updateFocus: _updateFocus,
           blockKey: _updatesKey,
-          failed: _updateFailed,
           onUpdate: _update,
           onKeyEvent:
               (event) =>
@@ -403,7 +397,6 @@ class _Updates extends ConsumerWidget {
     required this.details,
     required this.updateFocus,
     required this.blockKey,
-    required this.failed,
     required this.onUpdate,
     required this.onKeyEvent,
   });
@@ -417,8 +410,6 @@ class _Updates extends ConsumerWidget {
   /// Names the block, so Update reveals it with its title and top.
   final GlobalKey blockKey;
 
-  /// The last update did not reach the subscription.
-  final bool failed;
   final VoidCallback onUpdate;
   final KeyEventResult Function(KeyEvent event) onKeyEvent;
 
@@ -489,8 +480,14 @@ class _Updates extends ConsumerWidget {
             ),
           ],
         ),
-        if (failed)
-          GlitchContentWarning(text: translations.subscription.updateFailed),
+        if (watchUpdateWarning(
+              context,
+              ref,
+              subscription.providerId,
+              onHome: false,
+            )
+            case final warning?)
+          GlitchContentWarning(text: warning),
       ],
     );
   }

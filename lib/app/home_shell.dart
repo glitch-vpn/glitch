@@ -125,19 +125,35 @@ class HomeShell extends ConsumerWidget {
       )?.onPressed();
     });
 
-    // A scheduled retry can succeed while the manual failure is still visible.
+    void dismissUpdate(int id, {required bool includeEntries}) {
+      final toasts = GlitchToastMessenger.maybeOf(context);
+      toasts?.dismissTopic(updateFailureTopic(id));
+      if (includeEntries) toasts?.dismissTopic(updateEntriesTopic(id));
+    }
+
+    // A retry can finish without changing the row, or in another process.
+    ref.listen(fetchingSubscriptionsProvider, (previous, trying) {
+      for (final id in previous ?? const <int>{}) {
+        if (trying.contains(id)) continue;
+        final answer = ref.read(refreshSchedulerProvider).lastAnswer(id);
+        if (answer != null && answer.failure == null) {
+          dismissUpdate(id, includeEntries: true);
+        }
+      }
+    });
     ref.listen(subscriptionsProvider, (previous, next) {
       final before = previous?.value;
-      final subscriptions = next.value;
-      if (before == null || subscriptions == null) return;
-      for (final subscription in subscriptions.values) {
-        final id = subscription.providerId;
-        if (before[id]?.state != subscription.state &&
-            (subscription.state == SubscriptionState.ok ||
-                subscription.state == SubscriptionState.paymentRequired)) {
-          GlitchToastMessenger.maybeOf(
-            context,
-          )?.dismissTopic(updateFailureTopic(id));
+      final rows = next.value;
+      if (before == null || rows == null) return;
+      for (final entry in before.entries) {
+        final row = rows[entry.key];
+        if (row == null ||
+            (row.state == SubscriptionState.ok ||
+                    row.state == SubscriptionState.paymentRequired) &&
+                (entry.value.state != row.state ||
+                    entry.value.lastSuccessAt != row.lastSuccessAt)) {
+          // This write can be the success that brought the unreadable entries.
+          dismissUpdate(entry.key, includeEntries: row == null);
         }
       }
     });

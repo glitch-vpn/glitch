@@ -225,7 +225,6 @@ class _Pane extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final translations = context.t;
     final id = model.openId;
     final group = model.openGroup;
     final searching = query.trim().isNotEmpty;
@@ -253,10 +252,9 @@ class _Pane extends ConsumerWidget {
                         actions: PaneActions.labelled,
                       ),
                       SizedBox(height: tokens.metrics.spacingSm),
-                      if (handlers.failedUpdateId == id) ...[
-                        GlitchContentWarning(
-                          text: translations.subscription.updateFailed,
-                        ),
+                      if (updateWarning(context, ref, group)
+                          case final warning?) ...[
+                        GlitchContentWarning(text: warning),
                         SizedBox(height: tokens.metrics.spacingSm),
                       ],
                     ],

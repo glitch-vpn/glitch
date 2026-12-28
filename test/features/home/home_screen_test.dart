@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -29,7 +30,6 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
-import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -1089,19 +1089,17 @@ void main() {
       await pumpHome(
         tester,
         root: const SizedBox(key: ValueKey('target')),
-        overrides: const [],
+        overrides: homeOverrides(vpn: FakeVpnService()),
       );
       toastRefusals(
-        GlitchToastMessenger.maybeOf(
+        Navigator.of(tester.element(find.byKey(const ValueKey('target')))),
+        const {
+          1: RefreshRefusals(fetchFailed: true),
+          2: RefreshRefusals(refused: [UnsupportedScheme('#', '')]),
+        },
+        container: ProviderScope.containerOf(
           tester.element(find.byKey(const ValueKey('target'))),
         ),
-        _labels,
-        const RefreshRefusals(
-          fetches: {1: FetchFailure(FetchFailureKind.timeout), 2: null},
-          refusedProviderIds: {2},
-          refused: [UnsupportedScheme('#', '')],
-        ),
-        failed: 1,
         subscriptions: {
           1: subscriptionWithProvider(providerId: 1, providerName: 'Alpha'),
           2: subscriptionWithProvider(providerId: 2, providerName: 'Beta'),
@@ -1264,7 +1262,6 @@ class _RefusingRefreshController extends HomeController {
     FetchLeave? letThrough,
   }) async => Ok(
     RefreshRefusals(
-      refusedProviderIds: {providerId},
       refused: [
         const UnsupportedScheme('<unrecognised input>', ''),
         const UnsupportedScheme('<empty>', ''),

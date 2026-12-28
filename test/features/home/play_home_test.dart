@@ -25,15 +25,20 @@ import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/badges/ping_badge.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_content_warning.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glyph_slot.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/core/ui/play_button.dart';
 import 'package:glitch/core/ui/selectable_button_semantics.dart';
 import 'package:glitch/core/ui/server_row_actions.dart';
-import 'package:glitch/data/db/tables.dart' show HomeStyle, NoticeKind;
+import 'package:glitch/core/ui/subscription_status_bar.dart';
+import 'package:glitch/data/db/tables.dart'
+    show HomeStyle, NoticeKind, SubscriptionState;
+import 'package:glitch/data/net/device_network.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/open_provider_tile.dart';
 import 'package:glitch/features/home/presentation/ping_all_button.dart';
@@ -41,12 +46,16 @@ import 'package:glitch/features/home/presentation/play_home_desktop.dart';
 import 'package:glitch/features/home/presentation/play_status_head.dart';
 import 'package:glitch/features/home/presentation/pool_pane_head.dart';
 import 'package:glitch/features/home/presentation/provider_servers.dart';
+import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch/features/home/presentation/tablet/tablet_country_column.dart';
 import 'package:glitch/features/notifications/application/notices.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import '../../support/fake_device_network.dart';
+import '../../support/fixtures.dart';
 import '../../support/home_harness.dart' show CountingRefresh, inMemoryStore;
+import '../../support/no_servers_store.dart';
 import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
 import '../../support/seed_servers.dart';
@@ -1072,5 +1081,128 @@ void main() {
     expect(tester.getRect(pill).width, isNot(pillOnHome.width));
     expect(tester.getRect(play), playOnHome);
     expect(tester.getRect(pill).right, pillOnHome.right);
+  });
+
+  group('the warning of a failed update', () {
+    final warning = find.byType(GlitchContentWarning);
+
+    Future<void> pumpOver(
+      WidgetTester tester,
+      SubscriptionWithProvider row, {
+      ShellMode mode = ShellMode.mobile,
+      DeviceNetwork network = const UnknownDeviceNetwork(),
+    }) => pumpPlayHome(
+      tester,
+      mode: mode,
+      network: network,
+      noServersStore: NoServersStore(row),
+    );
+
+    for (final mode in [
+      ShellMode.mobile,
+      ShellMode.desktopSimple,
+      ShellMode.tablet,
+      ShellMode.television,
+    ]) {
+      for (final (name, expiresAt, used) in [
+        ('a lapsed plan', DateTime(2026, 7, 1), 5),
+        ('spent traffic', DateTime(2026, 9, 14), 20),
+      ]) {
+        testWidgets('is not for $name on ${mode.name}', (tester) async {
+          await pumpOver(
+            tester,
+            mode: mode,
+            meteredSubscription(
+              2,
+              'Example VPN',
+              used,
+              state: SubscriptionState.paymentRequired,
+              expiresAt: expiresAt,
+            ),
+          );
+          expect(find.textContaining('20 GB'), findsWidgets);
+          expect(warning, findsNothing);
+        });
+      }
+
+      testWidgets('is for a refused one on ${mode.name}', (tester) async {
+        await pumpOver(
+          tester,
+          mode: mode,
+          meteredSubscription(
+            2,
+            'Example VPN',
+            5,
+            state: SubscriptionState.rejected,
+          ),
+        );
+        expect(warning, findsOneWidget);
+      });
+    }
+
+    testWidgets('leaves no internet to Home under an open sheet too', (
+      tester,
+    ) async {
+      final rows = NoServersStore(subscriptionWithProvider(providerId: 2));
+      await pumpPlayHome(
+        tester,
+        network: FakeDeviceNetwork(offline: true),
+        noServersStore: rows,
+      );
+      expect(find.text(labels.common.noInternet), findsOneWidget);
+      final context = tester.element(find.byType(PlayButton));
+      showServerSelection(context).ignore();
+      await pumpFrames(tester);
+      rows.row = subscriptionWithProvider(
+        providerId: 2,
+        state: SubscriptionState.transient,
+      );
+      await pumpFrames(tester);
+      expect(warning, findsNothing);
+      Navigator.of(context).pop();
+      await pumpFrames(tester, frames: 14);
+      expect(warning, findsNothing);
+      expect(find.text(labels.common.noInternet), findsOneWidget);
+    });
+
+    testWidgets('has the figures in the bar under it, and the bar says the '
+        'line under another head and over a search', (tester) async {
+      await pumpOver(
+        tester,
+        mode: ShellMode.desktopSimple,
+        meteredSubscription(
+          2,
+          'Example VPN',
+          5,
+          state: SubscriptionState.transient,
+        ),
+      );
+      final line = find.text(labels.subscription.updateFailed);
+      final bar = find.byType(SubscriptionStatusBar);
+      final inBar = find.descendant(of: bar, matching: line);
+      expect(line, findsOneWidget);
+      expect(find.descendant(of: warning, matching: line), findsOneWidget);
+      expect(
+        find.descendant(of: bar, matching: find.textContaining('20 GB')),
+        findsOneWidget,
+      );
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      );
+      final open = container.read(openProviderTileProvider.notifier);
+      open.open(const ProviderGroupKey(3));
+      await pumpFrames(tester);
+      expect(warning, findsNothing);
+      expect(inBar, findsOneWidget);
+
+      open.open(const ProviderGroupKey(2));
+      await pumpFrames(tester);
+      expect(inBar, findsNothing);
+      await tester.enterText(find.byType(EditableText).first, 'Amsterdam');
+      await pumpFrames(tester);
+      expect(warning, findsNothing);
+      expect(inBar, findsOneWidget);
+    });
   });
 }

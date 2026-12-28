@@ -17,7 +17,6 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/net/device_network.dart';
-import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
@@ -248,10 +247,6 @@ class CountingRefresh extends HomeController {
     refreshed.add(providerId);
     return Ok(
       RefreshRefusals(
-        fetches: {
-          providerId:
-              fetchFails ? const FetchFailure(FetchFailureKind.other) : null,
-        },
         refused: refusals.refused,
         fetchFailed: fetchFails,
         chosenRoute: refusals.chosenRoute,
@@ -269,7 +264,14 @@ class CountingRefresh extends HomeController {
   Future<Result<EveryRefresh, RepositoryFailure>>
   refreshEverySubscription() async {
     refreshedEvery++;
-    return Ok((failed: failedToUpdate, refusals: refusals));
+    return Ok({
+      for (var id = 1; id <= failedToUpdate; id++)
+        id: RefreshRefusals(
+          fetchFailed: true,
+          chosenRoute: refusals.chosenRoute,
+        ),
+      if (refusals.isNotEmpty) failedToUpdate + 1: refusals,
+    });
   }
 
   @override

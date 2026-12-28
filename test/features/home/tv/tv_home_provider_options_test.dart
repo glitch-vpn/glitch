@@ -18,15 +18,19 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/features/home/presentation/server_actions.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch/features/home/presentation/shelf_tiles.dart';
 import 'package:glitch/features/home/presentation/tv/tv_shelf.dart';
 import 'package:glitch/features/home/presentation/tv/tv_subscription_details.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../../support/fake_device_network.dart';
 import '../../../support/fake_vpn_service.dart';
 import '../../../support/focused_menu_item.dart';
+import '../../../support/fixtures.dart';
 import '../../../support/home_harness.dart';
+import '../../../support/no_servers_store.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 import '../../../support/tv_providers_harness.dart';
@@ -429,18 +433,77 @@ void main() {
       expect(find.byType(GlitchContentWarning), findsNothing);
     });
 
+    testWidgets(
+      'online again, Details shows the failed update until recovery',
+      (tester) async {
+        final rows = NoServersStore(
+          subscriptionWithProvider(
+            providerId: 2,
+            state: SubscriptionState.transient,
+          ),
+        );
+        final network = FakeDeviceNetwork(offline: true);
+        await pumpTvProviders(tester, rows: rows, network: network);
+        await _openDetails(tester);
+        expect(find.text(_t.common.noInternet), findsOneWidget);
+        network.arrive();
+        await pumpFrames(tester);
+        expect(find.text(_t.common.noInternet), findsNothing);
+        expect(find.text(_t.subscription.updateFailed), findsOneWidget);
+        rows.row = subscriptionWithProvider(
+          providerId: 2,
+          state: SubscriptionState.rejected,
+        );
+        await pumpFrames(tester);
+        expect(find.text(_t.subscription.updateRejected), findsOneWidget);
+        rows.row = subscriptionWithProvider(providerId: 2);
+        await pumpFrames(tester);
+        expect(find.byType(GlitchContentWarning), findsNothing);
+      },
+    );
+
+    testWidgets('Details reads an ended plan even on first opening', (
+      tester,
+    ) async {
+      final rows = NoServersStore(
+        subscriptionWithProvider(
+          providerId: 2,
+          state: SubscriptionState.ended,
+          lastSuccessAt: tvMoment,
+        ),
+      );
+      await pumpTvProviders(tester, rows: rows);
+      await _openDetails(tester);
+      expect(find.text(_t.subscription.ended), findsOneWidget);
+      expect(find.text(_t.subscription.updateFailed), findsNothing);
+    });
+
     testWidgets('a failed update shows the warning under Updates and the '
         'D-pad stays on Update', (tester) async {
+      final rows = NoServersStore(subscriptionWithProvider(providerId: 2));
       CountingRefresh.fetchFails = true;
-      await pumpTvProviders(tester);
+      await pumpTvProviders(tester, rows: rows);
       await _openDetails(tester);
 
       await pressKeys(tester, [_select]);
       await pumpFrames(tester, frames: 6);
 
+      rows.row = subscriptionWithProvider(
+        providerId: 2,
+        state: SubscriptionState.transient,
+      );
+      await pumpFrames(tester);
       expect(find.text(_t.subscription.updateFailed), findsOneWidget);
       expect(_buttonInFocus(), _t.serverSelection.update);
       expect(find.byType(GlitchToast), findsNothing);
+      rows.row = subscriptionWithProvider(providerId: 2);
+      CountingRefresh.fetchFails = false;
+      await refreshProvider(
+        tester.element(find.byType(TvSubscriptionDetails)),
+        2,
+      );
+      await pumpFrames(tester);
+      expect(find.text(_t.subscription.updateFailed), findsNothing);
     });
 
     testWidgets('← and → on Interval pick at once', (tester) async {

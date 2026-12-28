@@ -2,20 +2,26 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/background_refresh_host.dart';
 import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/app/home_style.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
+import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart'
-    show SubscriptionState, UpdateRouteChoice;
+    show HomeStyle, SubscriptionState, UpdateRouteChoice;
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
+import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/sources/parse_failure.dart';
@@ -26,13 +32,13 @@ import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/advanced_home_harness.dart';
 import '../../support/copy_button.dart';
+import '../../support/fake_device_network.dart';
 import '../../support/fake_notice_push_texts.dart';
 import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
 import '../../support/no_servers_store.dart';
-import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
 import '../../support/tv_harness.dart' show homeSubscriptions, pumpHomeOver;
 
@@ -41,11 +47,44 @@ final _labels = AppLocale.en.translations;
 bool _loading(WidgetTester tester, String label) =>
     tester.widget<GlitchButton>(findIconButton(label)).loading;
 
+/// Answers an address of [slow], by its path, once its future completes.
+class _SlowTransport extends FakeSubscriptionTransport {
+  _SlowTransport(super.responses, this.slow);
+
+  final Map<String, Future<void>> slow;
+
+  @override
+  Future<FetchResponse> get(
+    Uri url, {
+    required UpdateOwner owner,
+    String? etag,
+    String? lastModified,
+    String? hwid,
+    FetchLeave? letThrough,
+    Duration within = subscriptionTimeout,
+  }) async {
+    await slow[url.path];
+    return super.get(
+      url,
+      owner: owner,
+      etag: etag,
+      lastModified: lastModified,
+      hwid: hwid,
+      letThrough: letThrough,
+      within: within,
+    );
+  }
+}
+
 void main() {
   setUpAll(loadAppFonts);
   setUp(CountingRefresh.reset);
 
-  for (final mode in [ShellMode.mobile, ShellMode.desktopAdvanced]) {
+  for (final mode in [
+    ShellMode.mobile,
+    ShellMode.desktopAdvanced,
+    ShellMode.television,
+  ]) {
     group('refused updates on ${mode.name}', () {
       late ProviderContainer container;
       late BuildContext context;
@@ -53,8 +92,12 @@ void main() {
 
       Future<void> open(
         WidgetTester tester,
-        List<FetchResponse> answers,
-      ) async {
+        List<FetchResponse> answers, {
+        bool offline = false,
+        bool causeHidden = false,
+        NoServersStore? rows,
+        Map<String, Future<void>> slow = const {},
+      }) async {
         final store = inMemoryStore();
         for (final subscription in homeSubscriptions().values) {
           await seedSubscription(
@@ -64,14 +107,20 @@ void main() {
             url: 'https://panel.example/${subscription.providerId}',
           );
         }
-        await pumpPlayHome(
+        await pumpHomeOver(
           tester,
+          root: const HomeShell(animate: false),
           mode: mode,
+          size: mode.frame,
+          network: FakeDeviceNetwork(offline: offline),
           db: store,
+          noServersStore: rows,
           noticesStream: NoticeRepository(store).watchVisible(),
           extraOverrides: [
+            homeStyleProvider.overrideWithValue(HomeStyle.list),
+            if (causeHidden) connectCauseProvider.overrideWithValue(null),
             subscriptionTransportProvider.overrideWithValue(
-              FakeSubscriptionTransport(answers),
+              _SlowTransport(answers, slow),
             ),
             noticePushTextsProvider.overrideWithValue(FakeNoticePushTexts()),
             postsNoticesToSystemProvider.overrideWithValue(false),
@@ -112,6 +161,325 @@ void main() {
         return messages;
       }
 
+      Future<void> updateAll(WidgetTester tester) async {
+        refreshEverySubscription(
+          context,
+          container.read(homeControllerProvider.notifier),
+        ).ignore();
+        await waitForUpdate(tester);
+      }
+
+      testWidgets(
+        'a joined update names the survivor beside unreadable entries',
+        (tester) async {
+          final rows = NoServersStore()..rows = homeSubscriptions();
+          final delivery = Completer<void>();
+          await open(
+            tester,
+            [
+              fetchResponse(
+                410,
+                headers: const {'new-url': 'https://panel.example/2'},
+              ),
+              fetchResponse(200, body: '$oneServerLink\nhy://a@c.example:1'),
+            ],
+            rows: rows,
+            slow: {'/2': delivery.future},
+          );
+          refreshProvider(context, 3).ignore();
+          rows.row = subscriptionWithProvider(
+            providerId: 2,
+            providerName: 'Remaining VPN',
+          );
+          await pumpFrames(tester);
+          delivery.complete();
+          await waitForUpdate(tester);
+          final toast = tester.widget<GlitchToast>(find.byType(GlitchToast));
+          expect(toast.message, contains('Remaining VPN'));
+          expect(toast.message, contains(_labels.addConfig.rejected(count: 1)));
+          await close(tester);
+        },
+      );
+
+      if (mode.isTelevision) {
+        for (final repeat in [false, true]) {
+          testWidgets(
+            'TV reports both a timeout and a refusal (repeat $repeat)',
+            (tester) async {
+              final timeout = FetchResponse.failed(
+                const TransportFailed(TransportFailure.timeout),
+              );
+              await open(tester, [
+                if (repeat) fetchResponse(403),
+                fetchResponse(403),
+                timeout,
+              ]);
+              if (repeat) {
+                refreshProvider(context, 2).ignore();
+                await waitForUpdate(tester);
+                await tester.pump(const Duration(seconds: 15));
+                await pumpFrames(tester);
+              }
+              await updateAll(tester);
+              final seen = <String>{};
+              for (var turn = 0; turn < 2; turn++) {
+                for (final toast in tester.widgetList<GlitchToast>(
+                  find.byType(GlitchToast),
+                )) {
+                  seen.add(toast.title ?? toast.message!);
+                }
+                await tester.pump(const Duration(seconds: 15));
+                await pumpFrames(tester);
+              }
+              expect(seen.join(' '), contains('Example VPN'));
+              expect(seen.join(' '), contains('SecureNet VPN'));
+              await close(tester);
+            },
+          );
+        }
+        return;
+      }
+
+      testWidgets('a provider gone while a slower one is asked is not named', (
+        tester,
+      ) async {
+        final rows = NoServersStore()..rows = homeSubscriptions();
+        final answered = Completer<void>();
+        await open(
+          tester,
+          [fetchResponse(503)],
+          rows: rows,
+          slow: {'/3': answered.future},
+        );
+        await updateAll(tester);
+        expect(find.byType(GlitchToast), findsNothing);
+        rows.rows = {3: homeSubscriptions()[3]!};
+        await pumpFrames(tester);
+        answered.complete();
+        await waitForUpdate(tester);
+        expect(
+          tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
+          'SecureNet VPN\n${count(n: 1)}',
+        );
+        await close(tester);
+      });
+
+      testWidgets('recovery keeps the remaining time of the report', (
+        tester,
+      ) async {
+        await open(tester, [
+          fetchResponse(503),
+          fetchResponse(502),
+          fetchResponse(304),
+        ]);
+        await updateAll(tester);
+        final toast = find.byType(GlitchToast);
+        final before = tester.widget<GlitchToast>(toast).progress;
+        container.read(refreshSchedulerProvider).refreshNow(2).ignore();
+        await waitForUpdate(tester, turns: 4);
+        expect(find.textContaining(count(n: 1)), findsOneWidget);
+        expect(tester.widget<GlitchToast>(toast).progress, lessThan(before));
+        await close(tester);
+      });
+
+      testWidgets('recovery leaves a newer toast in front', (tester) async {
+        await open(tester, [
+          fetchResponse(503),
+          fetchResponse(502),
+          fetchResponse(304),
+        ]);
+        await updateAll(tester);
+        GlitchToastMessenger.maybeOf(
+          context,
+        )!.show(type: GlitchToastType.info, message: 'Newer');
+        await pumpFrames(tester);
+        container.read(refreshSchedulerProvider).refreshNow(2).ignore();
+        await waitForUpdate(tester);
+        expect(find.text('Newer'), findsOneWidget);
+        await close(tester);
+      });
+
+      testWidgets('offline is already explained on Home', (tester) async {
+        await open(tester, [
+          FetchResponse.failed(
+            const TransportFailed(TransportFailure.unreachable),
+          ),
+        ], offline: true);
+        await updateAll(tester);
+        expect(find.text(_labels.common.noInternet), findsOneWidget);
+        expect(find.byType(GlitchToast), findsNothing);
+        await close(tester);
+      });
+
+      testWidgets('offline reports one cause and clears on recovery', (
+        tester,
+      ) async {
+        final lost = FetchResponse.failed(
+          const TransportFailed(TransportFailure.unreachable),
+        );
+        await open(
+          tester,
+          [lost, lost, fetchResponse(304)],
+          offline: true,
+          causeHidden: true,
+        );
+        await updateAll(tester);
+        expect(
+          tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
+          _labels.common.noInternet,
+        );
+        expect(find.text(_labels.common.noInternet), findsOneWidget);
+        await updateAll(tester);
+        expect(find.byType(GlitchToast), findsNothing);
+        await close(tester);
+      });
+
+      testWidgets('each recovery removes only its part of Update all', (
+        tester,
+      ) async {
+        await open(tester, [
+          fetchResponse(503),
+          fetchResponse(502),
+          fetchResponse(304),
+        ]);
+        await updateAll(tester);
+        expect(find.textContaining(count(n: 2)), findsOneWidget);
+        refreshProvider(context, 2).ignore();
+        await waitForUpdate(tester);
+        expect(find.textContaining(count(n: 2)), findsNothing);
+        expect(
+          find.textContaining('SecureNet VPN\n${count(n: 1)}'),
+          findsOneWidget,
+        );
+        await updateAll(tester);
+        expect(find.byType(GlitchToast), findsNothing);
+        await close(tester);
+      });
+
+      testWidgets(
+        'a clean update leaves the other provider’s unreadable entry',
+        (tester) async {
+          await open(tester, [
+            fetchResponse(503),
+            fetchResponse(
+              200,
+              body: 'vless://uuid@a.example.com:443#A\nhy://a@b.example:1',
+            ),
+            fetchResponse(304),
+          ]);
+          await updateAll(tester);
+          expect(find.textContaining(count(n: 1)), findsOneWidget);
+          refreshProvider(context, 2).ignore();
+          await waitForUpdate(tester);
+          expect(find.textContaining(count(n: 1)), findsNothing);
+          expect(
+            find.textContaining(
+              'SecureNet VPN\n${_labels.addConfig.rejected(count: 1)}',
+            ),
+            findsOneWidget,
+          );
+          await updateAll(tester);
+          expect(find.byType(GlitchToast), findsNothing);
+          await close(tester);
+        },
+      );
+
+      testWidgets(
+        'repeated refusals name both providers and open their notices',
+        (tester) async {
+          await open(tester, [fetchResponse(403), fetchResponse(404)]);
+          await updateAll(tester);
+          await takeToasts(tester);
+          await updateAll(tester);
+          final toast = find.byType(GlitchToast);
+          for (final name in ['Example VPN', 'SecureNet VPN']) {
+            expect(
+              find.descendant(
+                of: toast,
+                matching: find.textContaining(name, findRichText: true),
+              ),
+              findsOneWidget,
+            );
+          }
+          await tester.tap(toast);
+          await pumpFrames(tester, frames: 14);
+          expect(find.textContaining('404'), findsWidgets);
+          await close(tester);
+        },
+      );
+
+      testWidgets('Update all names a single temporary failure', (
+        tester,
+      ) async {
+        await open(tester, [fetchResponse(503), fetchResponse(304)]);
+        await updateAll(tester);
+        expect(
+          find.textContaining('Example VPN\n${count(n: 1)}'),
+          findsOneWidget,
+        );
+        await close(tester);
+      });
+
+      testWidgets('a retry outside Home leaves the other refusal tappable', (
+        tester,
+      ) async {
+        await open(tester, [
+          fetchResponse(403),
+          fetchResponse(404),
+          fetchResponse(403),
+          fetchResponse(404),
+          fetchResponse(304),
+        ]);
+        await updateAll(tester);
+        await takeToasts(tester);
+        await updateAll(tester);
+        final toast = find.byType(GlitchToast);
+        expect(tester.widget<GlitchToast>(toast).title, count(n: 2));
+        container.read(refreshSchedulerProvider).refreshNow(2).ignore();
+        await waitForUpdate(tester);
+        expect(tester.widget<GlitchToast>(toast).title, 'SecureNet VPN');
+        await tester.tap(toast);
+        await pumpFrames(tester, frames: 14);
+        expect(find.textContaining('404'), findsWidgets);
+        await close(tester);
+      });
+
+      testWidgets('the stored success still reports its unreadable entry', (
+        tester,
+      ) async {
+        final rows = NoServersStore(
+          subscriptionWithProvider(
+            providerId: 2,
+            state: SubscriptionState.transient,
+          ),
+        );
+        await pumpHomeOver(
+          tester,
+          mode: mode,
+          root: const HomeShell(animate: false),
+          selection: null,
+          noServersStore: rows,
+          extraOverrides: [
+            homeControllerProvider.overrideWith(() => CountingRefresh()),
+          ],
+        );
+        context = tester.element(find.byType(HomeShell));
+        CountingRefresh.refusals = const RefreshRefusals(
+          refused: [MalformedLink('ss://invalid', 'unreadable link')],
+        );
+        await refreshProvider(context, 2);
+        rows.row = subscriptionWithProvider(
+          providerId: 2,
+          lastSuccessAt: DateTime(2026),
+        );
+        await pumpFrames(tester);
+        expect(
+          find.textContaining(_labels.addConfig.rejected(count: 1)),
+          findsOneWidget,
+        );
+        await close(tester);
+      });
+
       testWidgets('a scheduled recovery clears the manual failure', (
         tester,
       ) async {
@@ -135,7 +503,7 @@ void main() {
         CountingRefresh.fetchFails = true;
         refreshProvider(context, 2).ignore();
         await pumpFrames(tester);
-        expect(find.text(count(n: 1)), findsOneWidget);
+        expect(find.textContaining(count(n: 1)), findsOneWidget);
         rows.row = subscriptionWithProvider(
           providerId: 2,
           state: SubscriptionState.ok,
@@ -157,7 +525,7 @@ void main() {
           refreshProvider(context, id).ignore();
           await waitForUpdate(tester, turns: 4);
           expect(
-            find.text(count(n: 1)),
+            find.textContaining(count(n: 1)),
             visible ? findsOneWidget : findsNothing,
           );
         }
@@ -265,14 +633,21 @@ void main() {
         },
       );
 
-      for (final (other, answer, failures) in [
+      for (final (other, answer, expected) in [
         (
           'a timeout',
           FetchResponse.failed(const TransportFailed(TransportFailure.timeout)),
-          2,
+          unorderedEquals(['Example VPN', 'SecureNet VPN\n${count(n: 1)}']),
         ),
-        ('another refusal', fetchResponse(403), 2),
-        ('a success', fetchResponse(304), 1),
+        (
+          'another refusal',
+          fetchResponse(403),
+          anyOf(
+            unorderedEquals(['Example VPN', 'SecureNet VPN']),
+            equals([count(n: 2)]),
+          ),
+        ),
+        ('a success', fetchResponse(304), equals(['Example VPN'])),
       ]) {
         testWidgets('Update all with one refusal and $other', (tester) async {
           await open(tester, [fetchResponse(404), answer]);
@@ -280,11 +655,7 @@ void main() {
             context,
             container.read(homeControllerProvider.notifier),
           ).ignore();
-          final messages = await takeToasts(tester);
-          expect(
-            messages,
-            failures == 1 ? equals(['Example VPN']) : contains(count(n: 2)),
-          );
+          expect(await takeToasts(tester), expected);
           await close(tester);
         });
       }
