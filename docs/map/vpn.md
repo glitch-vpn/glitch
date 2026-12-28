@@ -256,7 +256,10 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   a changed address, a download choosing its server) and those of a diagnostics run never pass it, so they
   stay light on mobile data and such a server looks good to them. With an engine pinned in settings the ping
   carries it: the core measures every link on that engine alone, and a link it cannot carry comes back not alive with the core's reason.
-  Auto passes none. The next point has the one exception.
+  Under Auto Home sends each server to the engine that a connect to it alone would take (`enginesCarrying`), one run an engine
+  (`measurePingsOnEngines`): left to itself the core tries xray, and takes mihomo only where xray lacks something, not where it refuses a link
+  as unsafe, such as one that skips the certificate check. What no engine carries fails as before, and where the core refuses the check of the links no engine is passed.
+  The next point has the one exception.
 - A WireGuard or AmneziaWG server answers whoever greeted it last with a pair of keys, so no ping greets one with the
   session's: its answers would leave the session for some 15 seconds. On every platform a server of the session's pool
   is measured through the tunnel the session has to it, on the session's engine whichever the request pins. Another link
