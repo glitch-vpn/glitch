@@ -236,7 +236,10 @@ class NoticeRepository {
     String? responseText,
     required DateTime at,
   }) => _db.transaction(() async {
-    final text = refusalNoticeText(responseText ?? '');
+    final text = refusalPlainText(
+      responseText ?? '',
+      maximum: Notices.refusedTextLimit,
+    );
     final body = text.isEmpty ? null : text;
     final updated = await _writeStandingRefusal(
       providerId,
@@ -452,18 +455,14 @@ class NoticeRepository {
           ));
 }
 
-/// An error page is markup: its text without the tags, and without the
-/// scripts and styles whose content is not text at all, cut to what a refusal
-/// notice keeps.
-String refusalNoticeText(String html) =>
-    refusalPlainText(html, maximum: Notices.refusedTextLimit);
-
-/// [html] without its markup, cut to [maximum] characters.
-String refusalPlainText(String html, {required int maximum}) =>
-    clampedForDisplay(
-      html.replaceAll(_scriptOrStyle, ' ').replaceAll(_tag, ' '),
-      maximum: maximum,
-    );
+/// Plain words only. A whole page of markup carries no provider message.
+String refusalPlainText(String text, {required int maximum}) =>
+    text.trimLeft().startsWith('<')
+        ? ''
+        : clampedForDisplay(
+          text.replaceAll(_scriptOrStyle, ' ').replaceAll(_tag, ' '),
+          maximum: maximum,
+        );
 
 final _scriptOrStyle = RegExp(
   r'<(script|style)\b[^>]*>.*?</\1\s*>',

@@ -444,8 +444,9 @@ app's own `newVersion`.
   limit, and the standing one is never pruned. A provider switched off still records; its notices are hidden,
   and `unpushed` decides them as not pushed, so an old text does not push when the switch comes back on.
 - A definitive refusal of an update (a 4xx but 402, 408 and 429; a 402 is the subscription's state, not a notice) is `recordUpdateRefused`:
-  the status code and the response's text, without tags, scripts and styles, whitespace collapsed and cut to
-  `Notices.refusedTextLimit`. Each refusal replaces only the code and text of the standing notice,
+  the status code and the same plain message the provider page can quote, cut to `Notices.refusedTextLimit`.
+  HTML and XHTML pages contribute no message. A JSON object contributes
+  only a string in `message`, `detail` or `error`. Each refusal replaces only the code and text of the standing notice,
   preserving its arrival, read, dismissal and push times. A success (`applySuccess`, `touchFetched`) clears the run, so a later failure is new. A
   network error or a temporary code notes nothing.
 - `recordNewVersion` keeps one standing release notice, replaced by a newer version, and
