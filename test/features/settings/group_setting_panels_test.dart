@@ -9,6 +9,7 @@ import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_sheet.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/features/settings/application/geo_settings_controller.dart';
+import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/presentation/applies_to.dart';
 import 'package:glitch/features/settings/presentation/geo_settings_section.dart';
 import 'package:glitch/features/settings/presentation/group_dns_section.dart';
@@ -126,6 +127,51 @@ void main() {
           inPanel(mode, find.text(labels.dns.hosts.title)),
           findsOneWidget,
         );
+      });
+
+      testWidgets("another group of the user's own shows its records", (
+        tester,
+      ) async {
+        await pumpPage(tester, mode);
+        await tapText(tester, 'Work');
+
+        await tapText(tester, labels.dns.title);
+
+        expect(
+          inPanel(mode, find.text(labels.dns.hosts.title)),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('a stored record named by a matcher leaves the others '
+          'editable', (tester) async {
+        repository = await pumpRouteFixturePage(
+          tester,
+          mode,
+          state: RoutingState(
+            groups: [
+              routingGroup(
+                id: 1,
+                position: 0,
+                isDefault: true,
+                rules: const [],
+                dnsHosts:
+                    '{"geosite:category-ads-all":["0.0.0.0"],'
+                    '"nas.example":["192.168.1.9"]}',
+              ),
+            ],
+          ),
+        );
+        await tapText(tester, labels.dns.title);
+
+        await tester.enterText(find.text('192.168.1.9'), '192.168.1.10');
+        FocusManager.instance.primaryFocus!.unfocus();
+        await pumpFrames(tester, frames: 12);
+
+        expect(repository.dnsRecordsWritten, [
+          (1, '{"nas.example":["192.168.1.10"]}'),
+        ]);
+        expect(find.text(labels.invalid.domain), findsOneWidget);
       });
 
       testWidgets("a provider's DNS opens without records and stays editable", (

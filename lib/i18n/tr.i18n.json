@@ -638,7 +638,12 @@
         "delete": "Sil",
         "deleteTitle": "“$name” silinsin mi?",
         "deleteBody": "Kuralları da birlikte silinir.",
-        "providerReset": "Abonelik güncellendiğinde değişiklikler sıfırlanır"
+        "providerReset": "Abonelik güncellendiğinde değişiklikler sıfırlanır",
+        "exportWithout": {
+          "one": "$n kural olmadan dışa aktarılsın mı?",
+          "other": "$n kural olmadan dışa aktarılsın mı?"
+        },
+        "notInFile": "Sunuculara, Otomatik seçeneğine ve zincirlere giden kurallar dosyada olmayacak"
       },
       "newGroup": {
         "name": "Ad",
@@ -647,7 +652,8 @@
         "fromGroup": "Kuralları başka bir gruptan kopyala",
         "fromFile": "Dosyadan içe aktar",
         "fromLink": "Bağlantıdan içe aktar",
-        "create": "Oluştur"
+        "create": "Oluştur",
+        "createdOff": "Grup kapalı olacak"
       },
       "profile": {
         "leftOut": {

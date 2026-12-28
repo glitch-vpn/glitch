@@ -3996,6 +3996,15 @@ class Translations$settings$routing$group$en {
 
 	/// en: 'Changes are reset when the subscription updates'
 	String get providerReset => 'Changes are reset when the subscription updates';
+
+	/// en: '(one) {Export without $n rule?} (other) {Export without $n rules?}'
+	String exportWithout({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Export without ${n} rule?',
+		other: 'Export without ${n} rules?',
+	);
+
+	/// en: 'Rules to servers, Auto and chains will not be in the file'
+	String get notInFile => 'Rules to servers, Auto and chains will not be in the file';
 }
 
 // Path: settings.routing.newGroup
@@ -4026,6 +4035,9 @@ class Translations$settings$routing$newGroup$en {
 
 	/// en: 'Create'
 	String get create => 'Create';
+
+	/// en: 'The group will be off'
+	String get createdOff => 'The group will be off';
 }
 
 // Path: settings.routing.profile
@@ -5129,6 +5141,8 @@ extension on Translations {
 			'settings.routing.group.deleteTitle' => ({required Object name}) => 'Delete "${name}"?',
 			'settings.routing.group.deleteBody' => 'Its rules are deleted with it.',
 			'settings.routing.group.providerReset' => 'Changes are reset when the subscription updates',
+			'settings.routing.group.exportWithout' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Export without ${n} rule?', other: 'Export without ${n} rules?', ), 
+			'settings.routing.group.notInFile' => 'Rules to servers, Auto and chains will not be in the file',
 			'settings.routing.newGroup.name' => 'Name',
 			'settings.routing.newGroup.rules' => 'Rules',
 			'settings.routing.newGroup.empty' => 'Empty',
@@ -5136,6 +5150,7 @@ extension on Translations {
 			'settings.routing.newGroup.fromFile' => 'Import from file',
 			'settings.routing.newGroup.fromLink' => 'Import from link',
 			'settings.routing.newGroup.create' => 'Create',
+			'settings.routing.newGroup.createdOff' => 'The group will be off',
 			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} entry left out', other: '${n} entries left out', ), 
 			'settings.routing.preview.action' => 'See what applies to a server',
 			'settings.routing.preview.title' => 'What applies',
@@ -5175,11 +5190,11 @@ extension on Translations {
 			'settings.routing.entryKind.ip' => 'IP address',
 			'settings.routing.entryStatus.ipOnly' => 'IP only',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Overrides ${provider} rule',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Not supported on Android',
 			'settings.routing.entryLeftOut.proxy' => 'Not supported in Proxy mode',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Not supported by ${engine}',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Chain not supported by ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo file missing',

@@ -357,6 +357,120 @@ void main() {
     expect(import.rules.single.value, 'a.example');
   });
 
+  group('a file the user picked', () {
+    RoutingLinkImport file(Map<String, Object?> profile) =>
+        valueOf(readRoutingFile(jsonEncode(profile)));
+
+    test('sets what a link may not', () {
+      final profile = {
+        'direct': ['a.example'],
+        'enabled': false,
+        'appliesTo': ['Acme'],
+        'geosite': 'http://192.168.1.5/geosite.dat',
+        'dns': {
+          'servers': ['192.168.1.1'],
+          'hosts': {'nas.example': '192.168.1.9'},
+        },
+      };
+      final read = file(profile);
+
+      expect(read.enabled, isFalse);
+      expect(read.appliesTo, ['Acme']);
+      expect(read.geositeUrl, 'http://192.168.1.5/geosite.dat');
+      expect(read.dnsServers, ['192.168.1.1']);
+      expect(read.dnsRecords, {
+        'nas.example': ['192.168.1.9'],
+      });
+      expect(
+        failureOf(readRoutingLink(jsonEncode(profile))),
+        isA<RoutingLinkGeoAddressRefused>(),
+      );
+      final link = _import({...profile}..remove('geosite'));
+      expect((link.enabled, link.appliesTo), (true, null));
+      expect(link.dnsServers, isEmpty);
+      expect(link.dnsRecords, isEmpty);
+    });
+
+    test('has no login in a geo address', () {
+      final read = file({
+        'direct': ['a.example'],
+        'geosite': 'http://admin:admin@192.168.1.1/set?dnsserver=203.0.113.5',
+      });
+
+      expect(read.geositeUrl, isNull);
+      expect(read.refusedGeoAddresses, {GeoAddressKind.geosite});
+    });
+
+    test('loses a resolver that does not read or hides a mark', () {
+      const refused = [
+        'https://[::1/x',
+        'https://dns.example/q#DIRECT\u202e',
+        'nonsense',
+      ];
+      final read = file({
+        'dns': {
+          'servers': ['tls://dns.example', ...refused],
+        },
+      });
+
+      expect(read.dnsServers, ['tls://dns.example']);
+      expect(read.resolverAdjustments, hasLength(refused.length));
+    });
+
+    test('loses a record that leads to no address, and counts it', () {
+      final read = file({
+        'dns': {
+          'hosts': {
+            'a.example': ['1.2.3.4', '::1'],
+            'b.example': 'c.example',
+            'd.example\u202e': '1.2.3.4',
+            'e.example': <String>[],
+            'geosite:category-ads-all': '0.0.0.0',
+            'regexp:(': '0.0.0.0',
+          },
+        },
+      });
+
+      expect(read.dnsRecords.keys, ['a.example']);
+      expect(read.refusedRecords, 5);
+    });
+
+    test("brings the DnsHosts of Happ's shape", () {
+      final read = file({
+        'DirectSites': ['a.example'],
+        'DnsHosts': {'b.example': '1.2.3.4'},
+      });
+      expect(read.dnsRecords.keys, ['b.example']);
+    });
+
+    test('with a scope that does not read applies nowhere', () {
+      final read = file({
+        'direct': ['a.example'],
+        'appliesTo': 'Acme',
+      });
+      expect(read.appliesTo, isEmpty);
+    });
+
+    test('with nothing to apply is refused', () {
+      expect(
+        failureOf(readRoutingFile('{"name":"Work","enabled":false}')),
+        isA<RoutingLinkProfileRefused>(),
+      );
+    });
+  });
+
+  test('a resolver that may be asked outside the VPN is known', () {
+    for (final (resolver, bypasses) in [
+      ('https://dns.example/q', false),
+      ('8.8.8.8', false),
+      ('https://dns.example/q#DIRECT', true),
+      ('https+local://dns.example/q', true),
+      ('192.168.1.1', true),
+    ]) {
+      expect(resolverMayBypassVpn(resolver), bypasses, reason: resolver);
+    }
+  });
+
   group('a rule that sends traffic outside the VPN', () {
     bool bypasses(RuleKind kind, String value, RuleOutcome outcome) =>
         RuleSpec(kind: kind, value: value, outcome: outcome).bypassesVpn;

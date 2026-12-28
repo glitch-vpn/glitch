@@ -60,6 +60,10 @@ class RuleGroupWithRules {
   String? get label => group.name ?? providerName;
 }
 
+/// A group's file, and how many of its rules go to a server and stay out of it.
+/// The document is null when the rest is nothing to apply.
+typedef ExportedGroup = ({String? document, int rulesToServers});
+
 /// What a removed rule took with it: its row and the rows that say where it
 /// routes, handed back so [RuleRepository.restoreRules] can put them in again.
 class RemovedRule {
@@ -533,15 +537,17 @@ class RuleRepository {
     RuleGroupsCompanion(domainStrategy: Value(strategy)),
   );
 
-  /// Records are the user's own and never come with a profile, so only the
-  /// default group holds them.
+  /// Records are the user's own and never come with a provider's profile, so a
+  /// provider's group holds none.
   Future<Result<void, RepositoryFailure>> setGroupDnsHosts(
     int groupId,
     String? json,
   ) => guardedWrite(() async {
     final group = await _findGroup(groupId);
     if (group == null) return Err(RuleGroupMissing(groupId));
-    if (!group.isDefault) return const Err(RecordsOnlyInDefaultGroup());
+    if (group.providerId != null) {
+      return const Err(RecordsNotInProviderGroup());
+    }
 
     await (_db.update(_db.ruleGroups)..where(
       (g) => g.id.equals(groupId),
@@ -778,59 +784,103 @@ class RuleRepository {
     }),
   );
 
-  String? _exportedResolvers(String? stored) {
-    final resolvers = dnsResolvers(stored);
+  /// A session asks a provider's resolver without its `#…`, which would hold in
+  /// the group of the user's own that the file makes.
+  String? _exportedResolvers(String? stored, {required bool isProviders}) {
+    final resolvers = [
+      for (final resolver in dnsResolvers(stored))
+        if (isProviders) resolver.split('#').first.trim() else resolver,
+    ];
     return resolvers.isEmpty ? null : jsonEncode(resolvers);
   }
 
   /// The group as the routing profile document `routing.md` defines, the one a
-  /// provider serves, so it comes back in by a link or a file.
-  Future<Result<String, RepositoryFailure>> exportGroup(int groupId) =>
-      guardedRead<Result<String, RepositoryFailure>>(() async {
-        final entry =
-            (await loadGroups())
-                .where((entry) => entry.group.id == groupId)
-                .firstOrNull;
-        if (entry == null) return Err(RuleGroupMissing(groupId));
-        final group = entry.group;
-        return Ok(
-          encodeRoutingProfile(
-            RuleGroupContent(
-              name: group.isDefault ? null : entry.label,
-              geoipUrl: group.geoipUrl,
-              geositeUrl: group.geositeUrl,
-              domainStrategy: group.domainStrategy,
-              dnsServers: _exportedResolvers(group.dnsServers),
-              dnsDirectServers: _exportedResolvers(group.dnsDirectServers),
-              rules: [
-                for (final rule in entry.rules)
-                  RuleSpec(
-                    kind: rule.kind,
-                    value: rule.value,
-                    outcome: rule.outcome,
-                  ),
-              ],
-            ),
-            dnsHosts: group.isDefault ? group.dnsHosts : null,
-          ),
-        );
-      });
+  /// provider serves, with its switch and where it applies, so it comes back in
+  /// by a file. The rules to a server stay out and are counted: another device's
+  /// server of the same name may be somebody else's.
+  Future<Result<ExportedGroup, RepositoryFailure>> exportGroup(
+    int groupId,
+  ) => guardedRead<Result<ExportedGroup, RepositoryFailure>>(() async {
+    final entry =
+        (await loadGroups())
+            .where((entry) => entry.group.id == groupId)
+            .firstOrNull;
+    if (entry == null) return Err(RuleGroupMissing(groupId));
+    final group = entry.group;
+    final isProviders = group.providerId != null;
+    // An app goes by its first rule, whose place among the outcomes the
+    // document does not keep.
+    final apps = <String>{};
+    final content = RuleGroupContent(
+      name: group.isDefault ? null : entry.label,
+      geoipUrl: group.geoipUrl,
+      geositeUrl: group.geositeUrl,
+      domainStrategy: group.domainStrategy,
+      dnsServers: _exportedResolvers(
+        group.dnsServers,
+        isProviders: isProviders,
+      ),
+      dnsDirectServers: _exportedResolvers(
+        group.dnsDirectServers,
+        isProviders: isProviders,
+      ),
+      rules: [
+        for (final rule in entry.rules)
+          if (rule.outcome != RuleOutcome.route &&
+              (rule.kind != RuleKind.app || apps.add(rule.value.trim())))
+            RuleSpec(kind: rule.kind, value: rule.value, outcome: rule.outcome),
+      ],
+    );
+    final records = isProviders ? null : group.dnsHosts;
+    final holdsNothing =
+        content.isEmpty &&
+        (records == null || records == '{}') &&
+        group.geoipUrl == null &&
+        group.geositeUrl == null;
+    return Ok((
+      document:
+          holdsNothing
+              ? null
+              : encodeRoutingProfile(
+                content,
+                dnsHosts: records,
+                enabled: group.enabled,
+                appliesTo:
+                    isProviders
+                        ? [entry.providerName ?? '']
+                        : await _providerNames(entry.serverGroupIds),
+              ),
+      rulesToServers:
+          entry.rules.where((rule) => rule.outcome == RuleOutcome.route).length,
+    ));
+  });
+
+  Future<List<String>?> _providerNames(Set<int>? ids) async {
+    if (ids == null) return null;
+    final named =
+        await (_db.select(_db.providers)
+          ..where((provider) => provider.id.isIn(ids))).get();
+    return [for (final provider in named) provider.name];
+  }
 
   /// Adds a rule group of the user's own holding what a routing link's profile
-  /// carries, named [name]. The link attaches to no subscription and writes
-  /// nothing else: its resolvers and domain strategy ride on the new group.
+  /// or a file carries, named [name]. It attaches to no subscription and writes
+  /// nothing else: its resolvers, records and domain strategy ride on the new
+  /// group, which goes last. [serverGroupIds] are the providers whose servers it
+  /// applies to, null for every server.
   ///
   /// The import is judged again here, whatever produced it, since it waits in a
-  /// drawer: a rule the core refuses, a geo address that is not https off the
-  /// user's network, a resolver list that is not what [linkResolvers] keeps as
-  /// written, and a domain strategy the engine does not list each refuse it
-  /// whole. A name another group answers to, or an empty one, refuses it too;
-  /// the default group answers to [defaultGroupTitle], the words it is drawn
-  /// under, since it holds no name of its own.
+  /// drawer: a rule the core refuses, a geo address, a resolver or a DNS record
+  /// that its source may not name ([importedGeoAddressAllowed],
+  /// [importedResolvers]), and a domain strategy the engine does not list each
+  /// refuse it whole. A name another group answers to, or an empty one, refuses
+  /// it too; the default group answers to [defaultGroupTitle], the words it is
+  /// drawn under, since it holds no name of its own.
   Future<Result<int, RepositoryFailure>> createGroupFromRoutingLink(
     RoutingLinkImport link,
     String name, {
     required String defaultGroupTitle,
+    Set<int>? serverGroupIds,
   }) => guardedWrite(() async {
     if (_refusedImport(link) case final failure?) return Err(failure);
 
@@ -855,6 +905,8 @@ class RuleRepository {
             RuleGroupsCompanion.insert(
               name: Value(label),
               position: Value(await _nextPosition()),
+              enabled: Value(link.enabled),
+              scopedToServerGroups: Value(serverGroupIds != null),
               geoipUrl: Value(link.geoipUrl),
               geositeUrl: Value(link.geositeUrl),
               domainStrategy: Value(strategy),
@@ -866,9 +918,19 @@ class RuleRepository {
                     ? null
                     : jsonEncode(link.dnsDirectServers),
               ),
+              dnsHosts: Value(
+                link.dnsRecords.isEmpty ? null : jsonEncode(link.dnsRecords),
+              ),
             ),
           );
       await _db.batch((batch) {
+        batch.insertAll(_db.ruleGroupScopes, [
+          for (final providerId in serverGroupIds ?? const <int>{})
+            RuleGroupScopesCompanion.insert(
+              groupId: group.id,
+              providerId: providerId,
+            ),
+        ]);
         batch.insertAll(_db.rules, [
           for (final (index, rule) in link.rules.indexed)
             RulesCompanion.insert(
@@ -894,7 +956,8 @@ class RuleRepository {
       (GeoAddressKind.geoip, link.geoipUrl),
       (GeoAddressKind.geosite, link.geositeUrl),
     ]) {
-      if (url != null && !linkGeoAddressAllowed(url)) {
+      if (url != null &&
+          !importedGeoAddressAllowed(url, fromFile: link.fromFile)) {
         return GeoAddressRefused(kind);
       }
     }
@@ -902,7 +965,15 @@ class RuleRepository {
       (ResolverRole.servers, link.dnsServers),
       (ResolverRole.directServers, link.dnsDirectServers),
     ]) {
-      if (!_resolversKeptAsWritten(resolvers)) return ResolverListRefused(role);
+      if (!_resolversKeptAsWritten(resolvers, fromFile: link.fromFile)) {
+        return ResolverListRefused(role);
+      }
+    }
+    for (final MapEntry(key: name, value: addresses)
+        in link.dnsRecords.entries) {
+      if (!link.fromFile || !fileRecordAllowed(name, addresses)) {
+        return RuleEntryInvalid(name);
+      }
     }
     final strategy = link.domainStrategy;
     if (strategy != null && !linkDomainStrategyAllowed(strategy)) {
@@ -911,10 +982,17 @@ class RuleRepository {
     return null;
   }
 
-  /// A list holds only what [linkResolvers] keeps as written: nothing local, no
-  /// fragment, no repeat. An empty list is nothing set, which is allowed.
-  bool _resolversKeptAsWritten(List<String> resolvers) {
-    final (:kept, :refused, :altered) = linkResolvers(resolvers);
+  /// A list holds only what [importedResolvers] keeps as written: no repeat, and
+  /// from a link nothing local and no fragment. An empty list is nothing set,
+  /// which is allowed.
+  bool _resolversKeptAsWritten(
+    List<String> resolvers, {
+    required bool fromFile,
+  }) {
+    final (:kept, :refused, :altered) = importedResolvers(
+      resolvers,
+      fromFile: fromFile,
+    );
     return refused.isEmpty && altered.isEmpty && listEquals(kept, resolvers);
   }
 

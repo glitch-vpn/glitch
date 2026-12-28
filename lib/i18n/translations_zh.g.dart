@@ -2306,6 +2306,10 @@ class _Translations$settings$routing$group$zh extends Translations$settings$rout
 	@override String deleteTitle({required Object name}) => '删除“${name}”？';
 	@override String get deleteBody => '其规则会一并删除。';
 	@override String get providerReset => '订阅更新时，更改会被重置';
+	@override String exportWithout({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '导出时不包含 ${n} 条规则？',
+	);
+	@override String get notInFile => '文件中不会包含指向服务器、“自动”和代理链的规则';
 }
 
 // Path: settings.routing.newGroup
@@ -2322,6 +2326,7 @@ class _Translations$settings$routing$newGroup$zh extends Translations$settings$r
 	@override String get fromFile => '从文件导入';
 	@override String get fromLink => '从链接导入';
 	@override String get create => '创建';
+	@override String get createdOff => '分组将处于关闭状态';
 }
 
 // Path: settings.routing.profile
@@ -3188,6 +3193,8 @@ extension on TranslationsZh {
 			'settings.routing.group.deleteTitle' => ({required Object name}) => '删除“${name}”？',
 			'settings.routing.group.deleteBody' => '其规则会一并删除。',
 			'settings.routing.group.providerReset' => '订阅更新时，更改会被重置',
+			'settings.routing.group.exportWithout' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '导出时不包含 ${n} 条规则？', ), 
+			'settings.routing.group.notInFile' => '文件中不会包含指向服务器、“自动”和代理链的规则',
 			'settings.routing.newGroup.name' => '名称',
 			'settings.routing.newGroup.rules' => '规则',
 			'settings.routing.newGroup.empty' => '空',
@@ -3195,6 +3202,7 @@ extension on TranslationsZh {
 			'settings.routing.newGroup.fromFile' => '从文件导入',
 			'settings.routing.newGroup.fromLink' => '从链接导入',
 			'settings.routing.newGroup.create' => '创建',
+			'settings.routing.newGroup.createdOff' => '分组将处于关闭状态',
 			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已排除 ${n} 个条目', ), 
 			'settings.routing.preview.action' => '查看适用于服务器的规则',
 			'settings.routing.preview.title' => '生效内容',
@@ -3234,11 +3242,11 @@ extension on TranslationsZh {
 			'settings.routing.entryKind.ip' => 'IP 地址',
 			'settings.routing.entryStatus.ipOnly' => '仅 IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '覆盖 ${provider} 的规则',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android 不支持',
 			'settings.routing.entryLeftOut.proxy' => '代理模式下不支持',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => '${engine} 不支持',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => '${engine} 不支持代理链',
 			'settings.routing.entryLeftOut.geoMissing' => '缺少 geo 文件',

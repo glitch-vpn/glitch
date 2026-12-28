@@ -113,7 +113,7 @@ void main() {
   });
 
   test(
-    'a group made from a link dials nothing the link would be refused',
+    'a group of the user\'s own fetches the plain or home address its file gave',
     () async {
       final server = await harness.extraServer();
       server.script(
@@ -124,7 +124,7 @@ void main() {
           .into(db.ruleGroups)
           .insert(
             RuleGroupsCompanion.insert(
-              name: const Value('Linked'),
+              name: const Value('From a file'),
               geoipUrl: Value(server.url('/geoip.dat').toString()),
             ),
           );
@@ -140,7 +140,7 @@ void main() {
       fetcher.scheduleUserGroups();
       await fetcher.idle;
 
-      expect(server.requests, isEmpty);
+      expect(server.requests, hasLength(1));
     },
   );
 

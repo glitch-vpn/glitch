@@ -1037,7 +1037,9 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   `lib/app/app_container.dart`, so settings never import the home feature. «See what applies to a server»
   (`what_applies_panel.dart`) reads `planRouting`, the plan a connection uses, and picks its server with the home's rows (`core/ui/choice_rows.dart`) and its Auto, providers and servers lists, on a `surface2` plate. A group's ⋮ has Export (the
   profile document through `profileFilesProvider`: a save dialog on the desktop, the share sheet on the phone,
-  `file_selector` and `share_plus`) and New group can read a file back in or copy another group's rules once (`createGroupCopyingRules`).
+  `file_selector` and `share_plus`; a question first where rules to a server stay out of the file, a toast and no file where the
+  group holds nothing else) and New group can read a file back in, its contents drawn whole under its row before Create
+  (`RoutingFileContents`), or copy another group's rules once (`createGroupCopyingRules`).
 - A group switched on and not in force (`GroupReach.leavesOut`) says so in place of where it applies, in both depths and
   under Groups in What applies: `GroupOutOfForce`; a group of the user's own keeps the servers it is set to above it in
   Advanced. A provider's group has the link to that provider's own Auto, only while an engine carries that Auto's servers

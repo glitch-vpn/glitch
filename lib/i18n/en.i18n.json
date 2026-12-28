@@ -646,7 +646,12 @@
         "delete": "Delete",
         "deleteTitle": "Delete \"$name\"?",
         "deleteBody": "Its rules are deleted with it.",
-        "providerReset": "Changes are reset when the subscription updates"
+        "providerReset": "Changes are reset when the subscription updates",
+        "exportWithout": {
+          "one": "Export without $n rule?",
+          "other": "Export without $n rules?"
+        },
+        "notInFile": "Rules to servers, Auto and chains will not be in the file"
       },
       "newGroup": {
         "name": "Name",
@@ -655,7 +660,8 @@
         "fromGroup": "Copy rules from another group",
         "fromFile": "Import from file",
         "fromLink": "Import from link",
-        "create": "Create"
+        "create": "Create",
+        "createdOff": "The group will be off"
       },
       "profile": {
         "leftOut": {

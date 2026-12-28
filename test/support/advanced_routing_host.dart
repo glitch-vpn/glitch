@@ -123,6 +123,7 @@ class RecordingRuleRepository extends RuleRepository {
   final scopedToAll = <int>[];
   final dnsServersWritten = <(int, String?)>[];
   final dnsDirectServersWritten = <(int, String?)>[];
+  final dnsRecordsWritten = <(int, String?)>[];
   final domainStrategiesWritten = <(int, String?)>[];
 
   /// Each set is kept as its ids in order, comma separated, since a collection
@@ -146,11 +147,24 @@ class RecordingRuleRepository extends RuleRepository {
     return const Ok(null);
   }
 
+  /// What the next export says of the rules that go to a server, and whether
+  /// the group holds anything else.
+  int rulesToServers = 0;
+  bool exportsNothing = false;
+
   @override
-  Future<Result<String, RepositoryFailure>> exportGroup(int groupId) async {
+  Future<Result<ExportedGroup, RepositoryFailure>> exportGroup(
+    int groupId,
+  ) async {
     exported.add(groupId);
-    return Ok('{"export":$groupId}');
+    return Ok((
+      document: exportsNothing ? null : '{"export":$groupId}',
+      rulesToServers: rulesToServers,
+    ));
   }
+
+  /// Where the last group made from a file applies.
+  Set<int>? createdScope;
 
   @override
   Future<Result<int, RepositoryFailure>> createEmptyGroup(
@@ -166,8 +180,10 @@ class RecordingRuleRepository extends RuleRepository {
     RoutingLinkImport link,
     String name, {
     required String defaultGroupTitle,
+    Set<int>? serverGroupIds,
   }) async {
     created.add((name, link.rules.length));
+    createdScope = serverGroupIds;
     return const Ok(9);
   }
 
@@ -196,6 +212,15 @@ class RecordingRuleRepository extends RuleRepository {
     String? json,
   ) async {
     dnsDirectServersWritten.add((groupId, json));
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> setGroupDnsHosts(
+    int groupId,
+    String? json,
+  ) async {
+    dnsRecordsWritten.add((groupId, json));
     return const Ok(null);
   }
 
@@ -320,6 +345,7 @@ RoutingGroupView routingGroup({
   Set<int>? serverGroupIds,
   String? dnsServers,
   String? dnsDirectServers,
+  String? dnsHosts,
   String? domainStrategy,
 }) {
   // A provider's group given no [providerName] is labelled by its provider; one
@@ -334,6 +360,7 @@ RoutingGroupView routingGroup({
       droppedEntryCount: droppedEntries,
       dnsServers: dnsServers,
       dnsDirectServers: dnsDirectServers,
+      dnsHosts: dnsHosts,
       domainStrategy: domainStrategy,
       scopedToServerGroups: serverGroupIds != null,
       position: position,

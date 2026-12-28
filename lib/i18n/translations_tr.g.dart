@@ -2307,6 +2307,11 @@ class _Translations$settings$routing$group$tr extends Translations$settings$rout
 	@override String deleteTitle({required Object name}) => '“${name}” silinsin mi?';
 	@override String get deleteBody => 'Kuralları da birlikte silinir.';
 	@override String get providerReset => 'Abonelik güncellendiğinde değişiklikler sıfırlanır';
+	@override String exportWithout({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		one: '${n} kural olmadan dışa aktarılsın mı?',
+		other: '${n} kural olmadan dışa aktarılsın mı?',
+	);
+	@override String get notInFile => 'Sunuculara, Otomatik seçeneğine ve zincirlere giden kurallar dosyada olmayacak';
 }
 
 // Path: settings.routing.newGroup
@@ -2323,6 +2328,7 @@ class _Translations$settings$routing$newGroup$tr extends Translations$settings$r
 	@override String get fromFile => 'Dosyadan içe aktar';
 	@override String get fromLink => 'Bağlantıdan içe aktar';
 	@override String get create => 'Oluştur';
+	@override String get createdOff => 'Grup kapalı olacak';
 }
 
 // Path: settings.routing.profile
@@ -3189,6 +3195,8 @@ extension on TranslationsTr {
 			'settings.routing.group.deleteTitle' => ({required Object name}) => '“${name}” silinsin mi?',
 			'settings.routing.group.deleteBody' => 'Kuralları da birlikte silinir.',
 			'settings.routing.group.providerReset' => 'Abonelik güncellendiğinde değişiklikler sıfırlanır',
+			'settings.routing.group.exportWithout' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} kural olmadan dışa aktarılsın mı?', other: '${n} kural olmadan dışa aktarılsın mı?', ), 
+			'settings.routing.group.notInFile' => 'Sunuculara, Otomatik seçeneğine ve zincirlere giden kurallar dosyada olmayacak',
 			'settings.routing.newGroup.name' => 'Ad',
 			'settings.routing.newGroup.rules' => 'Kurallar',
 			'settings.routing.newGroup.empty' => 'Boş',
@@ -3196,6 +3204,7 @@ extension on TranslationsTr {
 			'settings.routing.newGroup.fromFile' => 'Dosyadan içe aktar',
 			'settings.routing.newGroup.fromLink' => 'Bağlantıdan içe aktar',
 			'settings.routing.newGroup.create' => 'Oluştur',
+			'settings.routing.newGroup.createdOff' => 'Grup kapalı olacak',
 			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kayıt hariç tutuldu', ), 
 			'settings.routing.preview.action' => 'Sunucuya uygulananları gör',
 			'settings.routing.preview.title' => 'Neler uygulanır',
@@ -3235,11 +3244,11 @@ extension on TranslationsTr {
 			'settings.routing.entryKind.ip' => 'IP adresi',
 			'settings.routing.entryStatus.ipOnly' => 'Yalnızca IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '${provider} kuralını geçersiz kılar',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android\'de desteklenmiyor',
 			'settings.routing.entryLeftOut.proxy' => 'Proxy modunda desteklenmiyor',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Desteklenmiyor: ${engine}',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Zincir ${engine} tarafından desteklenmiyor',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo dosyası yok',

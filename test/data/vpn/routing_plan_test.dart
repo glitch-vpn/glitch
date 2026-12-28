@@ -366,9 +366,11 @@ void main() {
       );
     });
 
-    test('records come from the default group only', () {
+    test('records come from every group of the user\'s own in force, the first '
+        'to name a domain deciding it', () {
       final records = jsonEncode({
         'a.example': ['1.2.3.4'],
+        'b.example': ['9.9.9.9'],
       });
       final other = _user(
         id: 2,
@@ -381,8 +383,15 @@ void main() {
 
       expect(_plan([other, defaultGroup]).dns.hosts, {
         'a.example': ['1.2.3.4'],
+        'b.example': ['5.6.7.8'],
       });
-      expect(_plan([other]).dns.hosts, isEmpty);
+      final off = _user(
+        id: 3,
+        isDefault: false,
+        enabled: false,
+        dnsHosts: records,
+      );
+      expect(_plan([off]).dns.hosts, isEmpty);
     });
 
     test('the default group switched off drops its records', () {

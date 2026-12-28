@@ -1046,9 +1046,9 @@ come from the first group in force that sets it, after that group's own cleaning
 only a strategy leaves the user's resolvers; none set leaves the engine's default. The cleaning keys on
 the group, not on where it applies: a provider's group (`providerId != null`) loses the `#…` fragment
 of each resolver and is held to `resolverAllowed(subscriptionOrigin, …)`, those of every group of the user's own stand as typed (a
-link's are judged by `linkResolvers` before they are stored), and every group's lose
-what the engine cannot read (`supportsResolver`, `domainStrategiesFor`). Records come from the default
-group only, while it is in force. Standard follows `standard_dns`: Automatic sets none, Provider takes
+link's or a file's are judged by `importedResolvers` before they are stored), and every group's lose
+what the engine cannot read (`supportsResolver`, `domainStrategiesFor`). Records come from the user's
+own groups in force, the first to name a domain deciding it; in Standard from the default group only. Standard follows `standard_dns`: Automatic sets none, Provider takes
 the resolvers of the provider whose servers are the whole scope, under Auto across providers too, a preset
 its address (`standardDnsPresets`), Custom the default group's; the direct resolvers and the strategy come from the default group, the provider's first when
 Provider is chosen. In Advanced the server chosen in Standard stands in the default group and is asked by the order of the
@@ -1304,7 +1304,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   cuts a code no rule reads any more out of the held file in place, with no network, and reports
   `needsDownload` when a code a rule reads is not held, the address was never fetched, or a file
   refused for size is under the ceiling now; an address a rule reads is then downloaded (a provider's address
-  under the rule of its stored subscription address (`storedGeoAddressAllowed`), a link's under `linkGeoAddressAllowed`, the user's as typed). The start-up pass is
+  under the rule of its stored subscription address (`storedGeoAddressAllowed`), one of the user's own groups as stored). The start-up pass is
   what cuts a file held whole and fetches a row refused below the ceiling. `validateGeoRules` reads a listed code the held file lacks as `GeoRuleStatus.notHeld`,
   recorded on the rule like an unfetched file (unverified), not as a missing tag.
   A group naming no address reads the default group's while that one is on, else the built-in one, which is not settled or downloaded here.

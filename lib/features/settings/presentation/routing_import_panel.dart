@@ -254,13 +254,133 @@ class RoutingImportBody extends StatelessWidget {
   }
 }
 
+/// What a picked file sets, drawn whole before the group is made, since the file
+/// may be somebody else's: each address on its own line and wrapped, the
+/// resolvers that may be asked outside the VPN apart from those through it, what
+/// was not taken in its place, and the DNS records before the rules.
+class RoutingFileContents extends StatelessWidget {
+  const RoutingFileContents({
+    required this.file,
+    required this.appliesTo,
+    required this.providersLeftOut,
+    required this.place,
+    super.key,
+  });
+
+  final RoutingLinkImport file;
+
+  /// Where the group will apply, in words, and how many providers the file names
+  /// that it will not.
+  final String appliesTo;
+  final int providersLeftOut;
+
+  /// The group's place in the order, from 1.
+  final int place;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final translations = context.t;
+    final labels = translations.routingImport;
+    final routing = translations.settings.routing;
+    final refused = translations.routingLink.refused;
+    int leftOut(ResolverRole role) =>
+        file.resolverAdjustments.where((entry) => entry.role == role).length;
+
+    final facts = <Widget>[
+      _Fact.whole(labels.rules, '${file.rules.length}'),
+      if (file.dnsRecords.isNotEmpty)
+        _Fact.whole(
+          routing.dns.hosts.title,
+          '${file.dnsRecords.length}',
+          warns: true,
+        ),
+      if (file.refusedRecords case final count when count > 0)
+        _Fact.whole(
+          routing.dns.hosts.title,
+          routing.profile.leftOut(n: count),
+          warns: true,
+        ),
+      _Fact.whole(routing.appliesTo, appliesTo),
+      if (providersLeftOut > 0)
+        _Fact.whole(
+          routing.appliesTo,
+          routing.profile.leftOut(n: providersLeftOut),
+          warns: true,
+        ),
+      _Fact.whole(routing.priority, '$place'),
+      for (final (kind, label, url) in [
+        (GeoAddressKind.geoip, routing.geo.geoip, file.geoipUrl),
+        (GeoAddressKind.geosite, routing.geo.geosite, file.geositeUrl),
+      ])
+        if (file.refusedGeoAddresses.contains(kind))
+          _Fact.whole(label, refused.geoAddress, warns: true)
+        else if (url != null)
+          _Fact.whole(label, url, warns: !linkGeoAddressAllowed(url)),
+      for (final resolver in file.dnsServers)
+        if (resolverMayBypassVpn(resolver))
+          _Fact.whole(labels.dnsBypassVpn, resolver, warns: true)
+        else
+          _Fact.whole(labels.dnsThroughVpn, resolver),
+      if (leftOut(ResolverRole.servers) case final count when count > 0)
+        _Fact.whole(
+          labels.dnsThroughVpn,
+          routing.profile.leftOut(n: count),
+          warns: true,
+        ),
+      for (final resolver in file.dnsDirectServers)
+        _Fact.whole(labels.dnsBypassVpn, resolver),
+      if (leftOut(ResolverRole.directServers) case final count when count > 0)
+        _Fact.whole(
+          labels.dnsBypassVpn,
+          routing.profile.leftOut(n: count),
+          warns: true,
+        ),
+      if (file.domainStrategy case final strategy?)
+        _Fact.whole(
+          routing.domainStrategy.label,
+          domainStrategyLabel(translations, strategy),
+        ),
+      if (file.droppedDomainStrategy != null)
+        _Fact.whole(
+          routing.domainStrategy.label,
+          refused.domainStrategy,
+          warns: true,
+        ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingSm,
+      children: [
+        _SummaryCard(facts: facts),
+        if (!file.enabled)
+          Text(
+            routing.newGroup.createdOff,
+            style: tokens.typography.bodyS.copyWith(
+              color: tokens.colors.mutedFg,
+            ),
+          ),
+        _RuleList(rules: file.rules, records: file.dnsRecords, whole: true),
+      ],
+    );
+  }
+}
+
 /// Every rule of the profile, read-only, under a count of the ones that send
 /// traffic outside the VPN. The user reads the marked ones before Add, since
-/// the group lands switched on.
+/// the group lands switched on. A file's [records] stand before the rules, and
+/// [whole] wraps each row's text instead of cutting it.
 class _RuleList extends StatelessWidget {
-  const _RuleList({required this.rules});
+  const _RuleList({
+    required this.rules,
+    this.records = const {},
+    this.whole = false,
+  });
 
   final List<RuleSpec> rules;
+  final Map<String, List<String>> records;
+  final bool whole;
 
   @override
   Widget build(BuildContext context) {
@@ -268,6 +388,8 @@ class _RuleList extends StatelessWidget {
     final outside = rules.where((rule) => rule.bypassesVpn).length;
     final rowExtent =
         _ImportRuleRow.heightIn(context) + tokens.metrics.spacingXs;
+    final names = records.keys.toList();
+    final count = names.length + rules.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -277,16 +399,32 @@ class _RuleList extends StatelessWidget {
           GlitchContentWarning(
             text: context.t.routingImport.outsideVpn(n: outside),
           ),
-        SizedBox(
-          height: min(rules.length, _rowsBeforeScrolling) * rowExtent,
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight:
+                (whole
+                    ? _rowsBeforeScrolling
+                    : min(count, _rowsBeforeScrolling)) *
+                rowExtent,
+          ),
           child: ListView.builder(
             primary: false,
-            itemExtent: rowExtent,
-            itemCount: rules.length,
+            shrinkWrap: true,
+            itemExtent: whole ? null : rowExtent,
+            itemCount: count,
             itemBuilder:
                 (context, index) => Padding(
                   padding: EdgeInsets.only(bottom: tokens.metrics.spacingXs),
-                  child: _ImportRuleRow(rule: rules[index]),
+                  child:
+                      index < names.length
+                          ? _RecordRow(
+                            name: names[index],
+                            addresses: records[names[index]]!,
+                          )
+                          : _ImportRuleRow(
+                            rule: rules[index - names.length],
+                            whole: whole,
+                          ),
                 ),
           ),
         ),
@@ -304,7 +442,7 @@ class _RuleList extends StatelessWidget {
 /// VPN has an `accent-yellow` ring and a `warning` before its outcome; the slot
 /// stays on every row so the outcomes share one edge.
 class _ImportRuleRow extends StatelessWidget {
-  const _ImportRuleRow({required this.rule});
+  const _ImportRuleRow({required this.rule, this.whole = false});
 
   static const _minimumHeight = 32.0;
   static const _kindColumn = 72.0;
@@ -326,6 +464,9 @@ class _ImportRuleRow extends StatelessWidget {
 
   final RuleSpec rule;
 
+  /// Whether a long value wraps, for a row as tall as it needs.
+  final bool whole;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -335,8 +476,12 @@ class _ImportRuleRow extends StatelessWidget {
     final marked = rule.bypassesVpn;
 
     return Container(
-      height: heightIn(context),
-      padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
+      height: whole ? null : heightIn(context),
+      constraints: BoxConstraints(minHeight: heightIn(context)),
+      padding: EdgeInsets.symmetric(
+        horizontal: metrics.spacingSm,
+        vertical: whole ? metrics.spacing2xs : 0,
+      ),
       decoration: BoxDecoration(
         color: colors.surface2,
         borderRadius: BorderRadius.circular(metrics.roundCard),
@@ -358,9 +503,9 @@ class _ImportRuleRow extends StatelessWidget {
           Expanded(
             child: Text(
               clampedForDisplay(rule.value, maximum: _maximumValue),
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
+              maxLines: whole ? null : 1,
+              softWrap: whole,
+              overflow: whole ? null : TextOverflow.ellipsis,
               style: tokens.typography.codeS.copyWith(color: colors.fg),
             ),
           ),
@@ -390,6 +535,64 @@ class _ImportRuleRow extends StatelessWidget {
     RuleOutcome.reject => GlitchOutboundTone.reject,
     RuleOutcome.route => GlitchOutboundTone.proxy,
   };
+}
+
+/// A DNS record of a file: the name, and each address it will answer with. It
+/// has the warning's ring, since it decides where the name leads.
+class _RecordRow extends StatelessWidget {
+  const _RecordRow({required this.name, required this.addresses});
+
+  final String name;
+  final List<String> addresses;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: metrics.spacingSm,
+        vertical: metrics.spacing2xs,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surface2,
+        borderRadius: BorderRadius.circular(metrics.roundCard),
+        border: Border.all(color: colors.warningMark, width: metrics.scale),
+      ),
+      child: Row(
+        spacing: metrics.spacingXs,
+        children: [
+          SizedBox(
+            width: _ImportRuleRow._kindColumn * metrics.scale,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _KindChip(label: context.t.settings.routing.dns.title),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: tokens.typography.codeS.copyWith(color: colors.fg),
+                ),
+                for (final address in addresses)
+                  Text(
+                    address,
+                    style: tokens.typography.codeS.copyWith(
+                      color: colors.warningFg,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _KindChip extends StatelessWidget {
@@ -437,9 +640,6 @@ class _ProfileSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final metrics = tokens.metrics;
     final translations = context.t;
     final labels = translations.routingImport;
     final geo = translations.settings.routing.geo;
@@ -459,16 +659,8 @@ class _ProfileSummary extends StatelessWidget {
         ),
     ];
 
-    return Container(
-      padding: EdgeInsets.all(metrics.spacingSm),
-      decoration: BoxDecoration(
-        color: colors.surface2,
-        borderRadius: BorderRadius.circular(metrics.roundCard),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [for (final (label, value) in facts) _Fact(label, value)],
-      ),
+    return _SummaryCard(
+      facts: [for (final (label, value) in facts) _Fact(label, value)],
     );
   }
 
@@ -478,22 +670,52 @@ class _ProfileSummary extends StatelessWidget {
   }.join(', ');
 }
 
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({required this.facts});
+
+  final List<Widget> facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Container(
+      padding: EdgeInsets.all(tokens.metrics.spacingSm),
+      decoration: BoxDecoration(
+        color: tokens.colors.surface2,
+        borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: facts),
+    );
+  }
+}
+
 class _Fact extends StatelessWidget {
-  const _Fact(this.label, this.value);
+  const _Fact(this.label, this.value) : whole = false, warns = false;
+
+  /// A fact whose value wraps instead of being cut, in the warning's colour
+  /// when it [warns].
+  const _Fact.whole(this.label, this.value, {this.warns = false})
+    : whole = true;
 
   static const minimumHeight = 24.0;
 
   final String label;
   final String value;
+  final bool whole;
+  final bool warns;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
 
-    return ConstrainedBox(
+    return Container(
       constraints: BoxConstraints(
         minHeight: minimumHeight * tokens.metrics.scale,
+      ),
+      padding: EdgeInsets.symmetric(
+        vertical: whole ? tokens.metrics.spacing2xs : 0,
       ),
       child: Row(
         spacing: tokens.metrics.spacingSm,
@@ -506,11 +728,13 @@ class _Fact extends StatelessWidget {
           Expanded(
             child: Text(
               value,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
+              maxLines: whole ? null : 1,
+              softWrap: whole,
+              overflow: whole ? null : TextOverflow.ellipsis,
               textAlign: TextAlign.end,
-              style: tokens.typography.codeS.copyWith(color: colors.fg),
+              style: tokens.typography.codeS.copyWith(
+                color: warns ? colors.warningFg : colors.fg,
+              ),
             ),
           ),
         ],
