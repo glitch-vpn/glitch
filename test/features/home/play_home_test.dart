@@ -33,11 +33,13 @@ import 'package:glitch/core/ui/play_button.dart';
 import 'package:glitch/core/ui/selectable_button_semantics.dart';
 import 'package:glitch/core/ui/server_row_actions.dart';
 import 'package:glitch/core/ui/subscription_status_bar.dart';
+import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart'
     show HomeStyle, NoticeKind, SubscriptionState;
 import 'package:glitch/data/net/device_network.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/open_provider_tile.dart';
@@ -110,6 +112,58 @@ void main() {
 
     expect(vpn.disconnects, 1);
   });
+
+  for (final opened in [true, false]) {
+    testWidgets('the page ${opened ? 'open on' : 'following a choice in'} the '
+        'younger of two copies turns to the one that stays', (tester) async {
+      final db = inMemoryStore();
+      for (final id in [2, 3]) {
+        await seedSubscription(
+          db,
+          id: id,
+          name: 'Example VPN',
+          url: 'https://panel.example.com/sub',
+        );
+      }
+      final [older, younger, own] = homeGroups();
+      final groups = StreamController<List<ProviderWithServers>>();
+      addTearDown(groups.close);
+      groups.add([
+        older,
+        ProviderWithServers(
+          provider: younger.provider,
+          servers: [savedServer(21, 'Oslo 1', providerId: 3)],
+        ),
+        own,
+      ]);
+      await pumpPlayHome(
+        tester,
+        db: db,
+        groupsStream: groups.stream,
+        selection: SelectedServer(opened ? 11 : 21),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      );
+      if (opened) {
+        container
+            .read(openProviderTileProvider.notifier)
+            .open(const ProviderGroupKey(3));
+        await pumpFrames(tester);
+      }
+      expect(find.text('Oslo 1'), findsWidgets);
+
+      await container.read(configRepositoryProvider).joinSameAddress();
+      groups.add([older, own]);
+      await pumpFrames(tester);
+
+      expect(
+        container.read(openProviderTileProvider),
+        const ProviderGroupKey(2),
+      );
+      expect(inHead(older.provider.name), findsOneWidget);
+    });
+  }
 
   testWidgets('Stop ends a connected session', (tester) async {
     final vpn = await pumpPlayHome(tester, connected: true);
