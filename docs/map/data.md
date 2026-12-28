@@ -772,7 +772,9 @@ break device counting when a provider moves domains.
 - A subscription's refresh interval is the user's (`subscriptions.refresh_interval_hours`,
   `RefreshInterval`; null is Auto), else the provider's `profile-update-interval`, else twelve hours.
   They apply to a subscription that holds servers; one that holds none has its own schedule, below. The stop of
-  `ended` applies from the first success on.
+  `ended` applies once a list has landed. `lastFetchAt` sets the cadence. `lastSuccessAt` dates the last
+  replacement (including an explicit empty list) or validation. A plan accepted beside an unreadable
+  body advances the attempt alone, so an initial unreadable answer cannot stop retries after a later 410.
   `SubscriptionRepository.setRefreshInterval` is the one writer; a response never writes the column.
 - `401`, `403` and `404` leave the subscription `rejected`: its refresh slows to once a day
   (`rejectedRetryInterval`, or the subscription's own interval when that is longer) and never stops,

@@ -474,6 +474,7 @@ class SubscriptionRefresher {
             response,
             metadata,
             source,
+            listUpdated: parsed.servers.isNotEmpty,
             paymentRequired: paymentRequired,
             noServers: noServers,
             isLetThrough: isLetThrough,
@@ -504,6 +505,7 @@ class SubscriptionRefresher {
             response,
             metadata,
             source,
+            listUpdated: true,
             paymentRequired: paymentRequired,
             noServers: noServers,
             isLetThrough: isLetThrough,
@@ -611,6 +613,7 @@ class SubscriptionRefresher {
     FetchResponse response,
     SubscriptionMetadata metadata,
     NamingSource source, {
+    required bool listUpdated,
     required bool paymentRequired,
     required NoServers? noServers,
     required bool isLetThrough,
@@ -633,6 +636,7 @@ class SubscriptionRefresher {
     final written = await _subscriptions.applySuccess(
       providerId,
       at: now,
+      listUpdated: listUpdated,
       etag: setAside ? row.etag : (forgetsValidators ? null : response.etag),
       lastModified:
           setAside

@@ -234,11 +234,14 @@ class SubscriptionRepository {
   /// support address the app would not open, would otherwise fail the whole
   /// refresh over a field the design draws as optional.
   ///
+  /// [listUpdated] includes a deliberate empty replacement. An unreadable
+  /// answer can update the plan alone.
   /// [dueAgain] leaves the time of the fetch empty, so the next refresh does not
   /// wait for the interval.
   Future<Result<void, RepositoryFailure>> applySuccess(
     int providerId, {
     required DateTime at,
+    bool listUpdated = true,
     String? etag,
     String? lastModified,
     String? title,
@@ -272,7 +275,7 @@ class SubscriptionRepository {
                 : SubscriptionState.ok,
           ),
           lastFetchAt: Value(dueAgain ? null : at),
-          lastSuccessAt: Value(at),
+          lastSuccessAt: listUpdated ? Value(at) : const Value.absent(),
           etag: Value(etag),
           lastModified: Value(lastModified),
           updateIntervalHours: Value(updateIntervalHours),
