@@ -455,13 +455,16 @@ function MiuiAutostartList() {
 // Always-on VPN and «Block connections without VPN». The other apps' names and marks are made up.
 const ANDROID_VPN_APPS = [['Cedar Tunnel', 'shield_lock'], ['Glitch'], ['Harbor VPN', 'key'], ['Office Gateway', 'public']];
 
-function AndroidVpnAppRow({ name, glyph }) {
+function AndroidVpnAppRow({ name, glyph, connected }) {
   return (
     <div style={{ height: 68, padding: '0 28px', display: 'flex', alignItems: 'center', gap: 20 }}>
       <span style={{ width: 48, height: 48, borderRadius: 12, overflow: 'hidden', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         {glyph ? <Icon name={glyph} size={24} color="var(--muted-fg)" /> : <img alt="" src="./assets/images/mimic/glitch-vpn.svg" width="48" height="48" style={{ display: 'block' }} />}
       </span>
-      <span style={{ flex: 1, fontSize: 18, lineHeight: '24px', fontWeight: 500, color: 'var(--fg)' }}>{name}</span>
+      <span style={{ flex: 1, fontSize: 18, lineHeight: '24px', fontWeight: 500, color: 'var(--fg)' }}>
+        {name}
+        {connected && <span style={{ display: 'block', fontSize: 14, lineHeight: '20px', color: 'var(--muted-fg)' }}>Connected</span>}
+      </span>
       <span style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />
       </span>
@@ -469,7 +472,7 @@ function AndroidVpnAppRow({ name, glyph }) {
   );
 }
 
-function AndroidVpnSettings() {
+function AndroidVpnSettings({ session, details = false }) {
   return (
     <div style={{ ...FILL, background: 'var(--bg)', fontFamily: ANDROID_FONT }}>
       <IosStatusBar plate="var(--bg)" />
@@ -479,16 +482,24 @@ function AndroidVpnSettings() {
       <div style={{ padding: '16px 28px 24px', fontSize: 32, lineHeight: '40px', fontWeight: 300, color: 'var(--fg)' }}>VPN</div>
       <div style={{ margin: '0 28px', padding: '16px 0 32px', borderBottom: '1px solid var(--surface3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontSize: 18, lineHeight: '24px', fontWeight: 500, color: 'var(--fg)' }}>VPN</span>
-        <MiuiSwitch on={false} />
+        <MiuiSwitch on={Boolean(session)} />
       </div>
       <div style={{ padding: '32px 28px 12px', fontSize: 14, lineHeight: '20px', color: 'var(--muted-fg)' }}>SETTINGS</div>
       <div style={{ flex: 1, minHeight: 0 }}>
-        {ANDROID_VPN_APPS.map(([name, glyph]) => <AndroidVpnAppRow key={name} name={name} glyph={glyph} />)}
+        {ANDROID_VPN_APPS.map(([name, glyph]) => <AndroidVpnAppRow key={name} name={name} glyph={glyph} connected={session && name === 'Glitch'} />)}
       </div>
       <div style={{ flexShrink: 0, padding: '16px 0 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
         <Icon name="add" size={24} color="var(--fg)" />
         <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--fg)' }}>New VPN network</span>
       </div>
+      {session && details && (
+        <AndroidDialog title="VPN connected" actions={['Cancel', 'Disconnect']} note={
+          <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px', fontSize: 14, lineHeight: '20px' }}>
+            <span style={{ color: 'var(--muted-fg)' }}>Session</span><span>{session}</span>
+            <span style={{ color: 'var(--muted-fg)' }}>Duration</span><span>00:23:58</span>
+          </div>
+        } />
+      )}
     </div>
   );
 }

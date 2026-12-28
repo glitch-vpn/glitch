@@ -60,3 +60,9 @@ are in Settings: on desktop the General tab (NS1, NP1), on the phone the setting
   (`SettingsGroup`, `SettingsGroupRow` `density` `desktop`), the toggler at the row's right padding. Phone: an F19 block right after INTERFACE, rows
   48; a tap anywhere on the row toggles. A provider switched off disappears from the centre and does not
   light the bell's dot; switched on again, its current announcement returns as it was, read or unread.
+
+## Disguise on Android (proposal #61, NM103–NM105)
+
+Only the ongoing notification remains. Android supplies the Glitch header. The VPN title is the live
+state once, with traffic and Disconnect. A proxy keeps its mode and address. K14 names a VPN session
+established under a disguise «VPN». The launcher alias never stands next to Glitch.

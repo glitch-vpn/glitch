@@ -94,3 +94,23 @@ XP.flows.O = {
     { name: 'The first subscription is in · Android TV', size: '960 × 540', note: 'K44, K33; before TV177 — TV84.', w: '960px', h: '540px', r: '16px', frames: ['TV176', 'TV177', 'TV178'].map(firstSubscriptionFrame) },
   ],
 };
+
+// #61, lost-key. The opening check precedes both Home and the first run.
+XP.flows.O.steps.push(
+  { n: '14', name: 'Opening saved data', rule: 'K3. A silent keychain offers Try again (OM27, OS5). Only a known unusable key offers Start over (OM28, OS6). It opens F13 (OM29, OS7). Cancel keeps the data, Delete data starts first run. On Windows, give the recovery hint before the decision when a password reset could account for the lock.' },
+);
+
+function savedDataRow(desktop) {
+  return {
+    name: desktop ? 'Saved data · Windows' : 'Saved data · phone',
+    size: desktop ? '744 × 730' : '390 × 844', w: desktop ? '744px' : '390px', h: desktop ? '730px' : '844px', r: desktop ? '16px' : '0px',
+    note: 'Proposal #61, lost-key. The first two frames are different causes. No number of retries leads from one to the other.',
+    frames: [
+      { id: desktop ? 'OS5' : 'OM27', label: 'No answer from the system. Try again reopens the same data', status: 'proposal #61' },
+      { id: desktop ? 'OS6' : 'OM28', label: desktop ? 'The data cannot be opened here. A password reset may be reversible' : 'Saved data cannot be opened here. Start over asks first', status: 'proposal #61' },
+      { id: desktop ? 'OS7' : 'OM29', label: 'Only Delete data clears this device. Cancel leaves the original files untouched', status: 'proposal #61' },
+    ],
+  };
+}
+
+XP.flows.O.rows.push(savedDataRow(false), savedDataRow(true));
