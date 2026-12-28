@@ -23,17 +23,22 @@ class PlatformNoticePusher implements NoticePusher {
     required NoticePushTexts texts,
     required bool Function() appOnScreen,
     this.postsToSystem = true,
+    Future<bool> Function(int providerId)? refusalTold,
     void Function(List<NoticeItem> arrived)? onArrivedOnScreen,
     MethodChannel channel = noticesChannel,
   }) : _notices = notices,
        _texts = texts,
        _appOnScreen = appOnScreen,
+       _refusalTold = refusalTold,
        _onArrivedOnScreen = onArrivedOnScreen,
        _channel = channel;
 
   final NoticeRepository _notices;
   final NoticePushTexts _texts;
   final bool Function() _appOnScreen;
+
+  /// Whether what is open on the screen says itself that a provider refused.
+  final Future<bool> Function(int providerId)? _refusalTold;
   final void Function(List<NoticeItem> arrived)? _onArrivedOnScreen;
   final MethodChannel _channel;
 
@@ -63,6 +68,7 @@ class PlatformNoticePusher implements NoticePusher {
 
   Future<void> _push() async {
     if (postsToSystem) await _cancelStale();
+    if (_appOnScreen()) await _dismissTold();
     final pending = await _notices.unpushed();
     if (pending.isEmpty) return;
     if (_appOnScreen()) {
@@ -92,6 +98,23 @@ class PlatformNoticePusher implements NoticePusher {
       if (answer == 'posted') shown++;
       await _notices.markPushed([notice.id]);
     }
+  }
+
+  /// A dismissed refusal still stands, so the next tries of the same provider
+  /// make no notice either.
+  Future<void> _dismissTold() async {
+    final refusalTold = _refusalTold;
+    if (refusalTold == null) return;
+    final told = <int>[];
+    for (final notice in await _notices.unpushed()) {
+      final providerId = notice.providerId;
+      if (notice.kind == NoticeKind.updateRefused &&
+          providerId != null &&
+          await refusalTold(providerId)) {
+        told.add(notice.id);
+      }
+    }
+    if (told.isNotEmpty) await _notices.dismiss(told);
   }
 
   @override

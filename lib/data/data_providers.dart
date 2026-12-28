@@ -268,6 +268,12 @@ StreamController<List<NoticeItem>> noticeArrivals(Ref ref) {
 @Riverpod(keepAlive: true)
 bool postsNoticesToSystem(Ref ref) => Platform.isAndroid;
 
+/// Whether what is open on the screen says itself that the provider refused.
+/// The composition root names the add steps; without them nothing does.
+@Riverpod(keepAlive: true)
+Future<bool> Function(int providerId) refusalTold(Ref ref) =>
+    (_) async => false;
+
 /// Pushes what the sweeps record: to the system's shade where there is one,
 /// and to the interface's toast while the app is on screen.
 @Riverpod(keepAlive: true)
@@ -278,6 +284,7 @@ NoticePusher noticePusher(Ref ref) {
     texts: ref.watch(noticePushTextsProvider),
     appOnScreen: ref.watch(appOnScreenProvider),
     postsToSystem: ref.watch(postsNoticesToSystemProvider),
+    refusalTold: ref.watch(refusalToldProvider),
     onArrivedOnScreen: (arrived) {
       if (!arrivals.isClosed) arrivals.add(arrived);
     },

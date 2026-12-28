@@ -1023,6 +1023,62 @@ final class PostsNoticesToSystemProvider
 String _$postsNoticesToSystemHash() =>
     r'60ff124a7043588dea5b9c15ceaf56f5f44a4089';
 
+/// Whether what is open on the screen says itself that the provider refused.
+/// The composition root names the add steps; without them nothing does.
+
+@ProviderFor(refusalTold)
+final refusalToldProvider = RefusalToldProvider._();
+
+/// Whether what is open on the screen says itself that the provider refused.
+/// The composition root names the add steps; without them nothing does.
+
+final class RefusalToldProvider
+    extends
+        $FunctionalProvider<
+          Future<bool> Function(int providerId),
+          Future<bool> Function(int providerId),
+          Future<bool> Function(int providerId)
+        >
+    with $Provider<Future<bool> Function(int providerId)> {
+  /// Whether what is open on the screen says itself that the provider refused.
+  /// The composition root names the add steps; without them nothing does.
+  RefusalToldProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'refusalToldProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$refusalToldHash();
+
+  @$internal
+  @override
+  $ProviderElement<Future<bool> Function(int providerId)> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  Future<bool> Function(int providerId) create(Ref ref) {
+    return refusalTold(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Future<bool> Function(int providerId) value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride:
+          $SyncValueProvider<Future<bool> Function(int providerId)>(value),
+    );
+  }
+}
+
+String _$refusalToldHash() => r'155b4d233ac8d6771189b1d4d6f38949d064110a';
+
 /// Pushes what the sweeps record: to the system's shade where there is one,
 /// and to the interface's toast while the app is on screen.
 
@@ -1070,7 +1126,7 @@ final class NoticePusherProvider
   }
 }
 
-String _$noticePusherHash() => r'0f1f7f7525431290117c11eb3dc6d123e336f0b8';
+String _$noticePusherHash() => r'8599f244f993d8d3d3763b27e2a4da2431c3bfb7';
 
 @ProviderFor(appVersion)
 final appVersionProvider = AppVersionProvider._();

@@ -16,6 +16,7 @@ import '../data/vpn/vpn_service.dart'
     show ConnectFailure, StartCancelled, SwitchFailed;
 import '../features/home/application/connect_steps.dart';
 import '../features/home/application/home_notifier.dart';
+import '../features/home/presentation/add_config_panel.dart';
 import '../features/home/presentation/connect_press.dart';
 import '../features/settings/application/routing_reconnect.dart';
 import 'slang_notice_push_texts.dart';
@@ -33,6 +34,7 @@ Future<ProviderContainer> appContainer({
     overrides: [
       appVersionProvider.overrideWithValue(info.version),
       geoFileOwnerProvider.overrideWithValue(geoFiles),
+      refusalToldProvider.overrideWith(refusalToldByAddSteps),
       noticePushTextsProvider.overrideWithValue(const SlangNoticePushTexts()),
       settingsRepositoryProvider.overrideWith(settingsOnThisDevice),
       routingReconnectProvider.overrideWith(reconnectHome),
@@ -54,6 +56,13 @@ SettingsRepository settingsOnThisDevice(Ref ref) => SettingsRepository(
   ref.watch(appDatabaseProvider),
   television: ref.watch(isTelevisionProvider).requireValue,
 );
+
+/// A link being added and refused is told by the add steps that are open over it.
+@visibleForTesting
+Future<bool> Function(int providerId) refusalToldByAddSteps(Ref ref) =>
+    (providerId) async =>
+        await ref.read(openAddConfigProvider).flow?.tellsTriesOf(providerId) ??
+        false;
 
 /// What a change the running session has not taken calls once it is made.
 @visibleForTesting
