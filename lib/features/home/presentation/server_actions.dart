@@ -369,23 +369,29 @@ void toastRefusals(
     }
   }
   if (refusals.isEmpty && !showCount) return;
-  final names = {
-    for (final id in refusals.refusedProviderIds)
+  String namesOf(Iterable<int> ids) => {
+    for (final id in ids)
       if (subscriptions?[id] case final subscription?)
         displayedText(subscription.providerName),
-  };
+  }.join(', ');
+  final unread = namesOf(refusals.refusedProviderIds);
+  final failedNames = namesOf([
+    for (final entry in refusals.fetches.entries)
+      if (entry.value != null) entry.key,
+  ]);
   toasts?.show(
     topic: showCount && refusals.isEmpty ? topic : null,
     type: showCount ? GlitchToastType.error : GlitchToastType.warning,
     // The toast is cut at its last line, so what matters most comes first.
     message: [
-      if (names.isNotEmpty) names.join(', '),
       if (showCount) ...[
+        if (unread.isNotEmpty && failedNames.isNotEmpty) failedNames,
         translations.serverSelection.updateAllFailed(n: failed),
         if (chosenUpdateRouteLabel(translations, refusals.chosenRoute)
             case final route?)
           '${translations.settings.updates.title} · $route',
       ],
+      if (unread.isNotEmpty) unread,
       if (refusals.refused.isNotEmpty)
         translations.addConfig.rejected(count: refusals.refused.length),
       if (refusals.routingRefused case final profile?)
