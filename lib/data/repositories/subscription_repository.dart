@@ -179,12 +179,7 @@ class SubscriptionRepository {
       >(() async {
         final current = await _find(expected.providerId);
         if (current == null) return Err(ProviderMissing(expected.providerId));
-        if (current.url != expected.url ||
-            current.moveUrl != expected.moveUrl ||
-            current.lastSuccessAt != expected.lastSuccessAt ||
-            current.lastFetchAt != expected.lastFetchAt) {
-          return const Ok(null);
-        }
+        if (current.revision != expected.revision) return const Ok(null);
         switch (await write()) {
           case Err(:final failure):
             // Returning an Err would commit the writes that preceded it.
@@ -207,6 +202,7 @@ class SubscriptionRepository {
       await _update(
         row.providerId,
         SubscriptionsCompanion(
+          revision: Value(row.revision + 1),
           moveUrl: Value(target),
           state:
               retry
@@ -221,13 +217,13 @@ class SubscriptionRepository {
   /// Written with the new list inside [whileAt]. Until its metadata lands the
   /// next fetch is due immediately and asks for the full answer.
   Future<void> moveTo(
-    int providerId,
+    Subscription row,
     String address,
     DateTime at, {
     String? next,
   }) => _update(
-    providerId,
-    _withAnswer(null).copyWith(
+    row.providerId,
+    _withAnswer(row, null).copyWith(
       url: Value(address),
       moveUrl: Value(next),
       fallbackUrl: const Value(null),
@@ -277,10 +273,8 @@ class SubscriptionRepository {
   Future<String> subscriptionUrl(int providerId) =>
       guardedRead(() async => (await _find(providerId))!.url);
 
-  /// Stores [url] as a subscription, or answers with the one that has this
-  /// address already, which stays as it is: one address is never two
-  /// subscriptions. [onCreated] hears the id of a row this call made, once it
-  /// is stored.
+  /// Returns the oldest subscription at [url] or creates one. [onCreated]
+  /// hears only the id this call created, so Stop leaves existing groups alone.
   ///
   /// The group is named after the host until a fetch carries a title, so the
   /// card has something to show before the first response arrives.
@@ -372,13 +366,13 @@ class SubscriptionRepository {
     bool dueAgain = false,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      final existing = await _find(providerId);
-      if (existing == null) return Err(ProviderMissing(providerId));
+      final row = await _find(providerId);
+      if (row == null) return Err(ProviderMissing(providerId));
 
       _setNoServers(providerId, noServers);
       await _update(
         providerId,
-        _withAnswer(noServers).copyWith(
+        _withAnswer(row, noServers).copyWith(
           state: Value(
             paymentRequired
                 ? SubscriptionState.paymentRequired
@@ -464,7 +458,7 @@ class SubscriptionRepository {
         final webPage = _openableUrl(webPageUrl);
         await _update(
           providerId,
-          _withAnswer(noServers).copyWith(
+          _withAnswer(row, noServers).copyWith(
             state: Value(state),
             lastFetchAt:
                 countsAsFetch
@@ -506,14 +500,13 @@ class SubscriptionRepository {
     bool dueAgain = false,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      if (await _find(providerId) == null) {
-        return Err(ProviderMissing(providerId));
-      }
+      final row = await _find(providerId);
+      if (row == null) return Err(ProviderMissing(providerId));
 
       _setNoServers(providerId, noServers);
       await _update(
         providerId,
-        _withAnswer(noServers).copyWith(
+        _withAnswer(row, noServers).copyWith(
           state:
               noServers == null
                   ? const Value(SubscriptionState.ok)
@@ -600,6 +593,7 @@ class SubscriptionRepository {
               Subscription(
                 providerId: providerId,
                 url: address,
+                revision: row.revision + 1,
                 state: SubscriptionState.ok,
                 hideTraffic: false,
                 refreshIntervalHours: row.refreshIntervalHours,
@@ -621,7 +615,7 @@ class SubscriptionRepository {
         )).write(ProvidersCompanion(name: Value(name))),
       );
 
-  SubscriptionsCompanion _withAnswer(NoServers? answer) {
+  SubscriptionsCompanion _withAnswer(Subscription row, NoServers? answer) {
     final reason = switch (answer) {
       NoServers(keepsServers: true, reason: NoServersReason.deviceLimit) =>
         KeptListReason.deviceLimit,
@@ -631,6 +625,7 @@ class SubscriptionRepository {
     };
     final spent = reason == KeptListReason.trafficUsed;
     return SubscriptionsCompanion(
+      revision: Value(row.revision + 1),
       keptListReason: Value(reason),
       refusalExpiresAt: Value(spent ? answer?.expiresAt : null),
       refusalRefillAt: Value(spent ? answer?.refillAt : null),

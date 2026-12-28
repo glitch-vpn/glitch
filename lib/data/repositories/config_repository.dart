@@ -559,6 +559,15 @@ class ConfigRepository {
     final provider = await _findProvider(providerId);
     if (provider == null) return Err(ProviderMissing(providerId));
     final namedByProvider = provider.kind != ProviderKind.manual;
+    if (namedByProvider) {
+      final subscriptions = _db.subscriptions;
+      await (_db.update(subscriptions)
+        ..where((row) => row.providerId.equals(providerId))).write(
+        SubscriptionsCompanion.custom(
+          revision: subscriptions.revision + const Constant(1),
+        ),
+      );
+    }
 
     final existing = await _readProviderServers(_db, providerId);
     // The cut may fall inside the last link and leave one that still reads.

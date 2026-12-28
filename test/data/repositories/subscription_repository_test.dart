@@ -35,34 +35,31 @@ void main() {
       valueOf(await repository.createSubscription(url)).providerId;
 
   group('an outstanding refresh', () {
-    for (final (column, value) in [
-      ('url', 'https://other.example.com/key'),
-      ('move_url', 'https://next.example.com/key'),
-      ('last_success_at', 100),
-      ('last_fetch_at', 100),
-    ]) {
-      test('stops before writing after $column changes', () async {
+    test(
+      'a pasted link changed back still stops an outstanding write',
+      () async {
         final id = await create();
         final expected = (await repository.read(id))!;
-        await db.customStatement('UPDATE subscriptions SET $column = ?', [
-          value,
-        ]);
-        var ran = false;
+        valueOf(
+          await repository.replaceAddress(id, 'https://other.example.com/key'),
+        );
+        valueOf(await repository.replaceAddress(id, expected.url));
+        var applied = false;
         final result = await repository.whileAt<void>(expected, () async {
-          ran = true;
+          applied = true;
           return const Ok(null);
         });
+        expect(applied, isFalse);
         expect(valueOf(result), isNull);
-        expect(ran, isFalse);
-      });
-    }
+      },
+    );
 
     test('a refused write rolls back the move', () async {
       final id = await create();
       final row = (await repository.read(id))!;
       final result = await repository.whileAt<void>(row, () async {
         await repository.moveTo(
-          id,
+          row,
           'https://new.example.com/',
           DateTime.utc(2026),
         );
@@ -938,6 +935,7 @@ void main() {
       expect(
         await repository.read(id),
         Subscription(
+          revision: 2,
           providerId: id,
           url: 'https://new.example.com/sub',
           state: SubscriptionState.ok,

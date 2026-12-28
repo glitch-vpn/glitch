@@ -92,6 +92,7 @@ class _SubscriptionJoin {
         .replace(
           latest.copyWith(
             providerId: keep,
+            revision: older.revision + 1,
             refreshIntervalHours: Value(
               older.refreshIntervalHours ?? younger.refreshIntervalHours,
             ),

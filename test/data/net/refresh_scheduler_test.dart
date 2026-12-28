@@ -41,6 +41,7 @@ Subscription _row({
   bool everSucceeded = true,
   SubscriptionState state = SubscriptionState.ok,
 }) => Subscription(
+  revision: 0,
   providerId: 1,
   url: 'https://panel.example.com/sub',
   state: state,

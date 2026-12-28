@@ -452,31 +452,72 @@ void main() {
         expect((await provider.rowOf(id)).url, third.toString());
       },
     );
-    test(
-      'a successful move overtakes a late empty answer at the surviving address',
-      () async {
-        final fresh = await provider.create(next);
-        final waiting = Completer<void>();
-        final deliver = Completer<void>();
-        provider.server.beforeReply = (path) async {
-          if (path != '/sub' || waiting.isCompleted) return;
-          waiting.complete();
-          await deliver.future;
-        };
-        provider.server.scriptAll([
-          ScriptedResponse.empty(204, headers: {'profile-title': 'Empty'}),
-          names(original),
-          list,
-        ]);
-        final old = provider.refresher().refresh(id);
-        await waiting.future;
-        final moved = valueOf(await scheduler.refreshNow(fresh));
-        deliver.complete();
-        expect(moved.providerId, id);
-        expect(valueOf(await old).isOvertaken, isTrue);
-        expect(await provider.serversOf(id), isNotEmpty);
-      },
-    );
+    for (final joined in [false, true]) {
+      test(
+        joined
+            ? 'a second join within one second overtakes an empty answer'
+            : 'a successful move overtakes a late empty answer at the surviving address',
+        () async {
+          if (joined) {
+            await update([list]);
+            await provider.setColumns(
+              id,
+              const SubscriptionsCompanion(lastFetchAt: Value(null)),
+            );
+          }
+          final fresh = await provider.create(next);
+          final waiting = Completer<void>();
+          final deliver = Completer<void>();
+          provider.server.beforeReply = (path) async {
+            if (path != '/sub' || waiting.isCompleted) return;
+            waiting.complete();
+            await deliver.future;
+          };
+          provider.server.scriptAll([
+            ScriptedResponse.empty(204, headers: {'profile-title': 'Empty'}),
+            names(original),
+            list,
+          ]);
+          final old = provider.refresher().refresh(id);
+          await waiting.future;
+          final moved = valueOf(await scheduler.refreshNow(fresh));
+          deliver.complete();
+          expect(moved.providerId, id);
+          final late = valueOf(await old);
+          expect(await provider.serversOf(id), isNotEmpty);
+          expect(late.isOvertaken, isTrue);
+        },
+      );
+    }
+
+    for (final confirm in [false, true]) {
+      test(
+        'a ${confirm ? "304" : "list write"} in the same second overtakes an empty answer',
+        () async {
+          await update([list]);
+          provider.server.beforeReply = (_) async {
+            if (confirm) {
+              valueOf(
+                await provider.subscriptions.touchFetched(id, provider.now),
+              );
+            } else {
+              valueOf(
+                await provider.configs.refreshServers(id, [
+                  vlessServer(
+                    oneServerLink,
+                    name: 'One',
+                    host: 'one.example.com',
+                  ),
+                ], isConnected: (_) => false),
+              );
+            }
+          };
+          provider.server.script(ScriptedResponse.empty(204));
+          expect(valueOf(await scheduler.refreshNow(id)).isOvertaken, isTrue);
+          expect(await provider.serversOf(id), isNotEmpty);
+        },
+      );
+    }
 
     test('a backup redirect alone cannot replace the primary', () async {
       await provider.setColumns(

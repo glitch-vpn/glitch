@@ -330,6 +330,7 @@ void main() {
           await db.select(db.subscriptions).getSingle(),
           later.copyWith(
             providerId: older,
+            revision: 1,
             refreshIntervalHours: Value(side == 'younger' ? 6 : 3),
             announceEnabled: false,
             etag: const Value(null),

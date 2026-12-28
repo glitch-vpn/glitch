@@ -1252,6 +1252,16 @@
             "dsl_features": []
           },
           {
+            "name": "revision",
+            "getter_name": "revision",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "autorouting_url",
             "getter_name": "autoroutingUrl",
             "moor_type": "string",
@@ -1632,6 +1642,20 @@
             "moor_type": "string",
             "nullable": true,
             "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "provider_content_edited",
+            "getter_name": "providerContentEdited",
+            "moor_type": "bool",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"provider_content_edited\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"provider_content_edited\" IN (0, 1))"
+            },
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
@@ -2787,7 +2811,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"subscriptions\" (\"provider_id\" INTEGER NOT NULL REFERENCES providers (id) ON DELETE CASCADE, \"url\" TEXT NOT NULL, \"fallback_url\" TEXT NULL, \"move_url\" TEXT NULL, \"autorouting_url\" TEXT NULL, \"etag\" TEXT NULL, \"last_modified\" TEXT NULL, \"update_interval_hours\" INTEGER NULL, \"refresh_interval_hours\" INTEGER NULL, \"last_fetch_at\" INTEGER NULL, \"last_success_at\" INTEGER NULL, \"state\" TEXT NOT NULL DEFAULT 'ok', \"kept_list_reason\" TEXT NULL, \"refusal_expires_at\" INTEGER NULL, \"refusal_refill_at\" INTEGER NULL, \"support_url\" TEXT NULL, \"web_page_url\" TEXT NULL, \"traffic_up\" INTEGER NULL, \"traffic_down\" INTEGER NULL, \"traffic_total\" INTEGER NULL, \"expires_at\" INTEGER NULL, \"refill_at\" INTEGER NULL, \"hide_traffic\" INTEGER NOT NULL DEFAULT 0 CHECK (\"hide_traffic\" IN (0, 1)), \"announce_enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"announce_enabled\" IN (0, 1)), \"expires_at_seen_at\" INTEGER NULL, PRIMARY KEY (\"provider_id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"subscriptions\" (\"provider_id\" INTEGER NOT NULL REFERENCES providers (id) ON DELETE CASCADE, \"url\" TEXT NOT NULL, \"fallback_url\" TEXT NULL, \"move_url\" TEXT NULL, \"revision\" INTEGER NOT NULL DEFAULT 0, \"autorouting_url\" TEXT NULL, \"etag\" TEXT NULL, \"last_modified\" TEXT NULL, \"update_interval_hours\" INTEGER NULL, \"refresh_interval_hours\" INTEGER NULL, \"last_fetch_at\" INTEGER NULL, \"last_success_at\" INTEGER NULL, \"state\" TEXT NOT NULL DEFAULT 'ok', \"kept_list_reason\" TEXT NULL, \"refusal_expires_at\" INTEGER NULL, \"refusal_refill_at\" INTEGER NULL, \"support_url\" TEXT NULL, \"web_page_url\" TEXT NULL, \"traffic_up\" INTEGER NULL, \"traffic_down\" INTEGER NULL, \"traffic_total\" INTEGER NULL, \"expires_at\" INTEGER NULL, \"refill_at\" INTEGER NULL, \"hide_traffic\" INTEGER NOT NULL DEFAULT 0 CHECK (\"hide_traffic\" IN (0, 1)), \"announce_enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"announce_enabled\" IN (0, 1)), \"expires_at_seen_at\" INTEGER NULL, PRIMARY KEY (\"provider_id\"));"
         }
       ]
     },
@@ -2796,7 +2820,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"rule_groups\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"provider_id\" INTEGER NULL REFERENCES providers (id) ON DELETE CASCADE, \"enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"enabled\" IN (0, 1)), \"is_default\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_default\" IN (0, 1)), \"name\" TEXT NULL, \"geoip_url\" TEXT NULL, \"geosite_url\" TEXT NULL, \"domain_strategy\" TEXT NULL, \"dns_servers\" TEXT NULL, \"dns_direct_servers\" TEXT NULL, \"dns_hosts\" TEXT NULL, \"dropped_entry_count\" INTEGER NOT NULL DEFAULT 0, \"scoped_to_server_groups\" INTEGER NOT NULL DEFAULT 0 CHECK (\"scoped_to_server_groups\" IN (0, 1)), \"position\" INTEGER NOT NULL DEFAULT 0);"
+          "sql": "CREATE TABLE IF NOT EXISTS \"rule_groups\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"provider_id\" INTEGER NULL REFERENCES providers (id) ON DELETE CASCADE, \"enabled\" INTEGER NOT NULL DEFAULT 1 CHECK (\"enabled\" IN (0, 1)), \"is_default\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_default\" IN (0, 1)), \"name\" TEXT NULL, \"geoip_url\" TEXT NULL, \"geosite_url\" TEXT NULL, \"domain_strategy\" TEXT NULL, \"dns_servers\" TEXT NULL, \"dns_direct_servers\" TEXT NULL, \"dns_hosts\" TEXT NULL, \"provider_content_edited\" INTEGER NULL CHECK (\"provider_content_edited\" IN (0, 1)), \"dropped_entry_count\" INTEGER NOT NULL DEFAULT 0, \"scoped_to_server_groups\" INTEGER NOT NULL DEFAULT 0 CHECK (\"scoped_to_server_groups\" IN (0, 1)), \"position\" INTEGER NOT NULL DEFAULT 0);"
         }
       ]
     },

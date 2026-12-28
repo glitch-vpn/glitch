@@ -394,12 +394,7 @@ class SubscriptionRefresher {
       if (moved) {
         final target = answer.destination!;
         await guarded(() async {
-          await _subscriptions.moveTo(
-            providerId,
-            target,
-            _nowUtc(),
-            next: nextMove,
-          );
+          await _subscriptions.moveTo(row, target, _nowUtc(), next: nextMove);
           return _writeList(providerId, response, read, secondList);
         });
         pending = row.moveUrl;
