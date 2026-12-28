@@ -50,8 +50,12 @@ over the button that leads to the switch, and «Restart the computer» where Win
   `connectFailure.couldNotSwitch`.
 - `subscription.triedAtNext` names the last and the next try, `subscription.triedAt` the last alone, where no hour
   brings the next.
-- «No subscription at this link» goes with Paste link for a page or an error document. «No servers»
-  is an empty list. «Unsupported server format» means the answer names servers the app cannot read.
+- «No subscription at this link» goes with Paste link for a page without servers. A provider's signed
+  message or comment keeps «No servers» and the support action. «Unsupported server format» means
+  the answer names servers the app cannot read.
+- While servers stand, a passing page leaves K10's fact and K11's retry line in place. A device limit
+  or spent allowance can explain a refusal on both. K11 dates the next reset beside spent traffic.
+- Update all names failed downloads separately from the providers of unreadable entries.
 
 ### Terms
 

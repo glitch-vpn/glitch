@@ -7,6 +7,7 @@ import 'dart:convert';
 import '../../core/utils/untrusted_input.dart';
 import '../db/tables.dart';
 import '../repositories/notice_repository.dart' show refusalPlainText;
+import '../sources/link_parser.dart' show holdsLinkLine;
 import '../sources/parse_failure.dart';
 import '../sources/subscription_body.dart';
 import '../sources/subscription_metadata.dart';
@@ -153,6 +154,27 @@ DateTime nextNoServersTry(
   return heldUntil != null && heldUntil.isAfter(next) ? heldUntil : next;
 }
 
+/// List replacement needs every failed line. Only a list contributes entries
+/// to the update toast, and only a provider can supply words in their place.
+class SubscriptionDocument {
+  SubscriptionDocument(String text, this.body, {required bool signed})
+    : unread = unreadServerKinds(body, source: text) {
+    final message =
+        !isList && body.placeholders.isEmpty && body.failures.isNotEmpty;
+    isPage = message && (!signed || text.trimLeft().startsWith('<'));
+    words =
+        message && !isPage && body.metadata == SubscriptionMetadata.empty
+            ? refusalWords(text)
+            : null;
+  }
+
+  final SubscriptionBody body;
+  final List<String?> unread;
+  bool get isList => body.servers.isNotEmpty || unread.isNotEmpty;
+  late final bool isPage;
+  late final String? words;
+}
+
 /// Why an answer that brought no servers brought none. [offline] is asked of
 /// the system and never inferred from a failure. [storedExpiry] is what an
 /// earlier answer named, for a refusal that names none.
@@ -162,7 +184,7 @@ NoServers noServersIn({
   required Map<String, String> headers,
   required SubscriptionMetadata metadata,
   required DateTime now,
-  SubscriptionBody? body,
+  SubscriptionDocument? document,
   DateTime? storedExpiry,
   String? refusalText,
 }) {
@@ -175,7 +197,8 @@ NoServers noServersIn({
       code != null && (code < 300 || code == 402)
           ? null
           : fetchFailureOf(status);
-  final unread = body == null ? const <String?>[] : unreadServerKinds(body);
+  final body = document?.body;
+  final unread = document?.unread ?? const <String?>[];
   final refused =
       code != null &&
       code >= 400 &&
@@ -199,18 +222,16 @@ NoServers noServersIn({
       NoServersReason.ended,
     _ when refused => NoServersReason.refused,
     _ when unread.isNotEmpty => NoServersReason.unreadable,
-    _
-        when body != null &&
-            body.failures.isNotEmpty &&
-            body.placeholders.isEmpty =>
-      NoServersReason.noSubscription,
+    _ when document?.isPage ?? false => NoServersReason.noSubscription,
     _ => NoServersReason.empty,
   };
 
   final placeholders = body?.placeholders ?? const <String>[];
   final words =
       metadata.announce ??
-      (placeholders.isEmpty ? refusalText : placeholders.join('\n'));
+      (placeholders.isEmpty
+          ? document?.words ?? refusalText
+          : placeholders.join('\n'));
   return NoServers(
     reason,
     failure: failure,
@@ -241,18 +262,23 @@ bool saysDeviceLimit(Map<String, String> headers) {
 /// The kind of each server in [body] that did not read, null where the entry
 /// does not name it. A line of no scheme, or an `http(s)` address, is a page's
 /// and not a server.
-List<String?> unreadServerKinds(SubscriptionBody body) => [
-  for (final failure in body.failures)
-    ...switch (failure) {
-      UnsupportedScheme(:final scheme) => switch (scheme.toLowerCase()) {
-        '' || 'http' || 'https' => const <String?>[],
-        final kind => [kind],
+List<String?> unreadServerKinds(SubscriptionBody body, {String? source}) {
+  // A URL inside prose or an HTML attribute also has a :// in it.
+  late final hasLink = source == null || holdsLinkLine(source);
+  return [
+    for (final failure in body.failures)
+      ...switch (failure) {
+        UnsupportedScheme(:final scheme) => switch (scheme.toLowerCase()) {
+          '' || 'http' || 'https' => const <String?>[],
+          final kind => [kind],
+        },
+        MalformedLink(hasEntryName: false) when !hasLink => const <String?>[],
+        UnsupportedServer(:final entry) ||
+        MalformedLink(:final entry) ||
+        MissingEndpoint(:final entry) => [_schemeOf(entry)],
       },
-      UnsupportedServer(:final entry) ||
-      MalformedLink(:final entry) ||
-      MissingEndpoint(:final entry) => [_schemeOf(entry)],
-    },
-];
+  ];
+}
 
 /// The scheme of an entry [redactEntry] cut down to it; a Clash proxy's entry
 /// is its name and names no kind.
@@ -269,6 +295,7 @@ const _redactedTail = '://…';
 /// of a JSON answer only the message is text.
 String? refusalWords(String body) {
   final text = body.trim();
+  if (text.startsWith('#')) return null;
   if (!text.startsWith('{') && !text.startsWith('[')) {
     return _plain(text);
   }
