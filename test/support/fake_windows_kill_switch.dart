@@ -4,6 +4,7 @@
 
 import 'package:glitch/data/vpn/traffic_block.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
+import 'package:glitch/data/vpn/windows_service_presence.dart';
 
 /// One kill-switch state a test can replace. [turnOff] records the request
 /// and answers applied, so a row can be driven without the service.
@@ -27,10 +28,23 @@ class FakeWindowsKillSwitch extends WindowsKillSwitch {
       awaitingKeep: held.awaitingKeep,
       trial: held.trial,
       notKept: held.notKept,
+      linkRelay: held.linkRelay,
       reported: held.reported,
       startedWithoutReport: held.startedWithoutReport,
     );
     state = held;
+  }
+
+  /// What a stopped service reports once it is started; null where it does not
+  /// start.
+  WindowsKillSwitchState? onStart;
+  int starts = 0;
+
+  @override
+  Future<void> startStoppedService() async {
+    if (!state.on || state.service != WindowsServicePresence.stopped) return;
+    starts++;
+    if (onStart case final reported?) report(reported);
   }
 
   @override

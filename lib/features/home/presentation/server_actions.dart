@@ -214,14 +214,17 @@ Future<bool> deleteServer(
 }
 
 /// Fetches the geo files the user's own rules wait for, or says why not.
-void refreshOwnGeoFiles(BuildContext context, WidgetRef ref) =>
-    repositoryFailureReporter(context)(
-      ref.read(homeControllerProvider.notifier).refreshOwnGeoFiles(),
-    );
+void refreshOwnGeoFiles(BuildContext context, WidgetRef ref) => unawaited(
+  ref
+      .read(homeControllerProvider.notifier)
+      .refreshOwnGeoFiles()
+      .then(repositoryFailureReporter(context)),
+);
 
 /// Updates one subscription and answers whether its address could not be
 /// reached. [toastsFetchFailure] false leaves that toast to the caller, which
-/// says it in its own place. Behind the kill switch it asks first, and once more
+/// says it in its own place. Behind the kill switch the subscription's own
+/// servers are tried first; where none brings the update it asks, and once more
 /// where the provider leads to another address over plain `http`; Cancel ends it
 /// without a word. Where the kill switch is why nothing came, the toast is
 /// [HeldDownload]'s in every place.
@@ -240,6 +243,19 @@ Future<bool> refreshProvider(
   final subscriptions = container.read(subscriptionsProvider).value;
 
   late final Future<bool> Function({FetchLeave? last}) ask;
+
+  bool tell(RefreshRefusals value) {
+    if (value.skipped) return false;
+    toastRefusals(
+      navigator,
+      {value.providerId ?? providerId: value},
+      container: container,
+      subscriptions: subscriptions,
+      toastsFetchFailure: toastsFetchFailure,
+    );
+    if (!value.fetchFailed) onUpdated?.call();
+    return value.fetchFailed;
+  }
 
   Future<bool> update(FetchLeave? leave) async {
     final result = await container
@@ -267,19 +283,10 @@ Future<bool> refreshProvider(
       return false;
     }
     report(result);
-    if (result case Ok(:final value)) {
-      if (value.skipped) return false;
-      toastRefusals(
-        navigator,
-        {value.providerId ?? providerId: value},
-        container: container,
-        subscriptions: subscriptions,
-        toastsFetchFailure: toastsFetchFailure,
-      );
-      if (!value.fetchFailed) onUpdated?.call();
-      return value.fetchFailed;
-    }
-    return false;
+    return switch (result) {
+      Ok(:final value) => tell(value),
+      Err() => false,
+    };
   }
 
   ask = ({last}) async {
@@ -289,6 +296,12 @@ Future<bool> refreshProvider(
         .refreshing
         .contains(providerId)) {
       return false;
+    }
+    if (last == null) {
+      final brought = await container
+          .read(homeControllerProvider.notifier)
+          .refreshWithoutAsking({providerId});
+      if (brought.values.firstOrNull case final value?) return tell(value);
     }
     final String url;
     try {
@@ -529,7 +542,7 @@ ToastContent _updateReport(
 /// The reset of the lists' head and the pull of the phone's lists. The number of
 /// subscriptions that could not be updated is said when there is one, and what
 /// the answers refused as after an update of one. Behind the Windows kill switch
-/// one question covers them all; the only subscription there is asked about by
+/// one question covers all that their own servers did not bring; the only subscription there is asked about by
 /// its name, as from its own button. One that nothing can let past the switch
 /// counts as not updated.
 Future<void> refreshEverySubscription(
@@ -551,10 +564,26 @@ Future<void> refreshEverySubscription(
 
   Future<void> update() async {
     Map<int, FetchLeave>? leaves;
+    EveryRefresh brought = const {};
+    var left = stored;
     if (defaultTargetPlatform == TargetPlatform.windows) {
+      brought = await controller.refreshWithoutAsking({...stored});
+      if (brought.isNotEmpty) {
+        toastRefusals(
+          navigator,
+          brought,
+          container: container,
+          subscriptions: subscriptions,
+        );
+        left = [
+          for (final id in stored)
+            if (!brought.containsKey(id)) id,
+        ];
+        if (left.isEmpty) return;
+      }
       final repository = container.read(subscriptionRepositoryProvider);
       final urls = <int, String>{};
-      for (final id in stored) {
+      for (final id in left) {
         try {
           urls[id] = await repository.subscriptionUrl(id);
         } on StoreFailure {
@@ -567,6 +596,7 @@ Future<void> refreshEverySubscription(
     }
     final result = await controller.refreshEverySubscription(
       letThrough: leaves,
+      except: {...brought.keys},
     );
 
     switch (result) {
@@ -599,7 +629,7 @@ Future<void> refreshEverySubscription(
             origin: null,
             held: true,
             offered: container.read(letThroughOfferedProvider),
-            holds: container.read(windowsKillSwitchHoldsProvider),
+            holds: container.read(windowsDownloadsHeldProvider),
             last: unserved.first,
           )!,
           onAgain: (_) => unawaited(update()),

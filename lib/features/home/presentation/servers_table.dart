@@ -563,7 +563,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                           if (isEmptySubscription(group)) group,
                       ],
               noticed: noticed,
-              killSwitchHolds: ref.watch(windowsKillSwitchHoldsProvider),
+              killSwitchHolds: ref.watch(windowsDownloadsHeldProvider),
               favouritesFolded: favouritesFolded,
             );
 

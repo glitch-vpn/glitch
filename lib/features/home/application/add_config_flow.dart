@@ -1053,7 +1053,9 @@ class AddConfigFlow extends ChangeNotifier {
   }
 
   /// Fetches the subscription at [url], and asks again each time it leads to an
-  /// address over plain `http` that [leave] does not name.
+  /// address over plain `http` that [leave] does not name. A press during a
+  /// connect is asked about only here, once that has ended with the kill switch
+  /// holding.
   Future<AddConfigSubmission> _fetchAllowed(
     String url,
     FetchLeave? leave,
@@ -1061,14 +1063,19 @@ class AddConfigFlow extends ChangeNotifier {
     final submission = _submissions;
     while (true) {
       final fetched = await _fetch(url, letThrough: leave);
-      if (leave?.end is! NeedsOrigin ||
+      final isHeld = leave == null && _killSwitchHolds;
+      if (!(isHeld || leave?.end is NeedsOrigin) ||
           askToBypass == null ||
+          _abandoned ||
           _disposed ||
           submission != _submissions) {
         return fetched;
       }
       final answer = await _askToBypass(url, last: leave);
-      if (_disposed || submission != _submissions || answer.isCancelled) {
+      if (_disposed ||
+          submission != _submissions ||
+          answer.isCancelled ||
+          isHeld && answer.leave == null) {
         return fetched;
       }
       leave = answer.leave;

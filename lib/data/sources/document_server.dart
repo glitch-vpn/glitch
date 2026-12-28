@@ -117,6 +117,19 @@ DocumentProtection? documentProtection(ServerProtocol protocol, String link) {
   ).withDownload(streamDownloadProtection(protocol, stream, encryption));
 }
 
+/// The cipher of the Shadowsocks server of a document [link], empty where it
+/// names none. Null for a link that is no document.
+String? documentCipher(String link) {
+  final document = StoredDocument.read(link);
+  if (document == null) return null;
+  final first = document.chain.first;
+  final cipher =
+      document.mihomo
+          ? first.field('cipher', mihomo: true)
+          : _endpoint(first.object('settings')).field('method');
+  return cipher?.toString() ?? '';
+}
+
 /// What protects the connection that the Xray [stream] downloads over, null
 /// where it has none of its own.
 DocumentProtection? streamDownloadProtection(

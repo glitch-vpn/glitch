@@ -109,6 +109,40 @@ void main() {
       expect(vpn.relayLinks, hasLength(1));
     });
 
+    test('is closed at once where it is not to be kept', () async {
+      final first = await routes.routeThrough(_first, VpnEngine.xray);
+      await routes.routeThrough(_first, VpnEngine.xray);
+      routes.letGo(first, kept: false);
+      await pumpEventQueue();
+      expect(vpn.openRelays, hasLength(1));
+
+      routes.letGo(first, kept: false);
+      await pumpEventQueue();
+      expect(vpn.openRelays, isEmpty);
+    });
+
+    test('is handed out no more once dropped, and closed when its download '
+        'ends', () async {
+      final busy = await routes.routeThrough(_first, VpnEngine.xray);
+      routes.letGo(await routes.routeThrough(_second, VpnEngine.xray));
+
+      routes.dropAll(butInUse: true);
+      await pumpEventQueue();
+      expect(vpn.openRelays, [proxyOf(busy).toStringWithLogin()]);
+      expect(await routes.routeThrough(_first, VpnEngine.xray), same(busy));
+      routes.letGo(busy);
+
+      routes.dropAll();
+      await pumpEventQueue();
+      expect(vpn.openRelays, [proxyOf(busy).toStringWithLogin()]);
+      final next = await routes.routeThrough(_first, VpnEngine.xray);
+      expect(next, isNot(same(busy)));
+
+      routes.letGo(busy);
+      await pumpEventQueue();
+      expect(vpn.openRelays, [proxyOf(next).toStringWithLogin()]);
+    });
+
     test('is one for each server', () async {
       final first = await routes.routeThrough(_first, VpnEngine.xray);
       final second = await routes.routeThrough(_second, VpnEngine.xray);

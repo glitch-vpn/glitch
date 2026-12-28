@@ -805,7 +805,7 @@ void main() {
       });
 
       test('the user\'s own alone', () async {
-        expect(home.refreshOwnGeoFiles(), isA<Ok<void, Object>>());
+        expect(await home.refreshOwnGeoFiles(), isA<Ok<void, Object>>());
 
         expect(await askedInTurn(), [own]);
       });

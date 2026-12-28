@@ -1264,7 +1264,7 @@ final class ServerRelayRoutesProvider
   }
 }
 
-String _$serverRelayRoutesHash() => r'a4c527e557eb1139a14ac330cb30146c19dafc43';
+String _$serverRelayRoutesHash() => r'e171113489ae9565ae094bb0571b0a8f60150ea9';
 
 /// The routes a download tries, read at each download so a change in the
 /// settings reaches the next one.
@@ -1313,7 +1313,7 @@ final class UpdateRoutesProvider
   }
 }
 
-String _$updateRoutesHash() => r'2137b89b87967f34c96bb5186ddfb2f1d751cbf2';
+String _$updateRoutesHash() => r'670c5ff4fb25336906cca51efdbdd658fb675fd5';
 
 @ProviderFor(networkMeter)
 final networkMeterProvider = NetworkMeterProvider._();
@@ -1625,7 +1625,7 @@ final class SubscriptionRefresherProvider
 }
 
 String _$subscriptionRefresherHash() =>
-    r'66b0de85e3054ae71cbac4f006f1351447ce4ed0';
+    r'a0d4a388a74dbcfebc081d1e71c906ad8881d144';
 
 /// What each provider's `Retry-After` still holds back, across restarts.
 
@@ -1728,7 +1728,7 @@ final class RefreshSchedulerProvider
   }
 }
 
-String _$refreshSchedulerHash() => r'6c54bb3a212242e0099b67e1896406b6a88c8240';
+String _$refreshSchedulerHash() => r'32b20e8d1f0119dbb6da5faf72afd58ac7f6b460';
 
 /// The subscriptions being fetched now, whoever asked: the person, the
 /// schedule, the network that came back. The app's own try of a subscription
@@ -2134,7 +2134,7 @@ final class BuiltInGeoRenewalProvider
   }
 }
 
-String _$builtInGeoRenewalHash() => r'aa366360d13faa1253b5980c279920f4a7fbbbc9';
+String _$builtInGeoRenewalHash() => r'6066bdecc664048fe70e8688a95a45c6b6d30b23';
 
 @ProviderFor(geoGroupFetcher)
 final geoGroupFetcherProvider = GeoGroupFetcherProvider._();
@@ -2176,7 +2176,7 @@ final class GeoGroupFetcherProvider
   }
 }
 
-String _$geoGroupFetcherHash() => r'0822ad03d6322bb44e86684eceb4ee351f4a0991';
+String _$geoGroupFetcherHash() => r'ac667d4a613e4a56ffd6f26756ea90725a7d7e86';
 
 /// The rules that wait for a geo file and where each file stands, for every
 /// screen that says so.

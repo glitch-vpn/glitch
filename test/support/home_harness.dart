@@ -255,7 +255,7 @@ class CountingRefresh extends HomeController {
   }
 
   @override
-  Result<void, RepositoryFailure> refreshOwnGeoFiles() {
+  Future<Result<void, RepositoryFailure>> refreshOwnGeoFiles() async {
     refreshedOwnGeoFiles++;
     return const Ok(null);
   }
@@ -263,6 +263,7 @@ class CountingRefresh extends HomeController {
   @override
   Future<Result<EveryRefresh, RepositoryFailure>> refreshEverySubscription({
     Map<int, FetchLeave>? letThrough,
+    Set<int> except = const {},
   }) async {
     refreshedEvery++;
     return Ok({

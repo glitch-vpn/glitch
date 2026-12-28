@@ -10,6 +10,7 @@ import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/retry_holds.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/subscription_refresher.dart';
+import 'package:glitch/data/net/update_route.dart' show ServerSearch;
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -154,6 +155,7 @@ class _SettlingRefresher extends SubscriptionRefresher {
     int scheduledTries = 0,
     RetryHold? held,
     FetchLeave? letThrough,
+    ServerSearch? throughItsServers,
   }) async {
     final result = await super.refresh(
       providerId,
@@ -161,6 +163,7 @@ class _SettlingRefresher extends SubscriptionRefresher {
       scheduledTries: scheduledTries,
       held: held,
       letThrough: letThrough,
+      throughItsServers: throughItsServers,
     );
     await _geoFetcher?.idle;
     return result;

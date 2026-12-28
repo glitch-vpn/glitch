@@ -388,38 +388,22 @@ LinkParseResult _parseShadowsocks(String link) {
 
   if (_controlCharacter.hasMatch(head)) return malformed('not a valid URI');
 
-  final slash = body.indexOf('/');
-  final authority = slash < 0 ? body : body.substring(0, slash);
-  final at = authority.lastIndexOf('@');
-
-  final String method;
-  final String password;
-  final (String, String)? endpoint;
-  if (at >= 0) {
-    final path = slash < 0 ? '' : body.substring(slash);
-    if (!hasWellFormedAuthority(head) ||
-        unescapeShareText(path, plusIsSpace: false) == null) {
-      return malformed('not a valid URI');
-    }
-    (method, password) = _sip002Credentials(authority.substring(0, at));
-    final written = splitHostPort(authority.substring(at + 1));
-    endpoint =
-        written == null ? null : (hostInCoreSpelling(written.$1), written.$2);
-  } else {
-    // Dart's decoder reads an escaped padding, which the core's URL parser
-    // refuses.
-    final decoded = body.contains('%') ? null : decodeBase64Flexible(body);
-    final payloadAt = decoded?.lastIndexOf('@') ?? -1;
-    if (decoded == null || payloadAt <= 0) {
-      return malformed('undecodable payload');
-    }
-    (method, password) = _cutAtColon(decoded.substring(0, payloadAt));
-    // The core does not percent-decode the host of a payload.
-    endpoint = splitHostPort(decoded.substring(payloadAt + 1));
+  final parts = _shadowsocksParts(body);
+  if (parts == null) return malformed('undecodable payload');
+  final (:method, :password, :endpoint, :path) = parts;
+  if (path != null &&
+      (!hasWellFormedAuthority(head) ||
+          unescapeShareText(path, plusIsSpace: false) == null)) {
+    return malformed('not a valid URI');
   }
 
-  final host = endpoint?.$1 ?? '';
-  final port = endpoint == null ? null : parseDecimal(endpoint.$2);
+  final written = splitHostPort(endpoint);
+  // The core does not percent-decode the host of a payload.
+  final host = switch (written) {
+    null => '',
+    (final host, _) => path == null ? host : hostInCoreSpelling(host),
+  };
+  final port = written == null ? null : parseDecimal(written.$2);
   if (host.isEmpty || port == null || !isValidPort(port)) {
     return LinkFailed(MissingEndpoint(redactEntry(link)));
   }
@@ -440,6 +424,43 @@ LinkParseResult _parseShadowsocks(String link) {
       port: port,
       countryCode: countryCode,
     ),
+  );
+}
+
+/// The cipher that an `ss://` [link] names, empty where it reads as none.
+String shadowsocksCipher(String link) {
+  final written = _escapeUserInfoSlashes(link.split('#').first);
+  if (written == null) return '';
+  final body = written.substring('ss://'.length).split('?').first;
+  return _shadowsocksParts(body)?.method ?? '';
+}
+
+/// What the [body] of an `ss://` link says, up to its query: SIP002, which has a
+/// path, or one base64 payload, whose path is null. Null where neither reads.
+({String method, String password, String endpoint, String? path})?
+_shadowsocksParts(String body) {
+  final authority = body.split('/').first;
+  final at = authority.lastIndexOf('@');
+  if (at >= 0) {
+    final (method, password) = _sip002Credentials(authority.substring(0, at));
+    return (
+      method: method,
+      password: password,
+      endpoint: authority.substring(at + 1),
+      path: body.substring(authority.length),
+    );
+  }
+  // Dart's decoder reads an escaped padding, which the core's URL parser
+  // refuses.
+  final decoded = body.contains('%') ? null : decodeBase64Flexible(body);
+  final payloadAt = decoded?.lastIndexOf('@') ?? -1;
+  if (decoded == null || payloadAt <= 0) return null;
+  final (method, password) = _cutAtColon(decoded.substring(0, payloadAt));
+  return (
+    method: method,
+    password: password,
+    endpoint: decoded.substring(payloadAt + 1),
+    path: null,
   );
 }
 

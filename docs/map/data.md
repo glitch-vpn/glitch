@@ -680,18 +680,20 @@ break device counting when a provider moves domains.
   (`likeliestServersFirst`). They are pinged together (`VpnService.measurePingsOnEngines`), the first that answers
   is taken and the pings of the rest end; when it fails the rest are asked again. Where none answers the next eight follow,
   48 at the most (`maximumAsked`) and for half a minute of pings in all; a server that answers has the time of any download,
-  ten seconds of silence, fifteen for a geo file. Each server is pinged and
+  ten seconds of silence, fifteen for a geo file. Only a press with the question about the kill switch behind it asks eight and has
+  the ten seconds of one `ServerSearch` for pings, relays and connections, which stand still while a download comes; there a
+  server that lets the connection hang has half of what is left, so those after it have their try. Each server is pinged and
   gone through on the engine a connect to it alone would take (`VpnService.enginesCarrying`, by the core's verdicts); left to
   the core, a link that Xray refuses for its `allowInsecure` is not tried on mihomo. One that no engine allowed here carries,
   the pinned one where one is, is passed over. Servers that did not answer
   or brought nothing are asked in turns of their own, since the first that answers is taken, and these alternate with turns of
   those not tried yet: a pool whose best eight are blocked is gone through, 24 new ones a download, and after a try without a
-  network the servers that worked come by the second turn. Those not tried yet go by the last ping, and
-  so do the first eight of those that gave nothing; behind these eight the longest ago asked come first, so that ones blocked
-  for good do not hide the live ones after them (the person, 2026-12-28). One server of a turn of those that gave nothing is tried where others follow.
-  With those not tried yet stand the server the session is on, one that answered a ping after it gave nothing, and one that
-  carried a download and has not failed one or been silent twice since. The memory is kept while the app runs; once all had
-  their turn they begin anew. A server is reached through a loopback
+  network the servers that worked come by the second turn (a press before the question, with its one turn, alternates from one
+  press to the next). Those not tried yet go by the last ping, and so do the first eight of those that gave nothing; behind
+  these eight the longest ago asked come first, so that ones blocked for good do not hide the live ones after them (the person,
+  2026-12-28). One server of a turn of those that gave nothing is tried where others follow. With those not tried yet
+  stand the server the session is on, one that answered a ping after it gave nothing, and one that carried a download and has
+  not failed one or been silent twice since. The memory is kept while the app runs; once all had their turn they begin anew. A server is reached through a loopback
   relay the core opens for its link (`ServerRelayRoutes`, the route `RelayedUpdates`): one for each server,
   shared by every download through it for as long as one is on it, then kept for 45
   seconds, inside the 60 the core keeps an unused one. Two at once would greet a WireGuard or AmneziaWG server with the same
@@ -757,9 +759,44 @@ break device counting when a provider moves domains.
   through `NetworkMeter` (Android's connectivity service, `DeviceNetwork.kt`, over the channel `io.github.glitchvpn/network`;
   every other platform is unmetered), and an answer that cannot be had reads as unmetered.
 
+### Downloads through a server past the Windows kill switch
+
+- The switch refuses the app's own sockets, and the core's service opens the relay instead (`docs/map/vpn.md`,
+  *The Windows kill switch*). `windowsDownloadsOut` says which way there is: freely, into a tunnel that lost its link, through
+  servers alone, or none, and `DownloadRoutes` asks it before every step.
+- «Through a server»: downloads go on, by a press and by the schedule, subscriptions and geo files, and nobody is
+  asked: who chose the way has given the leave (the person, 2026-12-28). `windowsDownloadsAllowed` is the gate of what the app
+  downloads by itself, `windowsDownloadsHeld` of what is refused and of every line that says so, and `letThroughOffered` is
+  false: where the server does not answer, the failure names it and offers no way round.
+- «Directly»: a press on Update tries the subscription's own servers first (`HomeController.refreshWithoutAsking`), never
+  another provider's nor the user's. One that brings an answer to keep ends it; what did not come is not recorded and is asked
+  about. All addresses of one refresh share one `ServerSearch` (`ProviderOwner.throughItsServers`). Under Update all
+  three go at a time, since the service has four relays to give, and all of them share ten seconds: whatever has not begun to
+  come by then is left to the one question. The schedule never does it, and an add has no servers to try.
+- `carriesPastKillSwitch` says which servers count, for the routes, the gate and Update alike, of those that an engine
+  allowed here carries (`VpnService.enginesCarrying`); one that does not count is not even
+  pinged. It leaves out a server from which the network reads whom a download is from (the core's `pinger.SendsInTheClear`):
+  SOCKS, plain HTTP, VLESS in the clear, Shadowsocks without a cipher. Of the rest a server counts only where its link
+  holds nothing but settings known to be harmless (`holdsOnlyHarmlessSettings`, `harmless_settings.dart`): the raw text of
+  every form is walked against a list of names, and a name not on it, a field said twice or a form not read there does not
+  carry. So a setting the core learns to read costs a question until it is listed, and never a query nobody was asked about.
+  An ECH key given in the link passes, one to be looked up does not: the link may name the DNS server for it
+  (`ech=name+udp://address`), which would get a plain query, at home too. What the service never opens is not listed either:
+  an Xray document with WireGuard, a mihomo one with `dns` or `realm-opts`. An XHTTP server with a download address of its own
+  and a TUIC one with an `ip` carry, and that address is connected to as well, its name looked up. A WireGuard or
+  AmneziaWG config with several peers carries too, and the address of every peer is looked up and connected to. An `extra` is read as it
+  stands and decoded once more, as the core may take either, and each that reads has to be harmless. With only such a server chosen,
+  and with «Through my proxy», the question stays.
+- A relay past the switch is closed with its last download. One kept from before is dropped at every event 601 and when the
+  way changes: the service ends its relays with either.
+- A press starts a stopped service first (`startStoppedService`): only one that runs says whether it carries
+  relays. A service older than that, or a turn-on not kept yet, holds as before.
+- A press while a connect or a disconnect runs waits for it, its button turning, then goes by whatever way there is. An add
+  waits so too, behind its loader and with nothing stored, and asks the question where the switch holds then.
+
 ### One download past the Windows kill switch
 
-- While the switch holds with no VPN up, an add and an update answer `KillSwitchHolding` before anything is stored or
+- While the switch holds with no VPN up and no server carries the download, an add and an update answer `KillSwitchHolding` before anything is stored or
   asked. With the person's leave for that one download (`FetchLeave`, `fetch_leave.dart`) the same calls go through:
   `addSubscription`, `replaceSubscriptionLink` and `refreshSubscription` take `letThrough`. The block itself stays as
   it is. Nothing scheduled carries a leave.

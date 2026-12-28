@@ -185,6 +185,13 @@ VmessLink? _readJson(String payload) {
   putPresent('allowInsecure', field('insecure'));
   putPresent('pcs', field('pcs'));
   putPresent('vcn', field('vcn'));
+  putPresent('ech', switch (fields['ech']) {
+    null => '',
+    final Object value when value is String || value is num => trimLikeGo(
+      '$value',
+    ),
+    final value => jsonEncode(value),
+  });
   params['type'] = network;
   _normalise(params);
 

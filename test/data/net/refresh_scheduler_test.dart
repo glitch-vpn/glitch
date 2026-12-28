@@ -21,6 +21,7 @@ import 'package:glitch/data/net/retry_holds.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/subscription_refresh_interval.dart';
 import 'package:glitch/data/net/subscription_refresher.dart';
+import 'package:glitch/data/net/update_route.dart' show ServerSearch;
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -1364,6 +1365,7 @@ class _RefusingRefresher implements SubscriptionRefresher {
     int scheduledTries = 0,
     RetryHold? held,
     FetchLeave? letThrough,
+    ServerSearch? throughItsServers,
   }) async {
     tried.add(providerId);
     if (hanging.contains(providerId)) await Completer<void>().future;
@@ -1438,6 +1440,7 @@ class _CountingRefresher implements SubscriptionRefresher {
     int scheduledTries = 0,
     RetryHold? held,
     FetchLeave? letThrough,
+    ServerSearch? throughItsServers,
   }) async {
     refreshes++;
     return Ok(RefreshOutcome(providerId: providerId));

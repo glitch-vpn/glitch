@@ -13,6 +13,7 @@ class TrafficBlockReport {
     required this.awaitingKeep,
     required this.trial,
     required this.notKept,
+    this.linkRelay = false,
   });
 
   factory TrafficBlockReport.fromPlugin(TrafficBlockEvent event) =>
@@ -23,6 +24,7 @@ class TrafficBlockReport {
         awaitingKeep: event.awaitingKeep,
         trial: event.trial,
         notKept: event.notKept,
+        linkRelay: event.linkRelay,
       );
 
   final bool on;
@@ -41,6 +43,9 @@ class TrafficBlockReport {
 
   /// A turn-on the service put back, on this one report.
   final bool notKept;
+
+  /// Whether this service can open relays past the block.
+  final bool linkRelay;
 }
 
 /// The core's answer to a kill-switch change.
