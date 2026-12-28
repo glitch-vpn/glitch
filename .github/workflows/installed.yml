@@ -17,12 +17,16 @@ on:
       - lib/main.dart
       - lib/app/**
       - lib/data/data_providers.dart
+      - lib/data/net/**
       - lib/data/vpn/**
       - lib/features/home/application/**
+      - lib/features/home/presentation/bypass_question.dart
+      - lib/features/home/presentation/server_actions.dart
       - pubspec.yaml
       - pubspec.lock
       - integration_test/installed/**
       - test/support/awg_forms.dart
+      - test/support/localhost_certificate.dart
       - tool/awg_server/**
       - tool/fake_provider/**
       - tool/qa/kill_switch/**
