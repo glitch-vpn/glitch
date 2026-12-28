@@ -524,6 +524,239 @@ void main() {
     },
   );
 
+  group('a pressed ping of a server whose link names a DNS server', () {
+    const asksDns =
+        'vless://uuid@a.example.com:443?security=tls'
+        '&ech=a.example.com%2Budp%3A%2F%2F192.0.2.1%3A53#A';
+    const others = [
+      'vless://uuid@b.example.com:443?security=tls#B',
+      'vless://uuid@c.example.com:443#C',
+      'socks5://user:password@d.example.com:1080#D',
+      'http://user:password@e.example.com:8080#E',
+    ];
+
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      vpn = FakeVpnService();
+    });
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    /// Home over all the servers, the one that names a DNS server first.
+    Future<(ProviderContainer, List<SavedServer>)> homeWith({
+      required bool isOn,
+      bool isConnected = false,
+      List<String> links = const [asksDns, ...others],
+    }) async {
+      final container = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          windowsKillSwitchProvider.overrideWithValue(
+            WindowsKillSwitchState(on: isOn, reported: true),
+          ),
+        ],
+      );
+      final configs = container.read(configRepositoryProvider);
+      await configs.addConfigs(links.join('\n'));
+      container.read(homeControllerProvider);
+      if (isConnected) vpn.emit(VpnStatus.connected);
+      await pumpEventQueue();
+      final groups = await configs.loadProviders();
+      final servers =
+          groups.expand((group) => group.servers).toList()
+            ..sort((a, b) => a.host.compareTo(b.host));
+      return (container, servers);
+    }
+
+    Future<List<SavedServer>> stored(ProviderContainer container) async =>
+        (await container.read(configRepositoryProvider).loadProviders())
+            .expand((group) => group.servers)
+            .toList()
+          ..sort((a, b) => a.host.compareTo(b.host));
+
+    test('is not made past the kill switch, and the row keeps what it '
+        'had', () async {
+      final (container, servers) = await homeWith(isOn: true);
+      final home = container.read(homeControllerProvider.notifier);
+      vpn.pingDelays = {for (final server in servers) server.rawLink: 41};
+
+      expect(
+        failureOf(await home.measureServerPing(servers.first)),
+        isA<KillSwitchHolding>(),
+      );
+      expect(vpn.pingedLinks, isEmpty);
+      expect(container.read(homeControllerProvider).pingingServers, isEmpty);
+      expect((await stored(container)).first.alive, isNull);
+
+      valueOf(
+        await container.read(configRepositoryProvider).savePings([
+          ServerPing(serverId: servers.first.id, alive: true, delayMs: 70),
+        ]),
+      );
+      valueOf(
+        await home.measureGroupPings(
+          ProviderGroupKey(servers.first.providerId),
+        ),
+      );
+      valueOf(await home.measureEveryProviderPings());
+
+      final rest = {for (final server in servers.skip(1)) server.rawLink};
+      expect(vpn.pingedLinks, isNotEmpty);
+      for (final links in vpn.pingedLinks) {
+        expect(links.toSet(), rest);
+      }
+      expect(
+        [for (final server in await stored(container)) server.lastPingMs],
+        [70, 41, 41, 41, 41],
+      );
+    });
+
+    test('is refused in a press on a group or on all where no other server '
+        'is', () async {
+      final (container, servers) = await homeWith(isOn: true, links: [asksDns]);
+      final home = container.read(homeControllerProvider.notifier);
+
+      for (final press in [
+        () =>
+            home.measureGroupPings(ProviderGroupKey(servers.single.providerId)),
+        home.measureEveryProviderPings,
+      ]) {
+        expect(failureOf(await press()), isA<KillSwitchHolding>());
+      }
+      expect(vpn.pingedLinks, isEmpty);
+    });
+
+    test('leaves the servers of the next group to a press on all', () async {
+      final (container, servers) = await homeWith(isOn: true, links: [asksDns]);
+      final configs = container.read(configRepositoryProvider);
+      final other = valueOf(
+        await container
+            .read(subscriptionRepositoryProvider)
+            .createSubscription('https://panel.example.com/sub'),
+      );
+      await configs.addConfigs(others.first, providerId: other.providerId);
+      expect(
+        (await configs.loadProviders()).map((group) => group.provider.id),
+        [servers.single.providerId, other.providerId],
+      );
+
+      valueOf(
+        await container
+            .read(homeControllerProvider.notifier)
+            .measureEveryProviderPings(),
+      );
+      expect(vpn.pingedLinks, [
+        [others.first],
+      ]);
+    });
+
+    for (final linkUp in [true, false]) {
+      test(
+        'is not told to connect over a session whose link is '
+        '${linkUp ? 'up, though the core does not measure it' : 'lost'}',
+        () async {
+          final (container, servers) = await homeWith(
+            isOn: true,
+            isConnected: true,
+            links: [asksDns],
+          );
+          container.listen(reportedStatsProvider, (_, _) {});
+          vpn
+            ..unmeasuredLinks = {servers.single.rawLink}
+            ..emitStats(VpnStats.now(0, 0, 0, linkUp: linkUp));
+          await pumpEventQueue();
+          final home = container.read(homeControllerProvider.notifier);
+
+          for (final press in [
+            () => home.measureServerPing(servers.single),
+            home.measureEveryProviderPings,
+          ]) {
+            valueOf(await press());
+          }
+          expect(vpn.pingedLinks, linkUp ? hasLength(2) : isEmpty);
+          expect((await stored(container)).single.alive, isNull);
+        },
+      );
+    }
+
+    test('is refused though a press on another server waits with it, and its '
+        'row stops waiting at once', () async {
+      final (container, servers) = await homeWith(isOn: true);
+      final home = container.read(homeControllerProvider.notifier);
+      vpn.holdPingRun = true;
+      final open = home.measureServerPing(servers[1]);
+      await pumpEventQueue();
+      final refused = home.measureServerPing(servers.first);
+      final made = home.measureServerPing(servers[2]);
+      vpn.endPingRun();
+      valueOf(await open);
+      await pumpEventQueue();
+      expect(container.read(homeControllerProvider).pingingServers, {
+        servers[2].id,
+      });
+      vpn.endPingRun();
+
+      expect(failureOf(await refused), isA<KillSwitchHolding>());
+      valueOf(await made);
+    });
+
+    test('has its row wait for nothing while the rest of its group is '
+        'measured', () async {
+      final (container, servers) = await homeWith(isOn: true);
+      vpn.holdPingRun = true;
+      final run = container
+          .read(homeControllerProvider.notifier)
+          .measureGroupPings(ProviderGroupKey(servers.first.providerId));
+      await pumpEventQueue();
+      expect(container.read(pingRunsProvider).waiting, {
+        for (final server in servers.skip(1)) server.id,
+      });
+      vpn.endPingRun();
+      await run;
+    });
+
+    for (final (name, isOn, isConnected) in [
+      ('the switch off', false, false),
+      ('a VPN up', true, true),
+    ]) {
+      test('is made with $name', () async {
+        final (container, servers) = await homeWith(
+          isOn: isOn,
+          isConnected: isConnected,
+        );
+        await container
+            .read(homeControllerProvider.notifier)
+            .measureGroupPings(ProviderGroupKey(servers.first.providerId));
+
+        expect(vpn.pingedLinks.single.toSet(), {
+          for (final server in servers) server.rawLink,
+        });
+      });
+    }
+
+    for (final isAmong in [true, false]) {
+      test('${isAmong ? 'ends' : 'leaves'} its run as the VPN goes'
+          '${isAmong ? '' : ' where it is not among them'}', () async {
+        final (container, servers) = await homeWith(
+          isOn: true,
+          isConnected: true,
+        );
+        vpn.holdPingRun = true;
+        final run = container
+            .read(homeControllerProvider.notifier)
+            .measureServersPings(isAmong ? servers : servers.sublist(1));
+        await pumpEventQueue();
+        expect(vpn.pingedLinks, hasLength(1));
+
+        vpn.emit(VpnStatus.disconnected);
+        await pumpEventQueue();
+        expect(vpn.pingSubscriptionCancelled, isAmong);
+        vpn.endPingRun();
+        await run;
+      });
+    }
+  });
+
   test('a server that was not measured keeps the latency it had', () async {
     await controller().addConfigs(
       'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
