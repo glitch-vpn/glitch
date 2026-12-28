@@ -12,6 +12,7 @@ import 'package:glitch/app/home_style.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/time/clock.dart';
+import 'package:glitch/core/ui/subscriptions_footer.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/device_network.dart';
 import 'package:glitch/data/net/no_servers.dart';
@@ -33,6 +34,15 @@ final _now = DateTime(2026, 8, 12, 13, 5);
 
 /// The name a subscription has before its first answer.
 const emptyHost = 'spellbox.io';
+
+/// [text] outside the table's summary of subscriptions, which repeats why one
+/// has no servers.
+Finder findOutsideSummary(String text) => find.byElementPredicate(
+  (element) =>
+      element.widget is Text &&
+      (element.widget as Text).data == text &&
+      element.findAncestorWidgetOfExactType<SubscriptionsFooter>() == null,
+);
 
 const offline = NoServers(NoServersReason.offline);
 

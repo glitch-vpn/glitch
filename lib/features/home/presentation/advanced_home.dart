@@ -164,6 +164,14 @@ class _SubscriptionsFooterHost extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final labels = context.t.subscription;
     final subscriptions = [...?ref.watch(subscriptionsProvider).value?.values];
+    final groups = ref.watch(serverGroupsProvider()).value ?? const [];
+    final whyEmpty = {
+      for (final group in groups.where(isEmptySubscription))
+        group.provider!.id: watchEmptySubscription(
+          ref,
+          group.provider!.id,
+        )?.inSummary(context.t),
+    };
 
     return SubscriptionsFooter(
       onManageAll: () => showServerSelection(context),
@@ -172,7 +180,13 @@ class _SubscriptionsFooterHost extends ConsumerWidget {
         subscriptions.expand(deadlineMoments),
         (now) => SubscriptionsFooterRows.of([
           for (final subscription in subscriptions)
-            statusOf(subscription, labels, DeadlineSlot.note, now),
+            statusOf(
+              subscription,
+              labels,
+              DeadlineSlot.note,
+              now,
+              whyEmpty: whyEmpty[subscription.providerId],
+            ),
         ]),
       ),
     );

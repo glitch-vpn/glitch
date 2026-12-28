@@ -113,7 +113,7 @@ void main() {
         home: home,
         noServers: unreachable,
       );
-      expect(find.text(_words.killSwitch), findsOneWidget);
+      expect(findOutsideSummary(_words.killSwitch), findsOneWidget);
       expect(find.text(_letThrough.onceTo(host: emptyHost)), findsOneWidget);
       expect(find.text(_words.unreachable), findsNothing);
       expect(update, findsNothing);
@@ -264,7 +264,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text(_words.killSwitch), findsOneWidget);
+      expect(findOutsideSummary(_words.killSwitch), findsOneWidget);
       expect(find.text(_words.connectOrTurnOff), findsOneWidget);
       expect(allow, findsNothing);
 
@@ -296,7 +296,7 @@ void main() {
         hold: KillSwitchHold(),
         extraOverrides: [homeControllerProvider.overrideWith(() => controller)],
       );
-      expect(find.text(_words.killSwitch), findsOneWidget);
+      expect(findOutsideSummary(_words.killSwitch), findsOneWidget);
       expect(find.text(_letThrough.onceTo(host: emptyHost)), findsOneWidget);
       await tester.tap(allow);
       await pumpFrames(tester);
