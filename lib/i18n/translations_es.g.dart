@@ -412,7 +412,6 @@ class _Translations$subscription$es extends Translations$subscription$en {
 	@override String get paymentRequired => 'Pago requerido. Contacta con el proveedor';
 	@override String get updateFailed => 'No se pudo actualizar, se reintentará';
 	@override String get updateRejected => 'El proveedor rechazó la actualización';
-	@override String get ended => 'Esta suscripción ha finalizado';
 	@override late final _Translations$subscription$expiresIn$es expiresIn = _Translations$subscription$expiresIn$es._(_root);
 	@override String refill({required Object date}) => 'recarga ${date}';
 	@override String resetsOn({required Object date}) => 'se restablece: ${date}';
@@ -2949,7 +2948,6 @@ extension on TranslationsEs {
 			'subscription.paymentRequired' => 'Pago requerido. Contacta con el proveedor',
 			'subscription.updateFailed' => 'No se pudo actualizar, se reintentará',
 			'subscription.updateRejected' => 'El proveedor rechazó la actualización',
-			'subscription.ended' => 'Esta suscripción ha finalizado',
 			'subscription.expiresIn.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Vence en ${n} día', other: 'Vence en ${n} días', ), 
 			'subscription.expiresIn.hours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Vence en ${n} hora', other: 'Vence en ${n} horas', ), 
 			'subscription.expiresIn.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Vence en ${n} minuto', other: 'Vence en ${n} minutos', ), 
@@ -3239,9 +3237,9 @@ extension on TranslationsEs {
 			'settings.routing.ownServers' => 'Solo sus servidores',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Sin efecto con el Auto general',
 			'settings.routing.outOfForce.chosenServers' => 'Sin efecto en los servidores elegidos',
+			'settings.routing.outOfForce.providerAuto' => 'Auto de este proveedor',
 			_ => null,
 		} ?? switch (path) {
-			'settings.routing.outOfForce.providerAuto' => 'Auto de este proveedor',
 			'settings.routing.priority' => 'Prioridad',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Regla eliminada', other: '${n} reglas eliminadas', ), 
 			'settings.routing.splitTunneling' => 'Túnel dividido',

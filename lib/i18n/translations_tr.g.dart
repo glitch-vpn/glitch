@@ -410,7 +410,6 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 	@override String get paymentRequired => 'Ödeme gerekli. Sağlayıcıyla iletişime geçin';
 	@override String get updateFailed => 'Güncellenemedi, yeniden denenecek';
 	@override String get updateRejected => 'Sağlayıcı güncellemeyi reddetti';
-	@override String get ended => 'Bu abonelik sona erdi';
 	@override late final _Translations$subscription$expiresIn$tr expiresIn = _Translations$subscription$expiresIn$tr._(_root);
 	@override String refill({required Object date}) => 'sıfırlanma: ${date}';
 	@override String resetsOn({required Object date}) => 'sıfırlanma: ${date}';
@@ -2928,7 +2927,6 @@ extension on TranslationsTr {
 			'subscription.paymentRequired' => 'Ödeme gerekli. Sağlayıcıyla iletişime geçin',
 			'subscription.updateFailed' => 'Güncellenemedi, yeniden denenecek',
 			'subscription.updateRejected' => 'Sağlayıcı güncellemeyi reddetti',
-			'subscription.ended' => 'Bu abonelik sona erdi',
 			'subscription.expiresIn.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} gün sonra bitiyor', ), 
 			'subscription.expiresIn.hours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} saat sonra bitiyor', ), 
 			'subscription.expiresIn.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} dakika sonra bitiyor', ), 
@@ -3218,9 +3216,9 @@ extension on TranslationsTr {
 			'settings.routing.ownServers' => 'Yalnızca kendi sunucuları',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Genel Otomatik\'te geçerli değil',
 			'settings.routing.outOfForce.chosenServers' => 'Seçilen sunucularda geçerli değil',
+			'settings.routing.outOfForce.providerAuto' => 'Bu sağlayıcının Otomatik\'i',
 			_ => null,
 		} ?? switch (path) {
-			'settings.routing.outOfForce.providerAuto' => 'Bu sağlayıcının Otomatik\'i',
 			'settings.routing.priority' => 'Öncelik',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural kaldırıldı', ), 
 			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',

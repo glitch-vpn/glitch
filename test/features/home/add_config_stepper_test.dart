@@ -222,6 +222,7 @@ void main() {
     (SubscriptionState.paymentRequired, 1, 'Payment required'),
     (SubscriptionState.paymentRequired, 99, 'Traffic used up'),
     (SubscriptionState.ok, 99, 'Traffic used up'),
+    (SubscriptionState.ended, 1, 'The provider rejected the update'),
   ]) {
     testWidgets('the added $state list says $title before Done', (
       tester,

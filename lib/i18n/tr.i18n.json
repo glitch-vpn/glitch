@@ -292,7 +292,6 @@
     "paymentRequired": "Ödeme gerekli. Sağlayıcıyla iletişime geçin",
     "updateFailed": "Güncellenemedi, yeniden denenecek",
     "updateRejected": "Sağlayıcı güncellemeyi reddetti",
-    "ended": "Bu abonelik sona erdi",
     "expiresIn": {
       "days": {
         "other": "$n gün sonra bitiyor"

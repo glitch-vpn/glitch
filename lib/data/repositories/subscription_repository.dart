@@ -624,6 +624,8 @@ class SubscriptionRepository {
         KeptListReason.deviceLimit,
       NoServers(keepsServers: true, reason: NoServersReason.trafficUsed) =>
         KeptListReason.trafficUsed,
+      NoServers(keepsServers: true, reason: NoServersReason.ended) =>
+        KeptListReason.ended,
       _ => null,
     };
     final spent = reason == KeptListReason.trafficUsed;
@@ -645,6 +647,10 @@ class SubscriptionRepository {
       keepsServers: true,
       expiresAt: row.refusalExpiresAt,
       refillAt: row.refusalRefillAt,
+    ),
+    KeptListReason.ended => const NoServers(
+      NoServersReason.ended,
+      keepsServers: true,
     ),
     null => switch (_noServers[row.providerId]) {
       NoServers(keepsServers: true) => null,

@@ -897,10 +897,12 @@ break device counting when a provider moves domains.
   good ones. A server format the app cannot read remains `unreadable`: a list whose links are all of an unknown scheme, or a
   broken Clash or WireGuard configuration. `http(s)://` and `tg://` lines, and prose with an address in it, are a message's.
   `direct` alone, `[]` and an empty `outbounds` say nothing, and the list stands.
-- With servers, schema 55 keeps the device limit or spent allowance on the subscription and, for spent
+- With servers, schema 55 keeps the device limit, the past end or the spent allowance on the subscription and, for spent
   traffic, the answer's expiry and reset instants. The same write replaces or clears them with the outcome.
   After a restart and a background fetch the row supplies those facts even when a `410` stops the schedule.
   No provider text or address is part of that record.
+- `SubscriptionState.ended` is the end of the automatic updates, not of the plan: a `410` reads as a refused update,
+  and as expired only once the plan's date has passed or the answer names a past end.
 - Without servers the record lives with the process. `RefreshScheduler.start` tries again at once. Until that try answers,
   `noServers` is null and `fetchingSubscriptionsProvider` holds the id. Under a `Retry-After` that still stands
   nothing is asked, and the reason is made from the status it came with.

@@ -57,8 +57,8 @@ extension SubscriptionStateText on SubscriptionWithProvider {
   bool isRefilledAt(DateTime now) =>
       noServers?.isRefilledAt(now) ?? hasRefilled(refillAt, now);
 
-  /// A specific answer can explain why a list still stands even when the
-  /// refresh state alone would say the plan ended.
+  /// A specific answer explains why a list still stands where the refresh
+  /// state alone would say only that the update was refused.
   NoServersWords? answerWords(
     Translations$subscription$en labels,
     DateTime now,
@@ -73,9 +73,16 @@ extension SubscriptionStateText on SubscriptionWithProvider {
       NoServersReason.trafficUsed
           when state != SubscriptionState.ok && !answer.isRefilledAt(now) =>
         spentTrafficWords(labels, answer, now),
+      NoServersReason.ended when _isRefused => (
+        title: labels.expired,
+        detail: null,
+      ),
       _ => null,
     };
   }
+
+  bool get _isRefused =>
+      state == SubscriptionState.rejected || state == SubscriptionState.ended;
 
   String? line(Translations$subscription$en labels, DateTime now) =>
       answerWords(labels, now)?.title ??
@@ -93,7 +100,9 @@ extension SubscriptionStateText on SubscriptionWithProvider {
           _ => labels.paymentRequired,
         },
         SubscriptionState.transient => labels.updateFailed,
-        SubscriptionState.rejected => labels.updateRejected,
-        SubscriptionState.ended => labels.ended,
+        SubscriptionState.rejected || SubscriptionState.ended =>
+          expiresAt != null && hasEnded(expiresAt!, now)
+              ? labels.expired
+              : labels.updateRejected,
       };
 }

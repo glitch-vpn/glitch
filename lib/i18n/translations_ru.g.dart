@@ -418,7 +418,6 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	@override String get paymentRequired => 'Требуется оплата. Свяжитесь с провайдером';
 	@override String get updateFailed => 'Не удалось обновить, повторим попытку';
 	@override String get updateRejected => 'Провайдер отклонил обновление';
-	@override String get ended => 'Срок действия подписки истёк';
 	@override late final _Translations$subscription$expiresIn$ru expiresIn = _Translations$subscription$expiresIn$ru._(_root);
 	@override String refill({required Object date}) => 'сброс ${date}';
 	@override String resetsOn({required Object date}) => 'лимит обновится: ${date}';
@@ -3015,7 +3014,6 @@ extension on TranslationsRu {
 			'subscription.paymentRequired' => 'Требуется оплата. Свяжитесь с провайдером',
 			'subscription.updateFailed' => 'Не удалось обновить, повторим попытку',
 			'subscription.updateRejected' => 'Провайдер отклонил обновление',
-			'subscription.ended' => 'Срок действия подписки истёк',
 			'subscription.expiresIn.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Истекает через ${n} день', few: 'Истекает через ${n} дня', many: 'Истекает через ${n} дней', other: 'Истекает через ${n} дня', ), 
 			'subscription.expiresIn.hours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Истекает через ${n} час', few: 'Истекает через ${n} часа', many: 'Истекает через ${n} часов', other: 'Истекает через ${n} часа', ), 
 			'subscription.expiresIn.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Истекает через ${n} минуту', few: 'Истекает через ${n} минуты', many: 'Истекает через ${n} минут', other: 'Истекает через ${n} минуты', ), 
@@ -3305,9 +3303,9 @@ extension on TranslationsRu {
 			'settings.routing.ownServers' => 'Только его серверы',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Не действуют под общим Авто',
 			'settings.routing.outOfForce.chosenServers' => 'Не действуют для выбранных серверов',
+			'settings.routing.outOfForce.providerAuto' => 'Авто этого провайдера',
 			_ => null,
 		} ?? switch (path) {
-			'settings.routing.outOfForce.providerAuto' => 'Авто этого провайдера',
 			'settings.routing.priority' => 'Приоритет',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Удалено ${n} правил', one: 'Удалено ${n} правило', few: 'Удалено ${n} правила', many: 'Удалено ${n} правил', other: 'Удалено ${n} правила', ), 
 			'settings.routing.splitTunneling' => 'Раздельное туннелирование',

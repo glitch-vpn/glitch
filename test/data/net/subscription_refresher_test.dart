@@ -3419,6 +3419,79 @@ Endpoint = awg.example.invalid:51820
       });
     }
 
+    test('a 410 refuses the update of a plan that still runs', () async {
+      final id = await create();
+      final end = now.add(const Duration(days: 60));
+      final update = refresherWith([
+        fetchResponse(
+          200,
+          body: servers,
+          headers: {
+            'subscription-userinfo':
+                'download=5; total=20; expire=${end.millisecondsSinceEpoch ~/ 1000}',
+          },
+        ),
+        fetchResponse(410),
+      ]);
+      valueOf(await update.refresh(id));
+      valueOf(await update.refresh(id));
+      final labels = AppLocale.en.buildSync();
+      final group = (await configs.loadProvider(id))!;
+      for (final reader in [subscriptions, SubscriptionRepository(db)]) {
+        final row = (await reader.watchAll().first).single;
+        String fact(DateTime at) =>
+            providerFactText(
+              labels,
+              group: group,
+              subscription: row,
+              now: at,
+            ).text;
+        for (final (at, words) in [
+          (now, 'The provider rejected the update'),
+          (end, 'Expired'),
+        ]) {
+          expect(row.line(labels.subscription, at), words);
+          expect(fact(at), words);
+        }
+        expect(row.trafficDown, 5);
+        expect(row.expiresAt, isNotNull);
+      }
+    });
+
+    for (final code in [403, 410]) {
+      test('a $code that names a past end is an expired plan', () async {
+        final id = await create();
+        final past = now.subtract(const Duration(days: 1));
+        final update = refresherWith([
+          fetchResponse(200, body: servers),
+          fetchResponse(
+            code,
+            headers: {
+              'subscription-userinfo':
+                  'download=5; total=20; expire=${past.millisecondsSinceEpoch ~/ 1000}',
+            },
+          ),
+        ]);
+        valueOf(await update.refresh(id));
+        valueOf(await update.refresh(id));
+        final labels = AppLocale.en.buildSync();
+        final group = (await configs.loadProvider(id))!;
+        for (final reader in [subscriptions, SubscriptionRepository(db)]) {
+          final row = (await reader.watchAll().first).single;
+          expect(row.line(labels.subscription, now), 'Expired');
+          expect(
+            providerFactText(
+              labels,
+              group: group,
+              subscription: row,
+              now: now,
+            ).text,
+            'Expired',
+          );
+        }
+      });
+    }
+
     test('a background refusal replaces an earlier reason on disk', () async {
       final folder = await Directory.systemTemp.createTemp('glitch_answers');
       final file = File('${folder.path}${Platform.pathSeparator}glitch.db');
@@ -3471,7 +3544,7 @@ Endpoint = awg.example.invalid:51820
           expect(row.answerWords(labels.subscription, refill), isNull);
           expect(
             row.line(labels.subscription, refill),
-            'This subscription has ended',
+            'The provider rejected the update',
           );
           expect(row.line(labels.subscription, end), 'Subscription expired');
         }

@@ -1762,7 +1762,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `confirmsCopy`), disabled until the core has reported one; it is an overlay entry anchored above the bar,
   because a `Stack` does not hit-test a child outside its own box and the controls would be dead.
 - With servers, the add summary (`AddedSummary`, including TV84) keeps Done and the facts. Its warning follows
-  `providerFact` in order of an expired plan, traffic used up, then payment required. The live details
+  `providerFact` in order of an expired plan, a `410`, traffic used up, then payment required. The live details
   supply the same facts as the first fetch. In TV84 the provider name gives its second line to the warning
   so the masked address stays in view.
 - **A subscription's details** (`subscription_details_body.dart`, B-0200's AS12, AP10, AM14, and under step 4 of
