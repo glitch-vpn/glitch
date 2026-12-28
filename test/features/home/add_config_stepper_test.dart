@@ -1109,7 +1109,7 @@ void main() {
       final letThrough = words.noServers.letThrough;
       final allow = find.text(letThrough.allow);
       final host = letThroughOriginOf(_subscriptionLink)!.host;
-      final cdn = fetchOriginOf(Uri.parse('https://cdn.example.com/list'));
+      final cdn = fetchOriginOf(Uri.parse('http://cdn.example.com/list'));
       const unreachable = NoServers(NoServersReason.unreachable);
 
       Future<_Run> open(
@@ -1165,22 +1165,6 @@ void main() {
         );
       }, variant: windows);
 
-      testWidgets('a move asks only for the new address', (tester) async {
-        final run = await open(tester, [
-          const Err(KillSwitchHolding()),
-          endedBy(Ok(FirstFetchFailed(7, unreachable)), NeedsNewAddress(cdn)),
-          Ok(FirstFetchLanded(_summary)),
-        ]);
-        await tester.tap(allow);
-        await _pumpStep(tester);
-        expect(find.text(letThrough.redirect(host: cdn.host)), findsOneWidget);
-        await tester.tap(allow);
-        await _pumpStep(tester);
-        expect(run.leaves.last!.origins, {cdn});
-        expect(run.leaves.last!.forMove, isTrue);
-        expect(run.flow.step, AddConfigStep.added);
-      }, variant: windows);
-
       testWidgets('a redirect is told and asked about', (tester) async {
         final run = await open(tester, [
           const Err(KillSwitchHolding()),
@@ -1190,7 +1174,7 @@ void main() {
         await tester.tap(allow);
         await _pumpStep(tester);
         expect(find.text(letThrough.redirect(host: cdn.host)), findsOneWidget);
-        expect(find.text(letThrough.once), findsOneWidget);
+        expect(find.text(letThrough.onceUnencrypted), findsOneWidget);
         expect(later, findsOneWidget);
 
         await tester.tap(allow);
@@ -1300,7 +1284,7 @@ void main() {
         ),
         (
           _subscriptionLink,
-          Uri.parse('https://cdn.example.com:8443/list'),
+          Uri.parse('http://cdn.example.com:8443/list'),
           'cdn.example.com:8443',
         ),
       ]) {

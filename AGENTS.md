@@ -167,7 +167,8 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   (`docs/map/vpn.md`, *Reattach, and what the core owns*). While the Windows kill switch holds, one download of a
   subscription goes past it, with the lookup of its name (by the device's DNS, then by the servers the person, the
   provider or an imported profile chose, or by Cloudflare and Google over HTTPS where the DNS setting in use names
-  none), only when the person allows it for the address they are shown, one download for each press; where the service was not there
+  none), only when the person allows it for the address they are shown, one download for each press: to that address and, over `https`
+  alone, to the redirects and the new address its provider leads it to; where the service was not there
   and nothing was sent, Try again keeps to the address shown before it (`docs/map/data.md`, *One download past the Windows kill switch*).
   On Windows, while the VPN service is not running, a connection attempt to an address that belongs to nobody
   (`192.0.2.1`, `2001:db8::1`), by the app where the Kill switch's filters are installed and by the core's ping, to

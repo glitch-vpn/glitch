@@ -144,8 +144,9 @@ class SubscriptionRefresher {
   /// [held] is the `Retry-After` still standing from an earlier answer: an answer
   /// replaces it, and a try that got none leaves it.
   ///
-  /// With [letThrough] the primary or the pending address gets one download
-  /// past the kill switch. The backup, profile and geo files wait.
+  /// With [letThrough] this one download goes past the kill switch, to the new
+  /// address too, and the leave ends with it. The backup, profile and geo files
+  /// wait.
   /// The rules its answer brought wait, so a landed one leaves no validators and
   /// no time of a fetch, and the next refresh is due at once and answered in full.
   Future<Result<RefreshOutcome, RepositoryFailure>> refresh(
@@ -186,19 +187,13 @@ class SubscriptionRefresher {
       }
 
       final owner = ProviderOwner(providerId);
-      final elapsed = Stopwatch()..start();
+      final elapsed = letThrough?.taken ?? (Stopwatch()..start());
       Duration timeLeft() => _transport.totalTimeout - elapsed.elapsed;
       final asked = <Uri>{};
       final fetched = SubscriptionRepository.fetchedAddress;
       final primary = fetched(row.url)!;
       final backup = row.fallbackUrl;
-      final onlyMove = letThrough?.forMove ?? false;
       var pending = row.moveUrl;
-      final first = onlyMove ? pending : row.url;
-      if (first == null) {
-        letThrough!.end = const BrokenOff();
-        throw const _Overtaken();
-      }
 
       Future<_Answer> ask(
         String url, {
@@ -210,7 +205,7 @@ class SubscriptionRefresher {
         final remaining = {
           if (!isLetThrough && !fromFallback && !destination && backup != null)
             fetched(backup),
-          if (!isLetThrough && pending != null) fetched(pending!),
+          if (pending != null) fetched(pending!),
         }..removeAll(asked);
         final direct = !destination && !fromFallback && !empty && !isLetThrough;
         final response = await _transport.get(
@@ -280,17 +275,42 @@ class SubscriptionRefresher {
 
       Future<void> checkpoint() =>
           guarded(() => _subscriptions.nameMove(row, pending));
-      if (onlyMove) await checkpoint();
-      var answer = await ask(first, destination: onlyMove);
-      if (isLetThrough) {
-        if (letThrough.end == null &&
-            !answer.read.hasServers &&
-            pending != null &&
-            !asked.contains(fetched(pending!))) {
-          await checkpoint();
-          letThrough.end = NeedsNewAddress(fetchOriginOf(Uri.parse(pending!)));
-        }
-        if (letThrough.end != null) {
+      var answer = await ask(row.url);
+      if (!isLetThrough &&
+          backup != null &&
+          !asked.contains(fetched(backup)) &&
+          shouldTryFallback(
+            outcome: answer.read.outcome,
+            triedFallback: false,
+          )) {
+        await checkpoint();
+        final isDestination =
+            pending != null && fetched(backup) == fetched(pending!);
+        final fallback = await ask(
+          backup,
+          fromFallback: !isDestination,
+          destination: isDestination,
+        );
+        answer = answer.or(fallback);
+      }
+      // A host that cuts its connections looks like the service's cut, and the
+      // new address may still answer.
+      bool leaveStands() => switch (letThrough?.end) {
+        null => true,
+        BrokenOff() => !letThrough!.isCancelled,
+        _ => false,
+      };
+      while (!(answer.destination != null && answer.read.hasServers) &&
+          pending != null &&
+          asked.length < maximumRedirects &&
+          !asked.contains(fetched(pending!)) &&
+          leaveStands()) {
+        await checkpoint();
+        letThrough?.end = null;
+        answer = answer.or(await ask(pending!, destination: true));
+      }
+      if (letThrough?.end != null) {
+        if (letThrough!.isCancelled || !answer.read.hasServers) {
           return Ok(
             RefreshOutcome(
               providerId: providerId,
@@ -299,30 +319,8 @@ class SubscriptionRefresher {
             ),
           );
         }
-      } else {
-        if (backup != null &&
-            !asked.contains(fetched(backup)) &&
-            shouldTryFallback(
-              outcome: answer.read.outcome,
-              triedFallback: false,
-            )) {
-          await checkpoint();
-          final isDestination =
-              pending != null && fetched(backup) == fetched(pending!);
-          final fallback = await ask(
-            backup,
-            fromFallback: !isDestination,
-            destination: isDestination,
-          );
-          answer = answer.or(fallback);
-        }
-        while (!(answer.destination != null && answer.read.hasServers) &&
-            pending != null &&
-            asked.length < maximumRedirects &&
-            !asked.contains(fetched(pending!))) {
-          await checkpoint();
-          answer = answer.or(await ask(pending!, destination: true));
-        }
+        // The new address was not reached, but the one before it brought servers.
+        letThrough.end = null;
       }
 
       final response = answer.response;
@@ -456,6 +454,8 @@ class SubscriptionRefresher {
       return Err(failure);
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
+    } finally {
+      letThrough?.cancel();
     }
   }
 

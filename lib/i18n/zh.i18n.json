@@ -323,7 +323,6 @@
         "onceTo": "$host，仅此一次不使用 VPN",
         "onceToUnencrypted": "$host，仅此一次不使用 VPN 且不加密",
         "redirect": "重定向到 $host",
-        "once": "仅此一次不使用 VPN",
         "onceUnencrypted": "仅此一次不使用 VPN 且不加密",
         "allow": "允许",
         "notLetThrough": "断网保护未放行下载",

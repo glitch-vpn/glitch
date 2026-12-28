@@ -81,7 +81,7 @@ void main() {
   const windows = TargetPlatformVariant({TargetPlatform.windows});
   const host = 'panel.example.com';
   final own = letThroughOriginOf('https://$host/sub')!;
-  final cdn = fetchOriginOf(Uri.parse('https://cdn.example.com/list'));
+  final cdn = fetchOriginOf(Uri.parse('http://cdn.example.com/list'));
 
   /// The table over subscriptions that have servers.
   Future<_Controller> pump(
@@ -134,23 +134,6 @@ void main() {
     await pumpFrames(tester);
   }
 
-  testWidgets(
-    'a moved update asks only the new origin on its second press',
-    (tester) async {
-      final controller = await pump(
-        tester,
-        answers: [failedUpdateEndedBy(NeedsNewAddress(cdn))],
-      );
-      await tester.tap(find.byTooltip(_t.accessibility.update).first);
-      await pumpFrames(tester);
-      await press(tester, _letThrough.allow);
-      await press(tester, _letThrough.allow);
-      expect(controller.asked.last.$2!.origins, {cdn});
-      expect(controller.asked.last.$2!.forMove, isTrue);
-    },
-    variant: windows,
-  );
-
   testWidgets('the group\'s Refresh offers one download, and a redirect asks '
       'again', (tester) async {
     final controller = await pump(
@@ -166,7 +149,7 @@ void main() {
     expect(controller.asked.last.$2!.origins, {own});
     expect(
       said(tester),
-      '${_letThrough.redirect(host: cdn.host)}\n${_letThrough.once}',
+      '${_letThrough.redirect(host: cdn.host)}\n${_letThrough.onceUnencrypted}',
     );
 
     await press(tester, _letThrough.allow);

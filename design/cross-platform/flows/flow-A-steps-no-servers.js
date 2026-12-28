@@ -18,7 +18,7 @@ const ADD_NO_SERVERS = {
   AS29: 'The kill switch holds the download: nothing is asked or stored yet. Allow lets this one out, to the host named; the kill switch stays on',
   AS30: 'Too many devices, the provider\'s words — Account',
   AS31: 'An http link: the line says it goes without encryption too',
-  AS32: 'The provider redirected to a host that was not named: Allow again, for that one. The subscription is stored, so Later stands beside it',
+  AS32: 'An http link redirected to another http host: Allow again, for that one. Over https nothing is asked. The subscription is stored, so Later stands beside it',
   AS33: 'The service did not let it through — Try again asks to allow anew',
   AS34: 'The download was cut — Try again asks to allow anew',
   AS35: 'The download cannot be let through (the local network, a core without passes): Kill switch opens its row in Settings, and the next Add holds the link',

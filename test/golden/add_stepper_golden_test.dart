@@ -698,8 +698,8 @@ void main() {
       ('as31', _httpLink, null),
       (
         'as32',
-        _subscriptionLink,
-        NeedsOrigin(fetchOriginOf(Uri.parse('https://cdn.example.com/list'))),
+        _httpLink,
+        NeedsOrigin(fetchOriginOf(Uri.parse('http://cdn.example.com/list'))),
       ),
       ('as33', _subscriptionLink, const NotLetThrough()),
       ('as34', _subscriptionLink, const BrokenOff()),

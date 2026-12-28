@@ -329,7 +329,6 @@
         "onceTo": "$host, once without the VPN",
         "onceToUnencrypted": "$host, once without the VPN or encryption",
         "redirect": "Redirect to $host",
-        "once": "once without the VPN",
         "onceUnencrypted": "once without the VPN or encryption",
         "allow": "Allow",
         "notLetThrough": "Kill switch blocked the download",

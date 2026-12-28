@@ -74,7 +74,7 @@ class _Controller extends HomeController {
 void main() {
   setUpAll(loadAppFonts);
   const windows = TargetPlatformVariant({TargetPlatform.windows});
-  final cdn = fetchOriginOf(Uri.parse('https://cdn.example.com/list'));
+  final cdn = fetchOriginOf(Uri.parse('http://cdn.example.com/list'));
   final own = letThroughOriginOf('https://$emptyHost/sub/8f3ac91e')!;
 
   Finder button(String label) => find.widgetWithText(GlitchButton, label);
@@ -127,25 +127,6 @@ void main() {
     }, variant: windows);
   }
 
-  testWidgets(
-    'a move from an empty group needs leave for the new host alone',
-    (tester) async {
-      final (:controller, store: _) = await pump(
-        tester,
-        answers: [failedUpdateEndedBy(NeedsNewAddress(cdn))],
-      );
-      await tester.tap(allow);
-      await pumpFrames(tester);
-      await tester.tap(
-        find.descendant(of: find.byType(GlitchToast), matching: allow),
-      );
-      await pumpFrames(tester);
-      expect(controller.leaves.last!.origins, {cdn});
-      expect(controller.leaves.last!.forMove, isTrue);
-    },
-    variant: windows,
-  );
-
   testWidgets('what the download ended on is said, and the offer stays', (
     tester,
   ) async {
@@ -158,7 +139,7 @@ void main() {
     final toast = find.byType(GlitchToast);
     expect(
       tester.widget<GlitchToast>(toast).message,
-      '${_letThrough.redirect(host: cdn.host)}\n${_letThrough.once}',
+      '${_letThrough.redirect(host: cdn.host)}\n${_letThrough.onceUnencrypted}',
     );
     expect(find.text(_letThrough.onceTo(host: emptyHost)), findsOneWidget);
 

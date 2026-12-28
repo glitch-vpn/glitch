@@ -329,7 +329,6 @@
         "onceTo": "$host, einmal ohne VPN",
         "onceToUnencrypted": "$host, einmal ohne VPN und Verschlüsselung",
         "redirect": "Weiterleitung zu $host",
-        "once": "einmal ohne VPN",
         "onceUnencrypted": "einmal ohne VPN und Verschlüsselung",
         "allow": "Erlauben",
         "notLetThrough": "Kill Switch hat den Download blockiert",

@@ -2138,7 +2138,6 @@ class _Translations$subscription$noServers$letThrough$ru extends Translations$su
 	@override String onceTo({required Object host}) => '${host}, один раз без VPN';
 	@override String onceToUnencrypted({required Object host}) => '${host}, один раз без VPN и шифрования';
 	@override String redirect({required Object host}) => 'Перенаправление на ${host}';
-	@override String get once => 'один раз без VPN';
 	@override String get onceUnencrypted => 'один раз без VPN и шифрования';
 	@override String get allow => 'Разрешить';
 	@override String get notLetThrough => 'Kill switch не пропустил загрузку';
@@ -3035,7 +3034,6 @@ extension on TranslationsRu {
 			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, один раз без VPN',
 			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, один раз без VPN и шифрования',
 			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Перенаправление на ${host}',
-			'subscription.noServers.letThrough.once' => 'один раз без VPN',
 			'subscription.noServers.letThrough.onceUnencrypted' => 'один раз без VPN и шифрования',
 			'subscription.noServers.letThrough.allow' => 'Разрешить',
 			'subscription.noServers.letThrough.notLetThrough' => 'Kill switch не пропустил загрузку',
@@ -3304,9 +3302,9 @@ extension on TranslationsRu {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Не действуют под общим Авто',
 			'settings.routing.outOfForce.chosenServers' => 'Не действуют для выбранных серверов',
 			'settings.routing.outOfForce.providerAuto' => 'Авто этого провайдера',
+			'settings.routing.priority' => 'Приоритет',
 			_ => null,
 		} ?? switch (path) {
-			'settings.routing.priority' => 'Приоритет',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Удалено ${n} правил', one: 'Удалено ${n} правило', few: 'Удалено ${n} правила', many: 'Удалено ${n} правил', other: 'Удалено ${n} правила', ), 
 			'settings.routing.splitTunneling' => 'Раздельное туннелирование',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} приложений', one: '${n} приложение', few: '${n} приложения', many: '${n} приложений', other: '${n} приложения', ), 

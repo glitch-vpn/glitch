@@ -24,7 +24,7 @@ const NO_SERVERS = {
 const KILL_SWITCH_DOWNLOAD = {
   ask: { title: 'Download blocked by Kill switch', body: `${WAITING_HOST}, once without the VPN`, action: 'allow', stored: false },
   askHttp: { title: 'Download blocked by Kill switch', body: `${WAITING_HOST}, once without the VPN or encryption`, action: 'allow', stored: false },
-  redirect: { title: 'Redirect to cdn.example.com', body: 'once without the VPN', action: 'allow' },
+  redirect: { title: 'Redirect to cdn.example.com', body: 'once without the VPN or encryption', action: 'allow' },
   notLetThrough: { title: 'Kill switch blocked the download', action: 'again' },
   interrupted: { title: 'Download interrupted', action: 'again' },
   noPass: { title: 'Download blocked by Kill switch', body: 'Connect or turn off Kill switch', action: 'setting', stored: false },

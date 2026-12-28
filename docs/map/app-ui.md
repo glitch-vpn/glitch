@@ -1902,9 +1902,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 - The kill switch refuses the fetch before anything is stored: the drawer and the link stay, and closing asks «Stop
   adding?», since the link would go. What the step says then is `heldDownload` (`held_download.dart`), read before the
   subscription's own reason. Where one download can be let past the switch it names the origin over Allow (AS29, AS31),
-  whose press is `AddConfigFlow.tryAgain` with a new `FetchLeave` for that origin, and after a redirect (AS32) for the
-  ones allowed on the way to it as well. A subscription move asks again even at the same origin and
-  the press allows the new address alone. For either kind of redirect, a port is named where it is not the scheme's own. Where the leave ended the
+  whose press is `AddConfigFlow.tryAgain` with a new `FetchLeave` for that origin, and after a redirect over plain `http` (AS32) for the
+  ones allowed on the way to it as well, its port named where it is not the scheme's own. A redirect over `https` and a
+  new address are not asked about. Where the leave ended the
   download (AS33, AS34) Try again is an ordinary fetch, which the switch refuses again, so the person is asked anew.
   Where no service was there to let it through (AS36), nothing was sent, and Try again asks for what was allowed. The
   leave is cancelled when the stepper has closed. Once nothing holds the download the button is Try again, an ordinary

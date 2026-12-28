@@ -2058,7 +2058,6 @@ class _Translations$subscription$noServers$letThrough$tr extends Translations$su
 	@override String onceTo({required Object host}) => '${host}, bir kez VPN olmadan';
 	@override String onceToUnencrypted({required Object host}) => '${host}, bir kez VPN ve şifreleme olmadan';
 	@override String redirect({required Object host}) => 'Yönlendirilen adres: ${host}';
-	@override String get once => 'bir kez VPN olmadan';
 	@override String get onceUnencrypted => 'bir kez VPN ve şifreleme olmadan';
 	@override String get allow => 'İzin ver';
 	@override String get notLetThrough => 'Kill switch indirmeyi engelledi';
@@ -2948,7 +2947,6 @@ extension on TranslationsTr {
 			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, bir kez VPN olmadan',
 			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, bir kez VPN ve şifreleme olmadan',
 			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Yönlendirilen adres: ${host}',
-			'subscription.noServers.letThrough.once' => 'bir kez VPN olmadan',
 			'subscription.noServers.letThrough.onceUnencrypted' => 'bir kez VPN ve şifreleme olmadan',
 			'subscription.noServers.letThrough.allow' => 'İzin ver',
 			'subscription.noServers.letThrough.notLetThrough' => 'Kill switch indirmeyi engelledi',
@@ -3217,9 +3215,9 @@ extension on TranslationsTr {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Genel Otomatik\'te geçerli değil',
 			'settings.routing.outOfForce.chosenServers' => 'Seçilen sunucularda geçerli değil',
 			'settings.routing.outOfForce.providerAuto' => 'Bu sağlayıcının Otomatik\'i',
+			'settings.routing.priority' => 'Öncelik',
 			_ => null,
 		} ?? switch (path) {
-			'settings.routing.priority' => 'Öncelik',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural kaldırıldı', ), 
 			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} uygulama', other: '${n} uygulama', ), 
