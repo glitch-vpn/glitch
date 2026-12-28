@@ -133,9 +133,10 @@ function SubscriptionsHeader({ count }) {
 // (K9's Reconnecting), keeps the duration running in muted-fg. `duration` is the session's time (K9: it starts from nothing on
 // each server). allowance: the subscription the bar shows, in
 // DESKTOP_ALLOWANCE's shape (the phone's leaves out the name), where a frame's sample is not the variant's own (K52).
-// geoFiles: GeoFilesNote's state, in the date's place. `geoFit`: how the phone's line holds the note where the bar would fall
+// rows, total: the advanced footer's rows, three at most, and how many subscriptions there are; a row with `state` has that danger
+// line in place of its figures. geoFiles: GeoFilesNote's state, in the date's place. `geoFit`: how the phone's line holds the note where the bar would fall
 // under 48: `figures`, the bar gone and its figures left; `lines`, the note on a line of its own under the traffic.
-function StatusBar({ variant = 'desktop-collapsed', connected = true, held = false, allowance, duration, geoFiles, geoFit }) {
+function StatusBar({ variant = 'desktop-collapsed', connected = true, held = false, allowance, duration, geoFiles, geoFit, rows = SUBSCRIPTION_ROWS, total = 7 }) {
   if (variant === 'desktop-collapsed' || variant === 'desktop-opened') {
     const opened = variant === 'desktop-opened';
     return (
@@ -153,25 +154,31 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true, held = fal
     return (
       <div style={{ width: ADVANCED_COLUMN, maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <SubscriptionsHeader count="7" />
+          <SubscriptionsHeader count={total} />
           <div style={{ padding: 'var(--spacing-xs)', display: 'flex', alignItems: 'center', gap: 'var(--spacing-2xs)', color: 'var(--strong-muted)' }}>
             <span style={T.bodyS}>Manage all</span>
             <Icon name="arrow_forward_ios" size={12} />
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {SUBSCRIPTION_ROWS.map((r) => (
+          {rows.map((r) => (
             <div key={r.name} style={{ padding: 'var(--spacing-xs) 0', display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)', whiteSpace: 'nowrap' }}>
               <span style={{ ...T.bodyS, color: 'var(--strong-muted)', maxWidth: 80, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.name}</span>
-              <div style={{ flex: '1 0 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
-                <TrafficBar grow fill={r.fill} color={r.color} />
-                <span style={{ ...T.bodyS, color: r.trafficColor }}>{r.traffic}</span>
-              </div>
-              <span style={{ ...T.bodyS, color: r.noteColor, minWidth: 96, flexShrink: 0, textAlign: 'right' }}>{r.note}</span>
+              {r.state ? (
+                <span style={{ ...T.bodyS, color: 'var(--danger-fg)', flex: '1 0 0', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.state}</span>
+              ) : (
+                <>
+                  <div style={{ flex: '1 0 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
+                    <TrafficBar grow fill={r.fill} color={r.color} />
+                    <span style={{ ...T.bodyS, color: r.trafficColor }}>{r.traffic}</span>
+                  </div>
+                  <span style={{ ...T.bodyS, color: r.noteColor, minWidth: 96, flexShrink: 0, textAlign: 'right' }}>{r.note}</span>
+                </>
+              )}
             </div>
           ))}
         </div>
-        <div style={{ padding: '0 var(--spacing-xs)', ...T.bodyS, color: 'var(--strong-muted)' }}>4 more</div>
+        {total > rows.length && <div style={{ padding: '0 var(--spacing-xs)', ...T.bodyS, color: 'var(--strong-muted)' }}>{total - rows.length} more</div>}
       </div>
     );
   }
@@ -292,6 +299,7 @@ Object.assign(window, {
   StatusBar,
   GeoFilesNote,
   SubscriptionsFooter,
+  SUBSCRIPTION_ROWS,
   ModeChip,
   ModeLine,
 });
