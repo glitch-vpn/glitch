@@ -445,7 +445,7 @@ app's own `newVersion`.
   and `unpushed` decides them as not pushed, so an old text does not push when the switch comes back on.
 - A definitive refusal of an update (a 4xx but 402, 408 and 429; a 402 is the subscription's state, not a notice) is `recordUpdateRefused`:
   the status code and the same plain message the provider page can quote, cut to `Notices.refusedTextLimit`.
-  HTML and XHTML pages contribute no message. A JSON object contributes
+  The body decides even under an HTML content type. Markup contributes no message. A JSON object contributes
   only a string in `message`, `detail` or `error`. Each refusal replaces only the code and text of the standing notice,
   preserving its arrival, read, dismissal and push times. A success (`applySuccess`, `touchFetched`) clears the run, so a later failure is new. A
   network error or a temporary code notes nothing.
@@ -839,8 +839,10 @@ break device counting when a provider moves domains.
   readable server makes a list unreadable, a broken link of a known kind (`vless://example.com`) as much as a kind the
   app does not know, and so does a `#` line that sets nothing. Only an answer that says it as a whole is empty: nothing in the body or
   only lines that set something, a Clash list that stands once and is empty with no `proxy-providers` beside it, or a list of notes with the
-  built-ins their template adds. A failed document with neither a server entry nor a panel note is
-  `noSubscription`. A server format the app cannot read remains `unreadable`.
+  built-ins their template adds. `SubscriptionDocument` distinguishes a page from a provider's words
+  and a list. A page without a list is `noSubscription`. A signed message or comment keeps the provider's
+  support step. Only lists contribute unreadable entries to an update toast, including bad lines beside
+  good ones. A server format the app cannot read remains `unreadable`.
   `direct` alone, `[]` and an empty `outbounds` say nothing, and the list stands.
 - With servers, schema 55 keeps the device limit or spent allowance on the subscription and, for spent
   traffic, the answer's expiry and reset instants. The same write replaces or clears them with the outcome.

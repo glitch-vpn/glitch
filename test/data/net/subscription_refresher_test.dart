@@ -697,7 +697,7 @@ Endpoint = awg.example.invalid:51820
         (await subscriptions.read(id))!.state,
         SubscriptionState.transient,
       );
-      expect(valueOf(result).refused, isNotEmpty);
+      expect(valueOf(result).refused, isEmpty);
     });
 
     test('a line of a scheme that is no proxy keeps what was stored', () async {
@@ -1076,7 +1076,9 @@ Endpoint = awg.example.invalid:51820
     });
 
     for (final (type, body, expected) in [
-      ('text/html; charset=utf-8', 'Sign in', null),
+      ('text/html; charset=utf-8', 'Account paused', 'Account paused'),
+      ('text/html', '{"detail":"Paused"}', 'Paused'),
+      ('application/xhtml+xml', '<html>Sign in</html>', null),
       ('application/json', '{"detail":"Device blocked"}', 'Device blocked'),
       ('text/plain', 'Account paused', 'Account paused'),
     ]) {
@@ -3301,12 +3303,6 @@ Endpoint = awg.example.invalid:51820
         200,
         '<html>Sign in</html>',
         const <String, String>{},
-        'No subscription at this link',
-      ),
-      (
-        200,
-        '{"detail":"Paused"}',
-        const {'profile-title': 'Panel'},
         'No subscription at this link',
       ),
       (

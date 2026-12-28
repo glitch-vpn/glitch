@@ -389,7 +389,7 @@ class SubscriptionRefresher {
       headers: response.headers,
       metadata: read.metadata,
       now: now,
-      body: read.parsed,
+      document: read.document,
       storedExpiry: row.expiresAt,
       refusalText: read.refusalText,
     );
@@ -486,10 +486,7 @@ class SubscriptionRefresher {
           (routingRefused) => RefreshOutcome(
             move: _offerMove(providerId, row, metadata, source),
             noServers: noServers,
-            refused:
-                paymentRequired && parsed.servers.isEmpty
-                    ? const []
-                    : parsed.failures,
+            refused: read.refused,
             routingRefused: routingRefused,
           ),
         );
@@ -518,7 +515,7 @@ class SubscriptionRefresher {
           (routingRefused) => RefreshOutcome(
             move: _offerMove(providerId, row, metadata, source),
             noServers: noServers,
-            refused: paymentRequired ? const [] : parsed?.failures ?? const [],
+            refused: read.refused,
             routingRefused: routingRefused,
           ),
         );
@@ -577,7 +574,7 @@ class SubscriptionRefresher {
             held: held,
             failure: fetchFailureOf(response.status),
             noServers: noServers,
-            refused: read.parsed?.failures ?? const [],
+            refused: read.refused,
             wasCutOff: wasCutOff,
           ),
         );
@@ -953,7 +950,7 @@ class SubscriptionRefresher {
             body: ResponseBody.empty,
             retryAfter: response.retryAfter,
           ),
-          parsed: null,
+          document: null,
           refusalText: null,
           metadata: mergeMetadata(header, SubscriptionMetadata.empty),
         );
@@ -976,8 +973,8 @@ class SubscriptionRefresher {
             ApplyBody(paymentRequired: paymentRequired),
           _ => outcome,
         },
-        parsed: parsed,
-        refusalText: answer.words,
+        document: answer,
+        refusalText: null,
         metadata: mergeMetadata(header, parsed.metadata),
       );
     }
@@ -991,7 +988,7 @@ class SubscriptionRefresher {
                 : ResponseBody.unsignedEmpty,
         retryAfter: response.retryAfter,
       ),
-      parsed: null,
+      document: null,
       refusalText: refusal,
       metadata: mergeMetadata(header, SubscriptionMetadata.empty),
     );
@@ -999,10 +996,7 @@ class SubscriptionRefresher {
 
   Future<String?> _refusal(FetchResponse response) async {
     final status = _statusOf(response);
-    if (status == null ||
-        status < 400 ||
-        response.body.isEmpty ||
-        _isMarkup(response.headers)) {
+    if (status == null || status < 400 || response.body.isEmpty) {
       return null;
     }
     return parseBytesOnWorker<String?>(
@@ -1013,21 +1007,11 @@ class SubscriptionRefresher {
   }
 }
 
-bool _isMarkup(Map<String, String> headers) => switch (headers['content-type']
-    ?.split(';')
-    .first
-    .trim()
-    .toLowerCase()) {
-  'text/html' || 'application/xhtml+xml' => true,
-  _ => false,
-};
-
 Future<bool> _neverOffline() async => false;
 
 /// Reads a body that came with [headers]. Top-level, so the function sent to the
-/// worker holds the headers alone and not the refresher. `words` is what a
-/// [paymentRequired] answer says in place of a list.
-({SubscriptionBody body, String? words}) Function(String) _bodyReaderFor(
+/// worker holds the headers alone and not the refresher.
+SubscriptionDocument Function(String) _bodyReaderFor(
   Map<String, String> headers, {
   required DateTime now,
   required bool paymentRequired,
@@ -1037,17 +1021,9 @@ Future<bool> _neverOffline() async => false;
     headers: parseMetadataHeaders(headers),
     now: now,
   );
-  final body =
-      _signed(headers, read.metadata) ? read : withoutSignedOnlyServers(read);
-  // A list's own lines are links that carry keys, and never words.
-  final isText =
-      paymentRequired &&
-      !_isMarkup(headers) &&
-      body.servers.isEmpty &&
-      body.placeholders.isEmpty &&
-      body.metadata == SubscriptionMetadata.empty &&
-      unreadServerKinds(body).isEmpty;
-  return (body: body, words: isText ? refusalWords(text) : null);
+  final signed = _signed(headers, read.metadata);
+  final body = signed ? read : withoutSignedOnlyServers(read);
+  return SubscriptionDocument(text, body, signed: signed || paymentRequired);
 };
 
 /// Whether a provider vouches for the answer: a subscription header, or a
@@ -1116,17 +1092,26 @@ typedef _SecondList = ({List<ParsedServer> servers, bool mayBeCut});
 typedef _Read =
     ({
       FetchOutcome outcome,
-      SubscriptionBody? parsed,
-
+      SubscriptionDocument? document,
       String? refusalText,
       SubscriptionMetadata metadata,
     });
 
 extension on _Read {
+  SubscriptionBody? get parsed => document?.body;
+
+  List<ParseFailure> get refused => switch ((outcome, document)) {
+    (ApplyBody(paymentRequired: true), SubscriptionDocument(:final body))
+        when body.servers.isEmpty =>
+      const [],
+    (_, SubscriptionDocument(isList: true, :final body)) => body.failures,
+    _ => const [],
+  };
+
   /// The same answer, taken for one that a later try may not repeat.
   _Read get passing => (
     outcome: const Transient(),
-    parsed: parsed,
+    document: document,
     refusalText: refusalText,
     metadata: metadata,
   );

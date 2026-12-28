@@ -29,7 +29,10 @@ void main() {
         read?.metadata ?? SubscriptionMetadata.empty,
       ),
       now: now,
-      body: read,
+      document:
+          read == null
+              ? null
+              : SubscriptionDocument(body!, read, signed: headers.isNotEmpty),
       storedExpiry: storedExpiry,
     );
   }

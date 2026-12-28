@@ -16,7 +16,7 @@ sealed class ParseFailure {
   String get entry => displayedText(_entry);
 
   bool get hasEntryName => switch (_entry) {
-    '<unrecognised input>' || '<empty>' || '<JSON config>' => false,
+    '<unrecognised input>' || '<empty>' || '<JSON config>' || '#' => false,
     _ => true,
   };
 
