@@ -54,7 +54,8 @@ ProviderFactWords providerFactText(
     );
   }
 
-  if (subscription?.answerLine(translations.subscription) case final line?) {
+  if (subscription?.answerWords(translations.subscription, now)?.title
+      case final line?) {
     return (text: line, tone: DeadlineTone.danger, wraps: false);
   }
 

@@ -54,7 +54,11 @@ NoServersWords noServersWords(
               : t.serverSelection.meta.paymentRequired,
       detail: null,
     ),
-    NoServersReason.trafficUsed => _spent(t, noServers, now),
+    NoServersReason.trafficUsed => spentTrafficWords(
+      t.subscription,
+      noServers,
+      now,
+    ),
     NoServersReason.noSubscription => (
       title: words.noSubscription,
       detail: null,
@@ -102,8 +106,12 @@ String? _unreachableHost(Translations t, String? host, FetchFailure? failure) =>
       (final host?, _) => host,
     };
 
-NoServersWords _spent(Translations t, NoServers answer, DateTime now) {
-  final words = t.subscription.noServers;
+NoServersWords spentTrafficWords(
+  Translations$subscription$en labels,
+  NoServers answer,
+  DateTime now,
+) {
+  final words = labels.noServers;
   final expiresAt = answer.expiresAt;
   if (expiresAt != null && hasEnded(expiresAt, now)) {
     return (title: words.expired, detail: null);

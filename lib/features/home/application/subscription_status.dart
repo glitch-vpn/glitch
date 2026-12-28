@@ -57,7 +57,7 @@ List<DateTime?> deadlineMoments(SubscriptionWithProvider subscription) =>
     switch (subscription.state) {
       SubscriptionState.ok => [subscription.expiresAt, subscription.refillAt],
       SubscriptionState.paymentRequired => [subscription.expiresAt],
-      _ => const [],
+      _ => [subscription.noServers?.expiresAt],
     };
 
 SubscriptionStatus watchStatus(
