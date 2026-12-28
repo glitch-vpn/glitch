@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/format/units.dart';
 import 'package:glitch/core/format/breakable_address.dart';
+import 'package:glitch/core/l10n/failure_text.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/subscriptions_footer.dart';
@@ -15,6 +16,8 @@ import 'package:glitch/core/ui/traffic_bar.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/net/no_servers.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
@@ -25,9 +28,13 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/advanced_home_harness.dart';
 import '../../support/copy_button.dart';
+import '../../support/empty_subscription_home.dart'
+    show deviceLimit, refused, unreachable;
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
+import '../../support/kill_switch_hold.dart';
 import '../../support/pump_screen.dart';
+import '../../support/seed_servers.dart';
 
 final _labels = AppLocale.en.translations;
 
@@ -289,6 +296,110 @@ void main() {
 
       final names = tester.getTopLeft(find.text('Spent')).dy;
       expect(names, lessThan(tester.getTopLeft(find.text('Provider 2')).dy));
+    });
+
+    group('with a subscription that has no servers', () {
+      final others = [
+        for (var id = 3; id < 9; id++) subscription(id, 'Provider $id'),
+      ];
+      final footer = find.byType(SubscriptionsFooter);
+      Finder inFooter(String text) =>
+          find.descendant(of: footer, matching: find.text(text));
+
+      Future<void> pumpEmpty(
+        WidgetTester tester,
+        NoServers? noServers, {
+        SubscriptionState state = SubscriptionState.ok,
+        List<String> remoteNames = const [],
+        KillSwitchHold? hold,
+      }) async {
+        final store = await storeWithGroups(names: ['Alpha']);
+        final remote =
+            await (store.db.select(store.db.providers)
+              ..where((row) => row.id.equals(2))).getSingle();
+        await pumpAdvancedHome(
+          tester,
+          db: store.db,
+          groups: [
+            ...store.groups,
+            ProviderWithServers(
+              provider: remote,
+              servers: await seedServers(store.db, remote.id, [
+                for (final name in remoteNames) (name, null),
+              ]),
+            ),
+          ],
+          vpn: hold?.vpn,
+          subscriptions: {
+            for (final sub in others) sub.providerId: sub,
+            remote.id: subscriptionWithProvider(
+              providerId: remote.id,
+              providerName: 'Birch Net',
+              state: state,
+              noServers: noServers,
+            ),
+          },
+          extra: [
+            clockProvider.overrideWithValue(() => moment),
+            ...?hold?.stateOverrides,
+          ],
+        );
+      }
+
+      final words = _labels.subscription.noServers;
+      for (final (noServers, state, title) in [
+        (deviceLimit, SubscriptionState.ok, words.deviceLimit),
+        (
+          const NoServers(NoServersReason.noSubscription),
+          SubscriptionState.transient,
+          words.noSubscription,
+        ),
+        (
+          refused,
+          SubscriptionState.rejected,
+          refused.failure!.localized(_labels),
+        ),
+        (unreachable, SubscriptionState.transient, words.unreachable),
+      ]) {
+        testWidgets('says $title first', (tester) async {
+          await pumpEmpty(tester, noServers, state: state);
+
+          expect(inFooter(title), findsOneWidget);
+          expect(
+            tester.getTopLeft(inFooter('Birch Net')).dy,
+            lessThan(tester.getTopLeft(inFooter('Provider 3')).dy),
+          );
+          expect(inFooter(statusBar.more(n: 4)), findsOneWidget);
+          expect(find.text(statusBar.nothingRunningLow), findsNothing);
+        });
+      }
+
+      testWidgets(
+        'says that the kill switch holds it, asked or not',
+        (tester) async {
+          await pumpEmpty(tester, null, hold: KillSwitchHold());
+
+          expect(inFooter(words.killSwitch), findsOneWidget);
+          expect(find.text(statusBar.nothingRunningLow), findsNothing);
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.windows),
+      );
+
+      testWidgets('leaves a list that is only empty, and no internet, to what '
+          'else says it', (tester) async {
+        for (final reason in [NoServersReason.empty, NoServersReason.offline]) {
+          await pumpEmpty(tester, NoServers(reason));
+
+          expect(inFooter('Birch Net'), findsNothing, reason: reason.name);
+        }
+      });
+
+      testWidgets('keeps one with servers among the well ones', (tester) async {
+        await pumpEmpty(tester, null, remoteNames: ['Beta']);
+
+        expect(inFooter('Birch Net'), findsNothing);
+        expect(find.text(statusBar.nothingRunningLow), findsOneWidget);
+      });
     });
 
     testWidgets('chooses its rows by the moment the rest of Home tells', (
