@@ -182,8 +182,9 @@ DateTime nextNoServersTry(
 }
 
 /// The body of an answer that may hold servers, told apart: a list, a page, or
-/// the provider's [words]. A page is what neither a provider vouches for, as it
-/// does for one [signed], nor a request for payment explains.
+/// the provider's [words]. Markup is a page whatever stands on its lines. So is
+/// anything else that is no list, unless a provider vouches for it, as it does
+/// for one [signed], or a request for payment explains it.
 class SubscriptionDocument {
   SubscriptionDocument(
     String text,
@@ -191,10 +192,21 @@ class SubscriptionDocument {
     required bool signed,
     required bool paymentRequired,
     required List<Uri> asked,
-  }) : body = signed ? read : withoutSignedOnlyServers(read) {
+  }) : isWebPage = text.trimLeft().startsWith('<') {
+    body =
+        isWebPage
+            ? (
+              servers: const [],
+              failures: const [],
+              metadata: read.metadata,
+              signedOnly: const [],
+              placeholders: const [],
+            )
+            : signed
+            ? read
+            : withoutSignedOnlyServers(read);
     final isMessage =
         !isList && body.placeholders.isEmpty && body.failures.isNotEmpty;
-    isWebPage = isMessage && text.trimLeft().startsWith('<');
     isPage = isWebPage || isMessage && !signed && !paymentRequired;
     words =
         isMessage &&
@@ -205,13 +217,13 @@ class SubscriptionDocument {
             : null;
   }
 
-  final SubscriptionBody body;
+  late final SubscriptionBody body;
   late final List<String?> unread = unreadServerKinds(body);
   bool get isList => body.servers.isNotEmpty || unread.isNotEmpty;
   late final bool isPage;
 
   /// Markup, whose headers a web server in front of the panel can have added.
-  late final bool isWebPage;
+  final bool isWebPage;
   late final String? words;
 }
 

@@ -553,6 +553,46 @@ void main() {
       });
     }
 
+    for (final line in const [
+      'https://panel.example.com:8443',
+      'vless://11111111-1111-1111-1111-111111111111@page.example.com:443',
+      'ss://broken',
+    ]) {
+      for (final headers in const [
+        <String, String>{},
+        {'profile-title': 'Panel'},
+      ]) {
+        test('a web page with the line $line gives no servers, with '
+            '${headers.length} subscription headers', () async {
+          final page = '<!doctype html>\n<body>\n$line\n</body>';
+          final saved = await create();
+          await configs.addConfigs(oneServerLink, providerId: saved);
+          final before = (await serversOf(saved)).single.rawLink;
+
+          await refresherWith([
+            fetchResponse(200, body: page, headers: headers),
+          ]).refresh(saved);
+
+          expect((await serversOf(saved)).single.rawLink, before);
+          expect(
+            (await subscriptions.read(saved))!.state,
+            SubscriptionState.transient,
+          );
+
+          final added = await create('https://panel.example.com/added');
+          await refresherWith([
+            fetchResponse(200, body: page, headers: headers),
+          ]).refresh(added);
+
+          expect(await serversOf(added), isEmpty);
+          expect(
+            subscriptions.noServersOf(added)!.reason,
+            NoServersReason.noSubscription,
+          );
+        });
+      }
+    }
+
     test('a list nobody can read leaves the servers, signed or not, and says '
         'why to a subscription without any', () async {
       const signed = {'profile-title': 'Panel'};
@@ -1380,6 +1420,24 @@ Endpoint = awg.example.invalid:51820
         expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
       },
     );
+
+    test('is asked when the primary sends a web page with a bare address '
+        'in it', () async {
+      final id = await create();
+      await withFallback(id, 'https://fallback.example.com/sub');
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body: '<html>\nhttps://panel.example.com:8443\n</html>',
+          headers: {'profile-title': 'Panel'},
+        ),
+        fetchResponse(200, body: oneServerLink),
+      ]).refresh(id);
+
+      expect(transport.calls, hasLength(2));
+      expect((await serversOf(id)).single.rawLink, oneServerLink);
+    });
 
     test('only the primary can replace or withdraw its backup', () async {
       final id = await create();
