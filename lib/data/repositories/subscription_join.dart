@@ -46,10 +46,18 @@ class _SubscriptionJoin {
       await db.delete(db.ruleGroups).delete(other);
     }
     if (chosen != null) {
+      final original = groups.firstWhereOrNull(
+        (group) => group.providerId == keep,
+      );
       await (db.update(db.ruleGroups)
         ..where((row) => row.id.equals(chosen.id))).write(
         RuleGroupsCompanion(
           providerId: Value(keep),
+          position: Value(original?.position ?? chosen.position),
+          providerContentEdited:
+              other?.providerContentEdited == true
+                  ? const Value(true)
+                  : const Value.absent(),
           enabled: Value(groups.every((group) => group.enabled)),
         ),
       );
@@ -102,19 +110,21 @@ class _SubscriptionJoin {
   // A provider group is editable. A successful list fetch says nothing
   // about whose routing is newer or which rules the user added.
   Future<bool> _wouldLoseRouting(RuleGroup other, RuleGroup chosen) async {
-    if (other.dnsServers != null && other.dnsServers != chosen.dnsServers ||
-        other.dnsDirectServers != null &&
-            other.dnsDirectServers != chosen.dnsDirectServers ||
-        other.dnsHosts != null && other.dnsHosts != chosen.dnsHosts ||
-        other.domainStrategy != null &&
-            other.domainStrategy != chosen.domainStrategy ||
-        other.geoipUrl != null && other.geoipUrl != chosen.geoipUrl ||
-        other.geositeUrl != null && other.geositeUrl != chosen.geositeUrl) {
+    if (other.providerContentEdited == false) return false;
+    final edited = other.providerContentEdited == true;
+    bool loses(String? source, String? target) =>
+        (edited || source != null) && source != target;
+    if (loses(other.dnsServers, chosen.dnsServers) ||
+        loses(other.dnsDirectServers, chosen.dnsDirectServers) ||
+        loses(other.dnsHosts, chosen.dnsHosts) ||
+        loses(other.domainStrategy, chosen.domainStrategy) ||
+        loses(other.geoipUrl, chosen.geoipUrl) ||
+        loses(other.geositeUrl, chosen.geositeUrl)) {
       return true;
     }
     final groups = await RuleRepository(db).loadGroups();
     final source = groups.singleWhere((entry) => entry.group.id == other.id);
-    if (source.rules.isEmpty) return false;
+    if (!edited && source.rules.isEmpty) return false;
     final target = groups.singleWhere((entry) => entry.group.id == chosen.id);
     if (source.rules.length != target.rules.length) return true;
     for (final (index, rule) in source.rules.indexed) {
@@ -168,11 +178,9 @@ class _SubscriptionJoin {
               )
               .get();
       for (final row in names) {
-        if (serversNamed(
-          row.read<String>('name'),
-          moving,
-        ).any((server) => renamed.containsKey(server.rawLink))) {
-          throw const _JoinDeferred();
+        // Each name a rule uses needs its own row until the next full list.
+        for (final server in serversNamed(row.read<String>('name'), moving)) {
+          renamed.remove(server.rawLink);
         }
       }
     }

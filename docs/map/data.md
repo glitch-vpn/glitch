@@ -813,11 +813,16 @@ break device counting when a provider moves domains.
   win where both are set. Either pin stays and either announcement switch being off keeps announcements off.
   A joined subscription is due in full, with no validators or fetch time and an ended state reset to transient.
   The join moves unmatched servers with their ids and redirects choices, downloads, rules, hops and scopes.
-  Matching links and unambiguous renames share the older server's id and either star. Notice history moves too,
-  and dismissing either copy of the same standing notice hides both. A sole provider rule group follows the
-  subscription. Of two groups, the latest successful subscription's group stays, off if either was off.
-  The pair stays separate where dropping the other group would discard rules or routing settings,
-  where a chain uses both copies of a server or where a rule names a server by a name the join would lose.
+  Matching links and unambiguous renames share the older server's id and either star. A name a route uses
+  keeps its own row until the next full list. A chain through both copies of a server keeps the pair separate.
+  The latest successful subscription's announcement wins when two stand. Notice history moves too,
+  and dismissing either copy of the same standing notice hides both.
+  A sole provider rule group follows the subscription. Of two, the latest successful subscription supplies
+  the profile, the older subscription keeps its place in the rule order and either switch being off keeps it off.
+  Schema 56 records whether the user edited the delivered rules or DNS. A new profile replaces those edits
+  as usual. A join can discard an obsolete delivery even on an ended list, but waits if it would lose an edit.
+  Where the origin is unknown, including groups from an earlier schema, differing existing rules or settings
+  keep the pair separate.
 - The [fake-provider walk's debug override](../qa/fake-provider.md#walking-automatic-refresh) replaces
   the refresh and retry intervals and the foreground tick.
   It does not restart an ended subscription, bypass `Retry-After`, or reschedule the Android job.

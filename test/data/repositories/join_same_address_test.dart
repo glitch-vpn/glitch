@@ -12,11 +12,13 @@ import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/sources/rule_content.dart';
 
 import '../../support/console.dart';
 import '../../support/fake_vpn_service.dart';
@@ -400,6 +402,96 @@ void main() {
     );
   }
 
+  for (final olderIsLater in [false, true]) {
+    test(
+      'keeps the older group position when the latest is ${olderIsLater ? "older" : "younger"}',
+      () async {
+        final position = await groupFor(older);
+        final other = await groupFor(younger);
+        await (db.update(db.ruleGroups)..where(
+          (row) => row.id.equals(position),
+        )).write(const RuleGroupsCompanion(position: Value(1)));
+        await (db.update(db.ruleGroups)..where(
+          (row) => row.isDefault,
+        )).write(const RuleGroupsCompanion(position: Value(2)));
+        if (olderIsLater) {
+          await (db.update(db.subscriptions)
+            ..where((row) => row.providerId.equals(older))).write(
+            SubscriptionsCompanion(lastSuccessAt: Value(DateTime(2027))),
+          );
+        }
+        await join();
+        final groups = await RuleRepository(db).loadGroups();
+        expect(groups.first.group.id, olderIsLater ? position : other);
+        expect(groups.first.group.position, 1);
+        expect(groups.last.group.isDefault, isTrue);
+      },
+    );
+  }
+
+  for (final tied in [false, true]) {
+    test(
+      'a dismissed announcement stays dismissed when successes ${tied ? "tie" : "differ"}',
+      () async {
+        if (tied) {
+          await db
+              .update(db.subscriptions)
+              .write(SubscriptionsCompanion(lastSuccessAt: Value(_late)));
+        }
+        final notices = NoticeRepository(db);
+        await notices.recordAnnouncement(older, 'A', at: _early);
+        await notices.recordAnnouncement(younger, 'B', at: _late);
+        final latest = (await db.select(db.notices).get()).singleWhere(
+          (n) => n.body == 'B',
+        );
+        valueOf(await notices.dismiss([latest.id]));
+        await join();
+        await notices.recordAnnouncement(older, 'B', at: DateTime(2027));
+        final standing = (await db.select(db.notices).get()).singleWhere(
+          (n) => n.withdrawnAt == null,
+        );
+        expect(standing.id, latest.id);
+        expect(standing.dismissedAt, isNotNull);
+        expect(await notices.unpushed(), isEmpty);
+      },
+    );
+  }
+
+  test(
+    'an ended list with an obsolete provider profile joins without another fetch',
+    () async {
+      final rules = RuleRepository(db);
+      for (final id in [older, younger]) {
+        valueOf(
+          await rules.replaceProviderGroup(
+            id,
+            RuleGroupContent(
+              dnsServers: '["192.0.2.$id"]',
+              rules: [
+                RuleSpec(
+                  kind: RuleKind.domain,
+                  value: 'node$id.example',
+                  outcome: RuleOutcome.direct,
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+      await (db.update(db.subscriptions)
+        ..where((row) => row.providerId.equals(older))).write(
+        const SubscriptionsCompanion(state: Value(SubscriptionState.ended)),
+      );
+      await join();
+      expect(await owners(), [older]);
+      final group = (await rules.loadGroups()).singleWhere(
+        (g) => g.group.providerId == older,
+      );
+      expect(group.group.dnsServers, '["192.0.2.$younger"]');
+      expect(group.rules.single.value, 'node$younger.example');
+    },
+  );
+
   test(
     'keeps the later group switched off if the earlier one was off',
     () async {
@@ -485,9 +577,50 @@ void main() {
         provider: younger,
       );
       await join();
-      expect(await owners(), [older, younger]);
+      expect(await owners(), [older]);
+      final target = await db.select(db.ruleTargets).getSingle();
+      expect((target.providerId, target.name), (older, 'Node'));
+      final node =
+          await (db.select(db.servers)
+            ..where((row) => row.name.equals('Node'))).getSingle();
+      expect(node.providerId, older);
     },
   );
+
+  for (final change in ['delete rule', 'clear DNS']) {
+    test(
+      'a provider update can supersede a local edit but a join cannot: $change',
+      () async {
+        final rules = RuleRepository(db);
+        const profile = RuleGroupContent(
+          dnsServers: '["192.0.2.1"]',
+          rules: [
+            RuleSpec(
+              kind: RuleKind.domain,
+              value: 'node.example',
+              outcome: RuleOutcome.direct,
+            ),
+          ],
+        );
+        for (final id in [older, younger]) {
+          valueOf(await rules.replaceProviderGroup(id, profile));
+        }
+        final group = (await rules.loadGroups()).singleWhere(
+          (g) => g.group.providerId == older,
+        );
+        if (change == 'delete rule') {
+          valueOf(await rules.deleteRule(group.rules.single.id));
+        } else {
+          valueOf(await rules.setGroupDnsServers(group.group.id, null));
+        }
+        await join();
+        expect(await owners(), [older, younger]);
+        valueOf(await rules.replaceProviderGroup(older, profile));
+        await join();
+        expect(await owners(), [older]);
+      },
+    );
+  }
 
   test(
     'keeps the earlier routing group when it holds distinct DNS settings',

@@ -6864,6 +6864,20 @@ class $RuleGroupsTable extends RuleGroups
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _providerContentEditedMeta =
+      const VerificationMeta('providerContentEdited');
+  @override
+  late final GeneratedColumn<bool> providerContentEdited =
+      GeneratedColumn<bool>(
+        'provider_content_edited',
+        aliasedName,
+        true,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("provider_content_edited" IN (0, 1))',
+        ),
+      );
   static const VerificationMeta _droppedEntryCountMeta = const VerificationMeta(
     'droppedEntryCount',
   );
@@ -6915,6 +6929,7 @@ class $RuleGroupsTable extends RuleGroups
     dnsServers,
     dnsDirectServers,
     dnsHosts,
+    providerContentEdited,
     droppedEntryCount,
     scopedToServerGroups,
     position,
@@ -7000,6 +7015,15 @@ class $RuleGroupsTable extends RuleGroups
         dnsHosts.isAcceptableOrUnknown(data['dns_hosts']!, _dnsHostsMeta),
       );
     }
+    if (data.containsKey('provider_content_edited')) {
+      context.handle(
+        _providerContentEditedMeta,
+        providerContentEdited.isAcceptableOrUnknown(
+          data['provider_content_edited']!,
+          _providerContentEditedMeta,
+        ),
+      );
+    }
     if (data.containsKey('dropped_entry_count')) {
       context.handle(
         _droppedEntryCountMeta,
@@ -7080,6 +7104,10 @@ class $RuleGroupsTable extends RuleGroups
         DriftSqlType.string,
         data['${effectivePrefix}dns_hosts'],
       ),
+      providerContentEdited: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}provider_content_edited'],
+      ),
       droppedEntryCount:
           attachedDatabase.typeMapping.read(
             DriftSqlType.int,
@@ -7124,6 +7152,10 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
   final String? dnsDirectServers;
   final String? dnsHosts;
 
+  /// Null for a user's own group or where the origin of the content is
+  /// unknown. A join may discard an obsolete delivery, never a local edit.
+  final bool? providerContentEdited;
+
   /// How many entries of the profile a provider delivered were left out because
   /// the app would not apply them; zero on every group of the user's own.
   final int droppedEntryCount;
@@ -7148,6 +7180,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     this.dnsServers,
     this.dnsDirectServers,
     this.dnsHosts,
+    this.providerContentEdited,
     required this.droppedEntryCount,
     required this.scopedToServerGroups,
     required this.position,
@@ -7181,6 +7214,9 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     }
     if (!nullToAbsent || dnsHosts != null) {
       map['dns_hosts'] = Variable<String>(dnsHosts);
+    }
+    if (!nullToAbsent || providerContentEdited != null) {
+      map['provider_content_edited'] = Variable<bool>(providerContentEdited);
     }
     map['dropped_entry_count'] = Variable<int>(droppedEntryCount);
     map['scoped_to_server_groups'] = Variable<bool>(scopedToServerGroups);
@@ -7222,6 +7258,10 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
           dnsHosts == null && nullToAbsent
               ? const Value.absent()
               : Value(dnsHosts),
+      providerContentEdited:
+          providerContentEdited == null && nullToAbsent
+              ? const Value.absent()
+              : Value(providerContentEdited),
       droppedEntryCount: Value(droppedEntryCount),
       scopedToServerGroups: Value(scopedToServerGroups),
       position: Value(position),
@@ -7245,6 +7285,9 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       dnsServers: serializer.fromJson<String?>(json['dnsServers']),
       dnsDirectServers: serializer.fromJson<String?>(json['dnsDirectServers']),
       dnsHosts: serializer.fromJson<String?>(json['dnsHosts']),
+      providerContentEdited: serializer.fromJson<bool?>(
+        json['providerContentEdited'],
+      ),
       droppedEntryCount: serializer.fromJson<int>(json['droppedEntryCount']),
       scopedToServerGroups: serializer.fromJson<bool>(
         json['scopedToServerGroups'],
@@ -7267,6 +7310,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       'dnsServers': serializer.toJson<String?>(dnsServers),
       'dnsDirectServers': serializer.toJson<String?>(dnsDirectServers),
       'dnsHosts': serializer.toJson<String?>(dnsHosts),
+      'providerContentEdited': serializer.toJson<bool?>(providerContentEdited),
       'droppedEntryCount': serializer.toJson<int>(droppedEntryCount),
       'scopedToServerGroups': serializer.toJson<bool>(scopedToServerGroups),
       'position': serializer.toJson<int>(position),
@@ -7285,6 +7329,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     Value<String?> dnsServers = const Value.absent(),
     Value<String?> dnsDirectServers = const Value.absent(),
     Value<String?> dnsHosts = const Value.absent(),
+    Value<bool?> providerContentEdited = const Value.absent(),
     int? droppedEntryCount,
     bool? scopedToServerGroups,
     int? position,
@@ -7304,6 +7349,10 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
             ? dnsDirectServers.value
             : this.dnsDirectServers,
     dnsHosts: dnsHosts.present ? dnsHosts.value : this.dnsHosts,
+    providerContentEdited:
+        providerContentEdited.present
+            ? providerContentEdited.value
+            : this.providerContentEdited,
     droppedEntryCount: droppedEntryCount ?? this.droppedEntryCount,
     scopedToServerGroups: scopedToServerGroups ?? this.scopedToServerGroups,
     position: position ?? this.position,
@@ -7330,6 +7379,10 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
               ? data.dnsDirectServers.value
               : this.dnsDirectServers,
       dnsHosts: data.dnsHosts.present ? data.dnsHosts.value : this.dnsHosts,
+      providerContentEdited:
+          data.providerContentEdited.present
+              ? data.providerContentEdited.value
+              : this.providerContentEdited,
       droppedEntryCount:
           data.droppedEntryCount.present
               ? data.droppedEntryCount.value
@@ -7356,6 +7409,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
           ..write('dnsServers: $dnsServers, ')
           ..write('dnsDirectServers: $dnsDirectServers, ')
           ..write('dnsHosts: $dnsHosts, ')
+          ..write('providerContentEdited: $providerContentEdited, ')
           ..write('droppedEntryCount: $droppedEntryCount, ')
           ..write('scopedToServerGroups: $scopedToServerGroups, ')
           ..write('position: $position')
@@ -7376,6 +7430,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     dnsServers,
     dnsDirectServers,
     dnsHosts,
+    providerContentEdited,
     droppedEntryCount,
     scopedToServerGroups,
     position,
@@ -7395,6 +7450,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
           other.dnsServers == this.dnsServers &&
           other.dnsDirectServers == this.dnsDirectServers &&
           other.dnsHosts == this.dnsHosts &&
+          other.providerContentEdited == this.providerContentEdited &&
           other.droppedEntryCount == this.droppedEntryCount &&
           other.scopedToServerGroups == this.scopedToServerGroups &&
           other.position == this.position);
@@ -7412,6 +7468,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
   final Value<String?> dnsServers;
   final Value<String?> dnsDirectServers;
   final Value<String?> dnsHosts;
+  final Value<bool?> providerContentEdited;
   final Value<int> droppedEntryCount;
   final Value<bool> scopedToServerGroups;
   final Value<int> position;
@@ -7427,6 +7484,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     this.dnsServers = const Value.absent(),
     this.dnsDirectServers = const Value.absent(),
     this.dnsHosts = const Value.absent(),
+    this.providerContentEdited = const Value.absent(),
     this.droppedEntryCount = const Value.absent(),
     this.scopedToServerGroups = const Value.absent(),
     this.position = const Value.absent(),
@@ -7443,6 +7501,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     this.dnsServers = const Value.absent(),
     this.dnsDirectServers = const Value.absent(),
     this.dnsHosts = const Value.absent(),
+    this.providerContentEdited = const Value.absent(),
     this.droppedEntryCount = const Value.absent(),
     this.scopedToServerGroups = const Value.absent(),
     this.position = const Value.absent(),
@@ -7459,6 +7518,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     Expression<String>? dnsServers,
     Expression<String>? dnsDirectServers,
     Expression<String>? dnsHosts,
+    Expression<bool>? providerContentEdited,
     Expression<int>? droppedEntryCount,
     Expression<bool>? scopedToServerGroups,
     Expression<int>? position,
@@ -7475,6 +7535,8 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
       if (dnsServers != null) 'dns_servers': dnsServers,
       if (dnsDirectServers != null) 'dns_direct_servers': dnsDirectServers,
       if (dnsHosts != null) 'dns_hosts': dnsHosts,
+      if (providerContentEdited != null)
+        'provider_content_edited': providerContentEdited,
       if (droppedEntryCount != null) 'dropped_entry_count': droppedEntryCount,
       if (scopedToServerGroups != null)
         'scoped_to_server_groups': scopedToServerGroups,
@@ -7494,6 +7556,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     Value<String?>? dnsServers,
     Value<String?>? dnsDirectServers,
     Value<String?>? dnsHosts,
+    Value<bool?>? providerContentEdited,
     Value<int>? droppedEntryCount,
     Value<bool>? scopedToServerGroups,
     Value<int>? position,
@@ -7510,6 +7573,8 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
       dnsServers: dnsServers ?? this.dnsServers,
       dnsDirectServers: dnsDirectServers ?? this.dnsDirectServers,
       dnsHosts: dnsHosts ?? this.dnsHosts,
+      providerContentEdited:
+          providerContentEdited ?? this.providerContentEdited,
       droppedEntryCount: droppedEntryCount ?? this.droppedEntryCount,
       scopedToServerGroups: scopedToServerGroups ?? this.scopedToServerGroups,
       position: position ?? this.position,
@@ -7552,6 +7617,11 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     if (dnsHosts.present) {
       map['dns_hosts'] = Variable<String>(dnsHosts.value);
     }
+    if (providerContentEdited.present) {
+      map['provider_content_edited'] = Variable<bool>(
+        providerContentEdited.value,
+      );
+    }
     if (droppedEntryCount.present) {
       map['dropped_entry_count'] = Variable<int>(droppedEntryCount.value);
     }
@@ -7580,6 +7650,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
           ..write('dnsServers: $dnsServers, ')
           ..write('dnsDirectServers: $dnsDirectServers, ')
           ..write('dnsHosts: $dnsHosts, ')
+          ..write('providerContentEdited: $providerContentEdited, ')
           ..write('droppedEntryCount: $droppedEntryCount, ')
           ..write('scopedToServerGroups: $scopedToServerGroups, ')
           ..write('position: $position')
@@ -16528,6 +16599,7 @@ typedef $$RuleGroupsTableCreateCompanionBuilder =
       Value<String?> dnsServers,
       Value<String?> dnsDirectServers,
       Value<String?> dnsHosts,
+      Value<bool?> providerContentEdited,
       Value<int> droppedEntryCount,
       Value<bool> scopedToServerGroups,
       Value<int> position,
@@ -16545,6 +16617,7 @@ typedef $$RuleGroupsTableUpdateCompanionBuilder =
       Value<String?> dnsServers,
       Value<String?> dnsDirectServers,
       Value<String?> dnsHosts,
+      Value<bool?> providerContentEdited,
       Value<int> droppedEntryCount,
       Value<bool> scopedToServerGroups,
       Value<int> position,
@@ -16667,6 +16740,11 @@ class $$RuleGroupsTableFilterComposer
 
   ColumnFilters<String> get dnsHosts => $composableBuilder(
     column: $table.dnsHosts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get providerContentEdited => $composableBuilder(
+    column: $table.providerContentEdited,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16818,6 +16896,11 @@ class $$RuleGroupsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get providerContentEdited => $composableBuilder(
+    column: $table.providerContentEdited,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get droppedEntryCount => $composableBuilder(
     column: $table.droppedEntryCount,
     builder: (column) => ColumnOrderings(column),
@@ -16903,6 +16986,11 @@ class $$RuleGroupsTableAnnotationComposer
 
   GeneratedColumn<String> get dnsHosts =>
       $composableBuilder(column: $table.dnsHosts, builder: (column) => column);
+
+  GeneratedColumn<bool> get providerContentEdited => $composableBuilder(
+    column: $table.providerContentEdited,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get droppedEntryCount => $composableBuilder(
     column: $table.droppedEntryCount,
@@ -17034,6 +17122,7 @@ class $$RuleGroupsTableTableManager
                 Value<String?> dnsServers = const Value.absent(),
                 Value<String?> dnsDirectServers = const Value.absent(),
                 Value<String?> dnsHosts = const Value.absent(),
+                Value<bool?> providerContentEdited = const Value.absent(),
                 Value<int> droppedEntryCount = const Value.absent(),
                 Value<bool> scopedToServerGroups = const Value.absent(),
                 Value<int> position = const Value.absent(),
@@ -17049,6 +17138,7 @@ class $$RuleGroupsTableTableManager
                 dnsServers: dnsServers,
                 dnsDirectServers: dnsDirectServers,
                 dnsHosts: dnsHosts,
+                providerContentEdited: providerContentEdited,
                 droppedEntryCount: droppedEntryCount,
                 scopedToServerGroups: scopedToServerGroups,
                 position: position,
@@ -17066,6 +17156,7 @@ class $$RuleGroupsTableTableManager
                 Value<String?> dnsServers = const Value.absent(),
                 Value<String?> dnsDirectServers = const Value.absent(),
                 Value<String?> dnsHosts = const Value.absent(),
+                Value<bool?> providerContentEdited = const Value.absent(),
                 Value<int> droppedEntryCount = const Value.absent(),
                 Value<bool> scopedToServerGroups = const Value.absent(),
                 Value<int> position = const Value.absent(),
@@ -17081,6 +17172,7 @@ class $$RuleGroupsTableTableManager
                 dnsServers: dnsServers,
                 dnsDirectServers: dnsDirectServers,
                 dnsHosts: dnsHosts,
+                providerContentEdited: providerContentEdited,
                 droppedEntryCount: droppedEntryCount,
                 scopedToServerGroups: scopedToServerGroups,
                 position: position,
