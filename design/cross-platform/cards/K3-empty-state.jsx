@@ -23,12 +23,12 @@ function EmptyState({ layout = 'desktop', actions = true, focus = false, title =
 
 // ── The same place, a subscription in and no servers ──
 
-// What the provider's answer said, in the body's place: a card with the provider's words, their link the only thing to press.
+// The provider's answer is plain text. K11's refusal line already names the speaker.
 // `raised`: on a sheet or a drawer, itself surface, the card is surface2. `support` adds the support address in text where nothing opens a browser (the TV).
 function ProviderSaid({ text = PROVIDER_SAID, support, words = 'From the provider', raised = false }) {
   return (
     <div style={{ width: '100%', boxSizing: 'border-box', padding: 12, borderRadius: 'var(--round-card)', background: raised ? 'var(--surface2)' : 'var(--surface)', display: 'flex', flexDirection: 'column', gap: 4, textAlign: 'left' }}>
-      <span style={{ ...T.labelS, color: 'var(--muted-fg)' }}>{words}</span>
+      {words && <span style={{ ...T.labelS, color: 'var(--muted-fg)' }}>{words}</span>}
       <span style={{ ...T.body, color: 'var(--fg)', overflowWrap: 'break-word' }}>{text}</span>
       {support && <span style={{ ...T.codeS, color: 'var(--strong-muted)', overflowWrap: 'anywhere' }}>{support}</span>}
     </div>
