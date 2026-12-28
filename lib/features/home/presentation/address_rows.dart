@@ -122,31 +122,42 @@ class StoredAddressRow extends ConsumerStatefulWidget {
 }
 
 class _StoredAddressRowState extends ConsumerState<StoredAddressRow> {
-  /// The address in full, held only while it is shown.
-  String? _revealed;
-
-  Future<String> _stored() => ref
-      .read(subscriptionRepositoryProvider)
-      .subscriptionUrl(widget.providerId);
-
-  Future<void> _toggle() async {
-    if (_revealed != null) {
-      setState(() => _revealed = null);
-      return;
-    }
-    final address = await _stored();
-    if (mounted) setState(() => _revealed = address);
-  }
-
-  Future<void> _copy() async => copySecret(await _stored());
+  Stream<String?>? _revealed;
 
   @override
-  Widget build(BuildContext context) => SubscriptionAddressRow(
-    label: widget.label,
-    maskedText: widget.maskedText,
-    revealedText: _revealed,
-    onToggle: _toggle,
-    onCopy: _copy,
+  void didUpdateWidget(StoredAddressRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.providerId != widget.providerId) _revealed = null;
+  }
+
+  void _toggle() => setState(() {
+    _revealed =
+        _revealed == null
+            ? ref
+                .read(subscriptionRepositoryProvider)
+                .watchAddress(widget.providerId)
+            : null;
+  });
+
+  Future<void> _copy() async {
+    final row = await ref
+        .read(subscriptionRepositoryProvider)
+        .read(widget.providerId);
+    if (row != null) await copySecret(row.url);
+  }
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<String?>(
+    key: ObjectKey(_revealed),
+    stream: _revealed,
+    builder:
+        (context, snapshot) => SubscriptionAddressRow(
+          label: widget.label,
+          maskedText: widget.maskedText,
+          revealedText: _revealed == null ? null : snapshot.data,
+          onToggle: _toggle,
+          onCopy: _copy,
+        ),
   );
 }
 

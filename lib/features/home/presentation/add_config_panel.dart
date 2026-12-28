@@ -234,7 +234,7 @@ Future<void> showAddConfigPanel(
         onTryAgain: actions.tryAgain,
         onHeldPress: (held) {
           if (!held.opensSetting) {
-            unawaited(actions.tryAgain(origins: held.origins));
+            unawaited(actions.tryAgain(letThrough: held.leave()));
             return;
           }
           container.read(openAddConfigProvider).keptLink = flow.linkToKeep;
@@ -300,12 +300,8 @@ class AddConfigActions {
 
   Future<void> submit() async => _settle(await flow.submit());
 
-  /// With [origins], once past the kill switch to them.
-  Future<void> tryAgain({Set<Uri>? origins}) async => _settle(
-    await flow.tryAgain(
-      letThrough: origins == null ? null : FetchLeave(origins),
-    ),
-  );
+  Future<void> tryAgain({FetchLeave? letThrough}) async =>
+      _settle(await flow.tryAgain(letThrough: letThrough));
 
   Future<void> pasteLink() async => _settle(await flow.pasteLink());
 

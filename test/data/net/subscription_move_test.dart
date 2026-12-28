@@ -204,6 +204,7 @@ void main() {
 
     test('the stored address itself, or an unreadable one, moves nothing', () {
       expect(_judge(const PendingMove(newUrl: _stored)), isNull);
+      expect(_judge(const PendingMove(newUrl: '$_stored#name')), isNull);
       expect(_judge(const PendingMove(newDomain: 'panel.example.com')), isNull);
       expect(
         _judge(const PendingMove(newUrl: _moved), stored: 'not an address'),

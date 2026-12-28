@@ -20,6 +20,7 @@ import 'fetch_leave.dart';
 import 'response_policy.dart';
 import 'routed_http_client.dart';
 import 'socks5_connector.dart';
+import 'subscription_move.dart';
 import 'update_route.dart';
 import 'update_routes.dart';
 
@@ -28,12 +29,12 @@ import 'update_routes.dart';
 /// The body stays bytes because the charset is the parser's problem, and it
 /// stays out of [toString] because a subscription body is a list of config
 /// links and `debugPrint` survives a release build. So do the addresses in
-/// [asked], which only tell what of the answer repeats them: a redirect applies
-/// to that fetch only and never replaces the stored subscription URL. The hops
-/// also say whether every one was on the user's own network, and whether any was
-/// `https`, so the addresses the response names are judged against the strictest
-/// of the origin and the hops. [headers] ride along lower-cased for the metadata
-/// reader and stay out of [toString] for the same reason the body does: a
+/// [asked], which only tell what of the answer repeats them, and [movedTo], a
+/// permanent redirect to another host, with the first redirect's headers. The
+/// hops also say whether every one was on the user's own network, and whether any
+/// was `https`, so the addresses the response names are judged against the
+/// strictest of the origin and the hops. [headers] ride along lower-cased for the
+/// metadata reader and stay out of [toString] for the same reason the body does: a
 /// `Set-Cookie` or an auth header must never reach a log.
 class FetchResponse {
   FetchResponse({
@@ -41,6 +42,8 @@ class FetchResponse {
     required this.everyHopOnUsersNetwork,
     required this.anyHopHttps,
     this.redirected = false,
+    this.movedTo,
+    this.redirectMove,
     this.etag,
     this.lastModified,
     this.retryAfter,
@@ -51,19 +54,20 @@ class FetchResponse {
   }) : headers = headers ?? const {},
        body = body ?? _noBody;
 
-  /// A fetch that ended without an answer names nothing, and what it would have
-  /// named is judged as strictly as possible.
-  FetchResponse.failed(this.status)
-    : everyHopOnUsersNetwork = false,
-      anyHopHttps = true,
-      redirected = false,
-      etag = null,
-      lastModified = null,
-      retryAfter = null,
-      mayBeCut = false,
-      asked = const [],
-      headers = const {},
-      body = _noBody;
+  factory FetchResponse.failed(
+    FetchStatus status, {
+    HopTrail? trail,
+    bool localRoute = false,
+  }) => FetchResponse(
+    status: status,
+    everyHopOnUsersNetwork:
+        localRoute && (trail?.everyHopOnUsersNetwork ?? false),
+    anyHopHttps: trail?.anyHopHttps ?? true,
+    asked: trail?.asked ?? const [],
+    redirected: trail?.redirected ?? false,
+    movedTo: trail?.movedTo,
+    redirectMove: trail?.redirectMove,
+  );
 
   static final _noBody = Uint8List(0);
 
@@ -79,6 +83,8 @@ class FetchResponse {
   final bool everyHopOnUsersNetwork;
   final bool anyHopHttps;
   final bool redirected;
+  final Uri? movedTo;
+  final PendingMove? redirectMove;
   final String? etag;
   final String? lastModified;
   final Duration? retryAfter;
@@ -89,15 +95,24 @@ class FetchResponse {
   String toString() => 'FetchResponse($status, ${body.length} bytes)';
 }
 
+extension on HopTrail {
+  PendingMove? get redirectMove =>
+      newUrl == null && newDomain == null
+          ? null
+          : PendingMove(newUrl: newUrl, newDomain: newDomain);
+}
+
+const subscriptionTimeout = Duration(minutes: 5);
+
 abstract interface class SubscriptionTransport {
+  Duration get totalTimeout;
+
   /// [owner] is whose servers may carry the download if the route the user chose
   /// does not connect.
   ///
   /// With [letThrough] the request passes the Windows kill switch, straight to
   /// the origins it names, whatever route the user chose. It is made once and
-  /// sends no validators. With [sharesTime] the provider has a second address,
-  /// and each may take half of the time one update has. [spent] is what the
-  /// address has already had of its own.
+  /// sends no validators. [within] is this request's share of the update.
   Future<FetchResponse> get(
     Uri url, {
     required UpdateOwner owner,
@@ -105,8 +120,7 @@ abstract interface class SubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
-    bool sharesTime = false,
-    Duration spent = Duration.zero,
+    Duration within = subscriptionTimeout,
   });
 }
 
@@ -128,14 +142,13 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     String? platform,
     UpdateRoutes? routes,
     Duration stallTimeout = const Duration(seconds: 10),
-    Duration totalTimeout = const Duration(minutes: 5),
+    this.totalTimeout = subscriptionTimeout,
     int maximumBodyBytes = maximumPayloadBytes,
     FetchPassOpener? openFetchPass,
   }) : _openFetchPass = openFetchPass,
        _userAgent = clientUserAgent(version, platform: platform),
        _routes = routes ?? const FixedUpdateRoute(DirectUpdates()),
        _stallTimeout = stallTimeout,
-       _totalTimeout = totalTimeout,
        _maximumBodyBytes = maximumBodyBytes;
 
   final UpdateRoutes _routes;
@@ -153,7 +166,8 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
   final Duration _stallTimeout;
 
   /// One deadline for route selection, connections, redirects and bodies.
-  final Duration _totalTimeout;
+  @override
+  final Duration totalTimeout;
 
   /// No other route is begun once this has passed since the second one was: the
   /// time three servers take when none of them connects.
@@ -169,8 +183,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
-    bool sharesTime = false,
-    Duration spent = Duration.zero,
+    Duration within = subscriptionTimeout,
   }) {
     if (letThrough != null) {
       return _getLetThrough(url, owner, letThrough, hwid: hwid);
@@ -182,23 +195,30 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       connectionTimeout: _stallTimeout,
     );
     _downloadsInFlight.add(client);
-    final timeLimit = (sharesTime ? _totalTimeout ~/ 2 : _totalTimeout) - spent;
+    final timeLimit = within < totalTimeout ? within : totalTimeout;
+    var trail = HopTrail();
+    var localRoute = false;
     final elapsed = Stopwatch()..start();
     var routesTried = 0;
     Duration? secondRouteBegan;
     UpdateRouteChoice? held;
     FetchResponse timedOut() => FetchResponse.failed(
       TransportFailed(TransportFailure.timeout, chosenRoute: held),
+      trail: trail,
+      localRoute: localRoute,
     );
     return attemptAcross(
       _routes.attempts(owner, url),
       (route, chosenRoute) {
         held = chosenRoute;
+        trail = HopTrail();
+        localRoute = routeAnswersFromUsersNetwork(route);
         if (++routesTried == 2) secondRouteBegan = elapsed.elapsed;
         return client.fetch(
           route,
           url,
           stallTimeout: _stallTimeout,
+          hops: trail,
           prepare: (headers, hop) {
             if (hwid != null) headers.set(_hwidHeader, hwid);
             // A redirect points at a different address, and the stored validators
@@ -214,19 +234,15 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
               (response, trail) async => (
                 outcome: await _read(
                   response,
-                  asked: trail.asked,
-                  redirected: trail.redirected,
-                  everyHopOnUsersNetwork:
-                      routeAnswersFromUsersNetwork(route) &&
-                      trail.everyHopOnUsersNetwork,
-                  anyHopHttps: trail.anyHopHttps,
+                  trail: trail,
+                  localRoute: localRoute,
                 ),
                 end:
                     _isRefusal(response.statusCode)
                         ? AttemptEnd.refused
                         : AttemptEnd.answered,
               ),
-          failed: (error) {
+          failed: (error, trail) {
             final routeFailed = error != null && error is! _BodyTooLarge;
             return (
               outcome: FetchResponse.failed(
@@ -234,6 +250,8 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
                   transportFailureOf(error),
                   chosenRoute: routeFailed ? chosenRoute : null,
                 ),
+                trail: trail,
+                localRoute: localRoute,
               ),
               end: routeFailed ? AttemptEnd.failed : AttemptEnd.answered,
             );
@@ -291,11 +309,11 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     var hop = 0;
     FetchResponse failed([
       TransportFailure failure = TransportFailure.unreachable,
-    ]) => FetchResponse.failed(TransportFailed(failure));
+    ]) => FetchResponse.failed(TransportFailed(failure), trail: trail);
     try {
       await previous;
       // The wait for a turn spends none of the download's own time.
-      deadline = Timer(_totalTimeout, () {
+      deadline = Timer(totalTimeout, () {
         expired = true;
         client?.close(force: true);
       });
@@ -317,18 +335,17 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
           response = await ask(current);
         }
         if (!isFollowedRedirect(response.statusCode)) {
-          return await _read(
-            response,
-            asked: trail.asked,
-            redirected: trail.redirected,
-            everyHopOnUsersNetwork: false,
-            anyHopHttps: trail.anyHopHttps,
-          );
+          return await _read(response, trail: trail, localRoute: false);
         }
         final next = redirectTarget(
           origin: url,
           from: current,
           location: response.headers.value(HttpHeaders.locationHeader),
+        );
+        trail.redirect(
+          response.statusCode,
+          response.headers,
+          hop < maximumRedirects ? next : null,
         );
         if (next == null || hop >= maximumRedirects) return failed();
         current = next;
@@ -395,11 +412,10 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
 
   Future<FetchResponse> _read(
     HttpClientResponse response, {
-    required List<Uri> asked,
-    required bool redirected,
-    required bool everyHopOnUsersNetwork,
-    required bool anyHopHttps,
+    required HopTrail trail,
+    required bool localRoute,
   }) async {
+    final redirected = trail.redirected;
     final status = response.statusCode;
     // A refusal is heard by its status, whatever comes of the words with it.
     final body =
@@ -419,10 +435,12 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
 
     return FetchResponse(
       status: StatusCode(status),
-      asked: asked,
-      everyHopOnUsersNetwork: everyHopOnUsersNetwork,
-      anyHopHttps: anyHopHttps,
+      asked: trail.asked,
+      everyHopOnUsersNetwork: localRoute && trail.everyHopOnUsersNetwork,
+      anyHopHttps: trail.anyHopHttps,
       redirected: redirected,
+      movedTo: trail.movedTo,
+      redirectMove: trail.redirectMove,
       etag: redirected ? null : response.headers.value(HttpHeaders.etagHeader),
       lastModified:
           redirected

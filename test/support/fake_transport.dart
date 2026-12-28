@@ -31,6 +31,9 @@ typedef FetchCall =
 /// queued response answers any call past the end, so a test that only cares
 /// about the first fetch need not pad the list.
 class FakeSubscriptionTransport implements SubscriptionTransport {
+  @override
+  Duration get totalTimeout => subscriptionTimeout;
+
   FakeSubscriptionTransport(this.responses);
 
   final List<FetchResponse> responses;
@@ -45,8 +48,7 @@ class FakeSubscriptionTransport implements SubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
-    bool sharesTime = false,
-    Duration spent = Duration.zero,
+    Duration within = subscriptionTimeout,
   }) async {
     calls.add((
       url: url,
@@ -78,8 +80,7 @@ class ThrowingSubscriptionTransport extends FakeSubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
-    bool sharesTime = false,
-    Duration spent = Duration.zero,
+    Duration within = subscriptionTimeout,
   }) {
     if (url.host == throwingHost) {
       throw const FormatException('Invalid UTF-8 byte');
@@ -110,8 +111,7 @@ class FailingSubscriptionTransport extends FakeSubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
-    bool sharesTime = false,
-    Duration spent = Duration.zero,
+    Duration within = subscriptionTimeout,
   }) {
     if (url.host != failingHost) {
       return super.get(
@@ -153,8 +153,7 @@ class HeldSubscriptionTransport extends FakeSubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
-    bool sharesTime = false,
-    Duration spent = Duration.zero,
+    Duration within = subscriptionTimeout,
   }) async {
     if (!entered.isCompleted) entered.complete();
     await _hold.future;
@@ -211,8 +210,7 @@ class InterceptingSubscriptionTransport extends FakeSubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
-    bool sharesTime = false,
-    Duration spent = Duration.zero,
+    Duration within = subscriptionTimeout,
   }) async {
     if (url.host == host) await onRequest();
     return super.get(

@@ -34,6 +34,60 @@ void main() {
   Future<int> create([String url = _url]) async =>
       valueOf(await repository.createSubscription(url)).providerId;
 
+  group('an outstanding refresh', () {
+    for (final (column, value) in [
+      ('url', 'https://other.example.com/key'),
+      ('move_url', 'https://next.example.com/key'),
+      ('last_success_at', 100),
+      ('last_fetch_at', 100),
+    ]) {
+      test('stops before writing after $column changes', () async {
+        final id = await create();
+        final expected = (await repository.read(id))!;
+        await db.customStatement('UPDATE subscriptions SET $column = ?', [
+          value,
+        ]);
+        var ran = false;
+        final result = await repository.whileAt<void>(expected, () async {
+          ran = true;
+          return const Ok(null);
+        });
+        expect(valueOf(result), isNull);
+        expect(ran, isFalse);
+      });
+    }
+
+    test('a refused write rolls back the move', () async {
+      final id = await create();
+      final row = (await repository.read(id))!;
+      final result = await repository.whileAt<void>(row, () async {
+        await repository.moveTo(
+          id,
+          'https://new.example.com/',
+          DateTime.utc(2026),
+        );
+        return const Err(SubscriptionUrlInvalid());
+      });
+      expect(failureOf(result), isA<SubscriptionUrlInvalid>());
+      expect(await repository.read(id), row);
+    });
+
+    test('a pasted link removes a pending move', () async {
+      final id = await create();
+      final row = (await repository.read(id))!;
+      valueOf(
+        await repository.whileAt(
+          row,
+          () => repository.nameMove(row, 'https://next.example.com/key'),
+        ),
+      );
+      valueOf(
+        await repository.replaceAddress(id, 'https://pasted.example.com/key'),
+      );
+      expect((await repository.read(id))!.moveUrl, isNull);
+    });
+  });
+
   group('creating one', () {
     test('adds a subscription group and its row together', () async {
       final providerId = await create();

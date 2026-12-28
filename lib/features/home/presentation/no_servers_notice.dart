@@ -173,12 +173,11 @@ void pressHeldUpdate(
     );
     return;
   }
-  final origins = held.origins;
   unawaited(
     refreshProvider(
       context,
       providerId,
-      letThrough: origins == null ? null : FetchLeave(origins),
+      letThrough: held.leave(),
       toastsFetchFailure: false,
     ),
   );

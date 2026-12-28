@@ -150,7 +150,10 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   dependency that adds one does not go in, and every new dependency's licence is checked first: a
   GPL-incompatible one is refused. The only traffic the app starts on its own: the subscription
   addresses the user gave and, when one fails, the `fallback-url` its own answer named (held to that
-  subscription's transport and address rules, asked with the same `x-hwid`), name lookups by the system's
+  subscription's transport and address rules, asked with the same `x-hwid`),
+  and the new address an answer named or a permanent redirect to another host led to
+  (`https` only, the same `x-hwid`), at each update until it gives servers or the provider withdraws it,
+  name lookups by the system's
   or the session's resolvers, and by 1.1.1.1 (on Android and Windows under mihomo 8.8.8.8 too, and 2606:4700:4700::1111
   where the session's WireGuard tunnel carries IPv6 only) where a session names none, the core's probes (liveness, a balancer's health check, ping) to the user's
   ping address, by default Google's generate_204, the routing profile at an address a subscription

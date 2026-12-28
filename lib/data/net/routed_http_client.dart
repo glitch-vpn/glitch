@@ -78,12 +78,13 @@ class RoutedHttpClient {
       HopTrail trail,
     )
     read,
-    required RouteAttempt<T> Function(Object? error) failed,
+    required RouteAttempt<T> Function(Object? error, HopTrail trail) failed,
+    HopTrail? hops,
   }) async {
     var current = url;
-    final trail = HopTrail();
+    final trail = hops ?? HopTrail();
     for (var hop = 0; ; hop++) {
-      if (!routeMayCarry(route, current)) return failed(null);
+      if (!routeMayCarry(route, current)) return failed(null, trail);
       trail.add(current);
       HttpClientRequest? request;
       try {
@@ -105,15 +106,20 @@ class RoutedHttpClient {
           from: current,
           location: response.headers.value(HttpHeaders.locationHeader),
         );
+        trail.redirect(
+          response.statusCode,
+          response.headers,
+          hop < maximumRedirects ? next : null,
+        );
         await response.drain<void>().timeout(stallTimeout);
         // A refused downgrade, an absent Location and an exhausted budget are
         // all transient: the caller keeps what it has and retries, never a
         // silent follow of a link we would not have dialled ourselves.
-        if (next == null || hop >= maximumRedirects) return failed(null);
+        if (next == null || hop >= maximumRedirects) return failed(null, trail);
         current = next;
       } on Object catch (error) {
         request?.abort();
-        return failed(error);
+        return failed(error, trail);
       }
     }
   }

@@ -111,6 +111,7 @@ class SubscriptionRepository {
     final addresses = [
       subscriptions.url,
       subscriptions.fallbackUrl,
+      subscriptions.moveUrl,
       subscriptions.autoroutingUrl,
     ];
     final query = _db.selectOnly(subscriptions)..addColumns(addresses);
@@ -134,6 +135,79 @@ class SubscriptionRepository {
   Future<Subscription?> read(int providerId) =>
       guardedRead(() => _find(providerId));
 
+  /// A refresh can span several downloads and another engine's writes. A null
+  /// result means that a newer answer or a pasted link overtook this one.
+  Future<Result<({Subscription row, T value})?, RepositoryFailure>> whileAt<T>(
+    Subscription expected,
+    Future<Result<T, RepositoryFailure>> Function() write,
+  ) => guardedWrite(() async {
+    try {
+      return await _db.transaction<
+        Result<({Subscription row, T value})?, RepositoryFailure>
+      >(() async {
+        final current = await _find(expected.providerId);
+        if (current == null) return Err(ProviderMissing(expected.providerId));
+        if (current.url != expected.url ||
+            current.moveUrl != expected.moveUrl ||
+            current.lastSuccessAt != expected.lastSuccessAt ||
+            current.lastFetchAt != expected.lastFetchAt) {
+          return const Ok(null);
+        }
+        switch (await write()) {
+          case Err(:final failure):
+            // Returning an Err would commit the writes that preceded it.
+            throw failure;
+          case Ok(:final value):
+            return Ok((row: (await _find(expected.providerId))!, value: value));
+        }
+      });
+    } on RepositoryFailure catch (failure) {
+      return Err(failure);
+    }
+  });
+
+  Future<Result<void, RepositoryFailure>> nameMove(
+    Subscription row,
+    String? target,
+  ) async {
+    final retry = target != null && row.state == SubscriptionState.ended;
+    if (row.moveUrl != target || retry) {
+      await _update(
+        row.providerId,
+        SubscriptionsCompanion(
+          moveUrl: Value(target),
+          state:
+              retry
+                  ? const Value(SubscriptionState.transient)
+                  : const Value.absent(),
+        ),
+      );
+    }
+    return const Ok(null);
+  }
+
+  /// Written with the new list inside [whileAt]. Until its metadata lands the
+  /// next fetch is due immediately and asks for the full answer.
+  Future<void> moveTo(
+    int providerId,
+    String address,
+    DateTime at, {
+    String? next,
+  }) => _update(
+    providerId,
+    _withAnswer(null).copyWith(
+      url: Value(address),
+      moveUrl: Value(next),
+      fallbackUrl: const Value(null),
+      autoroutingUrl: const Value(null),
+      etag: const Value(null),
+      lastModified: const Value(null),
+      lastFetchAt: const Value(null),
+      lastSuccessAt: Value(at),
+      state: const Value(SubscriptionState.ok),
+    ),
+  );
+
   /// Why the last try of [providerId] brought no servers; see
   /// [SubscriptionWithProvider.noServers].
   NoServers? noServersOf(int providerId) => _noServers[providerId];
@@ -156,6 +230,15 @@ class SubscriptionRepository {
     return (_db.select(_db.subscriptions)
       ..where((s) => s.providerId.isNotInQuery(held))).get();
   });
+
+  /// Only watched while Details shows the unmasked address.
+  Stream<String?> watchAddress(int providerId) =>
+      (_db.select(_db.subscriptions)
+            ..where((row) => row.providerId.equals(providerId)))
+          .watchSingleOrNull()
+          .map((row) => row?.url)
+          .distinct()
+          .reportingReadFailures();
 
   /// What the fetcher dials. Kept off [watchAll] and asked for one group at a
   /// time, so the address reaches nothing that only means to draw a card.

@@ -414,6 +414,47 @@ void main() {
       );
     }
 
+    test(
+      'an overtaken update leaves the retry hold and unreadable entries alone',
+      () async {
+        const host = 'panel.example.com';
+        final id =
+            valueOf(
+              await subscriptions.createSubscription('https://$host/sub'),
+            ).providerId;
+        final holds = RetryHolds();
+        var requests = 0;
+        final scheduler = schedulerWith(
+          holds: holds,
+          through: InterceptingSubscriptionTransport(
+            [
+              fetchResponse(200, body: '$oneServerLink\nhy://unreadable'),
+              fetchResponse(410),
+            ],
+            host: host,
+            onRequest: () async {
+              if (++requests == 2) {
+                valueOf(
+                  await subscriptions.touchFetched(
+                    id,
+                    clock.add(const Duration(minutes: 1)),
+                  ),
+                );
+              }
+            },
+          ),
+        );
+        valueOf(await scheduler.refreshNow(id));
+        final entries = scheduler.refusedOf(id);
+        expect(entries, isNotEmpty);
+        final hold = (until: clock.add(const Duration(hours: 1)), status: 429);
+        await holds.replace(id, hold, now: clock);
+        expect(valueOf(await scheduler.refreshNow(id)).isOvertaken, isTrue);
+        expect(scheduler.refusedOf(id), entries);
+        expect(await holds.standing(id, now: clock), hold);
+      },
+    );
+
     test('fetches only the subscriptions whose interval has elapsed', () async {
       final recent =
           valueOf(
@@ -1244,8 +1285,7 @@ class _HeldHostTransport extends FakeSubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
-    bool sharesTime = false,
-    Duration spent = Duration.zero,
+    Duration within = subscriptionTimeout,
   }) async {
     final answer = super.get(
       url,

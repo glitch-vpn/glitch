@@ -92,8 +92,7 @@ class _HeldTransport extends FakeSubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
-    bool sharesTime = false,
-    Duration spent = Duration.zero,
+    Duration within = subscriptionTimeout,
   }) async {
     final response = await super.get(
       url,
@@ -102,8 +101,7 @@ class _HeldTransport extends FakeSubscriptionTransport {
       lastModified: lastModified,
       hwid: hwid,
       letThrough: letThrough,
-      sharesTime: sharesTime,
-      spent: spent,
+      within: within,
     );
     await answer.future;
     return response;

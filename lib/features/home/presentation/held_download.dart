@@ -21,6 +21,7 @@ class HeldDownload {
     this.detail,
     required this.button,
     this.origins,
+    this.forMove = false,
     this.isRetry = false,
     this.opensSetting = false,
   });
@@ -31,6 +32,13 @@ class HeldDownload {
 
   /// What the press lets the download reach; null where it asks for no leave.
   final Set<Uri>? origins;
+
+  final bool forMove;
+
+  FetchLeave? leave() {
+    final allowed = origins;
+    return allowed == null ? null : FetchLeave(allowed, forMove: forMove);
+  }
 
   /// Whether [button] is Try again.
   final bool isRetry;
@@ -64,6 +72,7 @@ HeldDownload? heldDownload(
         detail: detail,
         button: t.appUpdate.tryAgain,
         origins: origins,
+        forMove: last?.forMove ?? false,
         isRetry: true,
       );
 
@@ -78,6 +87,14 @@ HeldDownload? heldDownload(
         detail: words.restartComputer,
         origins: last!.origins,
       );
+    case NeedsNewAddress(origin: final target) when offered:
+      return HeldDownload._(
+        letThrough.redirect(host: target.authority),
+        detail: letThrough.once,
+        button: letThrough.allow,
+        origins: {target},
+        forMove: true,
+      );
     case NeedsOrigin(origin: final target) when offered:
       return HeldDownload._(
         letThrough.redirect(host: target.authority),
@@ -87,8 +104,9 @@ HeldDownload? heldDownload(
                 : letThrough.onceUnencrypted,
         button: letThrough.allow,
         origins: {...last!.origins, target},
+        forMove: last.forMove,
       );
-    case NoServiceAnswer() || NeedsOrigin():
+    case NoServiceAnswer() || NeedsOrigin() || NeedsNewAddress():
       break;
     case null:
       if (last != null || !held) return null;

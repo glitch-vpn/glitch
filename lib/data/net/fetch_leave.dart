@@ -24,7 +24,9 @@ Uri? letThroughOriginOf(String url) {
 /// The person's word that one download of one subscription may pass the Windows
 /// kill switch, to [origins] and nowhere else. Every press makes a new one.
 class FetchLeave {
-  FetchLeave(this.origins);
+  FetchLeave(this.origins, {this.forMove = false});
+
+  final bool forMove;
 
   final Set<Uri> origins;
 
@@ -53,6 +55,13 @@ sealed class LetThroughEnd {
 /// Nothing was sent there.
 final class NeedsOrigin extends LetThroughEnd {
   const NeedsOrigin(this.origin);
+
+  final Uri origin;
+}
+
+/// A separate download, even when both addresses share an origin.
+final class NeedsNewAddress extends LetThroughEnd {
+  const NeedsNewAddress(this.origin);
 
   final Uri origin;
 }

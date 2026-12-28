@@ -70,6 +70,9 @@ List<ProviderWithServers> _starredAcrossProviders() => [
 /// A provider that never answers.
 class _SilentTransport implements SubscriptionTransport {
   @override
+  Duration get totalTimeout => subscriptionTimeout;
+
+  @override
   Future<FetchResponse> get(
     Uri url, {
     required UpdateOwner owner,
@@ -77,8 +80,7 @@ class _SilentTransport implements SubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
-    bool sharesTime = false,
-    Duration spent = Duration.zero,
+    Duration within = subscriptionTimeout,
   }) => Completer<FetchResponse>().future;
 }
 

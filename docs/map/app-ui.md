@@ -1756,7 +1756,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   «Details» in a subscription's menu: the picker swaps its content to them with ←, the advanced table's ⋮
   opens them in a drawer of their own (`showSubscriptionDetails`). The subscription's address is a
   credential: the body shows its host and a fixed mask, reads the address from the store only when it is
-  revealed or copied, holds it only while it is shown, and never logs it. Updated carries the refresh-now
+  revealed or copied and never logs it. While revealed, it follows the stored address even when only
+  the path changes. Updated carries the refresh-now
   button, which is not on K11's summary or in a menu; Interval is `setRefreshInterval`; the routing
   address, the geo files and the resolvers are the last response's, for showing only; the TLS fingerprint
   select lists what the provider's engine lists (`fingerprintNames`) and stores the provider's own choice
@@ -1884,7 +1885,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   adding?», since the link would go. What the step says then is `heldDownload` (`held_download.dart`), read before the
   subscription's own reason. Where one download can be let past the switch it names the origin over Allow (AS29, AS31),
   whose press is `AddConfigFlow.tryAgain` with a new `FetchLeave` for that origin, and after a redirect (AS32) for the
-  ones allowed on the way to it as well; a port is named where it is not the scheme's own. Where the leave ended the
+  ones allowed on the way to it as well. A subscription move asks again even at the same origin and
+  the press allows the new address alone. For either kind of redirect, a port is named where it is not the scheme's own. Where the leave ended the
   download (AS33, AS34) Try again is an ordinary fetch, which the switch refuses again, so the person is asked anew.
   Where no service was there to let it through (AS36), nothing was sent, and Try again asks for what was allowed. The
   leave is cancelled when the stepper has closed. Once nothing holds the download the button is Try again, an ordinary

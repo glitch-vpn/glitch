@@ -93,8 +93,9 @@ areas:
       - lib/app/refresh_lifecycle.dart
       - lib/app/refresh_lifecycle.g.dart
       - test/app/refresh_lifecycle_test.dart
+      - test/app/subscription_move_refresh_test.dart
     tests:
-      - flutter test test/app/refresh_lifecycle_test.dart
+      - flutter test test/app/refresh_lifecycle_test.dart test/app/subscription_move_refresh_test.dart
 
   - id: app-ui/home-connect
     what: The home notifiers — the connect wiring, geo build, selection and pings
