@@ -275,7 +275,7 @@ class RefreshScheduler {
           letThrough: letThrough,
         );
         if (result case Ok(:final value) when !value.isOvertaken) {
-          final owner = value.providerId ?? providerId;
+          final owner = value.providerId;
           wasCutOff = value.wasCutOff;
           _refused[owner] = value.refused;
           await _holds.replace(owner, value.held, now: _nowUtc());
@@ -284,8 +284,11 @@ class RefreshScheduler {
       } on Object {
         // One provider never takes a sweep with it: the response it came from
         // is a stranger's. A thrown error becomes a failed outcome.
-        return const Ok(
-          RefreshOutcome(failure: FetchFailure(FetchFailureKind.other)),
+        return Ok(
+          RefreshOutcome(
+            providerId: providerId,
+            failure: const FetchFailure(FetchFailureKind.other),
+          ),
         );
       }
     }

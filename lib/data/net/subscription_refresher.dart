@@ -58,7 +58,7 @@ class RefreshOutcome {
     this.routingRefused,
     this.wasCutOff = false,
     this.isOvertaken = false,
-    this.providerId,
+    required this.providerId,
   });
 
   final Duration? retryAfter;
@@ -70,20 +70,9 @@ class RefreshOutcome {
   final RoutingLinkRefusal? routingRefused;
   final bool wasCutOff;
   final bool isOvertaken;
-  final int? providerId;
 
-  RefreshOutcome _forProvider(int id) => RefreshOutcome(
-    providerId: id,
-    isOvertaken: isOvertaken,
-    retryAfter: retryAfter,
-    held: held,
-    failure: failure,
-    createdRefusalNotice: createdRefusalNotice,
-    noServers: noServers,
-    refused: refused,
-    routingRefused: routingRefused,
-    wasCutOff: wasCutOff,
-  );
+  /// The group that remains after any same-address join.
+  final int providerId;
 }
 
 /// Runs one subscription's refresh end to end: fetch, classify, and hand the
@@ -168,12 +157,11 @@ class SubscriptionRefresher {
   }) async {
     final isLetThrough = letThrough != null;
     final startedIn = _trafficSpell();
-    String? address;
+    late Subscription row;
     try {
       final initial = await _subscriptions.read(providerId);
       if (initial == null) return Err(ProviderMissing(providerId));
-      var row = initial;
-      address = row.url;
+      row = initial;
       final empty = (await _subscriptions.withoutServers()).any(
         (subscription) => subscription.providerId == providerId,
       );
@@ -193,7 +181,6 @@ class SubscriptionRefresher {
             throw const _Overtaken();
           case Ok(value: final applied?):
             row = applied.row;
-            address = row.url;
             return applied.value;
         }
       }
@@ -307,6 +294,7 @@ class SubscriptionRefresher {
         if (letThrough.end != null) {
           return Ok(
             RefreshOutcome(
+              providerId: providerId,
               held: held,
               failure: fetchFailureOf(answer.response.status),
             ),
@@ -419,7 +407,6 @@ class SubscriptionRefresher {
       );
       final applied = await guarded(
         () => _apply(
-          providerId,
           row,
           response,
           read,
@@ -440,26 +427,28 @@ class SubscriptionRefresher {
           owesRules: !empty && row.lastFetchAt == null,
         ),
       );
-      if (moved) await _configs.joinSameAddress();
+      // A later delivery can resolve a conflict between provider rule groups.
+      if (read.outcome case ApplyBody() || ClearServers() || NotModified()) {
+        final joined = await _configs.joinSameAddress(at: row.url);
+        if (joined case Err(:final failure)) return Err(failure);
+      }
       final survivor =
-          moved && await _subscriptions.read(providerId) == null
-              ? (await _subscriptions.storedAt(row.url))?.providerId
-              : providerId;
+          await _subscriptions.read(providerId) ??
+          await _subscriptions.storedAt(row.url);
       if (survivor == null) return Err(ProviderMissing(providerId));
       if (!isLetThrough) {
         _geoFetcher?.scheduleProvider(
-          survivor,
+          survivor.providerId,
           background: background,
           allowed: (url) => _urlAllowed(url, source),
         );
       }
-      return Ok(applied._forProvider(survivor));
+      return Ok(applied(survivor.providerId));
     } on _Overtaken {
-      return const Ok(RefreshOutcome(isOvertaken: true));
+      return Ok(RefreshOutcome(isOvertaken: true, providerId: providerId));
     } on ProviderMissing catch (failure) {
       try {
-        final survivor =
-            address == null ? null : await _subscriptions.storedAt(address!);
+        final survivor = await _subscriptions.storedAt(row.url);
         if (survivor == null) return Err(failure);
         return Ok(
           RefreshOutcome(isOvertaken: true, providerId: survivor.providerId),
@@ -611,8 +600,7 @@ class SubscriptionRefresher {
     );
   }
 
-  Future<Result<RefreshOutcome, RepositoryFailure>> _apply(
-    int providerId,
+  Future<Result<_AppliedRefresh, RepositoryFailure>> _apply(
     Subscription row,
     FetchResponse response,
     _Read read,
@@ -629,25 +617,26 @@ class SubscriptionRefresher {
     required bool failedMove,
     required _Profile? profile,
   }) async {
+    final providerId = row.providerId;
     final outcome = read.outcome;
     final metadata = read.metadata;
 
     switch (outcome) {
-      case ApplyBody(:final paymentRequired):
-        // A body that parses to no servers and still applies is one the app
-        // cannot read or one that may be cut; the previous list stands there.
-        if (read.hasServers && !moved) {
-          final written = await _writeList(
-            providerId,
-            response,
-            read,
-            secondList,
-          );
+      case ApplyBody(:final paymentRequired) ||
+          ClearServers(:final paymentRequired):
+        final clear = outcome is ClearServers;
+        if (clear || read.hasServers && !moved) {
+          final written =
+              clear
+                  ? await _configs.clearServers(
+                    providerId,
+                    isConnected: _active.carries,
+                  )
+                  : await _writeList(providerId, response, read, secondList);
           if (written case Err(:final failure)) return Err(failure);
         }
         return _then(
           await _applySuccess(
-            providerId,
             now,
             row,
             response,
@@ -655,41 +644,13 @@ class SubscriptionRefresher {
             source,
             fromFallback: fromFallback,
             profile: profile,
-            listUpdated: read.hasServers,
+            listUpdated: clear || read.hasServers,
             paymentRequired: paymentRequired,
             noServers: noServers,
             isLetThrough: isLetThrough,
           ),
-          (routingRefused) => RefreshOutcome(
-            noServers: noServers,
-            refused: read.refused,
-            routingRefused: routingRefused,
-          ),
-        );
-
-      case ClearServers(:final paymentRequired):
-        final cleared = await _configs.clearServers(
-          providerId,
-          isConnected: _active.carries,
-        );
-        if (cleared case Err(:final failure)) return Err(failure);
-
-        return _then(
-          await _applySuccess(
-            providerId,
-            now,
-            row,
-            response,
-            metadata,
-            source,
-            fromFallback: fromFallback,
-            profile: profile,
-            listUpdated: true,
-            paymentRequired: paymentRequired,
-            noServers: noServers,
-            isLetThrough: isLetThrough,
-          ),
-          (routingRefused) => RefreshOutcome(
+          (owner, routingRefused) => RefreshOutcome(
+            providerId: owner,
             noServers: noServers,
             refused: read.refused,
             routingRefused: routingRefused,
@@ -716,7 +677,8 @@ class SubscriptionRefresher {
             noServers: noServers,
             dueAgain: isLetThrough,
           ),
-          (_) => RefreshOutcome(
+          (owner, _) => RefreshOutcome(
+            providerId: owner,
             noServers: noServers,
             routingRefused: attached?.refusal,
           ),
@@ -725,7 +687,8 @@ class SubscriptionRefresher {
       case Transient(:final retryAfter):
         if (!_recordsNoAnswer && response.status is TransportFailed) {
           return Ok(
-            RefreshOutcome(
+            (owner) => RefreshOutcome(
+              providerId: owner,
               retryAfter: retryAfter,
               held: held,
               failure: fetchFailureOf(response.status),
@@ -750,7 +713,8 @@ class SubscriptionRefresher {
             webPageUrl: metadata.webPageUrl,
             noServers: noServers,
           ),
-          (createdRefusalNotice) => RefreshOutcome(
+          (owner, createdRefusalNotice) => RefreshOutcome(
+            providerId: owner,
             createdRefusalNotice: createdRefusalNotice,
             retryAfter: retryAfter,
             held: held,
@@ -776,7 +740,8 @@ class SubscriptionRefresher {
             webPageUrl: metadata.webPageUrl,
             noServers: noServers,
           ),
-          (createdRefusalNotice) => RefreshOutcome(
+          (owner, createdRefusalNotice) => RefreshOutcome(
+            providerId: owner,
             createdRefusalNotice: createdRefusalNotice,
             failure: fetchFailureOf(response.status),
             noServers: noServers,
@@ -791,7 +756,6 @@ class SubscriptionRefresher {
   };
 
   Future<Result<RoutingLinkRefusal?, RepositoryFailure>> _applySuccess(
-    int providerId,
     DateTime now,
     Subscription row,
     FetchResponse response,
@@ -804,6 +768,7 @@ class SubscriptionRefresher {
     required NoServers? noServers,
     required bool isLetThrough,
   }) async {
+    final providerId = row.providerId;
     final applied =
         isLetThrough
             ? _AppliedCarrier(autoroutingUrl: row.autoroutingUrl)
@@ -1270,11 +1235,13 @@ ResponseBody _classify(
   return ResponseBody.unreadable;
 }
 
-Result<RefreshOutcome, RepositoryFailure> _then<T>(
+typedef _AppliedRefresh = RefreshOutcome Function(int providerId);
+
+Result<_AppliedRefresh, RepositoryFailure> _then<T>(
   Result<T, RepositoryFailure> written,
-  RefreshOutcome Function(T value) outcome,
+  RefreshOutcome Function(int providerId, T value) outcome,
 ) => switch (written) {
-  Ok(:final value) => Ok(outcome(value)),
+  Ok(:final value) => Ok((owner) => outcome(owner, value)),
   Err(:final failure) => Err(failure),
 };
 

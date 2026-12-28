@@ -1376,7 +1376,7 @@ class _RefusingRefresher implements SubscriptionRefresher {
         scheduledTries: scheduledTries,
       ),
     );
-    return const Ok(RefreshOutcome());
+    return Ok(RefreshOutcome(providerId: providerId));
   }
 }
 
@@ -1440,6 +1440,6 @@ class _CountingRefresher implements SubscriptionRefresher {
     FetchLeave? letThrough,
   }) async {
     refreshes++;
-    return const Ok(RefreshOutcome());
+    return Ok(RefreshOutcome(providerId: providerId));
   }
 }
