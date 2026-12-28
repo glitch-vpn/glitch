@@ -361,6 +361,12 @@ class _Translations$configImport$ru extends Translations$configImport$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get openLosesInput => 'Открыть ссылку? Введённое пропадёт';
+	@override String get openStopsDiagnostics => 'Открыть ссылку? Диагностика прервётся';
+	@override String get openDropsPrevious => 'Открыть ссылку? Прошлая не добавится';
+	@override String get openEndsTvLink => 'Открыть ссылку? Связь с ТВ прервётся';
+	@override String get openLosesReport => 'Открыть ссылку? Отчёт пропадёт';
+	@override String get openLosesReceived => 'Открыть ссылку? Полученная конфигурация пропадёт';
 	@override String get fullAccessAmneziaKey => 'Ключ AmneziaVPN с полным доступом';
 	@override String unsupportedScheme({required Object scheme}) => 'Схема «${scheme}» не поддерживается';
 	@override String get notAConfigLink => 'Это не ссылка на конфигурацию';
@@ -2999,6 +3005,12 @@ extension on TranslationsRu {
 			'editConfig.discard.title' => 'Отбросить изменения?',
 			'editConfig.discard.body' => 'Сервер сохранит прежний конфиг.',
 			'editConfig.discard.verb' => 'Отбросить',
+			'configImport.openLosesInput' => 'Открыть ссылку? Введённое пропадёт',
+			'configImport.openStopsDiagnostics' => 'Открыть ссылку? Диагностика прервётся',
+			'configImport.openDropsPrevious' => 'Открыть ссылку? Прошлая не добавится',
+			'configImport.openEndsTvLink' => 'Открыть ссылку? Связь с ТВ прервётся',
+			'configImport.openLosesReport' => 'Открыть ссылку? Отчёт пропадёт',
+			'configImport.openLosesReceived' => 'Открыть ссылку? Полученная конфигурация пропадёт',
 			'configImport.fullAccessAmneziaKey' => 'Ключ AmneziaVPN с полным доступом',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема «${scheme}» не поддерживается',
 			'configImport.notAConfigLink' => 'Это не ссылка на конфигурацию',
@@ -3313,14 +3325,14 @@ extension on TranslationsRu {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} МБ',
 			'settings.routing.entryLeftOut.android' => 'Не поддерживается на Android',
 			'settings.routing.entryLeftOut.proxy' => 'Не поддерживается в режиме прокси',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Не поддерживается в ${engine}',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Цепочка не поддерживается в ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Нет geo-файла',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Ещё ${n} правил в расширенном режиме', one: 'Ещё ${n} правило в расширенном режиме', few: 'Ещё ${n} правила в расширенном режиме', many: 'Ещё ${n} правил в расширенном режиме', other: 'Ещё ${n} правила в расширенном режиме', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил с сервером — в таблице', one: '${n} правило с сервером — в таблице', few: '${n} правила с сервером — в таблице', many: '${n} правил с сервером — в таблице', other: '${n} правила с сервером — в таблице', ), 
 			'settings.routing.adsPreset' => 'Реклама и трекеры',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.ownServers' => 'Только его серверы',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Не действуют под общим Авто',
 			'settings.routing.outOfForce.chosenServers' => 'Не действуют для выбранных серверов',

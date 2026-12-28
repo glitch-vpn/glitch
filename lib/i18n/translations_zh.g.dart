@@ -353,6 +353,12 @@ class _Translations$configImport$zh extends Translations$configImport$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get openLosesInput => '打开链接？已输入的内容将丢失';
+	@override String get openStopsDiagnostics => '打开链接？诊断将停止';
+	@override String get openDropsPrevious => '打开链接？上一个链接将不会添加';
+	@override String get openEndsTvLink => '打开链接？与电视的连接将断开';
+	@override String get openLosesReport => '打开链接？报告将丢失';
+	@override String get openLosesReceived => '打开链接？收到的配置将丢失';
 	@override String get fullAccessAmneziaKey => '具有完全访问权限的 AmneziaVPN 密钥';
 	@override String unsupportedScheme({required Object scheme}) => '不支持的协议“${scheme}”';
 	@override String get notAConfigLink => '这不是配置链接';
@@ -2911,6 +2917,12 @@ extension on TranslationsZh {
 			'editConfig.discard.title' => '放弃更改？',
 			'editConfig.discard.body' => '服务器将保留原有配置。',
 			'editConfig.discard.verb' => '放弃',
+			'configImport.openLosesInput' => '打开链接？已输入的内容将丢失',
+			'configImport.openStopsDiagnostics' => '打开链接？诊断将停止',
+			'configImport.openDropsPrevious' => '打开链接？上一个链接将不会添加',
+			'configImport.openEndsTvLink' => '打开链接？与电视的连接将断开',
+			'configImport.openLosesReport' => '打开链接？报告将丢失',
+			'configImport.openLosesReceived' => '打开链接？收到的配置将丢失',
 			'configImport.fullAccessAmneziaKey' => '具有完全访问权限的 AmneziaVPN 密钥',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议“${scheme}”',
 			'configImport.notAConfigLink' => '这不是配置链接',
@@ -3225,14 +3237,14 @@ extension on TranslationsZh {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android 不支持',
 			'settings.routing.entryLeftOut.proxy' => '代理模式下不支持',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => '${engine} 不支持',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => '${engine} 不支持代理链',
 			'settings.routing.entryLeftOut.geoMissing' => '缺少 geo 文件',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '高级模式中还有 ${n} 条规则', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条指向服务器的规则在“表格”中', ), 
 			'settings.routing.adsPreset' => '广告和跟踪器',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.ownServers' => '仅其服务器',
 			'settings.routing.outOfForce.everyProviderAuto' => '在通用“自动”下不生效',
 			'settings.routing.outOfForce.chosenServers' => '对所选服务器不生效',

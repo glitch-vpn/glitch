@@ -68,6 +68,7 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
         (panelContext) => GlitchPanelContent(
           title: labels.group.kNew,
           bodyKey: 'new-group',
+          holdsChoice: draft.holdsInput,
           body: _NewGroupBody(
             draft: draft,
             copyable: copyable,
@@ -221,6 +222,11 @@ class _NewGroupDraft extends ChangeNotifier {
   bool creating = false;
   bool nameTaken = false;
   String _lastName = '';
+
+  bool get holdsInput =>
+      name.text.trim().isNotEmpty ||
+      link.text.trim().isNotEmpty ||
+      source != _Source.empty;
 
   bool get canCreate =>
       name.text.trim().isNotEmpty &&

@@ -42,7 +42,7 @@ final openReceiveFromTvProvider = Provider<OpenReceiveFromTv>(
 /// report as K28's step 3, logs or connections as K31's preview. Closing it
 /// closes the link and drops what arrived. With [invitation], the one a link
 /// from outside carried, the form opens filled;
-/// `routeDeviceLink` has decided that no Receive from TV is open to take it
+/// `openIncomingLink` has found no untouched Receive from TV open to take it
 /// instead. With [flow], one the scanner opened and connected, the container
 /// opens on it receiving.
 Future<void> showReceiveFromTv(

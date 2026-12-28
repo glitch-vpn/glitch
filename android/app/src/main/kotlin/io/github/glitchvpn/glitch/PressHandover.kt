@@ -16,6 +16,8 @@ class PressHandover<T : Any>(private val sendToDart: (T) -> Unit) {
     /** What Dart has not asked for yet; it goes into the activity's saved state. */
     var waiting: T? = null
         private set
+    /** The first press that a later one took the place of before Dart asked. */
+    private var overtaken: T? = null
     private var dartAsked = false
 
     /**
@@ -33,12 +35,20 @@ class PressHandover<T : Any>(private val sendToDart: (T) -> Unit) {
 
     /** A press while the activity exists, whether or not Dart runs yet. */
     fun pressed(carried: T) {
-        if (dartAsked) sendToDart(carried) else waiting = carried
+        if (dartAsked) return sendToDart(carried)
+        if (carried != waiting) overtaken = overtaken ?: waiting
+        waiting = carried
     }
 
     /** Dart asks once it listens; what every later press carries is sent to it. */
     fun takeWaiting(): T? {
         dartAsked = true
         return waiting.also { waiting = null }
+    }
+
+    /** Sends [overtaken] once Dart has what [takeWaiting] gave it, so that it is answered too. */
+    fun sendOvertaken() {
+        overtaken?.let(sendToDart)
+        overtaken = null
     }
 }

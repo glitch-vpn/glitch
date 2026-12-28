@@ -177,8 +177,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   (`offerScanner`, `openScanner`, `leaveScanner`, a `QrScanFlow` as in the top bar's sheet), so what it reads goes
   where a scan from the top bar goes and the destination replaces the form: a TV's code of either direction hands over
   to Send to TV's choice or Receive from TV's wait, an expired code or a TV not reached stands in the scanner's camera
-  place, anything else is `scanner.notGlitchCode`. A stepper whose Send to TV step only shows its scanner over
-  untouched fields is idle for `AddConfigFlow`. Typed fields make it busy for a link from outside only: whatever
+  place, anything else is `scanner.notGlitchCode`. A stepper whose Send to TV step is untouched, at its
+  scanner or its empty fields, is idle for `AddConfigFlow`. Typed fields make it busy for a link from outside only: whatever
   its scanner reads replaces the step with the typed address and code.
   The camera exists where Add
   configuration's QR has one (`hasCamera`, the one `qrScannerProvider`); the desktop shells get no link and no scanner.
@@ -192,28 +192,34 @@ Entries of an answer that did not read are told by the toast of Update, of one s
 - A device link from outside (`IncomingDeviceLink`, `glitch://link/<direction>/<address>/<code>`) fills a step
   and connects nothing: `to-listener` opens Send to TV and `from-listener` opens Receive from TV, with the address
   and code in the fields and the scanner closed (`LinkFormController.fill`), until the person taps Connect. The television ignores it: it is always the listener and has no Send to TV.
-  `OsLinkListener` asks `routeDeviceLink` (`features/home/application/device_link_steps.dart`) over
-  the steps open (`openAddConfigProvider`'s Send to TV step and `openReceiveFromTvProvider`'s flow; the latter
-  is a holder like the former, hand-written):
-  - any open step that is connecting (its scanner too, AM33), holds a link (choose, sending, receiving, an arrived report) or whose
-    fields were typed in or filled makes the link ignored, and so does the top bar's «Scan QR code» sheet while it is
-    connecting (`QrScanHost.topBarScan`), and every other link from outside with it (an
-    import, several servers, a routing profile: `openIncomingLink` asks before it dispatches, since their panels
-    would close the step's container): nothing on screen changes and nothing open closes;
-    one scanner predicate serves them all, `QrScanFlow.isConnecting`;
-  - otherwise an untouched step (its scanner or empty fields, no link) of the link's own direction takes it and
-    closes its scanner;
-  - otherwise the link opens its own step, and an untouched panel of the other direction gives way to it as any
-    panel does (`_pushPanel`); an add stepper in use takes none, as with an import: `AddConfigFlow.isInUse` is
-    busy (confirming, submitting, fetching, storing, a failure or an added subscription), asks before closing (a
-    pasted subscription) or has its own scanner connecting (AM34), and a routing profile is ignored over one too,
-    since its drawer would close the stepper and raise its Discard dialog.
-- Over the summary of what was added (step 4, TV84), the desktop's + and a subscription, a server or several servers
-  from outside close the stepper and open a new one (`AddConfigFlow.canCloseSummary`, `OpenAddConfig.closeSummary`).
-  The new container holds input so a press begun on Done never becomes an Add.
-  The link is ignored, as over any stepper in use, while something stands over the summary, such as «Stop adding?», and
-  while the Stop chosen there is deleting the subscription. A routing profile and a device link are ignored over the
-  summary too: the routing import holds no input, so a press meant for Done could reach its Add.
+  An untouched step of the link's own direction (its scanner or empty fields, no link) takes it and closes its
+  scanner; otherwise the link opens its own step (`openIncomingLink`).
+- A link from outside never closes, replaces or stops what the person has begun, wherever it stands
+  (`openIncomingLink`). It is left out, and one toast of `OsLinkListener` asks whether to open it, with what is lost:
+  `configImport.openLosesInput` over something typed or chosen, `configImport.openStopsDiagnostics` over a running diagnostics,
+  `openLosesReport` over a report not saved or shared, `openLosesReceived` over a config that arrived on a television,
+  `openEndsTvLink` over a link to a TV, `openDropsPrevious` over another link's confirmation, a routing import or a first
+  fetch, and `linkWarning.title` alone where none is true, such as over a question (`openLinkQuestion`).
+  Open gives up what was begun with no further question (`giveUpWorkBegun`: a first fetch is stopped as by «Stop adding?»)
+  and opens the link as over nothing. The toast holds the last link alone and forgets it when it goes; there is no queue.
+  Open takes no press for `GlitchContainerMotion.externalInputGuard` after the toast comes, and a further link with the same words
+  changes what the button opens and starts the time over, with the toast in its place (`GlitchToastMessenger.show`'s
+  `fromOutside`). On the television the toast takes the D-pad, as every one with an action; on the desktop the keyboard
+  reaches no toast, and closing the panel is the way.
+- «Begun» is known in two places, which a tapped notice asks too: `isTransferInUse` for the add stepper, the
+  device-link steps, the top bar's scanner while it connects and the television's typing, receiving and file picking, also where the step on screen
+  does not show it; and `holdsInput` of the open containers (`workBegun`), which is a panel's `holdsChoice`, else its close
+  guard, ← or a field edited since it opened (`EditedField`). A dialog that asks counts, news does not; a television's
+  screen counts by its guard and its fields. A panel with a pick or a stored value to change gives its own `holdsChoice`.
+- Over anything else a link opens as a panel does. Over a finished add stepper (step 4, TV84, and Send to TV's sent state), as with the desktop's +, the stepper
+  closes and the link opens in a new container, which holds input so a press begun on Done never becomes an Add
+  (`AddConfigFlow.canCloseSummary`, `OpenAddConfig.closeSummary`). While the Stop chosen over the summary is deleting
+  the subscription, the stepper holds what was begun.
+- The Kill switch's «Keep kill switch on?» on Windows is never closed by a link, since that would turn it off: the last link
+  that came waits until it is answered (`killSwitchQuestionProvider`), and then opens or asks as any other.
+- The link whose confirmation is on screen says nothing when pressed again, and the television ignores a device link.
+  `OsLinkListener` reads one link at a time, and of those that come meanwhile only the last after it.
+- What a link opens on the television stands over the screen that was there and returns to it (`_runTvAddFlow`).
 - A step opened or filled from outside takes no pointer or key input until its transition has ended and
   `GlitchContainerMotion.externalInputGuard` after it (`ExternalInputHold`, which the container's route releases
   through `GlitchPanelContent.onInputTransitionEnded`, and `GlitchPanelContent.inputHeld`). The transition is the
@@ -223,7 +229,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   the hold does nothing until it is pressed again (`InputHoldKeyFilter`; the television's `TvKeyMap` swallows every
   repeat of OK), or its repeats would show and hide the address of the subscription that arrived. The
   add stepper holds for a Send to TV step, a confirmation and a field filled by a link (`holdInput`, from
-  `showAddConfig`); each step holds for its own fill (`DeviceLinkInput`).
+  `showAddConfig`), and the routing import for a link's profile (`RoutingImportFlow.holdInput`); each step holds for
+  its own fill (`DeviceLinkInput`).
   The guard's timer fires late when the UI thread is busy, and an OK pressed before the screen was shown is then still
   queued, so the hold does not end with the timer: it sends one message on a channel nobody handles and ends when the
   platform's answer arrives (`GlitchContainerMotion.externalInputBarrierTimeout` at the latest). Input the platform
@@ -547,8 +554,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   has passed). A flow already open uses `confirmIncoming` then `holdInput`, and TV18 goes on to confirmation when the
   hold rises (`_onFlowChanged`), but only while
   TV18 is the screen shown with no file being picked (`OpenAddConfig.takesLinkFromOutside`, set by TV18): over TV19, the typing overlay or TV21 the
-  person is handing the flow something of their own, and the link is left out, as it is from a flow in use
-  (`AddConfigFlow.isInUse`); only the summary gives way. `confirmIncoming` itself refuses a field that holds text, as `fillIncomingServers` does, for the phone's stepper
+  person is handing the flow something of their own, and the link is left out; the summary gives way. `confirmIncoming` itself refuses a field that holds text, as `fillIncomingServers` does, for the phone's stepper
   too, unless it takes `replacing`: a scan the person started replaces what the field held, a link from outside never
   does, since any app or web page can send one (B-0517).
 - **An own server's options on the television** (TV50 to TV54, TV58, TV162 to TV164): a long OK, or the remote's Menu key
@@ -2011,11 +2017,11 @@ and in the F12 right drawer on the tablet and the desktop. The bell stays live a
 (`noticeCentreOpenProvider`). A notice tapped in Android's shade opens it scrolled to that notice (`TappedNoticeListener` under
 `HomeShell`, `requestedNoticeProvider`), and so does one tapped on a toast; an open centre goes to it and drops a filter that hides it.
 Such a tap answers, stops and discards nothing (`waitForFirstPage`): a panel closes for it only where nothing of the
-person's is in it, by `_PanelRoute.holdsInput` and by `isTransferInUse`. The rule is the notice's alone: a link from
-outside is the person's own press, and what it does over an open panel is `openIncomingLink`'s.
+person's is in it, by `_PanelRoute.holdsInput` and by `isTransferInUse`. A link from
+outside asks the same two (`openIncomingLink`), and is left out rather than waited for.
 A step under ← says itself whether it holds an answer or a choice (`GlitchPanelContent.holdsChoice`): the new rule's second
 step does, one provider's servers do not, and one that does not say counts as holding one.
-Where a panel says nothing, its close guard and a field with text decide. A page,
+Where a panel says nothing, its close guard and a field edited since it opened decide. A page,
 a dialog or a panel in use is waited for, a minute at most, and the tap is dropped where something else opens in its
 place: the bell keeps its mark, and nothing is marked read until the centre is on screen. On a television the notice opens
 in Settings › Notifications.

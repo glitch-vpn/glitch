@@ -20,6 +20,7 @@ import 'glitch_container_header.dart';
 import 'glitch_container_motion.dart';
 import 'glitch_dialog.dart';
 import 'glitch_drawer.dart';
+import 'glitch_field.dart' show EditedField;
 import 'glitch_sheet.dart';
 import 'held_key_filter.dart';
 import 'keyboard_settle_guard.dart';
@@ -83,8 +84,8 @@ class GlitchPanelContent {
   /// Whether closing the panel now would lose an answer or a choice of the
   /// person's: one typed, made on an earlier step, or picked and not applied yet.
   /// A step that is only a place one walked to, such as one provider's servers,
-  /// says false. Null leaves it to the panel's close guard and the text of its
-  /// fields; under [onBack] null counts as holding one.
+  /// says false. Null leaves it to the panel's close guard and the fields edited
+  /// in it; under [onBack] null counts as holding one.
   final bool? holdsChoice;
   final Widget? footer;
 
@@ -313,7 +314,7 @@ Future<bool> closeOpenPanel(BuildContext context) async {
 }
 
 _PanelRoute<dynamic>? _openPanel(NavigatorState navigator) {
-  final top = _topRoute(navigator);
+  final top = topRoute(navigator);
   if (top is _PanelRoute<dynamic>) return top;
   // A close question covers the panel while more requests can arrive.
   if (top is! _DialogRoute<dynamic>) return null;
@@ -341,12 +342,12 @@ Future<bool> waitForFirstPage(
   try {
     var waited = false;
     while (true) {
-      final top = _topRoute(navigator);
+      final top = topRoute(navigator);
       if (top == null || top.isFirst) {
         if (!waited) return true;
         // What closed it may open the next container in the same turn.
         await WidgetsBinding.instance.endOfFrame;
-        return navigator.mounted && (_topRoute(navigator)?.isFirst ?? false);
+        return navigator.mounted && (topRoute(navigator)?.isFirst ?? false);
       }
       if (waited &&
           top is _ContainerRoute<dynamic> &&
@@ -369,7 +370,54 @@ Future<bool> waitForFirstPage(
   }
 }
 
-Route<dynamic>? _topRoute(NavigatorState navigator) {
+/// What the person has begun in what stands over the app's first page. [stands]:
+/// an answer or a choice in a panel, a question that waits, a screen that runs
+/// or asks before it closes. [choice]: a panel says that it holds one. [text]: a
+/// field holds another text than the one it opened with.
+({bool stands, bool choice, bool text}) workBegun(BuildContext context) {
+  final navigator = Navigator.of(context);
+  final top = topRoute(navigator);
+  final open = [
+    for (final container in _openContainers)
+      if (container.isActive && container.navigator == navigator) container,
+  ];
+  final page =
+      top is ModalRoute<dynamic> &&
+              top is! _ContainerRoute<dynamic> &&
+              !top.isFirst
+          ? top
+          : null;
+  final text =
+      open.any(_holdsEditedText) || (page != null && _holdsEditedText(page));
+  return (
+    stands:
+        text ||
+        open.any((container) => container.holdsInput) ||
+        page?.popDisposition == RoutePopDisposition.doNotPop,
+    choice: open.whereType<_PanelRoute<dynamic>>().any(
+      (panel) => panel._shown?.holdsChoice ?? false,
+    ),
+    text: text,
+  );
+}
+
+/// Whether a field of [route] holds another text than the one it opened with.
+bool _holdsEditedText(ModalRoute<dynamic> route) {
+  var holds = false;
+  void visit(Element element) {
+    if (holds) return;
+    if (element case StatefulElement(state: final EditedField field)) {
+      holds = field.isEdited;
+    }
+    element.visitChildElements(visit);
+  }
+
+  route.subtreeContext?.visitChildElements(visit);
+  return holds;
+}
+
+/// What is shown over everything else in [navigator].
+Route<dynamic>? topRoute(NavigatorState navigator) {
   Route<dynamic>? top;
   navigator.popUntil((candidate) {
     top = candidate;
@@ -418,6 +466,9 @@ abstract class _ContainerRoute<T> extends PopupRoute<T> {
   _ContainerRoute({required this.reducedMotion});
 
   final bool reducedMotion;
+
+  /// Whether closing it would ask first or lose something.
+  bool get holdsInput;
 
   /// The window's regions where a shell has inset them, and the one this
   /// container's scrim covers; both null where it covers the whole window.
@@ -640,28 +691,16 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T>
     return request == _replacement && !isActive;
   }
 
-  /// Whether closing it would ask first or lose something, by the panel's own
-  /// word. Where the panel does not say, its close guard, ← and a field with text
-  /// do.
+  /// By the panel's own word. Where the panel does not say, its close guard, ←
+  /// and an edited field do. One that nobody has seen yet is kept too.
+  @override
   bool get holdsInput {
-    if (_shown?.holdsChoice case final holdsChoice?) return holdsChoice;
-    if (popDisposition == RoutePopDisposition.doNotPop ||
-        _shown?.onBack != null) {
-      return true;
-    }
-    var holds = false;
-    void visit(Element element) {
-      if (holds) return;
-      holds = switch (element.widget) {
-        EditableText(:final readOnly, :final controller) =>
-          !readOnly && controller.text.isNotEmpty,
-        _ => false,
-      };
-      element.visitChildElements(visit);
-    }
-
-    subtreeContext?.visitChildElements(visit);
-    return holds;
+    final shown = _shown;
+    if (shown == null) return true;
+    return shown.holdsChoice ??
+        (popDisposition == RoutePopDisposition.doNotPop ||
+            shown.onBack != null ||
+            _holdsEditedText(this));
   }
 }
 
@@ -1552,6 +1591,10 @@ class _DialogRoute<T> extends _ContainerRoute<T> {
   final bool scrimCancels;
   @override
   final ContainerRegionsState? regions;
+
+  /// A question waits for its answer; news asks nothing.
+  @override
+  bool get holdsInput => !scrimCancels;
 
   @override
   ContainerRegion get region => ContainerRegion.dialog;

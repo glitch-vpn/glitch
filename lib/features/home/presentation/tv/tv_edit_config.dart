@@ -31,6 +31,7 @@ import '../../../../data/sources/link_syntax.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/config_receiver.dart';
 import '../../application/home_notifier.dart';
+import '../add_config_panel.dart' show OpenAddConfig, openAddConfigProvider;
 import '../edit_config_panel.dart';
 import '../link_confirm.dart';
 import 'tv_add_config.dart';
@@ -59,6 +60,19 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
   LinkReason? _refusal;
   var _listenRound = 0;
   var _saving = false;
+  late final OpenAddConfig _open = ref.read(openAddConfigProvider);
+
+  @override
+  void initState() {
+    super.initState();
+    _open.editHoldsReceived = () => _arrived != null && !_saving;
+  }
+
+  @override
+  void dispose() {
+    _open.editHoldsReceived = null;
+    super.dispose();
+  }
 
   LinkReason _refusalLine(ReplaceServerConfigResult result) =>
       (translations) => switch (result) {

@@ -259,6 +259,12 @@
     }
   },
   "configImport": {
+    "openLosesInput": "¿Abrir el enlace? Se perderá lo introducido",
+    "openStopsDiagnostics": "¿Abrir el enlace? El diagnóstico se detendrá",
+    "openDropsPrevious": "¿Abrir el enlace? El anterior no se añadirá",
+    "openEndsTvLink": "¿Abrir el enlace? Se cortará la conexión con la TV",
+    "openLosesReport": "¿Abrir el enlace? Se perderá el informe",
+    "openLosesReceived": "¿Abrir el enlace? Se perderá la configuración recibida",
     "fullAccessAmneziaKey": "Clave de AmneziaVPN con acceso completo",
     "unsupportedScheme": "Esquema «$scheme» no admitido",
     "notAConfigLink": "Esto no es un enlace de configuración",

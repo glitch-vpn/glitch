@@ -355,6 +355,12 @@ class _Translations$configImport$de extends Translations$configImport$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override String get openLosesInput => 'Link öffnen? Ihre Eingaben gehen verloren';
+	@override String get openStopsDiagnostics => 'Link öffnen? Die Diagnose wird abgebrochen';
+	@override String get openDropsPrevious => 'Link öffnen? Der vorherige wird nicht hinzugefügt';
+	@override String get openEndsTvLink => 'Link öffnen? Die Verbindung zum TV wird getrennt';
+	@override String get openLosesReport => 'Link öffnen? Der Bericht geht verloren';
+	@override String get openLosesReceived => 'Link öffnen? Die empfangene Konfiguration geht verloren';
 	@override String get fullAccessAmneziaKey => 'AmneziaVPN-Schlüssel mit Vollzugriff';
 	@override String unsupportedScheme({required Object scheme}) => 'Schema „${scheme}“ wird nicht unterstützt';
 	@override String get notAConfigLink => 'Das ist kein Konfigurationslink';
@@ -2933,6 +2939,12 @@ extension on TranslationsDe {
 			'editConfig.discard.title' => 'Änderungen verwerfen?',
 			'editConfig.discard.body' => 'Der Server behält seine Konfiguration.',
 			'editConfig.discard.verb' => 'Verwerfen',
+			'configImport.openLosesInput' => 'Link öffnen? Ihre Eingaben gehen verloren',
+			'configImport.openStopsDiagnostics' => 'Link öffnen? Die Diagnose wird abgebrochen',
+			'configImport.openDropsPrevious' => 'Link öffnen? Der vorherige wird nicht hinzugefügt',
+			'configImport.openEndsTvLink' => 'Link öffnen? Die Verbindung zum TV wird getrennt',
+			'configImport.openLosesReport' => 'Link öffnen? Der Bericht geht verloren',
+			'configImport.openLosesReceived' => 'Link öffnen? Die empfangene Konfiguration geht verloren',
 			'configImport.fullAccessAmneziaKey' => 'AmneziaVPN-Schlüssel mit Vollzugriff',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Schema „${scheme}“ wird nicht unterstützt',
 			'configImport.notAConfigLink' => 'Das ist kein Konfigurationslink',
@@ -3247,14 +3259,14 @@ extension on TranslationsDe {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Auf Android nicht unterstützt',
 			'settings.routing.entryLeftOut.proxy' => 'Im Proxy-Modus nicht unterstützt',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Von ${engine} nicht unterstützt',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Kette von ${engine} nicht unterstützt',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo-Datei fehlt',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} weitere Regel im erweiterten Modus', other: '${n} weitere Regeln im erweiterten Modus', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel mit Server steht in „Tabelle“', other: '${n} Regeln mit Server stehen in „Tabelle“', ), 
 			'settings.routing.adsPreset' => 'Werbung und Tracker',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.ownServers' => 'Nur seine Server',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Unter dem allgemeinen Auto nicht aktiv',
 			'settings.routing.outOfForce.chosenServers' => 'Für die gewählten Server nicht aktiv',

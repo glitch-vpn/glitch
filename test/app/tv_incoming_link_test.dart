@@ -286,6 +286,11 @@ void main() {
     expect(flow.confirming, isNull);
     expect(flow.inputHeld, isFalse);
 
+    // Back answers the toast first, and the field has the keyboard again.
+    expect(linkQuestion, findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await pumpFrames(tester);
+    expect(linkQuestion, findsNothing);
     await pressKeyboardDone(tester);
     await passGuard(tester);
 
@@ -301,8 +306,10 @@ void main() {
     final flow = openAddConfigOf(tester).flow!;
 
     await app.deliver(tester, _serverLink);
-    await tester.binding.handlePopRoute();
-    await pumpFrames(tester);
+    for (var back = 0; back < 2; back++) {
+      await tester.binding.handlePopRoute();
+      await pumpFrames(tester);
+    }
     await tester.tap(find.text(AppLocale.en.translations.common.cancel));
     await pumpFrames(tester);
 

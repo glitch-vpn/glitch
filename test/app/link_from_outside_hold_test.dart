@@ -5,7 +5,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
@@ -70,45 +69,12 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('a subscription opens only after the server edit is discarded', (
-    tester,
-  ) async {
+  testWidgets('a server edit keeps its text, with no question', (tester) async {
     await editServer(tester);
     await app.deliver(tester, link);
-    await tester.tap(find.text(_labels.common.cancel));
-    await pumpFrames(tester);
     expect(find.text('unfinished'), findsOneWidget);
-    expect(openAddConfigOf(tester).flow, isNull);
-
-    await app.deliver(tester, link);
-    final discard = find.text(_labels.editConfig.discard.verb);
-    Focus.of(tester.element(discard)).requestFocus();
-    await tester.pump();
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
-    await tester.pump();
-    expect(openAddConfigOf(tester).flow?.inputHeld, isTrue);
-    await pumpFrames(tester);
-    await pumpPastLinkHold(tester);
-    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
-    await tester.pump();
-    expect(find.text(_labels.editConfig.title), findsNothing);
-    expect(openAddConfigOf(tester).flow?.step, AddConfigStep.linkConfirm);
-    expect(find.text(address), findsNothing);
-    expect(find.text('https://sub.example.invalid/********'), findsOneWidget);
-  });
-
-  testWidgets('a routing link takes the place of a subscription waiting for '
-      'Discard on an edit', (tester) async {
-    await editServer(tester);
-    await app.deliver(tester, link);
-    const profile = '{"proxy":["example.org"]}';
-    await app.deliver(tester, 'glitch://routing/add/${base64Text(profile)}');
-    expect(find.text(_labels.routingImport.title), findsNothing);
-
-    await tester.tap(find.text(_labels.editConfig.discard.verb));
-    await pumpFrames(tester);
-    expect(find.text(_labels.routingImport.title), findsOneWidget);
+    expect(find.text(_labels.editConfig.discard.title), findsNothing);
+    expect(linkQuestion, findsOneWidget);
     expect(openAddConfigOf(tester).flow, isNull);
   });
 

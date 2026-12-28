@@ -5,6 +5,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/result.dart';
+import '../../../core/ui/external_input_hold.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/routing_link_import.dart';
 
@@ -52,6 +53,7 @@ class RoutingImportFlow extends ChangeNotifier {
   final RoutingGroupCreator _create;
 
   final TextEditingController name = TextEditingController();
+  late final ExternalInputHold _inputHold = ExternalInputHold(notifyListeners);
 
   bool _nameTaken = false;
   bool _adding = false;
@@ -63,6 +65,12 @@ class RoutingImportFlow extends ChangeNotifier {
   bool get nameTaken => _nameTaken;
   bool get adding => _adding;
   bool get canAdd => name.text.trim().isNotEmpty && !_adding;
+
+  /// Takes no input until the panel stands: a press meant for what was there
+  /// before it must not reach Add.
+  void holdInput() => _inputHold.start();
+  bool get inputHeld => _inputHold.held;
+  void endInputTransition() => _inputHold.transitionEnded();
 
   void _onName() {
     if (name.text == _lastName) return;
@@ -96,6 +104,7 @@ class RoutingImportFlow extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _inputHold.dispose();
     name
       ..removeListener(_onName)
       ..dispose();

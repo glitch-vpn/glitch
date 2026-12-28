@@ -256,6 +256,12 @@
     }
   },
   "configImport": {
+    "openLosesInput": "Bağlantı açılsın mı? Girdikleriniz kaybolacak",
+    "openStopsDiagnostics": "Bağlantı açılsın mı? Tanılama duracak",
+    "openDropsPrevious": "Bağlantı açılsın mı? Önceki eklenmeyecek",
+    "openEndsTvLink": "Bağlantı açılsın mı? TV ile bağlantı kesilecek",
+    "openLosesReport": "Bağlantı açılsın mı? Rapor kaybolacak",
+    "openLosesReceived": "Bağlantı açılsın mı? Alınan yapılandırma kaybolacak",
     "fullAccessAmneziaKey": "Tam erişimli AmneziaVPN anahtarı",
     "unsupportedScheme": "“$scheme” şeması desteklenmiyor",
     "notAConfigLink": "Bu bir yapılandırma bağlantısı değil",

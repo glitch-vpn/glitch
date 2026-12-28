@@ -44,34 +44,36 @@ final openRoutingImportProvider = Provider<OpenRoutingImport>(
 /// Reads the profile a routing link carried and opens «Import routing profile»
 /// (AS9, AP8, AM11) over it: a drawer on the desktop, a sheet on the phone. A
 /// profile the app would refuse is a toast and no container, since there is
-/// nothing to name. A link arriving while one is open is ignored: it can be
-/// opened again once the first is closed.
-Future<void> openRoutingLink(
+/// nothing to name. False where the link was left out: while one is open, or
+/// where [mayOpen] says no once the profile is read.
+Future<bool> openRoutingLink(
   BuildContext context,
   WidgetRef ref,
-  String profileJson,
-) async {
+  String profileJson, {
+  bool Function()? mayOpen,
+}) async {
   final routing = ref.read(openRoutingImportProvider);
-  if (routing.open) return;
+  if (routing.open) return false;
 
   routing.open = true;
   try {
-    await _readAndShow(context, ref, profileJson);
+    return await _readAndShow(context, ref, profileJson, mayOpen);
   } finally {
     routing.open = false;
   }
 }
 
-Future<void> _readAndShow(
+Future<bool> _readAndShow(
   BuildContext context,
   WidgetRef ref,
   String profileJson,
+  bool Function()? mayOpen,
 ) async {
   final toasts = GlitchToastMessenger.maybeOf(context);
   final translations = context.t;
 
   final read = await readRoutingLinkOnWorker(profileJson);
-  if (!context.mounted) return;
+  if (!context.mounted) return true;
 
   switch (read) {
     case null:
@@ -85,8 +87,10 @@ Future<void> _readAndShow(
         message: failure.localized(translations),
       );
     case Ok(:final value):
+      if (!(mayOpen?.call() ?? true)) return false;
       await showRoutingImport(context, ref, value);
   }
+  return true;
 }
 
 /// Shows [link] in its container, asking only for the new group's name. Add
@@ -114,7 +118,7 @@ Future<void> showRoutingImport(
     },
   );
 
-  return showRoutingImportPanel(context, flow: flow);
+  return showRoutingImportPanel(context, flow: flow..holdInput());
 }
 
 /// Shows [flow] in its container, whose footer disposes it.
@@ -141,7 +145,10 @@ Future<void> showRoutingImportPanel(
         }
       }
 
-      return routingImportContent(panelContext, flow, onAdd: add);
+      return routingImportContent(panelContext, flow, onAdd: add).withInputHeld(
+        flow.inputHeld,
+        onTransitionEnded: flow.endInputTransition,
+      );
     },
   );
 }
@@ -159,6 +166,8 @@ GlitchPanelContent routingImportContent(
   return GlitchPanelContent(
     title: labels.title,
     icon: tokens.icons.routing,
+    // It waits for Add, as a link's confirmation does.
+    holdsChoice: true,
     body: RoutingImportBody(flow: flow, onAdd: onAdd),
     // The footer outlives the body's exit, so the flow is held there.
     footer: _FlowOwner(

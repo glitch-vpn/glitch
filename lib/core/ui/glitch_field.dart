@@ -57,6 +57,11 @@ void clearSearchText(
   onChanged?.call('');
 }
 
+/// A field that knows whether its text is another than the one it opened with.
+abstract interface class EditedField {
+  bool get isEdited;
+}
+
 /// The app's one text field (F2): four types, the tones and a compact search.
 /// A config shows its value whole, wrapping onto further lines.
 ///
@@ -299,7 +304,12 @@ class GlitchField extends StatefulWidget {
   State<GlitchField> createState() => _GlitchFieldState();
 }
 
-class _GlitchFieldState extends State<GlitchField> {
+class _GlitchFieldState extends State<GlitchField> implements EditedField {
+  late String _openedWith;
+
+  @override
+  bool get isEdited => widget.controller.text != _openedWith;
+
   FocusNode? _ownFocus;
   bool _focused = false;
 
@@ -316,6 +326,7 @@ class _GlitchFieldState extends State<GlitchField> {
   @override
   void initState() {
     super.initState();
+    _openedWith = widget.controller.text;
     _focus.addListener(_onFocusChange);
     _focused = _focus.hasFocus;
     widget.controller.addListener(_onTextChange);
@@ -331,6 +342,7 @@ class _GlitchFieldState extends State<GlitchField> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_onTextChange);
       widget.controller.addListener(_onTextChange);
+      _openedWith = widget.controller.text;
     }
   }
 

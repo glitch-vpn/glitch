@@ -259,6 +259,12 @@
     }
   },
   "configImport": {
+    "openLosesInput": "Open the link? Your input will be lost",
+    "openStopsDiagnostics": "Open the link? Diagnostics will stop",
+    "openDropsPrevious": "Open the link? The previous one will not be added",
+    "openEndsTvLink": "Open the link? The TV connection will end",
+    "openLosesReport": "Open the link? The report will be lost",
+    "openLosesReceived": "Open the link? The received config will be lost",
     "fullAccessAmneziaKey": "AmneziaVPN key with full access",
     "unsupportedScheme": "Unsupported scheme \"$scheme\"",
     "notAConfigLink": "Not a config link",

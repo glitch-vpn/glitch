@@ -16,6 +16,7 @@ import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/badges/protocol_line.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
+import '../../../../core/ui/glitch_container_route.dart' show topRoute;
 import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toast.dart';
@@ -80,12 +81,11 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
 /// A link from outside, opened on its confirmation with Add holding the ring,
 /// taking no input until it has settled
 /// (`AddConfigFlow.holdInput`). A flow already open takes it as the phone's
-/// stepper does, while TV18 is the screen shown and the flow is not in use
-/// (`AddConfigFlow.isInUse`): TV18 goes on to the confirmation. With
-/// TV19, the typing overlay, the file picker or TV21 over TV18 the person is
-/// handing the flow something of their own, so the link is left out, as it is
-/// from a flow in use; any app or web page can send a link.
-Future<void> pushTvIncomingConfig(
+/// stepper does, while TV18 is the screen shown: TV18 goes on to the
+/// confirmation. With TV19, the typing overlay, the file picker or TV21 over
+/// TV18 the person is handing the flow something of their own, so the link is
+/// left out; any app or web page can send a link. False where it was left out.
+Future<bool> pushTvIncomingConfig(
   BuildContext context,
   WidgetRef ref, {
   required IncomingConfig incoming,
@@ -93,13 +93,9 @@ Future<void> pushTvIncomingConfig(
   final open = ref.read(openAddConfigProvider);
   final existing = open.flow;
   if (existing != null && !existing.isDisposed) {
-    if (existing.isInUse || !(open.takesLinkFromOutside?.call() ?? false)) {
-      return;
-    }
-    if (existing.confirmIncoming(incoming, replacing: false)) {
-      existing.holdInput();
-    }
-    return;
+    final taken = existing.confirmIncoming(incoming, replacing: false);
+    if (taken) existing.holdInput();
+    return taken;
   }
 
   await _runTvAddFlow(
@@ -111,6 +107,7 @@ Future<void> pushTvIncomingConfig(
       return _TvAddConfigReadStep(flow: flow, actions: actions);
     },
   );
+  return true;
 }
 
 /// A transfer is handed to the flow only while the link screen is still open.
@@ -163,7 +160,8 @@ Future<void> _runTvAddFlow(
   open.flow = flow;
 
   final navigator = Navigator.of(context);
-  final opener = ModalRoute.of(context);
+  // A link can open the flow over another screen, which stays when it ends.
+  final opener = topRoute(navigator);
   final actions = AddConfigActions(
     flow: flow,
     close: () => navigator.popUntil((route) => route == opener),

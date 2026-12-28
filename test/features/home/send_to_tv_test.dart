@@ -614,11 +614,12 @@ void main() {
     expect(find.text(_labels.sendToTv), findsOneWidget);
   });
 
-  testWidgets('a link from outside does not interrupt the step', (
+  testWidgets('a link from outside does not interrupt a filled step', (
     tester,
   ) async {
     final flow = _flow(FakeLinkOpener.sending());
     await openForm(tester, flow);
+    await typeAddressAndCode(tester);
     flow.confirmIncoming(
       const IncomingSubscription(
         url: 'https://example.org/s',

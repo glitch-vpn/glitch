@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/ui/glitch_toast.dart';
 import '../data/net/device_link/link_direction.dart';
 import '../data/sources/deep_link_schemes.dart';
 import '../data/sources/incoming_link.dart';
@@ -16,8 +17,10 @@ import '../features/home/application/qr_scan_flow.dart';
 import '../features/home/application/qr_scanner.dart';
 import '../features/home/application/send_to_tv_flow.dart';
 import '../features/home/presentation/add_config_panel.dart';
+import '../features/settings/presentation/kill_switch_on_dialog.dart'
+    show killSwitchQuestionProvider;
 import '../features/settings/presentation/routing_import_panel.dart';
-import 'first_run/first_run_import_launch.dart';
+import '../i18n/translations.g.dart';
 import 'incoming_link_router.dart';
 import 'os_link_source.dart';
 import 'receive_from_tv/receive_from_tv_flow.dart';
@@ -53,6 +56,14 @@ class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
   late final RoutingLinkHandler _routingHandler;
   late final QrScanHost _scanHost;
 
+  bool _reading = false;
+
+  /// The last link that came while another was being read.
+  String? _latest;
+
+  /// The last link that came while the Kill switch's question stood.
+  IncomingLink? _awaitsKillSwitch;
+
   @override
   void initState() {
     super.initState();
@@ -73,22 +84,59 @@ class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
     final link = ownSchemeLinkFrom(raw);
     if (link == null) return;
 
-    unawaited(_open(link));
+    unawaited(_read(link));
   }
 
-  Future<void> _open(String link) async {
-    final incoming = await widget.readLink(link);
-    if (!mounted) return;
-    // The first run leaves its add step out once an import is under way.
-    switch (incoming) {
-      case IncomingImport() || IncomingConfigs():
-        ref.read(firstRunImportLaunchProvider.notifier).mark();
-      case IncomingRoutingProfile() ||
-          IncomingDeviceLink() ||
-          IncomingRefused():
-        break;
+  /// One link is read at a time, and of those that come meanwhile only the last
+  /// is read after it, so a page that sends many starts one worker.
+  Future<void> _read(String link) async {
+    _latest = link;
+    if (_reading) return;
+    _reading = true;
+    try {
+      for (var next = _latest; next != null; next = _latest) {
+        _latest = null;
+        final incoming = await widget.readLink(next);
+        if (!mounted) return;
+        unawaited(_open(incoming));
+      }
+    } finally {
+      _reading = false;
     }
-    await openIncomingLink(context, ref, incoming);
+  }
+
+  /// Closing the Kill switch's question would turn it off, so a link waits for
+  /// its answer. The last of those that wait, or null for the others.
+  Future<IncomingLink?> _pastKillSwitchQuestion(IncomingLink incoming) async {
+    final answer = ref.read(killSwitchQuestionProvider).answer;
+    if (answer == null) return incoming;
+    _awaitsKillSwitch = incoming;
+    await answer;
+    return mounted && identical(_awaitsKillSwitch, incoming) ? incoming : null;
+  }
+
+  Future<void> _open(IncomingLink link) async {
+    final incoming = await _pastKillSwitchQuestion(link);
+    if (incoming == null || !mounted) return;
+    final opened = await openIncomingLink(context, ref, incoming);
+    if (opened || !mounted) return;
+    // The toast holds the one link left out last, for as long as it stands.
+    GlitchToastMessenger.maybeOf(context)?.show(
+      type: GlitchToastType.warning,
+      message: openLinkQuestion(context, ref),
+      actionLabel: context.t.linkWarning.open,
+      onAction: () => unawaited(_openInstead(incoming)),
+      topic: leftOutLinkTopic,
+      fromOutside: true,
+    );
+  }
+
+  Future<void> _openInstead(IncomingLink link) async {
+    if (!mounted) return;
+    final incoming = await _pastKillSwitchQuestion(link);
+    if (incoming == null || !mounted) return;
+    if (!await giveUpWorkBegun(context, ref) || !mounted) return;
+    await _open(incoming);
   }
 
   /// What the «Scan QR code» sheet reads and opens goes the way a link from

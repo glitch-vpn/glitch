@@ -299,17 +299,32 @@ void main() {
       expect(RecordingAddController.stored, isEmpty);
     });
 
-    modeTest('is left for a routing profile and a device link', _everyShell, (
+    modeTest('gives way to a routing profile', _everyShell, (
       tester,
       mode,
     ) async {
       await openSummary(tester, mode);
-      for (final link in [_routing, toListenerLink, fromListenerLink]) {
+      await deliver(tester, _routing);
+      expect(find.text(_labels.addedTitle), findsNothing);
+      expect(find.text(_t.routingImport.title), findsOneWidget);
+    });
+
+    for (final link in [toListenerLink, fromListenerLink]) {
+      modeTest('gives way to $link', _panelShells, (tester, mode) async {
+        await openSummary(tester, mode);
         await deliver(tester, link);
-        expect(find.text(_labels.addedTitle), findsOneWidget);
-        expect(find.text(_t.routingImport.title), findsNothing);
-        expect(find.text(_t.deviceLink.connect), findsNothing);
-      }
+        expect(find.text(_labels.addedTitle), findsNothing);
+        expect(find.text(_t.deviceLink.connect), findsOneWidget);
+      });
+    }
+
+    modeTest('is left for a device link', const [ShellMode.television], (
+      tester,
+      mode,
+    ) async {
+      await openSummary(tester, mode);
+      await deliver(tester, toListenerLink);
+      expect(find.text(_labels.addedTitle), findsOneWidget);
     });
 
     modeTest(

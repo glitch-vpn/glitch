@@ -615,6 +615,24 @@ class Translations$configImport$en {
 
 	// Translations
 
+	/// en: 'Open the link? Your input will be lost'
+	String get openLosesInput => 'Open the link? Your input will be lost';
+
+	/// en: 'Open the link? Diagnostics will stop'
+	String get openStopsDiagnostics => 'Open the link? Diagnostics will stop';
+
+	/// en: 'Open the link? The previous one will not be added'
+	String get openDropsPrevious => 'Open the link? The previous one will not be added';
+
+	/// en: 'Open the link? The TV connection will end'
+	String get openEndsTvLink => 'Open the link? The TV connection will end';
+
+	/// en: 'Open the link? The report will be lost'
+	String get openLosesReport => 'Open the link? The report will be lost';
+
+	/// en: 'Open the link? The received config will be lost'
+	String get openLosesReceived => 'Open the link? The received config will be lost';
+
 	/// en: 'AmneziaVPN key with full access'
 	String get fullAccessAmneziaKey => 'AmneziaVPN key with full access';
 
@@ -4840,6 +4858,12 @@ extension on Translations {
 			'editConfig.discard.title' => 'Discard changes?',
 			'editConfig.discard.body' => 'The server keeps its config.',
 			'editConfig.discard.verb' => 'Discard',
+			'configImport.openLosesInput' => 'Open the link? Your input will be lost',
+			'configImport.openStopsDiagnostics' => 'Open the link? Diagnostics will stop',
+			'configImport.openDropsPrevious' => 'Open the link? The previous one will not be added',
+			'configImport.openEndsTvLink' => 'Open the link? The TV connection will end',
+			'configImport.openLosesReport' => 'Open the link? The report will be lost',
+			'configImport.openLosesReceived' => 'Open the link? The received config will be lost',
 			'configImport.fullAccessAmneziaKey' => 'AmneziaVPN key with full access',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Unsupported scheme "${scheme}"',
 			'configImport.notAConfigLink' => 'Not a config link',
@@ -5154,14 +5178,14 @@ extension on Translations {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Not supported on Android',
 			'settings.routing.entryLeftOut.proxy' => 'Not supported in Proxy mode',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Not supported by ${engine}',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Chain not supported by ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo file missing',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} more rule in Advanced mode', other: '${n} more rules in Advanced mode', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule with a server is in Table', other: '${n} rules with a server are in Table', ), 
 			'settings.routing.adsPreset' => 'Ads and trackers',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.ownServers' => 'Its servers only',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Not in force under the general Auto',
 			'settings.routing.outOfForce.chosenServers' => 'Not in force for the chosen servers',
