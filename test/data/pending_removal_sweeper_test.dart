@@ -76,7 +76,13 @@ void main() {
   );
 
   group('the pending-removal sweeper', () {
-    for (final moment in ['launch', 'manual stop', 'drop', 'replacement']) {
+    for (final moment in [
+      'launch',
+      'manual stop',
+      'drop',
+      'error',
+      'replacement',
+    ]) {
       test('joins duplicate subscriptions at $moment only once idle', () async {
         final older = await seedProvider();
         final younger = await seedProvider();
@@ -119,10 +125,19 @@ void main() {
         }
         if (moment != 'launch') {
           expect(await db.select(db.subscriptions).get(), hasLength(2));
-          fake.emit(VpnStatus.disconnected);
+          if (moment == 'error') {
+            final node = liveServer('Node', host: 'host.example', index: 0);
+            fake.emitSelection(reportedPool(servers: [node], selected: node));
+            fake.emit(VpnStatus.error, reason: 'service stopped');
+            active.dropped();
+            await Future<void>.delayed(Duration.zero);
+            fake.reportedSelection = null;
+          } else {
+            fake.emit(VpnStatus.disconnected);
+          }
           if (moment == 'manual stop') {
             active.stoppedByUser();
-          } else {
+          } else if (moment != 'error') {
             active.dropped();
           }
           await active.recorded;

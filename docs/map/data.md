@@ -329,7 +329,8 @@ menu does not offer Rename. A provider that carries the live connection is not d
 subscription's last copy. A refresh that drops the connected server keeps it until the session ends or another replaces it, and the
 removal is swept after. Nothing sees the end of a session that Android, a force stop or the tile ended with no
 interface up, so `settleUnseenSessionEnd` sweeps at launch and before a start with no interface connects. At a session's
-end the sweeper listens for the record to be released as well as the core's disconnect. It joins subscriptions at
+end the sweeper listens for the record to be released as well as the core's disconnect. On an error the core can
+clear its pool report just after the status arrives, so the sweeper checks again on the next turn. It joins subscriptions at
 the same address before removing pending servers, since a listed twin can keep a star or selection. A kept row
 left in the store would join the next Auto pool and be kept for that session too. Which servers a session is on,
 `ActiveConnection.carries` reads by id from the connect's record, which a tile's start and an earlier process leave too.

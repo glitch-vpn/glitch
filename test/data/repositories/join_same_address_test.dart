@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -165,7 +166,20 @@ void main() {
   }
 
   setUp(() async {
-    db = AppDatabase.inMemory();
+    db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (database) {
+          database.createFunction(
+            functionName: 'start_session',
+            directOnly: false,
+            function: (_) {
+              active.preparing([second]);
+              return null;
+            },
+          );
+        },
+      ),
+    );
     settings = SettingsRepository(db);
     active = ActiveConnection(FakeVpnService(), settings);
     configs = ConfigRepository(db, active);
@@ -791,6 +805,18 @@ void main() {
         active.preparing([second]);
       });
       await joining;
+      expect(await owners(), [older, younger]);
+    },
+  );
+
+  test(
+    'rolls back a join if preparation begins during the last delete',
+    () async {
+      await db.customStatement(
+        'CREATE TRIGGER starting AFTER DELETE ON providers BEGIN SELECT start_session(); END',
+      );
+      await join();
+      expect(active.isLive, isTrue);
       expect(await owners(), [older, younger]);
     },
   );

@@ -38,9 +38,17 @@ void pendingRemovalSweeper(Ref ref) {
       if (!active.isLive) {
         unawaited(configs.settleUnseenSessionEnd());
       } else if (service.serverSelection != null) {
-        // A stale pool report can outlive the disconnect. It prevents a join,
-        // but the ended session no longer needs its pending rows.
-        unawaited(configs.dropPendingRemovals());
+        // The plugin clears its last pool after reporting the stop.
+        unawaited(
+          Future<void>(() async {
+            if (!ref.mounted || live) return;
+            if (!active.isLive) {
+              await configs.settleUnseenSessionEnd();
+            } else if (service.serverSelection != null) {
+              await configs.dropPendingRemovals();
+            }
+          }),
+        );
       }
     } else if (replaced && update.status == VpnStatus.connected) {
       unawaited(configs.dropPendingRemovals(sessionEnded: false));

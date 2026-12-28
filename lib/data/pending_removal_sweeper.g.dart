@@ -56,7 +56,7 @@ final class PendingRemovalSweeperProvider
 }
 
 String _$pendingRemovalSweeperHash() =>
-    r'31b8cf1e6d1133973947496730f973f8ba624bf8';
+    r'66d053014656c7a024582fe00a8a9137342b5e64';
 
 /// Geo downloads outlive the rules that named them: a provider taking its
 /// profile back, or a user editing a URL, leaves tens of megabytes on disk that
