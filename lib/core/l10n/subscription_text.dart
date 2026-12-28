@@ -3,6 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../data/db/tables.dart';
+import '../../data/net/no_servers.dart';
+import '../../data/repositories/subscription_repository.dart';
 import '../../i18n/translations.g.dart';
 import '../format/deadline.dart';
 
@@ -41,14 +43,30 @@ extension DeadlineText on SubscriptionDeadline {
   };
 }
 
-/// The one danger line a subscription that did not answer well draws in place
-/// of its figures, or null while it is fine.
-extension SubscriptionStateText on SubscriptionState {
-  String? line(Translations$subscription$en labels) => switch (this) {
-    SubscriptionState.ok => null,
-    SubscriptionState.paymentRequired => labels.paymentRequired,
-    SubscriptionState.transient => labels.updateFailed,
-    SubscriptionState.rejected => labels.updateRejected,
-    SubscriptionState.ended => labels.ended,
-  };
+extension SubscriptionStateText on SubscriptionWithProvider {
+  /// A specific answer can explain why a list still stands even when the
+  /// refresh state alone would say the plan ended.
+  String? answerLine(Translations$subscription$en labels) {
+    final answer = noServers;
+    if (answer == null || !answer.keepsServers) return null;
+    return switch (answer.reason) {
+      NoServersReason.deviceLimit => labels.noServers.deviceLimit,
+      NoServersReason.noSubscription => labels.noServers.noSubscription,
+      NoServersReason.trafficUsed
+          when state != SubscriptionState.paymentRequired &&
+              state != SubscriptionState.ok =>
+        labels.noServers.trafficUsed,
+      _ => null,
+    };
+  }
+
+  String? line(Translations$subscription$en labels) =>
+      answerLine(labels) ??
+      switch (state) {
+        SubscriptionState.ok => null,
+        SubscriptionState.paymentRequired => labels.paymentRequired,
+        SubscriptionState.transient => labels.updateFailed,
+        SubscriptionState.rejected => labels.updateRejected,
+        SubscriptionState.ended => labels.ended,
+      };
 }

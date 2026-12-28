@@ -59,7 +59,7 @@ class SubscriptionSummary extends StatelessWidget {
     final body = tokens.typography.bodyS;
     final updatedAt = subscription.lastSuccessAt?.toLocal();
 
-    final line = subscription.state.line(labels);
+    final line = subscription.line(labels);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

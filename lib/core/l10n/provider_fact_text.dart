@@ -54,6 +54,10 @@ ProviderFactWords providerFactText(
     );
   }
 
+  if (subscription?.answerLine(translations.subscription) case final line?) {
+    return (text: line, tone: DeadlineTone.danger, wraps: false);
+  }
+
   return switch (providerFact(
     state: empty ? null : subscription?.state,
     expiresAt: subscription?.expiresAt,

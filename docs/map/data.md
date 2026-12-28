@@ -809,6 +809,10 @@ break device counting when a provider moves domains.
   networks, Windows' routes out of the device and its connectivity hint for each, both without a VPN's own),
   and where the system cannot say, the address is `unreachable`. The order of precedence is `noServersIn`'s,
   which follows K3's: a `5xx`, a `408` or a `429` goes before the header of a device limit.
+- A device limit still explains a refusal when the previous servers remain selectable (`NoServers.keepsServers`).
+  A header beside incoming servers gives no such reason.
+- When a refusal reports spent traffic, the answer carries its own refill and expiry dates. A past end wins.
+  The saved allowance stays as it was. An earlier expiry fills in only when the refusal supplies no cause.
 - The device limit is a header. Remnawave (an empty `200`) and 3x-ui (a `404`) send `x-hwid-max-devices-reached:
   true` with that refusal alone. `x-hwid-limit: true` counts only without `x-hwid-not-supported`, since
   Remnawave sends the two together when the request named no device, and 3x-ui sends it with a full list whose
