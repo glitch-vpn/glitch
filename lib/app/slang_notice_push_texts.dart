@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../core/l10n/no_servers_text.dart';
 import '../data/db/tables.dart';
 import '../data/notices/notice_push_texts.dart';
 import '../data/repositories/notice_repository.dart';
@@ -31,7 +32,10 @@ class SlangNoticePushTexts implements NoticePushTexts {
       case NoticeKind.announcement:
         return (title: provider, body: notice.text ?? '');
       case NoticeKind.updateRefused:
-        return (title: provider, body: t.notificationCentre.kind.refused.text);
+        return (
+          title: provider,
+          body: refusedUpdateText(t, notice.refusalReason),
+        );
       case NoticeKind.newVersion:
         final version = notice.version ?? '';
         return notice.security

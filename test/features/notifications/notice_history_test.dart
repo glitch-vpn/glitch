@@ -377,6 +377,31 @@ void main() {
       expect(card.action, isNull);
     });
 
+    testWidgets('a refusal says why beside the code and the answer', (
+      tester,
+    ) async {
+      await _openStatic(
+        tester,
+        items: [
+          NoticeItem(
+            id: 1,
+            kind: NoticeKind.updateRefused,
+            providerId: 2,
+            providerName: 'SecureNet VPN',
+            statusCode: 404,
+            refusalReason: RefusalReason.deviceLimit,
+            text: 'Remove a device',
+            arrivedAt: _now,
+          ),
+        ],
+      );
+
+      expect(find.text('Device limit reached'), findsOneWidget);
+      expect(find.text('HTTP 404'), findsOneWidget);
+      expect(find.text('Remove a device'), findsOneWidget);
+      expect(find.text(_centre.kind.refused.text), findsNothing);
+    });
+
     testWidgets('Update is disabled where nothing handles it', (tester) async {
       await _openStatic(tester);
 

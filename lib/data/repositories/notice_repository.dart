@@ -28,6 +28,7 @@ class NoticeItem {
     this.version,
     this.security = false,
     this.statusCode,
+    this.refusalReason,
     this.readAt,
     this.withdrawnAt,
     this.pushedAt,
@@ -47,6 +48,9 @@ class NoticeItem {
   final String? version;
   final bool security;
   final int? statusCode;
+
+  /// Why the provider refused the update, where its answer said.
+  final RefusalReason? refusalReason;
   final DateTime arrivedAt;
   final DateTime? readAt;
 
@@ -55,6 +59,23 @@ class NoticeItem {
   final DateTime? pushedAt;
 
   bool get unread => readAt == null;
+
+  NoticeItem withRefusalReason(RefusalReason? refusalReason) => NoticeItem(
+    id: id,
+    kind: kind,
+    arrivedAt: arrivedAt,
+    providerId: providerId,
+    providerName: providerName,
+    text: text,
+    releaseNotes: releaseNotes,
+    version: version,
+    security: security,
+    statusCode: statusCode,
+    refusalReason: refusalReason,
+    readAt: readAt,
+    withdrawnAt: withdrawnAt,
+    pushedAt: pushedAt,
+  );
 }
 
 class NoticeRepository {
@@ -235,6 +256,7 @@ class NoticeRepository {
     int providerId, {
     required int statusCode,
     String? responseText,
+    RefusalReason? reason,
     required DateTime at,
   }) => _db.transaction(() async {
     final text = refusalPlainText(
@@ -244,7 +266,11 @@ class NoticeRepository {
     final body = text.isEmpty ? null : text;
     final updated = await _writeStandingRefusal(
       providerId,
-      NoticesCompanion(body: Value(body), statusCode: Value(statusCode)),
+      NoticesCompanion(
+        body: Value(body),
+        statusCode: Value(statusCode),
+        refusalReason: Value(reason),
+      ),
     );
     if (updated != 0) return false;
     return _insert(
@@ -254,6 +280,7 @@ class NoticeRepository {
       at: at,
       text: body,
       statusCode: statusCode,
+      refusalReason: reason,
     );
   });
 
@@ -351,6 +378,7 @@ class NoticeRepository {
     String? version,
     bool security = false,
     int? statusCode,
+    RefusalReason? refusalReason,
     DateTime? readAt,
   }) async {
     // An announcement that arrives hidden is decided as not pushed now: nothing
@@ -371,6 +399,7 @@ class NoticeRepository {
             version: Value(version),
             security: Value(security),
             statusCode: Value(statusCode),
+            refusalReason: Value(refusalReason),
             readAt: Value(readAt),
           ),
           mode: InsertMode.insertOrIgnore,
@@ -433,6 +462,7 @@ class NoticeRepository {
       version: notice.version,
       security: notice.security,
       statusCode: notice.statusCode,
+      refusalReason: notice.refusalReason,
       arrivedAt: notice.arrivedAt,
       readAt: notice.readAt,
       withdrawnAt: notice.withdrawnAt,

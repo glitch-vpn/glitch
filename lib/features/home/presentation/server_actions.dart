@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/open_kill_switch_setting.dart';
 import '../../../core/l10n/failure_text.dart';
+import '../../../core/l10n/no_servers_text.dart';
 import '../../../core/l10n/update_route_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
@@ -371,7 +372,8 @@ void toastRefusals(
         if (item.kind == NoticeKind.updateRefused &&
             item.withdrawnAt == null &&
             repeated.remove(item.providerId))
-          item,
+          // The list can still be the one from before this answer.
+          item.withRefusalReason(answers[item.providerId]!.refusalReason),
   ];
   if (notices.isNotEmpty) container.read(noticeArrivalsProvider).add(notices);
 
@@ -441,7 +443,7 @@ ToastContent _updateReport(
       failed.isEmpty
           ? null
           : dismissed
-          ? translations.notificationCentre.kind.refused.text
+          ? refusedUpdateText(translations, failed.values.single.refusalReason)
           : translations.serverSelection.updateAllFailed(n: failed.length);
   final rejected =
       refused.isEmpty

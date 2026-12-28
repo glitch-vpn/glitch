@@ -1663,7 +1663,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   (`refreshProvider`; an own group has none). Update and Update all name the providers whose downloads
   failed. Offline they say «No internet» once. A definitive refusal opens its item in the notification
   centre. Repeat refusals share one toast that opens the newest of those items, without another push.
-  A dismissed item stays hidden and the update names its provider in the error toast.
+  A dismissed item stays hidden and the update names its provider in the error toast. The item and each toast of one refusal
+  say the device limit, the spent traffic or the past end where the answer gave it (`refusedUpdateText`).
   A successful refresh, manual or scheduled, clears that provider's warning and its part of any toast,
   including one behind another toast or waiting on TV. `showReport` removes that provider in place.
   The names, counts and tap follow the providers left. The position and countdown stay the same.

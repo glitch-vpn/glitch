@@ -18891,7 +18891,7 @@ final class Schema55 extends i0.VersionedSchema {
     ),
     alias: null,
   );
-  late final Shape56 notices = Shape56(
+  late final Shape68 notices = Shape68(
     source: i0.VersionedTable(
       entityName: 'notices',
       withoutRowId: false,
@@ -18906,6 +18906,7 @@ final class Schema55 extends i0.VersionedSchema {
         _column_142,
         _column_143,
         _column_144,
+        _column_178,
         _column_145,
         _column_146,
         _column_147,
@@ -19097,6 +19098,49 @@ i1.GeneratedColumn<int> _column_177(String aliasedName) =>
       $customConstraints:
           'NOT NULL DEFAULT 0 CHECK (provider_content_edited IN (0, 1))',
       defaultValue: const i1.CustomExpression('0'),
+    );
+
+class Shape68 extends i0.VersionedTable {
+  Shape68({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get kind =>
+      columnsByName['kind']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get providerId =>
+      columnsByName['provider_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get body =>
+      columnsByName['body']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get endsAt =>
+      columnsByName['ends_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get version =>
+      columnsByName['version']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get security =>
+      columnsByName['security']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get statusCode =>
+      columnsByName['status_code']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get refusalReason =>
+      columnsByName['refusal_reason']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get dedupeKey =>
+      columnsByName['dedupe_key']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get arrivedAt =>
+      columnsByName['arrived_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get withdrawnAt =>
+      columnsByName['withdrawn_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get readAt =>
+      columnsByName['read_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get dismissedAt =>
+      columnsByName['dismissed_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get pushedAt =>
+      columnsByName['pushed_at']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_178(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'refusal_reason',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
     );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,

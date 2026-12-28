@@ -291,6 +291,27 @@ void main() {
       expect(text, endsWith('…'));
     });
 
+    test(
+      'gives the reason of the last refusal, after a recovery too',
+      () async {
+        final id = await provider();
+        for (final reason in [null, RefusalReason.deviceLimit]) {
+          await notices.recordUpdateRefused(
+            id,
+            statusCode: 404,
+            reason: reason,
+            at: now,
+          );
+        }
+        await notices.clearUpdateRefused(id, at: now);
+
+        expect(
+          (await notices.watchVisible().first).single.refusalReason,
+          RefusalReason.deviceLimit,
+        );
+      },
+    );
+
     test('keeps no text when the response had none', () async {
       final id = await provider();
       await notices.recordUpdateRefused(

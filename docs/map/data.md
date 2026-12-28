@@ -900,7 +900,8 @@ break device counting when a provider moves domains.
 - With servers, schema 55 keeps the device limit, the past end or the spent allowance on the subscription and, for spent
   traffic, the answer's expiry and reset instants. The same write replaces or clears them with the outcome.
   After a restart and a background fetch the row supplies those facts even when a `410` stops the schedule.
-  No provider text or address is part of that record.
+  No provider text or address is part of that record. The refusal's notice keeps the same reason in its own row
+  (`Notices.refusalReason`), so it says why after the update recovers.
 - `SubscriptionState.ended` is the end of the automatic updates, not of the plan: a `410` reads as a refused update,
   and as expired only once the plan's date has passed or the answer names a past end.
 - Without servers the record lives with the process. `RefreshScheduler.start` tries again at once. Until that try answers,

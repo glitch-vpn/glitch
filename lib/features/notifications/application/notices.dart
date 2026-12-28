@@ -32,6 +32,7 @@ class NoticeEntry {
     this.canUpdate = false,
     this.security = false,
     this.statusCode,
+    this.refusalReason,
   });
 
   final int noticeId;
@@ -52,6 +53,7 @@ class NoticeEntry {
   final bool canUpdate;
   final bool security;
   final int? statusCode;
+  final RefusalReason? refusalReason;
 }
 
 /// The notices the repository lists: every one not dismissed, newest first.
@@ -99,6 +101,7 @@ List<NoticeEntry> notices(Ref ref) {
             isNewerVersion(item.version!, runningVersion),
         security: item.security,
         statusCode: item.statusCode,
+        refusalReason: item.refusalReason,
         arrivedAt: item.arrivedAt,
         unread: item.unread,
       ),

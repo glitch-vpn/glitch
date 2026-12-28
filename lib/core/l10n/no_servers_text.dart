@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../../data/db/tables.dart' show RefusalReason;
 import '../../data/net/no_servers.dart';
 import '../../data/net/response_policy.dart';
 import '../../data/repositories/subscription_repository.dart';
@@ -104,6 +105,17 @@ String? _unreachableHost(Translations t, String? host, FetchFailure? failure) =>
       (final host?, FetchFailureKind.tls) => '$host · ${failure!.localized(t)}',
       (final host?, _) => host,
     };
+
+/// What a notice says of a refused update: why, where the provider said.
+String refusedUpdateText(Translations t, RefusalReason? reason) {
+  final words = t.subscription.noServers;
+  return switch (reason) {
+    RefusalReason.deviceLimit => words.deviceLimit,
+    RefusalReason.trafficUsed => words.trafficUsed,
+    RefusalReason.ended => words.expired,
+    null => t.notificationCentre.kind.refused.text,
+  };
+}
 
 NoServersWords spentTrafficWords(
   Translations$subscription$en labels,
