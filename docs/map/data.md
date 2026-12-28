@@ -399,10 +399,11 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   distinct addresses, even after a `304`. It commits one move per update. A further name in the new
   list waits for the next update. A pending move keeps an empty list from clearing servers, a refusal
   from stopping retries and a missing backup header from withdrawing the backup.
-- `SubscriptionRepository.whileAt` checks the address, pending move and last success and fetch times
-  in the transaction that writes each answer. A pasted link, a deletion or a newer answer can stop
-  the refresh before another download. The scheduler ignores an overtaken result. An error rolls back
-  the whole write, with selection and update route changes announced only after commit.
+- `SubscriptionRepository.whileAt` compares the stored revision inside each write transaction.
+  Changing the link or pending address, writing a list or fetch result (including a `304`), and
+  joining another subscription advance that revision in the same transaction. Even within one
+  second, an older answer cannot clear a newly joined list. The scheduler ignores an overtaken result.
+  An error rolls back the whole write. Selection and update route changes are announced only after commit.
   The move and the list land together, with validators, backup, profile address and fetch time cleared.
   A stop before the remaining details land leaves a full update due immediately. After a move the
   refresher asks `joinSameAddress` to join any copies and returns the surviving group to Home.
@@ -820,7 +821,7 @@ break device counting when a provider moves domains.
   and dismissing either copy of the same standing notice hides both.
   A sole provider rule group follows the subscription. Of two, the latest successful subscription supplies
   the profile, the older subscription keeps its place in the rule order and either switch being off keeps it off.
-  Schema 56 records whether the user edited the delivered rules or DNS. A new profile replaces those edits
+  Schema 55 records whether the user edited the delivered rules or DNS. A new profile replaces those edits
   as usual. A join can discard an obsolete delivery even on an ended list, but waits if it would lose an edit.
   Where the origin is unknown, including groups from an earlier schema, differing existing rules or settings
   keep the pair separate.

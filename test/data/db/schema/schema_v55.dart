@@ -965,6 +965,15 @@ class Subscriptions extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   late final GeneratedColumn<String> autoroutingUrl = GeneratedColumn<String>(
     'autorouting_url',
     aliasedName,
@@ -1142,6 +1151,7 @@ class Subscriptions extends Table with TableInfo {
     url,
     fallbackUrl,
     moveUrl,
+    revision,
     autoroutingUrl,
     etag,
     lastModified,
@@ -1283,6 +1293,14 @@ class RuleGroups extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> providerContentEdited = GeneratedColumn<int>(
+    'provider_content_edited',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL CHECK (provider_content_edited IN (0, 1))',
+  );
   late final GeneratedColumn<int> droppedEntryCount = GeneratedColumn<int>(
     'dropped_entry_count',
     aliasedName,
@@ -1324,6 +1342,7 @@ class RuleGroups extends Table with TableInfo {
     dnsServers,
     dnsDirectServers,
     dnsHosts,
+    providerContentEdited,
     droppedEntryCount,
     scopedToServerGroups,
     position,

@@ -77,7 +77,6 @@ import 'schema/schema_v51.dart';
 import 'schema/schema_v52.dart';
 import 'schema/schema_v53.dart';
 import 'schema/schema_v54.dart';
-import 'schema/schema_v55.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -3643,9 +3642,9 @@ void main() {
     expect(stored.map((notice) => notice.kind), [NoticeKind.newVersion]);
   });
 
-  test('v56 leaves the origin of existing routing changes unknown', () async {
-    final schema = await verifier.schemaAt(55);
-    final old = DatabaseAtV55(schema.newConnection());
+  test('v55 leaves the origin of existing routing changes unknown', () async {
+    final schema = await verifier.schemaAt(54);
+    final old = DatabaseAtV54(schema.newConnection());
     await old.customStatement(
       "INSERT INTO providers (name, kind) VALUES ('A', 'subscription')",
     );
@@ -3675,6 +3674,7 @@ void main() {
     addTearDown(db.close);
     final row = await db.select(db.subscriptions).getSingle();
     expect(row.state.name, 'rejected');
+    expect(row.revision, 0);
     expect(row.moveUrl, isNull);
     expect(row.keptListReason, isNull);
     expect(row.refusalExpiresAt, isNull);

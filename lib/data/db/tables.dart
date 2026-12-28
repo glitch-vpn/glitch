@@ -421,6 +421,7 @@ class Subscriptions extends Table {
   TextColumn get url => text()();
   TextColumn get fallbackUrl => text().nullable()();
   TextColumn get moveUrl => text().nullable()();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
 
   /// The `autorouting` address the last response named, kept to be shown and to
   /// be read again when the subscription answers `304`. Null once a response
