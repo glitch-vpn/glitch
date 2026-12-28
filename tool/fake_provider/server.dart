@@ -29,32 +29,41 @@ class FakeProviderServer {
     required DateTime Function() nowUtc,
     required Duration slowDelay,
     required List<String> liveLinks,
+    required bool isSecure,
     required void Function(String line)? onLog,
   }) : _fixtures = fixtures,
        _nowUtc = nowUtc,
        _slowDelay = slowDelay,
        _liveLinks = liveLinks,
+       _isSecure = isSecure,
        _onLog = onLog,
        _lastModifiedAt = _truncateToSeconds(nowUtc()) {
     _server.listen(_handleRequest);
   }
 
   /// [liveLinks] are servers that run, which the `live` scenario hands out.
+  /// With [security] the provider speaks https and shows its certificate.
   static Future<FakeProviderServer> start({
     int port = defaultFakeProviderPort,
     Random? random,
     DateTime Function()? nowUtc,
     Duration slowDelay = defaultSlowResponseDelay,
     List<String> liveLinks = const [],
+    SecurityContext? security,
     void Function(String line)? onLog,
   }) async {
-    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, port);
+    final address = InternetAddress.loopbackIPv4;
+    final server =
+        security == null
+            ? await HttpServer.bind(address, port)
+            : await HttpServer.bindSecure(address, port, security);
     return FakeProviderServer._(
       server,
       fixtures: FakeServerFixtures(random ?? Random.secure()),
       nowUtc: nowUtc ?? () => DateTime.now().toUtc(),
       slowDelay: slowDelay,
       liveLinks: liveLinks,
+      isSecure: security != null,
       onLog: onLog,
     );
   }
@@ -64,6 +73,7 @@ class FakeProviderServer {
   final DateTime Function() _nowUtc;
   final Duration _slowDelay;
   final List<String> _liveLinks;
+  final bool _isSecure;
   final void Function(String line)? _onLog;
 
   final LiveControlState control = LiveControlState();
@@ -85,11 +95,27 @@ class FakeProviderServer {
             ..hasRouting = true
             ..routing = base64.encode(utf8.encode(jsonEncode(profile)));
 
+  /// The address the `live` subscription says it has moved to.
+  Uri? movedTo;
+
+  /// While this is false, a request for `live` is cut off with no answer.
+  var answers = true;
+
+  /// Every request for `live` waits for it.
+  Future<void>? answersAfter;
+
+  /// How many times `live` was asked for, answered or not.
+  var timesAsked = 0;
+
+  Uri get liveUri => baseUri.replace(path: '/sub/live');
+
   int get port => _server.port;
 
   String get host => _server.address.address;
 
-  Uri get baseUri => Uri(scheme: 'http', host: host, port: port);
+  Uri get baseUri => Uri(scheme: _scheme, host: host, port: port);
+
+  String get _scheme => _isSecure ? 'https' : 'http';
 
   Future<void> close({bool force = true}) => _server.close(force: force);
 
@@ -652,6 +678,17 @@ class FakeProviderServer {
     await request.drain<void>();
 
     final scenario = rawScenario.replaceFirst(RegExp(r'/+$'), '');
+    if (scenario == 'live') {
+      timesAsked++;
+      await answersAfter;
+      if (!answers) {
+        final connection = await request.response.detachSocket(
+          writeHeaders: false,
+        );
+        connection.destroy();
+        return;
+      }
+    }
     final query = request.uri.queryParameters;
     final origin = _originOf(request);
     final now = _nowUtc();
@@ -806,6 +843,7 @@ class FakeProviderServer {
         headers['profile-title'] = 'Fake Provider';
       case 'live':
         headers['profile-title'] = liveProviderTitle;
+        if (movedTo case final address?) headers['new-url'] = '$address';
       case 'base64':
         headers['profile-title'] = 'Fake Provider (Base64)';
         encoding = query['encoding']?.toLowerCase() ?? 'base64';
@@ -1514,9 +1552,9 @@ class FakeProviderServer {
   String _originOf(HttpRequest request) {
     final hostHeader = request.headers.value(HttpHeaders.hostHeader)?.trim();
     if (hostHeader != null && hostHeader.isNotEmpty) {
-      return 'http://$hostHeader';
+      return '$_scheme://$hostHeader';
     }
-    return 'http://$host:$port';
+    return '$baseUri';
   }
 
   String _userinfoHeader({
