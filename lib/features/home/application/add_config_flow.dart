@@ -532,6 +532,16 @@ class AddConfigFlow extends ChangeNotifier {
     await ended.future;
   }
 
+  /// Whether step 3.1 says what a try of [providerId] came to, known once a
+  /// fetch that may be of it has ended.
+  Future<bool> tellsTriesOf(int providerId) async {
+    if (_createdProviderId case final created? when created != providerId) {
+      return false;
+    }
+    await fetchEnded;
+    return !_disposed && showsTriesOf(providerId);
+  }
+
   Completer<void>? _fetchEnded;
 
   void _endFetch() {

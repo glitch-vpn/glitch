@@ -23,10 +23,15 @@ class NoticeToastListener extends ConsumerStatefulWidget {
   const NoticeToastListener({
     required this.onTapped,
     required this.child,
+    this.refusalTold,
     super.key,
   });
 
   final ValueChanged<int> onTapped;
+
+  /// Whether what is open on the screen says itself that a provider refused,
+  /// which leaves the notice to the centre.
+  final Future<bool> Function(int providerId)? refusalTold;
   final Widget child;
 
   @override
@@ -49,11 +54,12 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
     super.dispose();
   }
 
-  void _raise(List<NoticeItem> allArrived) {
+  Future<void> _raise(List<NoticeItem> allArrived) async {
     // A new version is told by its own window while the app is on screen.
     final arrived = [
       for (final notice in allArrived)
-        if (notice.kind != NoticeKind.newVersion) notice,
+        if (notice.kind != NoticeKind.newVersion && !await _isTold(notice))
+          notice,
     ];
     if (!mounted ||
         arrived.isEmpty ||
@@ -71,6 +77,11 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
       context,
     )?.showReport(arrived, topicOf: topicOf, describe: _describe);
   }
+
+  Future<bool> _isTold(NoticeItem notice) async =>
+      mounted &&
+      _hasUpdate(notice) &&
+      (await widget.refusalTold?.call(notice.providerId!) ?? false);
 
   bool _hasUpdate(NoticeItem notice) =>
       notice.kind == NoticeKind.updateRefused && notice.providerId != null;

@@ -1846,7 +1846,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   as usual, and the empty one says why where its list would stand. `NoServersNotice` (`no_servers_notice.dart`) is the
   one drawing of why and of the step, in every Home, the choice's sheet and the table; `watchEmptySubscription` is its
   state, the last and the next try among it, and reads the scheduler's fetches, so the app's own try looks like Update.
-  - A try that fails toasts nothing: the page says why. Servers that came are toasted once by `ArrivedServersListener`,
+  - A try that fails toasts nothing: the page says why. A refusal while step 3.1 of the add steps stands over that
+    subscription raises no toast over them (`NoticeToastListener.refusalTold`); its notice is recorded and unread as any
+    other, and with the steps closed before the answer it is toasted. Servers that came are toasted once by `ArrivedServersListener`,
     from the shell, for each subscription, unless the add stepper open over that one says it: a stepper that fetches
     is asked once its fetch has ended (`AddConfigFlow.fetchEnded`).
   - A Home that lists providers turns to a subscription with no servers from whatever was open when the last server
