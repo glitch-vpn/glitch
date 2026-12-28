@@ -53,6 +53,10 @@ bool holdsOnlyHarmlessSettings(String link) {
         'tuic' ||
         'anytls' ||
         'mierus' ||
+        'socks' ||
+        'socks5' ||
+        'socks5h' ||
+        'http' ||
         'https':
       return _isHarmless(
         firstQueryValues(rawLinkQuery(text)),
