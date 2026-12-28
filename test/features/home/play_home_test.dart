@@ -33,8 +33,10 @@ import 'package:glitch/core/ui/selectable_button_semantics.dart';
 import 'package:glitch/core/ui/server_row_actions.dart';
 import 'package:glitch/data/db/tables.dart' show HomeStyle, NoticeKind;
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/open_provider_tile.dart';
+import 'package:glitch/features/home/presentation/ping_all_button.dart';
 import 'package:glitch/features/home/presentation/play_home_desktop.dart';
 import 'package:glitch/features/home/presentation/play_status_head.dart';
 import 'package:glitch/features/home/presentation/pool_pane_head.dart';
@@ -399,6 +401,44 @@ void main() {
     expect(play.right, playPhoneNarrow.width - metrics.spacingMd);
     expect(play.bottom, bar.top - metrics.spacingMd);
   });
+
+  for (final (mode, size) in [
+    (ShellMode.mobile, playPhone360),
+    (ShellMode.mobile, playTabletPortrait),
+    (ShellMode.desktopSimple, ShellMode.desktopSimple.frame),
+  ]) {
+    testWidgets('the last star leaves no Ping all in the list at $size', (
+      tester,
+    ) async {
+      final remote = homeGroups().first;
+      final stream =
+          StreamController<List<ProviderWithServers>>()..add([remote]);
+      addTearDown(stream.close);
+      await pumpPlayHome(
+        tester,
+        mode: mode,
+        size: size,
+        groupsStream: stream.stream,
+      );
+      ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      ).read(openProviderTileProvider.notifier).open(GroupKey.favourites);
+      await pumpFrames(tester);
+      expect(find.byType(PingAllButton), findsOneWidget);
+      stream.add([
+        ProviderWithServers(
+          provider: remote.provider,
+          servers: [
+            for (final server in remote.servers)
+              server.copyWith(favourite: false),
+          ],
+        ),
+      ]);
+      await pumpFrames(tester);
+      expect(find.text('Amsterdam 2'), findsOneWidget);
+      expect(find.byType(PingAllButton), findsNothing);
+    });
+  }
 
   group('a tablet held upright (LB1)', () {
     testWidgets('lists the servers across the width, Play centred in the bar', (

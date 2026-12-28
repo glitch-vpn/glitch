@@ -44,6 +44,7 @@ import 'every_provider_actions.dart';
 import 'group_focus.dart';
 import 'held_server_order.dart';
 import 'no_servers_notice.dart';
+import 'ping_all_button.dart';
 import 'server_actions.dart';
 import 'send_to_tv_from_options.dart';
 import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
@@ -683,7 +684,10 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                   group.kind.labelsPingAll
                       ? translations.serverSelection.pingAll
                       : null,
-              onMeasurePings: () => measureGroupPings(context, ref, group.key),
+              onMeasurePings:
+                  offersGroupPing(ref, group)
+                      ? () => measureGroupPings(context, ref, group.key)
+                      : null,
             )
             : subscription != null && provider != null
             ? SubscriptionSummary(

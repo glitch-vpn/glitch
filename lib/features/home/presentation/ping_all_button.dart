@@ -15,6 +15,14 @@ import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 
+/// An outlined row can be starred again, but only a running ping still
+/// needs its button when the last star goes.
+bool offersGroupPing(WidgetRef ref, ServerGroup group) =>
+    group.hasPingCandidates ||
+    ref.watch(
+      homeControllerProvider.select((home) => home.pinging.contains(group.key)),
+    );
+
 /// Ping all, and F1's stop face while its run is open. The gauge and the
 /// count are read here, so a window of results rebuilds this button and not
 /// the list it stands in. A press calls [onPressed] in either face: the

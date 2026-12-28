@@ -552,6 +552,38 @@ void main() {
       expect(settings.favouritesFolded, isFalse);
     });
 
+    testWidgets('removing the last star keeps Stop until the ping ends', (
+      tester,
+    ) async {
+      final store = await _store(favourites: ['Beta']);
+      final vpn = FakeVpnService()..holdPingRun = true;
+      final live = await _pumpLive(tester, store, vpn: vpn);
+      final ping = find.byTooltip(_labels.serverSelection.pingAll);
+      final before = ping.evaluate().length;
+      await tester.tap(ping.last);
+      await pumpFrames(tester);
+      final stop = find.byTooltip(
+        _labels.serverSelection.stopPing(measured: '0', total: '1'),
+      );
+      expect(stop, findsOneWidget);
+
+      await tester.tap(favouriteStarIn(_line('Beta').first));
+      await live.push(tester);
+      expect(stop, findsOneWidget);
+      await tester.tap(stop);
+      await tester.pump();
+      expect(vpn.pingSubscriptionCancelled, isTrue);
+      vpn.endPingRun();
+      await tester.pump(
+        advancedHomeContainer(
+          tester,
+        ).read(homeControllerProvider.notifier).pingCancelGrace,
+      );
+      await pumpFrames(tester);
+      expect(stop, findsNothing);
+      expect(ping, findsNWidgets(before - 1));
+    });
+
     for (final searching in [false, true]) {
       testWidgets('the last star leaves its row without Ping all, searching '
           '$searching', (tester) async {

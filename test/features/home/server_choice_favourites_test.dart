@@ -466,10 +466,12 @@ void main() {
         mode: ShellMode.desktopSimple,
       );
 
+      final before = tester.getCenter(_starOf('Beta'));
       await tester.tap(_starOf('Beta'));
       await live.push(tester);
 
       expect(find.byIcon(_icons.favouriteOutline), findsOneWidget);
+      expect(tester.getCenter(_starOf('Beta')), before);
       expect(starOpacity(tester, _starOf('Beta')), 1);
     });
 
@@ -548,6 +550,8 @@ void main() {
       await markFavourite(store.db, 'Beta');
       final live = await open(tester, store);
       expect(find.byIcon(_icons.favourite), findsOneWidget);
+      final ping = find.byTooltip(_labels.serverSelection.pingAll);
+      expect(ping, findsOneWidget);
 
       await tester.tap(_starOf('Beta'));
       await live.push(tester);
@@ -555,11 +559,13 @@ void main() {
       expect(find.text('Beta'), findsOneWidget);
       expect(find.byIcon(_icons.favouriteOutline), findsOneWidget);
       expect(find.byIcon(_icons.favourite), findsNothing);
+      expect(ping, findsNothing);
 
       await tester.tap(_starOf('Beta'));
       await live.push(tester);
 
       expect(find.byIcon(_icons.favourite), findsOneWidget);
+      expect(ping, findsOneWidget);
     });
 
     testWidgets('hides the Favourites row once the list is left', (

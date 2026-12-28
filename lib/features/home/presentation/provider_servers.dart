@@ -659,6 +659,7 @@ enum PaneActions { icons, labelled, aside }
 /// is the refresh the Update button shows. Ping all shows its own run.
 List<Widget> providerActions(
   BuildContext context,
+  WidgetRef ref,
   ProviderServersModel model,
   ProviderServersHandlers handlers, {
   required PaneActions actions,
@@ -696,7 +697,9 @@ List<Widget> providerActions(
             loading: updating,
             onPressed: () => unawaited(handlers.update(id)),
           ),
-    if (model.openServers.isNotEmpty)
+    if (group == null
+        ? model.allServers.isNotEmpty
+        : offersGroupPing(ref, group))
       PingAllButton(
         group: id is GroupKey ? id : null,
         everyProvider: id == autoTileId,
@@ -771,6 +774,7 @@ class ProviderPaneHead extends ConsumerWidget {
       if (actions != PaneActions.aside)
         ...providerActions(
           context,
+          ref,
           model,
           handlers,
           actions: actions,

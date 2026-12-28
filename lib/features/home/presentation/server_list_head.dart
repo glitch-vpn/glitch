@@ -22,7 +22,7 @@ class ServerListHead extends StatelessWidget {
 
   final GroupKey group;
   final int serverCount;
-  final VoidCallback onMeasurePings;
+  final VoidCallback? onMeasurePings;
 
   /// What the pulse is called where it is not «Check ping»: «Ping all» in
   /// Favourites.
@@ -42,11 +42,14 @@ class ServerListHead extends StatelessWidget {
           translations.serverCount(n: serverCount),
           style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
         ),
-        PingAllButton(
-          group: group,
-          restingName: pingLabel,
-          onPressed: onMeasurePings,
-        ),
+        if (onMeasurePings != null)
+          PingAllButton(
+            group: group,
+            restingName: pingLabel,
+            onPressed: onMeasurePings,
+          )
+        else
+          SizedBox(height: tokens.metrics.iconButton),
       ],
     );
   }

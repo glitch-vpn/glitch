@@ -826,9 +826,9 @@ class _GroupTable extends ConsumerWidget {
                 ? translations.serverSelection.pingAll
                 : translations.serverSelection.summary.checkPing,
         onMeasurePings:
-            group.members.isEmpty
-                ? null
-                : () => measureGroupPings(context, ref, group.key),
+            offersGroupPing(ref, group)
+                ? () => measureGroupPings(context, ref, group.key)
+                : null,
         refreshing: refreshing,
         onRefresh:
             provider != null &&
