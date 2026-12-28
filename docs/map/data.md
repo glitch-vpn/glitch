@@ -608,7 +608,8 @@ break device counting when a provider moves domains.
   reports what the hops were as two booleans on `FetchResponse`: whether every hop
   was on the user's own network, and whether any hop was `https`. The addresses themselves (`FetchResponse.asked`)
   serve only to find them in the provider's words, and are neither stored nor logged. What a response names is judged
-  against the strictest of the origin and those hops (`NamingSource`), so a local subscription that
+  against the strictest of the origin and those hops (`NamingSource`). A failed fetch is judged by the hops it took, as
+  a successful one is. So a local subscription that
   redirects out lends the host it lands on nothing, and an `https` hop under an `http` origin cannot
   name `http` addresses. A fetch made for a named address (the `autorouting` profile) tightens the
   source for what its own body names. Each is also held
