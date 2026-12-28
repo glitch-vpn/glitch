@@ -28,8 +28,11 @@ enum NoServersReason {
   /// The panel said that the subscription is on as many devices as it takes.
   deviceLimit,
 
-  /// The provider asked for payment or the subscription has expired.
+  /// The subscription has expired.
   ended,
+
+  /// The provider asked for payment without a past end or a spent allowance.
+  paymentRequired,
 
   /// The allowance in this answer has been used up.
   trafficUsed,
@@ -188,7 +191,7 @@ NoServers noServersIn({
     _ when saysDeviceLimit(headers) => NoServersReason.deviceLimit,
     _ when !(traffic?.expiresAt?.isAfter(now) ?? true) => NoServersReason.ended,
     _ when traffic?.isSpentAt(now) ?? false => NoServersReason.trafficUsed,
-    402 => NoServersReason.ended,
+    402 => NoServersReason.paymentRequired,
     _
         when refused &&
             traffic?.expiresAt == null &&

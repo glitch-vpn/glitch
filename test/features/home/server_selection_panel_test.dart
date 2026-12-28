@@ -135,7 +135,13 @@ void main() {
         ('distant end', null, 10),
         if (state == SubscriptionState.paymentRequired) ('past end', 20, -1),
       ]) {
-        test('puts $words before the $other', () {
+        final expected = switch ((days, used)) {
+          (-1, _) => _labels.subscription.expired,
+          (_, 20) when state == SubscriptionState.paymentRequired =>
+            _labels.serverSelection.meta.trafficEnded,
+          _ => words,
+        };
+        test('says $expected for $state with $other', () {
           final fact = providerFactText(
             _labels,
             group: providerWithServer(id),
@@ -148,7 +154,11 @@ void main() {
             ),
             now: _now,
           );
-          expect(fact, (text: words, tone: DeadlineTone.danger, wraps: false));
+          expect(fact, (
+            text: expected,
+            tone: DeadlineTone.danger,
+            wraps: false,
+          ));
         });
       }
     }

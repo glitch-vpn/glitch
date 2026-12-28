@@ -30,6 +30,7 @@ void main() {
       NoServersReason.noSubscription: isA<PasteAnotherLink>(),
       NoServersReason.trafficUsed: opens(ProviderPage.renew, _account),
       NoServersReason.ended: opens(ProviderPage.renew, _account),
+      NoServersReason.paymentRequired: opens(ProviderPage.renew, _account),
       NoServersReason.refused: isA<PasteAnotherLink>(),
       NoServersReason.unreadable: opens(ProviderPage.support, _support),
       NoServersReason.empty: opens(ProviderPage.support, _support),
@@ -100,6 +101,7 @@ void main() {
       expect(shown, [
         NoServersReason.deviceLimit,
         NoServersReason.ended,
+        NoServersReason.paymentRequired,
         NoServersReason.trafficUsed,
         NoServersReason.refused,
         NoServersReason.unreadable,

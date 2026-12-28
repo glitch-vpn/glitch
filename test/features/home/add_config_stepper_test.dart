@@ -210,16 +210,19 @@ bool _addEnabled(WidgetTester tester) =>
 void main() {
   setUpAll(loadAppFonts);
 
-  for (final (state, title) in [
-    (SubscriptionState.paymentRequired, 'Payment required'),
-    (SubscriptionState.ok, 'Traffic used up'),
+  for (final (state, down, title) in [
+    (SubscriptionState.paymentRequired, 1, 'Payment required'),
+    (SubscriptionState.paymentRequired, 99, 'Traffic used up'),
+    (SubscriptionState.ok, 99, 'Traffic used up'),
   ]) {
-    testWidgets('the added list says $title before Done', (tester) async {
+    testWidgets('the added $state list says $title before Done', (
+      tester,
+    ) async {
       final added = AddedSubscription.fromSubscription(
         subscriptionWithProvider(
           state: state,
           trafficUp: 1,
-          trafficDown: 99,
+          trafficDown: down,
           trafficTotal: 100,
         ),
         serverCount: 2,
@@ -235,8 +238,8 @@ void main() {
         ],
       );
       expect(find.text(title), findsOneWidget);
-      if (state == SubscriptionState.paymentRequired) {
-        expect(find.text('Traffic used up'), findsNothing);
+      if (down == 99) {
+        expect(find.text('Payment required'), findsNothing);
       }
     });
   }

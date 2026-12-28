@@ -66,12 +66,12 @@ class HomeScreen extends ConsumerWidget {
     final subscription = watchStatusSubscription(ref, context.shellMode);
     if (subscription == null) return null;
     // Which words the deadline takes turns with the time, not whether it is.
-    final deadline = deadlineOf(
+    final status = statusOf(
       subscription,
+      context.t.subscription,
       DeadlineSlot.note,
       ref.watch(clockProvider)(),
     );
-    final status = statusOf(subscription, context.t.subscription, deadline);
     if (!status.hasPhoneLine) return null;
     return SubscriptionStatusHost(mode: context.shellMode);
   }

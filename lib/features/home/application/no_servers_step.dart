@@ -44,6 +44,7 @@ String? supportAddressFor(
     NoServersReason.providerDown ||
     NoServersReason.noSubscription => null,
     NoServersReason.deviceLimit ||
+    NoServersReason.paymentRequired ||
     NoServersReason.ended ||
     NoServersReason.trafficUsed ||
     NoServersReason.refused ||
@@ -72,7 +73,9 @@ NoServersStep noServersStepFor(
       (ProviderPage.account, account),
       (ProviderPage.support, support),
     ],
-    NoServersReason.ended || NoServersReason.trafficUsed => [
+    NoServersReason.paymentRequired ||
+    NoServersReason.ended ||
+    NoServersReason.trafficUsed => [
       (ProviderPage.renew, account),
       (
         unopened.contains(account) ? ProviderPage.support : ProviderPage.renew,

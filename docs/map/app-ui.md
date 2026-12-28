@@ -1657,7 +1657,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `GlitchContainerHeader` between the title and the close button, in the sheet and the drawer alike) — reset runs `refreshEverySubscription` (the subscriptions
   together, with any entries that did not read in the same toast). The first line names the providers with
   unreadable entries. The count includes unnamed entries, whose placeholder and reason stay out of the toast.
-  A 402 without servers reports the ended plan alone. The pulse runs
+  A 402 without servers reports the plan's status alone. The pulse runs
   `measureEveryProviderPings` (the providers one after another, so the core never gets two runs at once).
   Update shows the loader while its refresh runs. Ping all, while a run is open, is the stop face:
   `PingAllButton` draws `PingGauge` (F1), a 16 ring whose arc is the share of links measured, and a press
@@ -1746,7 +1746,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `confirmsCopy`), disabled until the core has reported one; it is an overlay entry anchored above the bar,
   because a `Stack` does not hit-test a child outside its own box and the controls would be dead.
 - With servers, the add summary (`AddedSummary`, including TV84) keeps Done and the facts. Its warning follows
-  `providerFact` in order of payment required, an expired plan, then traffic used up. The live details
+  `providerFact` in order of an expired plan, traffic used up, then payment required. The live details
   supply the same facts as the first fetch. In TV84 the provider name gives its second line to the warning
   so the masked address stays in view.
 - **A subscription's details** (`subscription_details_body.dart`, B-0200's AS12, AP10, AM14, and under step 4 of
@@ -1762,8 +1762,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `subscriptionDetailsProvider`.
 - A row's Delete opens F13 and deletes nothing itself; a group deleted from K10 or a server from K11 is
   refused while the tunnel is on it, by the repository.
-- While servers remain, K10's `providerFact` (`core/format/deadline.dart`) puts the provider's «Payment required»
-  or «Expired» first, in one line of `danger-fg`. Next come a past end, spent traffic, an end under a week away,
+- While servers remain, K10's `providerFact` (`core/format/deadline.dart`) puts a past end first,
+  followed by spent traffic and payment required, in one line of `danger-fg`. Next come an end under a week away,
   metered traffic (`formatBytesAgainst` chooses the unit), then the server count. Later dates stay in K11.
   The provider radios in Play and diagnostics give the same fact to a screen reader as their value.
   A shelf tile's meta takes one line while it fits beside the ping and, for a counted end and Auto's caption, else two, broken at its last ordinary space: the strings hold a number to its unit with a no-break space. The tile grows with the system's text (`TvLayout.tileSize`), its insets as they are. K11's summary draws a plan with no cap (`trafficTotal` null: the refresher stores

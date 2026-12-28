@@ -26,7 +26,7 @@ import 'ping_all_button.dart';
 /// at the left, refresh and ping at the right), and when the subscription was
 /// last updated. A subscription that did not answer well
 /// draws its one danger line in place of the figures.
-class SubscriptionSummary extends StatelessWidget {
+class SubscriptionSummary extends ConsumerWidget {
   const SubscriptionSummary({
     required this.group,
     required this.subscription,
@@ -51,7 +51,7 @@ class SubscriptionSummary extends StatelessWidget {
   final VoidCallback? onOpenSupport;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final translations = context.t;
     final labels = translations.subscription;
@@ -59,7 +59,9 @@ class SubscriptionSummary extends StatelessWidget {
     final body = tokens.typography.bodyS;
     final updatedAt = subscription.lastSuccessAt?.toLocal();
 
-    final line = subscription.line(labels);
+    final line = watchDated(ref, [
+      subscription.expiresAt,
+    ], (now) => subscription.line(labels, now));
 
     return Column(
       mainAxisSize: MainAxisSize.min,
