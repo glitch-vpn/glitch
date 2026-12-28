@@ -253,7 +253,7 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   some 20 KB over one connection and fails where the network cuts its connections before that, after 12 to
   20 seconds by its distance; a good one costs some 30 KB more. The core checks only through Google's two
   `generate_204` pages, the default among them: with any other ping address there is no check. The pings the app begins by itself (a server just added,
-  a changed address, a download choosing its server) and those of a diagnostics run never pass it, so they
+  a changed address, a download choosing its server) never pass it, so they
   stay light on mobile data and such a server looks good to them. With an engine pinned in settings the ping
   carries it: the core measures every link on that engine alone, and a link it cannot carry comes back not alive with the core's reason.
   Under Auto Home sends each server to the engine that a connect to it alone would take (`enginesCarrying`), one run an engine
@@ -1329,7 +1329,11 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   by the controller and handed to `startDiagnostics`; the step's caption is arithmetic). The report says the provider's whole count (`serversTotal`) and how many the run
   checked (`serversChecked`); servers outside the run are not listed.
 - It pings every server of the run together, each on the engine that carries it (`measurePingsOnEngines`), with no connection; each answer stands in its
-  server's state as it comes. Then it takes the servers one at a time: a relay on the engine that carries the
+  server's state as it comes. The run passes `checkCut`, as a ping the user pressed does, since the check pages are
+  too small to meet a cut: a server whose connections the network cuts fails with «Connection closed» and code `cut`
+  in the report, though its pages answer. The Windows service says only `unreachable`, so there such a server stands as
+  one that answered with a failed ping: a slow network looks the same, and the report guesses nothing. Where the first
+  check address is not one the core can look for a cut over, the check stays off. Then it takes the servers one at a time: a relay on the engine that carries the
   server, and, through it, every check address at once (each waits at most `CheckClient.defaultTimeout`, 10 s,
   so a silent server costs about that, a living one about a second). By default these are the no-content pages of
   Google, Cloudflare, Microsoft and Apple and the echo of the exit's IPv4 and IPv6. The list is shown
