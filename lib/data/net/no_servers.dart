@@ -42,6 +42,9 @@ enum NoServersReason {
   /// Any other `4xx`.
   refused,
 
+  /// The address redirects from `https` to plain `http`.
+  insecureRedirect,
+
   /// The answer lists servers, none of which this app reads.
   unreadable,
 
@@ -126,11 +129,13 @@ class NoServers {
           ? reasonOnceRefilled ?? reason
           : reason;
 
-  /// [reason] where it is one a provider refuses for.
+  /// [reason] where it is one that is kept and told beside the servers from
+  /// before.
   RefusalReason? get refusalReason => switch (reason) {
     NoServersReason.deviceLimit => RefusalReason.deviceLimit,
     NoServersReason.trafficUsed => RefusalReason.trafficUsed,
     NoServersReason.ended => RefusalReason.ended,
+    NoServersReason.insecureRedirect => RefusalReason.insecureRedirect,
     _ => null,
   };
 
@@ -242,7 +247,7 @@ NoServers noServersIn({
 }) {
   final code = switch (status) {
     StatusCode(:final value) => value,
-    TransportFailed() => null,
+    TransportFailed() || InsecureRedirect() => null,
   };
   if (code == 304) return const NoServers(NoServersReason.empty);
   final failure =
@@ -261,6 +266,7 @@ NoServers noServersIn({
 
   final traffic = metadata.userinfo;
   NoServersReason reasonWhen({required bool isSpent}) => switch (code) {
+    null when status is InsecureRedirect => NoServersReason.insecureRedirect,
     null => offline ? NoServersReason.offline : NoServersReason.unreachable,
     >= 500 || 408 || 429 => NoServersReason.providerDown,
     200 when document?.isWebPage ?? false => NoServersReason.noSubscription,

@@ -56,11 +56,23 @@ class HopTrail {
   String? newUrl;
   String? newDomain;
 
+  /// Whether the last redirect led from `https` to plain `http`, which is refused
+  /// ([redirectAllowed]).
+  bool endedAtInsecureRedirect = false;
+
   void redirect(int status, HttpHeaders headers, Uri? next) {
     if (!redirected) {
       newUrl = headers['new-url']?.singleOrNull;
       newDomain = headers['new-domain']?.singleOrNull;
     }
+    final from = asked.last;
+    final location = Uri.tryParse(
+      headers.value(HttpHeaders.locationHeader) ?? '',
+    );
+    endedAtInsecureRedirect =
+        location != null &&
+        from.isScheme('https') &&
+        from.resolveUri(location).isScheme('http');
     _permanent &=
         status == HttpStatus.movedPermanently ||
         status == HttpStatus.permanentRedirect;

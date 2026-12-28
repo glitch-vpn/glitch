@@ -435,8 +435,13 @@ void main() {
 
       expect(
         await fetch(url, leaveFor([url, target])),
-        failsWith(TransportFailure.unreachable),
+        isA<FetchResponse>().having(
+          (response) => response.status,
+          'status',
+          isA<InsecureRedirect>(),
+        ),
       );
+      expect(given.end, isNull);
       expect(asked, 1);
       expect(requests, isEmpty);
     });

@@ -1234,6 +1234,7 @@ class _Translations$subscription$noServers$es extends Translations$subscription$
 	@override String get trafficUsed => 'Tráfico agotado';
 	@override String resets({required Object date}) => 'Se restablece ${date}';
 	@override String get noSubscription => 'No hay ninguna suscripción en este enlace';
+	@override String get insecureRedirect => 'El enlace lleva a http inseguro';
 	@override String get unsupportedFormat => 'Formato no admitido';
 	@override String get killSwitch => 'Descarga bloqueada por Kill switch';
 	@override String get connectOrTurnOff => 'Conéctate o desactiva Kill switch';
@@ -2975,6 +2976,7 @@ extension on TranslationsEs {
 			'subscription.noServers.trafficUsed' => 'Tráfico agotado',
 			'subscription.noServers.resets' => ({required Object date}) => 'Se restablece ${date}',
 			'subscription.noServers.noSubscription' => 'No hay ninguna suscripción en este enlace',
+			'subscription.noServers.insecureRedirect' => 'El enlace lleva a http inseguro',
 			'subscription.noServers.unsupportedFormat' => 'Formato no admitido',
 			'subscription.noServers.killSwitch' => 'Descarga bloqueada por Kill switch',
 			'subscription.noServers.connectOrTurnOff' => 'Conéctate o desactiva Kill switch',
@@ -3250,9 +3252,9 @@ extension on TranslationsEs {
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla más en modo Avanzado', other: '${n} reglas más en modo Avanzado', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla con servidor está en «Tabla»', other: '${n} reglas con servidor están en «Tabla»', ), 
 			'settings.routing.adsPreset' => 'Anuncios y rastreadores',
-			'settings.routing.ownServers' => 'Solo sus servidores',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.ownServers' => 'Solo sus servidores',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Sin efecto con el Auto general',
 			'settings.routing.outOfForce.chosenServers' => 'Sin efecto en los servidores elegidos',
 			'settings.routing.outOfForce.providerAuto' => 'Auto de este proveedor',

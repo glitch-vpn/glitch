@@ -918,6 +918,7 @@ void main() {
         for (final answer in [
           refused,
           const NoServers(NoServersReason.noSubscription),
+          const NoServers(NoServersReason.insecureRedirect),
         ]) {
           testWidgets(
             'Paste link replaces the address after ${answer.reason.name}',

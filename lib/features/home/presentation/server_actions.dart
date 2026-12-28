@@ -464,10 +464,13 @@ ToastContent _updateReport(
       refused.isEmpty &&
       profile == null &&
       !offline;
+  final leadsToInsecure =
+      failed.length == 1 &&
+      failed.values.single.refusalReason == RefusalReason.insecureRedirect;
   final failure =
       failed.isEmpty
           ? null
-          : dismissed
+          : dismissed || leadsToInsecure
           ? refusedUpdateText(translations, failed.values.single.refusalReason)
           : translations.serverSelection.updateAllFailed(n: failed.length);
   final rejected =

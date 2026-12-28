@@ -315,6 +315,7 @@
       "trafficUsed": "Trafik bitti",
       "resets": "Sıfırlanma $date",
       "noSubscription": "Bu bağlantıda abonelik yok",
+      "insecureRedirect": "Bağlantı güvensiz http'ye yönlendiriyor",
       "unsupportedFormat": "Sunucu biçimi desteklenmiyor",
       "killSwitch": "Kill switch indirmeyi engelliyor",
       "connectOrTurnOff": "Bağlanın veya Kill switch'i kapatın",

@@ -463,6 +463,21 @@ void main() {
         await close(tester);
       });
 
+      testWidgets('an update says that the link leads to plain http', (
+        tester,
+      ) async {
+        await open(tester, [
+          FetchResponse.failed(const InsecureRedirect()),
+          fetchResponse(304),
+        ]);
+        await updateAll(tester);
+        expect(
+          find.textContaining('Example VPN\nLink leads to insecure http'),
+          findsOneWidget,
+        );
+        await close(tester);
+      });
+
       testWidgets('a retry outside Home leaves the other refusal tappable', (
         tester,
       ) async {

@@ -30,6 +30,12 @@ final class TransportFailed extends FetchStatus {
   String toString() => 'TransportFailed(${failure.name})';
 }
 
+/// The address answered with a redirect from `https` to plain `http`, which is
+/// never followed: the same link leads there again however often it is asked.
+final class InsecureRedirect extends FetchStatus {
+  const InsecureRedirect();
+}
+
 /// Named apart because the transport can tell them apart, not because the
 /// decision differs: all four are transient.
 enum TransportFailure { unreachable, dns, tls, timeout }
@@ -107,7 +113,7 @@ FetchOutcome outcomeFor({
   required ResponseBody body,
   Duration? retryAfter,
 }) => switch (status) {
-  TransportFailed() => const Transient(),
+  TransportFailed() || InsecureRedirect() => const Transient(),
   StatusCode(:final value) => switch (value) {
     200 => _bodyOutcome(body, paymentRequired: false),
     402 => _bodyOutcome(body, paymentRequired: true),
@@ -132,6 +138,7 @@ enum FetchFailureKind {
   tls,
   notFound,
   rejected,
+  insecureRedirect,
   other,
 }
 
@@ -158,6 +165,7 @@ FetchFailure fetchFailureOf(FetchStatus status) => switch (status) {
     },
     chosenRoute: chosenRoute,
   ),
+  InsecureRedirect() => const FetchFailure(FetchFailureKind.insecureRedirect),
   StatusCode(:final value) => FetchFailure(switch (value) {
     404 => FetchFailureKind.notFound,
     429 => FetchFailureKind.tooManyRequests,
@@ -176,8 +184,8 @@ const firstFetchLongestWait = Duration(seconds: 5);
 const firstFetchDefaultWait = Duration(seconds: 2);
 
 /// How long the add stepper waits before dialling again, or null when the
-/// failure is certain: `404`, the other `4xx` and an unexpected status answer
-/// the same way again. A connection that broke or an address that did not answer
+/// failure is certain: `404`, the other `4xx`, an insecure redirect and an
+/// unexpected status answer the same way again. A connection that broke or an address that did not answer
 /// is a weak network as often as a closed one. [retries] is how many tries were
 /// repeated already: a timeout spends its own long budget each time, so it is
 /// repeated once.
@@ -196,7 +204,9 @@ Duration? firstFetchRetryDelay(
       return firstFetchDefaultWait;
     case FetchFailureKind.other:
       return failure.status == null ? firstFetchDefaultWait : null;
-    case FetchFailureKind.notFound || FetchFailureKind.rejected:
+    case FetchFailureKind.notFound ||
+        FetchFailureKind.rejected ||
+        FetchFailureKind.insecureRedirect:
       return null;
   }
 }

@@ -48,6 +48,7 @@ String? supportAddressFor(
     NoServersReason.ended ||
     NoServersReason.trafficUsed ||
     NoServersReason.refused ||
+    NoServersReason.insecureRedirect ||
     NoServersReason.unreadable ||
     NoServersReason.empty => opensInBrowser(support) ? support : null,
   };
@@ -68,7 +69,9 @@ NoServersStep noServersStepFor(
     NoServersReason.offline ||
     NoServersReason.unreachable ||
     NoServersReason.providerDown => const <(ProviderPage, String?)>[],
-    NoServersReason.refused || NoServersReason.noSubscription => null,
+    NoServersReason.refused ||
+    NoServersReason.insecureRedirect ||
+    NoServersReason.noSubscription => null,
     NoServersReason.deviceLimit => [
       (ProviderPage.account, account),
       (ProviderPage.support, support),

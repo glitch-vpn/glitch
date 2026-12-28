@@ -315,6 +315,7 @@
       "trafficUsed": "流量已用完",
       "resets": "$date 重置",
       "noSubscription": "此链接下没有订阅",
+      "insecureRedirect": "链接指向不安全的 http",
       "unsupportedFormat": "不支持的服务器格式",
       "killSwitch": "断网保护阻止了下载",
       "connectOrTurnOff": "请连接 VPN 或关闭断网保护",

@@ -68,6 +68,10 @@ NoServersWords noServersWords(
       title: failure?.localized(t) ?? t.addConfig.failure.other,
       detail: null,
     ),
+    NoServersReason.insecureRedirect => (
+      title: words.insecureRedirect,
+      detail: null,
+    ),
     NoServersReason.unreadable => (
       title: words.unsupportedFormat,
       detail: null,
@@ -106,13 +110,14 @@ String? _unreachableHost(Translations t, String? host, FetchFailure? failure) =>
       (final host?, _) => host,
     };
 
-/// What a notice says of a refused update: why, where the provider said.
+/// What a notice or a toast says of a refused update: why, where it is known.
 String refusedUpdateText(Translations t, RefusalReason? reason) {
   final words = t.subscription.noServers;
   return switch (reason) {
     RefusalReason.deviceLimit => words.deviceLimit,
     RefusalReason.trafficUsed => words.trafficUsed,
     RefusalReason.ended => words.expired,
+    RefusalReason.insecureRedirect => words.insecureRedirect,
     null => t.notificationCentre.kind.refused.text,
   };
 }

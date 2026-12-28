@@ -16,6 +16,7 @@ import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/tv_focus.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/features/home/presentation/server_actions.dart';
@@ -473,6 +474,25 @@ void main() {
       await pumpTvProviders(tester, rows: rows);
       await _openDetails(tester);
       expect(find.text(_t.subscription.updateRejected), findsOneWidget);
+      expect(find.text(_t.subscription.updateFailed), findsNothing);
+    });
+
+    testWidgets('Details of a subscription with no servers says that its link '
+        'leads to plain http', (tester) async {
+      final rows = NoServersStore(
+        subscriptionWithProvider(
+          providerId: 2,
+          state: SubscriptionState.transient,
+          noServers: const NoServers(NoServersReason.insecureRedirect),
+        ),
+      );
+      await pumpTvProviders(tester, rows: rows);
+      await _openDetails(tester);
+
+      expect(
+        find.text(_t.subscription.noServers.insecureRedirect),
+        findsOneWidget,
+      );
       expect(find.text(_t.subscription.updateFailed), findsNothing);
     });
 
