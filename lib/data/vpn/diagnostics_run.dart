@@ -155,7 +155,11 @@ final class _Run implements DiagnosticsRun {
     StackTrace? failureTrace;
     var closed = false;
     final subscription = vpn
-        .measurePingsOnEngines(servers, probeUrl: checkAddresses.first)
+        .measurePingsOnEngines(
+          servers,
+          probeUrl: checkAddresses.first,
+          checkCut: true,
+        )
         .listen(
           (result) {
             if (!_stopRequested) onResult(result);
@@ -256,7 +260,7 @@ final class _Run implements DiagnosticsRun {
 
   Future<void> _checkServers(List<SavedServer> saved) async {
     final pings = await _pingServers(saved);
-    final silent = pings.where((ping) => ping.milliseconds == null).length;
+    final silent = pings.where((ping) => !ping.reachedServer).length;
     _timeLeft.start(silent: silent, living: saved.length - silent);
     _emit();
 
@@ -281,7 +285,7 @@ final class _Run implements DiagnosticsRun {
       );
       if (outcome == null) break;
       _timeLeft.finished(
-        living: ping.milliseconds != null,
+        living: ping.reachedServer,
         took: _now().difference(startedAt),
       );
       _step(index, outcome);
@@ -355,6 +359,7 @@ final class _Run implements DiagnosticsRun {
               DiagnosticFailureKind.other,
             ),
             _ when result.alive => _Ping.answered(result.delayMs),
+            _ when result.wasCut => const _Ping.cut(),
             _ => unreachable,
           });
         });
@@ -509,6 +514,15 @@ final class _Run implements DiagnosticsRun {
           log: List.of(log),
         );
       }
+      // The check pages are too small to meet the cut.
+      if (ping.wasCut) {
+        return ServerFailed(
+          server: described,
+          failure: ping.failure!,
+          engine: engine,
+          log: List.of(log),
+        );
+      }
       return ServerAnswered(
         server: described,
         pingMilliseconds: pingMilliseconds,
@@ -558,6 +572,17 @@ final class _Ping {
     : milliseconds = null,
       failure = DiagnosticFailure(kind: kind, code: DiagnosticFailureCode.ping);
 
+  const _Ping.cut()
+    : milliseconds = null,
+      failure = const DiagnosticFailure(
+        kind: DiagnosticFailureKind.closed,
+        code: DiagnosticFailureCode.cut,
+      );
+
   final int? milliseconds;
   final DiagnosticFailure? failure;
+
+  bool get wasCut => failure?.code == DiagnosticFailureCode.cut;
+
+  bool get reachedServer => milliseconds != null || wasCut;
 }

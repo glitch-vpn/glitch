@@ -6,6 +6,8 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/data/net/check_addresses.dart'
+    show defaultCheckAddresses;
 import 'package:glitch/data/net/check_client.dart';
 import 'package:glitch/data/repositories/config_repository.dart'
     show ProviderWithServers;
@@ -170,7 +172,7 @@ void main() {
         [harness.linkOf(1), harness.linkOf(2)],
       ]);
       expect(harness.vpn.pingedProbeUrls, [_addresses.first]);
-      expect(harness.vpn.pingedForCut, [false]);
+      expect(harness.vpn.pingedForCut, [true]);
     });
   });
 
@@ -212,6 +214,40 @@ void main() {
       _settle(async);
       final answered = harness.latest.servers.single as ServerAnswered;
       expect(answered.pingFailure?.kind, DiagnosticFailureKind.other);
+    });
+  });
+
+  group('a server whose pages answer though the network cuts it', () {
+    ServerCheck checkedAfter(String pingError, List<String> addresses) {
+      late ServerCheck checked;
+      fakeAsync((async) {
+        final harness = _Harness(servers: 1, addresses: addresses);
+        harness.vpn
+          ..pingDelays = {}
+          ..pingError = pingError;
+        harness.start();
+        _settle(async);
+        expect(harness.vpn.pingedForCut, [true]);
+        checked = harness.latest.servers.single;
+      });
+      return checked;
+    }
+
+    test('fails with the cut as its reason', () {
+      final failed =
+          checkedAfter(
+                'the server stops carrying a connection after its first kilobytes',
+                _addresses,
+              )
+              as ServerFailed;
+      expect(failed.failure.kind, DiagnosticFailureKind.closed);
+      expect(failed.failure.code, DiagnosticFailureCode.cut);
+    });
+
+    test('answers with a failed ping where the core does not name a cut', () {
+      final answered =
+          checkedAfter('unreachable', defaultCheckAddresses) as ServerAnswered;
+      expect(answered.pingFailure?.kind, DiagnosticFailureKind.unreachable);
     });
   });
 
