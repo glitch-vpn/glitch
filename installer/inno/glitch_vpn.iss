@@ -236,6 +236,76 @@ var
   HotspotNotRestored: String;
 
 // ---------------------------------------------------------------------------
+//  Windows' own tools and modules
+// ---------------------------------------------------------------------------
+function SetEnvironmentVariable(Name, Value: String): Integer;
+  external 'SetEnvironmentVariableW@kernel32.dll stdcall';
+
+{ The same function: a null Value removes the variable. }
+function RemoveEnvironmentVariable(Name: String; Value: Cardinal): Integer;
+  external 'SetEnvironmentVariableW@kernel32.dll stdcall';
+
+function GetEnvironmentStrings: Cardinal;
+  external 'GetEnvironmentStringsW@kernel32.dll stdcall';
+
+function FreeEnvironmentStrings(Variables: Cardinal): Integer;
+  external 'FreeEnvironmentStringsW@kernel32.dll stdcall';
+
+function TextLength(Text: Cardinal): Integer;
+  external 'lstrlenW@kernel32.dll stdcall';
+
+function CopyText(Copied: String; Text: Cardinal; Size: Integer): Cardinal;
+  external 'lstrcpynW@kernel32.dll stdcall';
+
+{ Removes every variable that chooses the .NET runtime, or what is loaded into it. }
+procedure RemoveRuntimeVariables;
+var
+  Variables, Next: Cardinal;
+  Variable, Name: String;
+begin
+  Variables := GetEnvironmentStrings;
+  Next := Variables;
+  while TextLength(Next) > 0 do
+  begin
+    SetLength(Variable, TextLength(Next));
+    CopyText(Variable, Next, Length(Variable) + 1);
+    Next := Next + Cardinal(Length(Variable) + 1) * 2;
+    Name := Uppercase(Copy(Variable, 1, Pos('=', Variable) - 1));
+    if (Pos('COR_', Name) = 1) or (Pos('COMPLUS_', Name) = 1) or (Pos('APPDOMAIN_MANAGER_', Name) = 1) then
+      RemoveEnvironmentVariable(Name, 0);
+  end;
+  FreeEnvironmentStrings(Variables);
+end;
+
+{ Every program started from here on inherits this. PowerShell extends a
+  PSModulePath equal to the machine's value, which may be Windows' folder alone:
+  the folder twice equals neither that nor the usual one, and to it PowerShell
+  adds only the folder under Program Files. }
+procedure UseWindowsOwnToolsAndModules;
+var
+  Modules: String;
+begin
+  Modules := ExpandConstant('{sys}\WindowsPowerShell\v1.0\Modules');
+  SetEnvironmentVariable('SystemRoot', ExpandConstant('{win}'));
+  SetEnvironmentVariable('windir', ExpandConstant('{win}'));
+  SetEnvironmentVariable('PATH', ExpandConstant('{sys};{win};{sys}\wbem'));
+  SetEnvironmentVariable('PSModulePath', Modules + ';' + Modules);
+  RemoveRuntimeVariables;
+end;
+
+function InitializeSetup: Boolean;
+begin
+  UseWindowsOwnToolsAndModules;
+  Result := True;
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  UseWindowsOwnToolsAndModules;
+  Result := True;
+end;
+
+// ---------------------------------------------------------------------------
 //  Service helpers
 // ---------------------------------------------------------------------------
 { Text for a single-quoted PowerShell string: it ends the string at the ASCII
