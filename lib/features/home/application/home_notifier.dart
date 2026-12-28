@@ -8,7 +8,8 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show PingResult, VpnEngine, VpnSessionMark;
 import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, visibleForTesting;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/l10n/notification_texts.dart';
@@ -36,6 +37,7 @@ import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../data/repositories/subscription_repository.dart';
+import '../../../data/sources/harmless_settings.dart';
 import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../data/sources/share_link_server.dart'
@@ -406,7 +408,12 @@ class HomeController extends _$HomeController {
     ref.onDispose(marks.cancel);
     whenTrafficPastTunnelEnds(ref, () {
       final open = _openRun;
-      if (open != null && open.automatic) _beginStop(open);
+      if (open == null) return;
+      if (open.automatic) {
+        _beginStop(open);
+      } else if (open.session?.asksOthers ?? false) {
+        open.session!.stop();
+      }
     });
     final changes = vpn.onSessionChange.listen((change) {
       if (_stopping != null || vpn.status.status != VpnStatus.connected) {
@@ -1709,7 +1716,13 @@ class HomeController extends _$HomeController {
     queued.automatic &= automatic;
     queued.servers.addAll(measured);
     unawaited(_driveRuns());
-    return queued.result.future;
+    return queued.result.future.then(
+      (result) =>
+          !automatic &&
+                  measured.every((server) => queued.leftOut.contains(server.id))
+              ? _everyServerLeftOut
+              : result,
+    );
   }
 
   Set<int> get _queuedServerIds => {
@@ -1830,6 +1843,13 @@ class HomeController extends _$HomeController {
         request.servers,
         session: session,
         automatic: request.automatic,
+        onLeftOut: (serverIds) {
+          request.leftOut = serverIds;
+          state = state.copyWith(
+            pingingServers: {...state.pingingServers}
+              ..removeAll(serverIds.difference(_queuedServerIds)),
+          );
+        },
       );
     } finally {
       session.complete();
@@ -1858,6 +1878,8 @@ class HomeController extends _$HomeController {
       runs.beginEvery(
         groups.fold(0, (sum, group) => sum + group.servers.length),
       );
+      var isAnyMeasured = false;
+      var isAnyLeftOut = false;
       for (final group in groups) {
         if (request.stopping || !ref.mounted) break;
         final measured = await _startGroupPing(
@@ -1865,9 +1887,18 @@ class HomeController extends _$HomeController {
           request,
         );
         if (request.stopping || !ref.mounted) break;
-        if (measured case Err()) return measured;
+        switch (measured) {
+          case Err(failure: KillSwitchHolding()):
+            isAnyLeftOut = true;
+          case Err():
+            return measured;
+          case Ok():
+            isAnyMeasured |= group.servers.isNotEmpty;
+        }
       }
-      return const Ok(null);
+      return isAnyLeftOut && !isAnyMeasured
+          ? const Err(KillSwitchHolding())
+          : const Ok(null);
     } finally {
       runs.endEvery();
       if (ref.mounted) {
@@ -1921,6 +1952,7 @@ class HomeController extends _$HomeController {
         onArrived:
             (pings) =>
                 runs.arrived(key, [for (final ping in pings) ping.serverId]),
+        onLeftOut: (serverIds) => runs.arrived(key, serverIds),
       );
     } finally {
       request.measuring = null;
@@ -1939,11 +1971,19 @@ class HomeController extends _$HomeController {
   /// every write to the servers re-reads them. A refusal that delivered
   /// nothing writes nothing, so the badges keep what they showed; results that
   /// arrived before a failure are written.
+  ///
+  /// Under a kill switch with no VPN up, a server whose link may have the core
+  /// ask anybody but the server itself and a DNS server for its name
+  /// ([holdsOnlyHarmlessSettings]) is left as not measured: [onLeftOut] hears of
+  /// it before the others are asked, so its row stops waiting. A press that
+  /// leaves out every server is answered by [_everyServerLeftOut]. One without
+  /// encryption is asked: the ping shows on the way nothing but the ping address.
   Future<Result<void, RepositoryFailure>> _measureLinks(
-    List<SavedServer> servers, {
+    List<SavedServer> requested, {
     required _GroupPingSession session,
     required bool automatic,
     void Function(Iterable<ServerPing> pings)? onArrived,
+    void Function(Set<int> serverIds)? onLeftOut,
   }) async {
     final AppPreferences preferences;
     try {
@@ -1955,6 +1995,34 @@ class HomeController extends _$HomeController {
         session.stopRequested ||
         automatic && !ref.read(windowsTrafficPastTunnelAllowedProvider)) {
       return const Ok(null);
+    }
+    var servers = requested;
+    final isPastTunnelAllowed = ref.read(
+      windowsTrafficPastTunnelAllowedProvider,
+    );
+    if (!isPastTunnelAllowed ||
+        defaultTargetPlatform == TargetPlatform.windows &&
+            ref.read(windowsKillSwitchProvider).on) {
+      final harmless = [
+        for (final server in requested)
+          if (holdsOnlyHarmlessSettings(server.rawLink)) server,
+      ];
+      if (isPastTunnelAllowed) {
+        session.asksOthers = harmless.length < requested.length;
+      } else {
+        servers = harmless;
+      }
+    }
+    if (servers.length < requested.length) {
+      onLeftOut?.call(
+        {for (final server in requested) server.id}
+          ..removeAll([for (final server in servers) server.id]),
+      );
+    }
+    if (servers.isEmpty) {
+      return automatic || requested.isEmpty
+          ? const Ok(null)
+          : _everyServerLeftOut;
     }
 
     final unstored = ref.read(unstoredPingsProvider.notifier);
@@ -2001,6 +2069,15 @@ class HomeController extends _$HomeController {
           ),
     );
   }
+
+  /// The answer to a press whose servers the kill switch lets nobody ping. A
+  /// session that lost its link stands all the same, so it is told nothing.
+  Result<void, RepositoryFailure> get _everyServerLeftOut =>
+      ref.mounted &&
+              ref.read(windowsKillSwitchProvider).on &&
+              !ref.read(windowsAutomaticTrafficAllowedProvider)
+          ? const Err(KillSwitchHolding())
+          : const Ok(null);
 
   bool get _windowsKillSwitchHolds => ref.read(windowsKillSwitchHoldsProvider);
 
@@ -3324,6 +3401,9 @@ final class _EveryProviderRequest extends _PingRequest {}
 /// «Check ping» presses that wait for the open run, answered by one run.
 final class _ServersRequest extends _PingRequest {
   final servers = <SavedServer>[];
+
+  /// Those of [servers] the kill switch lets nobody ping now.
+  Set<int> leftOut = const {};
 }
 
 /// The handle a run holds so a stop can reach it before
@@ -3331,6 +3411,10 @@ final class _ServersRequest extends _PingRequest {
 class _GroupPingSession {
   final done = Completer<void>();
   var stopRequested = false;
+
+  /// Whether a link of the run may have the core ask somebody besides its
+  /// server, so the run ends once the kill switch holds with no VPN up.
+  var asksOthers = false;
   _ArrivingPings? _arriving;
 
   void attach(_ArrivingPings arriving) {

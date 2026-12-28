@@ -12,6 +12,7 @@ import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/glyph_slot.dart';
 import 'package:glitch/data/db/tables.dart' show HomeStyle;
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
@@ -247,5 +248,44 @@ void main() {
 
     expect(find.text('41'), findsOneWidget);
     expect(find.byType(GlitchToast), findsNothing);
+  }, variant: windows);
+
+  testWidgets('Check ping of a server the switch lets nobody ping says to '
+      'connect first', (tester) async {
+    final store = await storeWithGroups(names: ['Alpha']);
+    final group = store.groups.single;
+    final vpn = FakeVpnService();
+    await pumpAdvancedHome(
+      tester,
+      db: store.db,
+      groups: [
+        ProviderWithServers(
+          provider: group.provider,
+          servers: [
+            group.servers.single.copyWith(
+              rawLink:
+                  'vless://id@a.test:443?security=tls'
+                  '&ech=a.test%2Budp%3A%2F%2F192.0.2.1%3A53#Alpha',
+            ),
+          ],
+        ),
+      ],
+      vpn: vpn,
+      extra: [
+        windowsKillSwitchProvider.overrideWithValue(
+          const WindowsKillSwitchState(on: true, reported: true),
+        ),
+      ],
+    );
+
+    await rightClickOn(tester, find.text('Alpha'));
+    await tester.tap(find.text(words.serverSelection.serverMenu.checkPing));
+    await pumpFrames(tester);
+
+    expect(vpn.pingedLinks, isEmpty);
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
+      words.settings.killSwitch.connectFirst,
+    );
   }, variant: windows);
 }

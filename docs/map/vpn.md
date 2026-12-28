@@ -273,7 +273,14 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   own, a proxy's, and where there is no service. A result with the error `not_measured` (`PingMeasured.wasMeasured`)
   says nothing about its server, and the row keeps the number it had: Windows let nothing out, the name was not found
   this way, the link has the keys of the session's WireGuard or AmneziaWG tunnel and is not its server, or a
-  start or a change of the Kill switch ended the run. A held Kill switch refuses no ping the user asks for; the app starts none by itself under it
+  start or a change of the Kill switch ended the run. Under a Kill switch that is on with no VPN up, a session that lost
+  its link among them, a ping the user asks for is made of every server whose link holds nothing but settings known to be
+  harmless (`holdsOnlyHarmlessSettings`, `docs/map/data.md`, *Downloads through a server past the Windows kill switch*),
+  one without encryption too, so nothing leaves but the connections to the server and the lookup of its name. The rest are left as not measured, and a
+  run that has one of them ends with the VPN. A press that leaves out every server it asked for answers `KillSwitchHolding`, «Connect first», while no VPN is up;
+  over a session that lost its link, and where only some are left out, nothing is said, and the rows keep their number and wait for nothing. An Xray document with WireGuard is always
+  left out: the core has the ping address itself looked up by the system for it, so under the switch it gives `not_measured` too.
+  A mihomo document never holds WireGuard, which is kept as an `awg://` link and is pinged. The app starts none by itself under it
   (`windowsAutomaticTrafficAllowed`), and what it began over a VPN ends with the VPN (`whenTrafficPastTunnelEnds`): the
   pings of a new server or a changed address, a diagnostics run, and a download, which gets no further route, ping or relay
   (`DownloadRoutes`). Downloads that a server carries past the switch ping up to eight for themselves, by the schedule too
@@ -1364,7 +1371,7 @@ left) and whether the service is there.
 The row and the dialog read that. `windowsKillSwitchHoldsProvider` combines the reported switch with the
 connection phase and mode. When it is on, a connected proxy is still subject to the block. Update checks, geo-file
 refreshes and diagnostics raise the connect-first warning in that state, geo files only where no chosen server carries
-them (`windowsDownloadsHeld`); a ping goes through. Diagnostics raise it
+them (`windowsDownloadsHeld`); a ping goes through, but for the servers named under `measurePings`. Diagnostics raise it
 wherever the switch would stop a run under way, so also while a session starts, changes or has lost its link, and a run
 asked for before the switch is known waits for that. A subscription's download
 asks to be let past the block once, with the person's leave (`docs/map/app-ui.md`, and `docs/map/data.md`, *One download
