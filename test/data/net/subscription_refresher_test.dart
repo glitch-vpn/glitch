@@ -1172,6 +1172,73 @@ Endpoint = awg.example.invalid:51820
       },
     );
 
+    test('only the primary can replace or withdraw its backup', () async {
+      final id = await create();
+      const backup = 'https://fallback.example.com/sub';
+      const next = 'https://next.example.com/sub';
+      await withFallback(id, backup);
+      final refresher = refresherWith([
+        fetchResponse(503),
+        fetchResponse(200, body: oneServerLink),
+        fetchResponse(503),
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'fallback-url': next},
+        ),
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: {'fallback-url': next},
+        ),
+        fetchResponse(200, body: oneServerLink),
+      ]);
+      for (final expected in [backup, backup, next, null]) {
+        valueOf(await refresher.refresh(id));
+        expect((await subscriptions.read(id))!.fallbackUrl, expected);
+      }
+      expect(
+        transport.calls.where((call) => call.url.toString() == backup),
+        hasLength(2),
+      );
+    });
+
+    test('a backup list invalidates both marks of the primary', () async {
+      final id = await create();
+      final refresher = refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          etag: '"1"',
+          lastModified: 'yesterday',
+          headers: {'fallback-url': 'https://fallback.example.com/sub'},
+        ),
+        fetchResponse(503),
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          etag: '"1"',
+          lastModified: 'yesterday',
+        ),
+        fetchResponse(200, body: oneServerLink),
+      ]);
+      for (var attempt = 0; attempt < 3; attempt++) {
+        valueOf(await refresher.refresh(id));
+      }
+      expect(transport.calls.map((call) => call.etag), [
+        null,
+        '"1"',
+        null,
+        null,
+      ]);
+      expect(transport.calls.map((call) => call.lastModified), [
+        null,
+        'yesterday',
+        null,
+        null,
+      ]);
+    });
+
     test("is dropped when a response names the user's own network", () async {
       final id = await create();
 

@@ -797,6 +797,8 @@ break device counting when a provider moves domains.
   the subscription worse than the answer the primary gave. A fallback that cannot be reached leaves the
   primary's answer standing, and one that fails too does not lift the primary's `Retry-After`. A `410` beside a
   fallback that cannot be reached is told but ends nothing: both are asked again at the ordinary time.
+  Only an applied answer from the primary sets, replaces or withdraws `fallback-url`. A backup's own
+  header or its absence leaves that address available for the next update.
 
 ### A subscription with no servers: why, and when it is tried again
 

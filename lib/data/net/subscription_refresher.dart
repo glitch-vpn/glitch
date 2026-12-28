@@ -76,8 +76,7 @@ class RefreshOutcome {
 /// timing that decides retries lives in the response policy and the scheduler;
 /// this only carries a result to storage.
 ///
-/// The fallback address is read from the stored row and refreshed from a
-/// response's `fallback-url` metadata, kept only when `_urlAllowed` takes it.
+/// Only the primary address can change its `fallback-url`.
 class SubscriptionRefresher {
   SubscriptionRefresher({
     required SubscriptionTransport transport,
@@ -173,6 +172,7 @@ class SubscriptionRefresher {
       final owner = ProviderOwner(providerId);
       var origin = Uri.parse(url);
       final fallbackUrl = row.fallbackUrl;
+      var fromFallback = false;
       var asking = Stopwatch()..start();
       var response = await _transport.get(
         origin,
@@ -224,6 +224,7 @@ class SubscriptionRefresher {
             read = read.passing;
           }
         } else {
+          fromFallback = true;
           response = fallbackResponse;
           read = fallbackRead;
         }
@@ -273,6 +274,7 @@ class SubscriptionRefresher {
           isLetThrough: isLetThrough,
         ),
         isLetThrough: isLetThrough,
+        fromFallback: fromFallback,
         wasCutOff:
             !isLetThrough &&
             response.status is TransportFailed &&
@@ -436,6 +438,7 @@ class SubscriptionRefresher {
     RetryHold? held,
     NoServers? noServers, {
     required bool isLetThrough,
+    required bool fromFallback,
     required bool wasCutOff,
     required bool owesRules,
   }) async {
@@ -474,6 +477,7 @@ class SubscriptionRefresher {
             response,
             metadata,
             source,
+            fromFallback: fromFallback,
             listUpdated: parsed.servers.isNotEmpty,
             paymentRequired: paymentRequired,
             noServers: noServers,
@@ -505,6 +509,7 @@ class SubscriptionRefresher {
             response,
             metadata,
             source,
+            fromFallback: fromFallback,
             listUpdated: true,
             paymentRequired: paymentRequired,
             noServers: noServers,
@@ -613,6 +618,7 @@ class SubscriptionRefresher {
     FetchResponse response,
     SubscriptionMetadata metadata,
     NamingSource source, {
+    required bool fromFallback,
     required bool listUpdated,
     required bool paymentRequired,
     required NoServers? noServers,
@@ -645,7 +651,10 @@ class SubscriptionRefresher {
       title: metadata.title,
       supportUrl: metadata.supportUrl,
       webPageUrl: metadata.webPageUrl,
-      fallbackUrl: _allowedFallback(metadata.fallbackUrl, source),
+      fallbackUrl:
+          fromFallback
+              ? row.fallbackUrl
+              : _allowedFallback(metadata.fallbackUrl, source),
       autoroutingUrl: applied.autoroutingUrl,
       updateIntervalHours: metadata.updateIntervalHours,
       trafficUp: hidden ? null : traffic?.up,
