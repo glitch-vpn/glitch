@@ -42,7 +42,8 @@ rules it keeps — channels, secrets, licences, the installer — are `docs/map/
    The installer compiles from the release build with `ISCC.exe` (`docs/map/release.md`, *Commands*);
    `installed.yml` installs it on GitHub's Windows, over a change to `installer/inno/` and over the release's own. Before a
    candidate, `dart run tool/devices/run.dart` and `tool/devices/windows/windows_sleep.ps1` have passed, and the person has
-   `docs/qa/by-the-person.md`.
+   `docs/qa/by-the-person.md`. The integration and engine checks in section 9 of the `task` skill must also
+   pass in CI before a candidate goes out, and nobody presses through the app by hand to verify the release.
 5. **Once the app is on Google Play and a version's rollout reaches everyone**, commit `play: true` in
    the version's file and run the release workflow by hand with the version (`docs/map/release.md`, *Release notes*).
 6. **Commit** the version and the notes, as AGENTS.md says. **Tag and push only when the person asks**, and
