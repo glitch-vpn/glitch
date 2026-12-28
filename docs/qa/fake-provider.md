@@ -22,7 +22,8 @@ adb -s <serial> reverse tcp:18580 tcp:18580
 ```
 
 With `--live`, `/sub/live` hands out a server that runs beside the provider: the pages under `glitch.test` open through it, and
-nothing else does.
+nothing else does. Behind it `http://provider.glitch.test` lists a second server, Kestrel 02, reached over TLS, as does
+`http://slow.glitch.test`, whose list never ends when it is asked for through Kestrel 02 itself.
 
 The provider does not serve an arbitrary file as a subscription. To serve a list of links as a subscription body,
 run `python -I -m http.server <port> --bind 127.0.0.1` from a folder holding only that file and reach it through

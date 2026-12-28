@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import '../../test/support/localhost_certificate.dart';
 import 'server.dart';
 import 'vless_server.dart';
 
@@ -13,7 +14,8 @@ usage: dart run tool/fake_provider/main.dart [--port 18580] [--live [--address <
 
 Starts a loopback-only fake subscription provider for manual and agent QA walks.
 With --live, /sub/live hands out a server that runs beside it. --address has that
-server listen where another machine of the local network reaches it.''';
+server listen where another machine of the local network reaches it. Behind that
+server, http://$providerBehindServer lists another, which is reached over TLS.''';
 
 Future<void> main(List<String> arguments) async {
   var port = defaultFakeProviderPort;
@@ -64,17 +66,35 @@ Future<void> main(List<String> arguments) async {
     }
   }
 
-  final liveServer =
+  Future<FakeVlessServer> startServer(
+    String name, {
+    ServerCertificate? certificate,
+  }) => FakeVlessServer.start(
+    name: name,
+    address: address,
+    onAsked: (place) => stdout.writeln('$name was asked for $place'),
+    certificate: certificate,
+  );
+  final liveServer = live ? await startServer('Harbor 01') : null;
+  final encryptedServer =
       live
-          ? await FakeVlessServer.start(
-            name: 'Harbor 01',
-            address: address,
-            onAsked:
-                (place) => stdout.writeln('Harbor 01 was asked for $place'),
+          ? await startServer(
+            'Kestrel 02',
+            certificate: (
+              context: localhostServerContext(),
+              pem: localhostCertificate,
+            ),
           )
           : null;
-  if (liveServer != null) {
+  if (liveServer != null && encryptedServer != null) {
+    liveServer.subscription = encryptedServer.link;
+    encryptedServer
+      ..subscription = encryptedServer.link
+      ..isSlow = true;
     stdout.writeln('Harbor 01 answers: ${liveServer.page}');
+    stdout.writeln(
+      'Kestrel 02 is on port ${Uri.parse(encryptedServer.link).port}',
+    );
   }
   final server = await FakeProviderServer.start(
     port: port,
@@ -104,4 +124,5 @@ Future<void> main(List<String> arguments) async {
   await sigterm?.cancel();
   await server.close();
   await liveServer?.close();
+  await encryptedServer?.close();
 }
