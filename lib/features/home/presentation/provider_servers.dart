@@ -27,6 +27,8 @@ import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
 import '../../../data/repositories/active_connection.dart';
+import '../../../data/repositories/config_repository.dart'
+    show JoinedSubscription;
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/subscription_repository.dart';
@@ -95,6 +97,8 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   /// The scroll that lands a head a pixel short still names its country.
   static const _subpixel = 1.0;
 
+  late final StreamSubscription<JoinedSubscription> _joins;
+
   ProviderServersModel? model;
   final _shelf = ShelfGroups();
 
@@ -155,10 +159,22 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   void initState() {
     super.initState();
     listScroll.addListener(followList);
+    // Told before the groups change, so the removed copy never reads as gone.
+    _joins = ref.read(configRepositoryProvider).subscriptionJoins.listen((
+      change,
+    ) {
+      final open = ref.read(openProviderTileProvider) ?? model?.openId;
+      if (open == ProviderGroupKey(change.removed)) {
+        ref
+            .read(openProviderTileProvider.notifier)
+            .open(ProviderGroupKey(change.kept));
+      }
+    });
   }
 
   @override
   void dispose() {
+    unawaited(_joins.cancel());
     listScroll.dispose();
     countryScroll.dispose();
     countryInView.dispose();
