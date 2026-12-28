@@ -33,8 +33,9 @@ import '../../support/process_picker_host.dart';
 import '../../support/pump_screen.dart';
 import '../../support/results.dart';
 
-/// The rule's row, the target it routes to and the hops of that target.
-const _statementsOfARule = 3;
+/// The rule's row, the target it routes to, the hops of that target and the mark
+/// of an edit on its group.
+const _statementsOfARule = 4;
 
 Widget _standardRouting() =>
     SliverToBoxAdapter(child: StandardRoutingBody(onOpenMode: () {}));

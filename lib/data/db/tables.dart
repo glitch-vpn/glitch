@@ -558,6 +558,10 @@ class RuleGroups extends Table {
   TextColumn get dnsDirectServers => text().nullable()();
   TextColumn get dnsHosts => text().nullable()();
 
+  /// Null for a user's own group or where the origin of the content is
+  /// unknown. A join may discard an obsolete delivery, never a local edit.
+  BoolColumn get providerContentEdited => boolean().nullable()();
+
   /// How many entries of the profile a provider delivered were left out because
   /// the app would not apply them; zero on every group of the user's own.
   IntColumn get droppedEntryCount => integer().withDefault(const Constant(0))();

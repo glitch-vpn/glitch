@@ -77,6 +77,7 @@ import 'schema/schema_v51.dart';
 import 'schema/schema_v52.dart';
 import 'schema/schema_v53.dart';
 import 'schema/schema_v54.dart';
+import 'schema/schema_v55.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -3640,6 +3641,23 @@ void main() {
 
     final stored = await db.select(db.notices).get();
     expect(stored.map((notice) => notice.kind), [NoticeKind.newVersion]);
+  });
+
+  test('v56 leaves the origin of existing routing changes unknown', () async {
+    final schema = await verifier.schemaAt(55);
+    final old = DatabaseAtV55(schema.newConnection());
+    await old.customStatement(
+      "INSERT INTO providers (name, kind) VALUES ('A', 'subscription')",
+    );
+    await old.customStatement(
+      "INSERT INTO rule_groups (provider_id, position) VALUES (1, 7)",
+    );
+    await old.close();
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+    final group = await db.select(db.ruleGroups).getSingle();
+    expect((group.providerContentEdited, group.position), (null, 7));
   });
 
   test('v55 keeps a rejected subscription without inventing a reason', () async {

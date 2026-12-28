@@ -142,6 +142,12 @@ class RuleRepository {
             .id,
   );
 
+  Future<void> _markEdited(int groupId) async {
+    await (_db.update(_db.ruleGroups)..where(
+      (group) => group.id.equals(groupId) & group.providerId.isNotNull(),
+    )).write(const RuleGroupsCompanion(providerContentEdited: Value(true)));
+  }
+
   Future<Result<void, RepositoryFailure>> addRule({
     required int groupId,
     required RuleKind kind,
@@ -167,6 +173,7 @@ class RuleRepository {
               sortIndex: Value(await _nextIndex(groupId)),
             ),
           );
+      await _markEdited(groupId);
       await _writeTarget(ruleId, outcome, target);
       if (kind == RuleKind.geoip || kind == RuleKind.geosite) {
         await recordGeoTagChecks(_db, groupId: groupId, ruleId: ruleId);
@@ -212,6 +219,7 @@ class RuleRepository {
       if (outcome != null || target != null) {
         await _writeTarget(ruleId, finalOutcome, keptTarget);
       }
+      await _markEdited(rule.groupId);
       final finalKind = kind ?? rule.kind;
       if (finalKind == RuleKind.geoip ||
           finalKind == RuleKind.geosite ||
@@ -241,6 +249,7 @@ class RuleRepository {
                     ..orderBy([(t) => OrderingTerm.asc(t.position)]))
                   .get();
           await (_db.delete(_db.rules)..where((r) => r.id.equals(ruleId))).go();
+          await _markEdited(rule.groupId);
           return Ok(RemovedRule(rule: rule, target: target, hops: hops));
         }),
       );
@@ -259,6 +268,9 @@ class RuleRepository {
         if (present case Err()) return present;
       }
 
+      for (final groupId in groupIds) {
+        await _markEdited(groupId);
+      }
       final serverIds = await _stored(_db.servers, _db.servers.id, {
         for (final entry in removed) ...[
           entry.target?.serverId,
@@ -541,11 +553,14 @@ class RuleRepository {
     int groupId,
     RuleGroupsCompanion values,
   ) => guardedWrite(() async {
-    if (await _findGroup(groupId) == null) {
-      return Err(RuleGroupMissing(groupId));
-    }
+    final group = await _findGroup(groupId);
+    if (group == null) return Err(RuleGroupMissing(groupId));
     await (_db.update(_db.ruleGroups)
-      ..where((g) => g.id.equals(groupId))).write(values);
+      ..where((g) => g.id.equals(groupId))).write(
+      group.providerId == null
+          ? values
+          : values.copyWith(providerContentEdited: const Value(true)),
+    );
     return const Ok(null);
   });
 
@@ -688,6 +703,9 @@ class RuleRepository {
             batch.insertAll(_db.rules, inserts);
           }
         });
+      }
+      if (deletedIds.isNotEmpty || updates.isNotEmpty || inserts.isNotEmpty) {
+        await _markEdited(groupId);
       }
       await recordGeoTagChecks(_db, groupId: groupId);
 
@@ -1046,6 +1064,7 @@ class RuleRepository {
   ) async {
     final values = RuleGroupsCompanion(
       providerId: Value(providerId),
+      providerContentEdited: const Value(false),
       name: Value(_clampedName(content.name)),
       geoipUrl: Value(content.geoipUrl),
       geositeUrl: Value(content.geositeUrl),
@@ -1173,6 +1192,7 @@ class RuleRepository {
           .insertReturning(
             RuleGroupsCompanion.insert(
               providerId: Value(providerId),
+              providerContentEdited: const Value(false),
               position: Value(await _nextProviderGroupPosition()),
             ),
           );
@@ -1206,6 +1226,7 @@ class RuleRepository {
             ..where((g) => g.id.equals(group.id))).write(
             const RuleGroupsCompanion(
               name: Value(null),
+              providerContentEdited: Value(false),
               geoipUrl: Value(null),
               geositeUrl: Value(null),
               domainStrategy: Value(null),
