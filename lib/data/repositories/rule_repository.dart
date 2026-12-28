@@ -1064,6 +1064,7 @@ class RuleRepository {
   ) async {
     final values = RuleGroupsCompanion(
       providerId: Value(providerId),
+      deliveredByCurrentAddress: const Value(true),
       providerContentEdited: const Value(false),
       name: Value(_clampedName(content.name)),
       geoipUrl: Value(content.geoipUrl),
@@ -1192,7 +1193,6 @@ class RuleRepository {
           .insertReturning(
             RuleGroupsCompanion.insert(
               providerId: Value(providerId),
-              providerContentEdited: const Value(false),
               position: Value(await _nextProviderGroupPosition()),
             ),
           );
@@ -1212,38 +1212,51 @@ class RuleRepository {
   /// insert a group enabled by default and quietly reinstate rules they had
   /// turned off.
   ///
-  /// When [joining] another subscription, leave possible edits intact. A
-  /// switch alone has no delivery from the shared address. An explicit
-  /// withdrawal counts as a delivery.
+  /// [withdrawn] says that the subscription's address took the profile back,
+  /// which counts as its delivery. [keepsAppList] leaves the rules an app list
+  /// made.
   Future<Result<void, RepositoryFailure>> clearProviderGroup(
     int providerId, {
-    bool joining = false,
+    bool withdrawn = false,
+    bool keepsAppList = false,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
       final group = await _findProviderGroup(providerId);
       if (group == null) return const Ok(null);
-      if (joining && group.providerContentEdited != false) {
-        return const Ok(null);
-      }
 
-      await (_db.delete(_db.rules)
-        ..where((r) => r.groupId.equals(group.id))).go();
+      await (_db.delete(_db.rules)..where(
+        (r) =>
+            r.groupId.equals(group.id) &
+            (keepsAppList ? r.fromAppList.equals(false) : const Constant(true)),
+      )).go();
       await (_db.update(_db.ruleGroups)
         ..where((g) => g.id.equals(group.id))).write(
-        const RuleGroupsCompanion(
-          name: Value(null),
-          geoipUrl: Value(null),
-          geositeUrl: Value(null),
-          domainStrategy: Value(null),
-          dnsServers: Value(null),
-          dnsDirectServers: Value(null),
-          dnsHosts: Value(null),
-          droppedEntryCount: Value(0),
-        ).copyWith(providerContentEdited: Value(joining ? null : false)),
+        RuleGroupsCompanion(
+          name: const Value(null),
+          geoipUrl: const Value(null),
+          geositeUrl: const Value(null),
+          domainStrategy: const Value(null),
+          dnsServers: const Value(null),
+          dnsDirectServers: const Value(null),
+          dnsHosts: const Value(null),
+          droppedEntryCount: const Value(0),
+          deliveredByCurrentAddress: Value(withdrawn ? true : null),
+          providerContentEdited: const Value(false),
+        ),
       );
       return const Ok(null);
     }),
   );
+
+  /// Records that [providerId]'s subscription has left the address that
+  /// delivered its profile. The rules stay until the new address replaces them.
+  Future<void> markProfileFromFormerAddress(int providerId) => (_db.update(
+    _db.ruleGroups,
+  )..where(
+    (group) =>
+        group.providerId.equals(providerId) &
+        group.deliveredByCurrentAddress.isNotNull(),
+  )).write(const RuleGroupsCompanion(deliveredByCurrentAddress: Value(false)));
 
   void _startWatchingGroups() {
     _groupUpdates = _db

@@ -52,24 +52,32 @@ class _SubscriptionJoin {
     final groups =
         await (db.select(db.ruleGroups)
           ..where((row) => row.providerId.isIn([keep, remove]))).get();
-    final recent = groups.firstWhereOrNull(
-      (group) => group.providerId == latest.providerId,
+    // Once edited, a profile no longer shows which of its rules are the user's,
+    // and those of a former address may not reach the other list's servers.
+    if (groups.any(
+      (group) =>
+          group.providerContentEdited &&
+          group.deliveredByCurrentAddress == false,
+    )) {
+      throw const _JoinDeferred();
+    }
+    groups.sortBy<num>(
+      (group) => group.providerId == latest.providerId ? 0 : 1,
     );
-    // A switch left after moving has no delivery from this address.
     final chosen =
-        recent?.providerContentEdited != null
-            ? recent
-            : groups.firstWhereOrNull(
-                  (group) => group.providerContentEdited != null,
-                ) ??
-                recent ??
-                groups.firstOrNull;
+        groups.firstWhereOrNull(
+          (group) => group.deliveredByCurrentAddress == true,
+        ) ??
+        groups.firstWhereOrNull((group) => group.providerContentEdited) ??
+        groups.firstOrNull;
     final other = groups.firstWhereOrNull((group) => group != chosen);
 
     await _servers(keep, remove);
     await _providerReferences(keep, remove);
     if (other != null) {
-      if (await _wouldLoseRouting(other, chosen!)) throw const _JoinDeferred();
+      if (other.providerContentEdited && !await _routesAlike(other, chosen!)) {
+        throw const _JoinDeferred();
+      }
       await db.delete(db.ruleGroups).delete(other);
     }
     if (chosen != null) {
@@ -81,13 +89,18 @@ class _SubscriptionJoin {
         RuleGroupsCompanion(
           providerId: Value(keep),
           position: Value(original?.position ?? chosen.position),
-          providerContentEdited:
-              other?.providerContentEdited == true
-                  ? const Value(true)
-                  : const Value.absent(),
+          providerContentEdited: Value(
+            groups.any((group) => group.providerContentEdited),
+          ),
           enabled: Value(groups.every((group) => group.enabled)),
         ),
       );
+      if (chosen.deliveredByCurrentAddress == false) {
+        final cleared = await RuleRepository(
+          db,
+        ).clearProviderGroup(keep, keepsAppList: true);
+        if (cleared case Err(:final failure)) throw failure;
+      }
     }
     await _notices(
       keep,
@@ -139,26 +152,19 @@ class _SubscriptionJoin {
   bool _later(DateTime? candidate, DateTime? current) =>
       candidate != null && (current == null || candidate.isAfter(current));
 
-  // A provider group is editable. A successful list fetch says nothing
-  // about whose routing is newer or which rules the user added.
-  Future<bool> _wouldLoseRouting(RuleGroup other, RuleGroup chosen) async {
-    if (other.providerContentEdited == false) return false;
-    final edited = other.providerContentEdited == true;
-    bool loses(String? source, String? target) =>
-        (edited || source != null) && source != target;
-    if (loses(other.dnsServers, chosen.dnsServers) ||
-        loses(other.dnsDirectServers, chosen.dnsDirectServers) ||
-        loses(other.dnsHosts, chosen.dnsHosts) ||
-        loses(other.domainStrategy, chosen.domainStrategy) ||
-        loses(other.geoipUrl, chosen.geoipUrl) ||
-        loses(other.geositeUrl, chosen.geositeUrl)) {
-      return true;
+  Future<bool> _routesAlike(RuleGroup other, RuleGroup chosen) async {
+    if (other.dnsServers != chosen.dnsServers ||
+        other.dnsDirectServers != chosen.dnsDirectServers ||
+        other.dnsHosts != chosen.dnsHosts ||
+        other.domainStrategy != chosen.domainStrategy ||
+        other.geoipUrl != chosen.geoipUrl ||
+        other.geositeUrl != chosen.geositeUrl) {
+      return false;
     }
     final groups = await RuleRepository(db).loadGroups();
     final source = groups.singleWhere((entry) => entry.group.id == other.id);
-    if (!edited && source.rules.isEmpty) return false;
     final target = groups.singleWhere((entry) => entry.group.id == chosen.id);
-    if (source.rules.length != target.rules.length) return true;
+    if (source.rules.length != target.rules.length) return false;
     for (final (index, rule) in source.rules.indexed) {
       final twin = target.rules[index];
       final normalized = rule.copyWith(
@@ -168,10 +174,10 @@ class _SubscriptionJoin {
       );
       if (normalized != twin ||
           source.targets[rule.id] != target.targets[twin.id]) {
-        return true;
+        return false;
       }
     }
-    return false;
+    return true;
   }
 
   Future<void> _servers(int keep, int remove) async {

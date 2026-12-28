@@ -18775,6 +18775,7 @@ final class Schema55 extends i0.VersionedSchema {
         _column_58,
         _column_59,
         _column_176,
+        _column_177,
         _column_90,
         _column_118,
         _column_97,
@@ -19067,6 +19068,8 @@ class Shape67 extends i0.VersionedTable {
       columnsByName['dns_direct_servers']! as i1.GeneratedColumn<String>;
   i1.GeneratedColumn<String> get dnsHosts =>
       columnsByName['dns_hosts']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get deliveredByCurrentAddress =>
+      columnsByName['delivered_by_current_address']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get providerContentEdited =>
       columnsByName['provider_content_edited']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get droppedEntryCount =>
@@ -19079,11 +19082,21 @@ class Shape67 extends i0.VersionedTable {
 
 i1.GeneratedColumn<int> _column_176(String aliasedName) =>
     i1.GeneratedColumn<int>(
-      'provider_content_edited',
+      'delivered_by_current_address',
       aliasedName,
       true,
       type: i1.DriftSqlType.int,
-      $customConstraints: 'NULL CHECK (provider_content_edited IN (0, 1))',
+      $customConstraints: 'NULL CHECK (delivered_by_current_address IN (0, 1))',
+    );
+i1.GeneratedColumn<int> _column_177(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'provider_content_edited',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints:
+          'NOT NULL DEFAULT 0 CHECK (provider_content_edited IN (0, 1))',
+      defaultValue: const i1.CustomExpression('0'),
     );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,

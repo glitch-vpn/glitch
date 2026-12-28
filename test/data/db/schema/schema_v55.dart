@@ -1293,13 +1293,25 @@ class RuleGroups extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> deliveredByCurrentAddress =
+      GeneratedColumn<int>(
+        'delivered_by_current_address',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        $customConstraints:
+            'NULL CHECK (delivered_by_current_address IN (0, 1))',
+      );
   late final GeneratedColumn<int> providerContentEdited = GeneratedColumn<int>(
     'provider_content_edited',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    $customConstraints: 'NULL CHECK (provider_content_edited IN (0, 1))',
+    $customConstraints:
+        'NOT NULL DEFAULT 0 CHECK (provider_content_edited IN (0, 1))',
+    defaultValue: const CustomExpression('0'),
   );
   late final GeneratedColumn<int> droppedEntryCount = GeneratedColumn<int>(
     'dropped_entry_count',
@@ -1342,6 +1354,7 @@ class RuleGroups extends Table with TableInfo {
     dnsServers,
     dnsDirectServers,
     dnsHosts,
+    deliveredByCurrentAddress,
     providerContentEdited,
     droppedEntryCount,
     scopedToServerGroups,

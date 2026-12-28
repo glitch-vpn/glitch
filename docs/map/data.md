@@ -826,15 +826,18 @@ break device counting when a provider moves domains.
   keeps its own row until the next full list. A chain through both copies of a server keeps the pair separate.
   The latest successful subscription's announcement wins when two stand. Notice history moves too,
   and dismissing either copy of the same standing notice hides both.
-  Moving to an occupied address clears the mover's unedited profile with the list write, even while
-  a session delays the join. Its switch stays. Until the new address delivers or withdraws a profile,
-  that empty group has no known delivery and the resident's profile takes precedence. Otherwise the
-  latest successful subscription supplies the profile. The older group keeps its place in the rule
-  order and either switch being off keeps it off.
-  Schema 55 records whether the user edited the delivered rules or DNS. A new profile replaces those edits
-  as usual. A join can discard an obsolete delivery even on an ended list, but waits if it would lose an edit.
-  Where the origin is unknown, including groups from an earlier schema, differing existing rules or settings
-  keep the pair separate.
+  What decides for a server after a move or a join is what its own address delivered or what the user made.
+  `rule_groups.delivered_by_current_address` holds whose profile a provider's group has: the current address's
+  (a withdrawal counts), a former one's, or nobody's. A profile the backup brought is its primary's. A move only marks
+  the profile as a former address's, and the rules stay in force until the new address delivers or withdraws one.
+  The app list is written with the move, so it is always the current address's.
+  A join takes the profile the shared address delivered, the latest successful subscription's first, else the group
+  that holds only the user's rules. An unedited profile of a former address goes and its group keeps the switch and the
+  app list. `provider_content_edited` marks a profile the user changed, which no longer shows whose each rule is: a former
+  address's keeps the pair separate until the shared address delivers or withdraws one, and so does an edit the other
+  group lacks. An edited profile of the shared address outranks an older unedited one.
+  The older group keeps its place in the rule order and either switch being off keeps it off.
+  A group stored before schema 55 counts as an edited one of a former address until a profile arrives.
 - The [fake-provider walk's debug override](../qa/fake-provider.md#walking-automatic-refresh) replaces
   the refresh and retry intervals and the foreground tick.
   It does not restart an ended subscription, bypass `Retry-After`, or reschedule the Android job.

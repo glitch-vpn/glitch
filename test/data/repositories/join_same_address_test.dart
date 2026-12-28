@@ -86,13 +86,18 @@ void main() {
     for (final row in await db.select(db.subscriptions).get()) row.providerId,
   ];
 
-  Future<int> groupFor(int? provider, {bool enabled = true}) => db
+  Future<int> groupFor(
+    int? provider, {
+    bool enabled = true,
+    bool edited = true,
+  }) => db
       .into(db.ruleGroups)
       .insert(
         RuleGroupsCompanion.insert(
           providerId: Value(provider),
           enabled: Value(enabled),
           position: const Value(7),
+          providerContentEdited: Value(provider != null && edited),
           scopedToServerGroups: Value(provider == null),
         ),
       );
@@ -510,7 +515,7 @@ void main() {
   test(
     'keeps the later group switched off if the earlier one was off',
     () async {
-      await groupFor(older, enabled: false);
+      await groupFor(older, enabled: false, edited: false);
       final later = await groupFor(younger);
       await rule(later, RuleTargetKind.server, server: second);
       await join();

@@ -757,7 +757,18 @@ class AppDatabase extends _$AppDatabase {
           await _addColumnOnce(m, subscriptions, subscriptions.refusalRefillAt);
           await _addColumnOnce(m, subscriptions, subscriptions.moveUrl);
           await _addColumnOnce(m, subscriptions, subscriptions.revision);
+          await _addColumnOnce(
+            m,
+            ruleGroups,
+            ruleGroups.deliveredByCurrentAddress,
+          );
           await _addColumnOnce(m, ruleGroups, ruleGroups.providerContentEdited);
+          // Neither fact is known of a stored group, so until a profile arrives
+          // it counts as edited and as delivered elsewhere: no join takes it.
+          await customStatement(
+            'UPDATE rule_groups SET delivered_by_current_address = 0, '
+            'provider_content_edited = 1 WHERE provider_id IS NOT NULL',
+          );
         });
       }
       if (from < 52) {

@@ -559,9 +559,16 @@ class RuleGroups extends Table {
   TextColumn get dnsDirectServers => text().nullable()();
   TextColumn get dnsHosts => text().nullable()();
 
-  /// Null for a user's own group or where the origin of the content is
-  /// unknown. A join may discard an obsolete delivery, never a local edit.
-  BoolColumn get providerContentEdited => boolean().nullable()();
+  /// Whose profile a provider's group holds: true for the address the
+  /// subscription stands at (a withdrawal too, which leaves it empty), false for
+  /// one it has moved from, null while no profile was delivered. The rules of an
+  /// app list are always the current address's: the write that moves the
+  /// subscription replaces them.
+  BoolColumn get deliveredByCurrentAddress => boolean().nullable()();
+
+  /// Whether the user changed a provider's group since its last profile.
+  BoolColumn get providerContentEdited =>
+      boolean().withDefault(const Constant(false))();
 
   /// How many entries of the profile a provider delivered were left out because
   /// the app would not apply them; zero on every group of the user's own.
