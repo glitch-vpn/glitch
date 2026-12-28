@@ -26,12 +26,15 @@ import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
 import '../../../data/net/fetch_leave.dart';
+import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/server_display_name.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
+import '../../notifications/application/notices.dart';
+import '../../notifications/presentation/notice_toast.dart';
 import '../application/home_notifier.dart';
 import '../application/let_through_offer.dart';
 import 'held_download.dart';
@@ -269,6 +272,7 @@ Future<bool> refreshProvider(
         toasts,
         translations,
         value,
+        container: container,
         subscriptions: subscriptions,
         failed: failed && toastsFetchFailure ? 1 : 0,
       );
@@ -317,11 +321,53 @@ void toastRefusals(
   GlitchToastMessenger? toasts,
   Translations translations,
   RefreshRefusals refusals, {
+  ProviderContainer? container,
   required Map<int, SubscriptionWithProvider>? subscriptions,
   int failed = 0,
 }) {
-  final showCount =
-      failed > 1 || (failed == 1 && !refusals.createdRefusalNotice);
+  for (final entry in refusals.fetches.entries) {
+    if (entry.value == null) {
+      toasts?.dismissTopic(updateFailureTopic(entry.key));
+    }
+  }
+  final failure =
+      failed == 1
+          ? refusals.fetches.entries
+              .where((entry) => entry.value != null)
+              .singleOrNull
+          : null;
+  final topic = failure == null ? null : updateFailureTopic(failure.key);
+  var showCount = failed > 1 || (failed == 1 && !refusals.createdRefusalNotice);
+  if (failure
+      case MapEntry(key: final id, value: FetchFailure(status: final status?))
+      when showCount &&
+          container != null &&
+          SubscriptionRepository.isDefinitiveRefusal(status)) {
+    final notice =
+        container
+            .read(noticeItemsProvider)
+            .value
+            ?.where(
+              (item) =>
+                  item.providerId == id &&
+                  item.kind == NoticeKind.updateRefused &&
+                  item.withdrawnAt == null,
+            )
+            .firstOrNull;
+    if (notice != null) {
+      container.read(noticeArrivalsProvider).add([notice]);
+      showCount = false;
+    } else if (subscriptions?[id] case final subscription?) {
+      if (topic != null) toasts?.dismissTopic(topic);
+      toasts?.show(
+        topic: topic,
+        type: GlitchToastType.error,
+        title: displayedText(subscription.providerName),
+        message: translations.notificationCentre.kind.refused.text,
+      );
+      showCount = false;
+    }
+  }
   if (refusals.isEmpty && !showCount) return;
   final names = {
     for (final id in refusals.refusedProviderIds)
@@ -329,6 +375,7 @@ void toastRefusals(
         displayedText(subscription.providerName),
   };
   toasts?.show(
+    topic: showCount && refusals.isEmpty ? topic : null,
     type: showCount ? GlitchToastType.error : GlitchToastType.warning,
     // The toast is cut at its last line, so what matters most comes first.
     message: [
@@ -395,6 +442,7 @@ Future<void> refreshEverySubscription(
         toasts,
         translations,
         refusals,
+        container: container,
         subscriptions: subscriptions,
         failed: failed,
       );

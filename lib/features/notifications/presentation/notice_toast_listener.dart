@@ -84,8 +84,16 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
       context.tokens,
     );
 
+    final topic =
+        notice.kind == NoticeKind.updateRefused && notice.providerId != null
+            ? updateFailureTopic(notice.providerId!)
+            : null;
+    if (topic != null) {
+      GlitchToastMessenger.maybeOf(context)?.dismissTopic(topic);
+    }
     showNoticeToast(
       context,
+      topic: topic,
       type:
           notice.kind == NoticeKind.updateRefused
               ? GlitchToastType.error
