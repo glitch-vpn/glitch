@@ -28,9 +28,11 @@ enum NoServersReason {
   /// The panel said that the subscription is on as many devices as it takes.
   deviceLimit,
 
-  /// The provider asked for payment, or the subscription's own expiry or
-  /// traffic limit is behind it.
+  /// The provider asked for payment or the subscription has expired.
   ended,
+
+  /// The allowance in this answer has been used up.
+  trafficUsed,
 
   /// Any other `4xx`.
   refused,
@@ -55,6 +57,8 @@ class NoServers {
     this.reason, {
     this.failure,
     this.providerText,
+    this.expiresAt,
+    this.refillAt,
     this.unreadCount = 0,
     this.unreadKinds = const [],
     this.nextTryAt,
@@ -72,6 +76,10 @@ class NoServers {
   /// What the provider wrote with the answer, as plain text of at most
   /// [Subscriptions.announceLimit] characters.
   final String? providerText;
+
+  /// A refusal can date the spent allowance without replacing the saved plan.
+  final DateTime? expiresAt;
+  final DateTime? refillAt;
 
   /// How many servers of the answer the app does not read, and their kinds
   /// (`ssr`, `snell`), each once. A kind the answer does not name is left out.
@@ -105,6 +113,8 @@ class NoServers {
     reason,
     failure: failure,
     providerText: providerText,
+    expiresAt: expiresAt,
+    refillAt: refillAt,
     unreadCount: unreadCount,
     unreadKinds: unreadKinds,
     nextTryAt: nextTryAt,
@@ -170,16 +180,18 @@ NoServers noServersIn({
       code != 408 &&
       code != 429;
 
+  final traffic = metadata.userinfo;
   final reason = switch (code) {
     null => offline ? NoServersReason.offline : NoServersReason.unreachable,
     >= 500 || 408 || 429 => NoServersReason.providerDown,
     _ when saysDeviceLimit(headers) => NoServersReason.deviceLimit,
+    _ when !(traffic?.expiresAt?.isAfter(now) ?? true) => NoServersReason.ended,
+    _ when traffic?.isSpentAt(now) ?? false => NoServersReason.trafficUsed,
     402 => NoServersReason.ended,
     _
-        when (metadata.userinfo?.isSpentAt(now) ?? false) ||
-            refused &&
-                metadata.userinfo?.expiresAt == null &&
-                !(storedExpiry?.isAfter(now) ?? true) =>
+        when refused &&
+            traffic?.expiresAt == null &&
+            !(storedExpiry?.isAfter(now) ?? true) =>
       NoServersReason.ended,
     _ when refused => NoServersReason.refused,
     _ when unread.isNotEmpty => NoServersReason.unreadable,
@@ -198,6 +210,8 @@ NoServers noServersIn({
   return NoServers(
     reason,
     failure: failure,
+    expiresAt: traffic?.expiresAt,
+    refillAt: metadata.refillAt,
     providerText:
         words == null
             ? null

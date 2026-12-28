@@ -150,8 +150,8 @@ EmptySubscriptionStatus? watchEmptySubscription(WidgetRef ref, int providerId) {
     said: switch (subscription.noServers) {
       null => null,
       final noServers => watchDated(ref, [
-        subscription.expiresAt,
-        subscription.refillAt,
+        noServers.expiresAt,
+        noServers.refillAt,
         noServers.nextTryAt,
       ], (now) => _saidOf(ref.context.t, noServers, subscription, now)),
     },
