@@ -85,8 +85,8 @@ void main() {
     expect(find.byType(ProviderAutoRow), findsOne);
   });
 
-  testWidgets('on Auto every server is searched, and a pick opens its '
-      'provider with an empty search', (tester) async {
+  testWidgets('a double tap on an Auto search result opens its provider '
+      'and keeps the chosen server', (tester) async {
     await pumpTabletHome(tester);
     await tester.tap(
       find.descendant(
@@ -101,7 +101,10 @@ void main() {
     expect(find.text('Home router'), findsOne);
     expect(find.text(_labels.myOwnServers), findsWidgets);
 
-    await tester.tap(find.text('Home router'));
+    final position = tester.getCenter(find.text('Home router'));
+    await tester.tapAt(position);
+    await pumpFrames(tester, frames: 3);
+    await tester.tapAt(position);
     await pumpFrames(tester);
 
     expect(_home(tester).selectedServerId, 31);

@@ -415,7 +415,15 @@ void main() {
     await pumpFrames(tester);
 
     await tester.tap(find.text('Helsinki 2').last);
-    await pumpFrames(tester, frames: 14);
+    await pumpFrames(tester, frames: 4);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+    );
+    final picked = container.read(homeControllerProvider).selectedServerId;
+    expect(picked, 19);
+    await tester.tapAt(tester.getCenter(find.text('Amsterdam 2').last));
+    await pumpFrames(tester, frames: 10);
+    expect(container.read(homeControllerProvider).selectedServerId, picked);
 
     expect(find.text(labels.serverSelection.chooseProvider), findsNothing);
     expect(find.text('Helsinki 2'), findsWidgets);
@@ -861,29 +869,42 @@ void main() {
       );
     });
 
-    testWidgets('a click on a found server picks it and opens its provider', (
-      tester,
-    ) async {
-      await pumpDesktop(tester);
-      await tester.enterText(searchField(), 'vpn');
-      await pumpFrames(tester);
+    testWidgets(
+      'a double click picks the found server and opens its provider',
+      (tester) async {
+        await pumpDesktop(tester);
+        await tester.enterText(searchField(), 'vpn');
+        await pumpFrames(tester);
 
-      await tester.tap(find.text('Mug VPN 2'));
-      await pumpFrames(tester);
+        final position = tester.getCenter(find.text('Mug VPN 2'));
+        await tester.tapAt(position);
+        await tester.pump(const Duration(milliseconds: 16));
+        await tester.pump(const Duration(milliseconds: 285));
+        await tester.tapAt(position);
+        await pumpFrames(tester);
 
-      final home = ProviderScope.containerOf(
-        tester.element(find.byType(HomeShell)),
-      ).read(homeControllerProvider);
-      expect(home.selectedServerId, 102);
-      expect(searchText(tester), isEmpty);
-      expect(
-        find.descendant(
-          of: find.byType(ProviderPaneHead),
-          matching: find.text('Mug VPN'),
-        ),
-        findsOne,
-      );
-    });
+        final home = ProviderScope.containerOf(
+          tester.element(find.byType(HomeShell)),
+        ).read(homeControllerProvider);
+        expect(home.selectedServerId, 102);
+        await tester.tap(find.text('Mug VPN 3'));
+        await pumpFrames(tester);
+        expect(
+          ProviderScope.containerOf(
+            tester.element(find.byType(HomeShell)),
+          ).read(homeControllerProvider).selectedServerId,
+          103,
+        );
+        expect(searchText(tester), isEmpty);
+        expect(
+          find.descendant(
+            of: find.byType(ProviderPaneHead),
+            matching: find.text('Mug VPN'),
+          ),
+          findsOne,
+        );
+      },
+    );
 
     testWidgets('the pulse opens without shifting the ping column', (
       tester,

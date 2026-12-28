@@ -68,6 +68,10 @@ class RowOrderClock extends ChangeNotifier {
   bool get runs => _runs;
   bool _runs = false;
 
+  /// A pick replaced the list, so even rows mounted after the pick are guarded.
+  bool get replacesRows => _runs && _replacesRows;
+  bool _replacesRows = false;
+
   /// The rows go to their places, where Reduce motion lets them.
   bool get moves => _runs && _moves;
   bool _moves = false;
@@ -87,13 +91,14 @@ class RowOrderClock extends ChangeNotifier {
 
   /// The lists of one page may each have a new order in the same frame, and go
   /// together.
-  void begin({required bool moves}) {
+  void begin({required bool moves, bool replacesRows = false}) {
     if (_begins) return;
     _begins = true;
     _cutShort = _runs;
     _progress.value = 0;
     _turn++;
     _runs = true;
+    _replacesRows = replacesRows;
     _moves = moves;
     // From when the new order is seen: the frame that lays it out may be long.
     SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -155,7 +160,8 @@ class RowOrderMove {
   List<int> _foremost = const [];
 
   /// The list has just changed its order, and a press chooses nothing.
-  bool get runs => _changed && _turn == clock.turn && clock.runs;
+  bool get runs =>
+      clock.replacesRows || (_changed && _turn == clock.turn && clock.runs);
 
   /// The rows are painted on their way.
   bool get paints => runs && clock.moves && _from.isNotEmpty;

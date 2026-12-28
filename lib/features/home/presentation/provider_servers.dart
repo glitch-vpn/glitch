@@ -264,6 +264,9 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     followList();
   }
 
+  void guardReplacement() =>
+      rowOrderClock.begin(moves: false, replacesRows: true);
+
   Future<void> pickServer(
     SavedServer server,
     Object listed, {
@@ -276,11 +279,21 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
         server.id,
         pickedFrom: listed is GroupKey ? pickedFromOf(listed) : null,
       ),
-      onPicked: onPicked,
+      onPicked:
+          onPicked == null
+              ? null
+              : () {
+                guardReplacement();
+                onPicked();
+              },
     );
   }
 
   Future<void> pickAuto(Object listed) async {
+    if (rowOrderClock.replacesRows) {
+      rowOrderClock.settle();
+      return;
+    }
     await pickThroughDisclosure(context, ref, switch (listed) {
       final GroupKey key => SelectedBalancer(key),
       _ => const SelectedAllProviders(),
