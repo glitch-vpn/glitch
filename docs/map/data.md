@@ -325,10 +325,12 @@ same, and the country is cleared when the host changed, since it was learned fro
 endpoint's exit. A subscription's servers are the provider's: the user cannot rename, replace or
 delete one, and a
 subscription's own name is its `profile-title`, so the repository refuses to rename it and the group's
-menu does not offer Rename. A provider that carries the live connection is not deleted. Only the user deletes a
-subscription; a refresh that drops the connected server keeps it until the session ends or another replaces it, and the
+menu does not offer Rename. A provider that carries the live connection is not deleted. Only the user removes a
+subscription's last copy. A refresh that drops the connected server keeps it until the session ends or another replaces it, and the
 removal is swept after. Nothing sees the end of a session that Android, a force stop or the tile ended with no
-interface up, so `settleUnseenSessionEnd` sweeps at launch and before a start with no interface connects: a kept row
+interface up, so `settleUnseenSessionEnd` sweeps at launch and before a start with no interface connects. At a session's
+end the sweeper listens for the record to be released as well as the core's disconnect. It joins subscriptions at
+the same address before removing pending servers, since a listed twin can keep a star or selection. A kept row
 left in the store would join the next Auto pool and be kept for that session too. Which servers a session is on,
 `ActiveConnection.carries` reads by id from the connect's record, which a tile's start and an earlier process leave too.
 The core's report names them by host, port and protocol, which a provider can give to every server it has, so it
@@ -786,6 +788,17 @@ break device counting when a provider moves domains.
   expiry, the provider's addresses, the routing rules it delivered and its standing notices go with
   the old link, since the new one may be another provider's. The user's interval, announcement switch and rule group
   switch stay. A provider's own move keeps all of it.
+- `storedAt` returns the lowest provider id at an address. While a session runs or starts, every copy stays.
+  Once idle, `ConfigRepository.joinSameAddress` keeps that oldest id, place and fold. Each pair joins in one
+  transaction. The latest successful row supplies the provider's details. The older row's interval and fingerprint
+  win where both are set. Either pin stays and either announcement switch being off keeps announcements off.
+  A joined subscription is due in full, with no validators or fetch time and an ended state reset to transient.
+  The join moves unmatched servers with their ids and redirects choices, downloads, rules, hops and scopes.
+  Matching links and unambiguous renames share the older server's id and either star. Notice history moves too,
+  and dismissing either copy of the same standing notice hides both. A sole provider rule group follows the
+  subscription. Of two groups, the latest successful subscription's group stays, off if either was off.
+  The pair stays separate where dropping the other group would discard rules or routing settings,
+  where a chain uses both copies of a server or where a rule names a server by a name the join would lose.
 - The [fake-provider walk's debug override](../qa/fake-provider.md#walking-automatic-refresh) replaces
   the refresh and retry intervals and the foreground tick.
   It does not restart an ended subscription, bypass `Retry-After`, or reschedule the Android job.
@@ -1024,7 +1037,7 @@ per-provider column and `all_providers_balancer_strategy` into it, taking the al
 set, else the one most providers carried, and dropped both. A selection that points at nothing left is dropped, which for Auto is the last server
 going; the home state then holds Auto again, stored, as soon as any server exists. A selected server that a refresh removes (`_replaceServers`, and the sweep of a row the tunnel
 carried, `dropPendingRemovals`) becomes its own provider's balancer instead, inside the same
-transaction, and the home state follows (`ConfigRepository.selectionInputChanges`, a stream the write fires once it commits, which also fires after a server is added); a
+transaction, and the home state follows (`ConfigRepository.selectionInputChanges`, a stream the write fires once it commits, which also fires after a server is added or subscriptions join). A
 deleted group, and a deleted server, still drop it. «Through a server» for downloads keeps a selection of
 its own in four `update_*` columns, shaped the same and held to the same check, and moved by the writer
 that takes the server away, in its transaction.
@@ -1438,7 +1451,7 @@ Areas: `docs/map/areas/data.yaml`.
   (`redirectTarget`, the local-address rule), `update_route.dart`, `update_routes.dart`, `download_routes.dart`, `server_relay_routes.dart`, `routed_http_client.dart`, `socks5_connector.dart`, `background_download_gate.dart`, `device_network.dart`, `subscription_refresher.dart`, `no_servers.dart`, `retry_holds.dart`, `first_fetch.dart`,
   `refresh_scheduler.dart`; `lib/data/geo/geo_group_fetcher.dart` starts the
   geo fetches of a group.
-- `lib/data/repositories/` — `config_repository.dart`, `subscription_repository.dart`,
+- `lib/data/repositories/` — `config_repository.dart`, `subscription_join.dart`, `subscription_repository.dart`,
   `rule_repository.dart`, `geo_repository.dart`, `settings_repository.dart`, `hotspot_repository.dart`, `active_connection.dart`,
   `carried_servers.dart`, `notice_repository.dart`, `notice_pusher.dart`,
   `server_selection.dart`, `update_route_resetter.dart`, `store_failure.dart` (`guardedRead`, `guardedWrite`),

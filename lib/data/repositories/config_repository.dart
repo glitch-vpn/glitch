@@ -19,13 +19,17 @@ import '../sources/parsed_server.dart';
 import '../sources/refresh_identity.dart';
 import 'carried_servers.dart';
 import 'repository_failure.dart';
+import 'route_target_names.dart';
+import 'rule_repository.dart';
 import 'server_group.dart' show FavouritesGroupKey, ProviderGroupKey;
 import 'server_selection.dart';
 import 'store_failure.dart';
 import 'stored_configs.dart' show nextStoredConfigPortion;
+import 'subscription_repository.dart';
 import 'update_route_resetter.dart';
 
 part 'config_snapshot.dart';
+part 'subscription_join.dart';
 
 /// The most servers of an answer paired between two frames.
 const _pairedInPlace = 500;
@@ -139,7 +143,8 @@ class ConfigRepository {
   final _selectionInputChanges = StreamController<void>.broadcast();
 
   /// Fires after a write the screen has to follow: a server added, a selection
-  /// the store moved on its own, or the chosen server's config replaced.
+  /// the store moved on its own, subscriptions joined or the chosen server's
+  /// config replaced.
   Stream<void> get selectionInputChanges => _selectionInputChanges.stream;
 
   final _updateRouteResets = StreamController<UpdateRouteReset>.broadcast();
@@ -416,6 +421,43 @@ class ConfigRepository {
     ),
   );
 
+  /// Each pair commits separately. A refresh or another engine may change
+  /// either address between finding a pair and acquiring its write lock.
+  Future<Result<void, RepositoryFailure>>
+  joinSameAddress() => guardedWrite(() async {
+    await _active.restored;
+    if (_active.isLive) return const Ok(null);
+    final oldest = <Uri, int>{};
+    final rows = _db.select(_db.subscriptions)
+      ..orderBy([(row) => OrderingTerm.asc(row.providerId)]);
+    for (final row in await rows.get()) {
+      final address = SubscriptionRepository.fetchedAddress(row.url);
+      if (address == null) continue;
+      final keep = oldest.putIfAbsent(address, () => row.providerId);
+      if (keep == row.providerId) continue;
+      final result = await _announcingMoves<void>(() async {
+        try {
+          await _db.transaction(() async {
+            // A headless refresh reads the stored session again under the lock.
+            await _active.restored;
+            if (_active.isLive) return;
+            final joined = await _SubscriptionJoin(
+              _db,
+            ).join(keep, row.providerId, address);
+            if (!joined) return;
+            if (_active.isLive) throw const _JoinDeferred();
+            _announceSelectionMoved();
+          });
+        } on _JoinDeferred {
+          // A session or a route still needs both sets of ids.
+        }
+        return const Ok(null);
+      });
+      if (result is Err || _active.isLive) return result;
+    }
+    return const Ok(null);
+  });
+
   /// Sweeps the rows a refresh could not delete because the tunnel was on them.
   /// Called once a session ends, so the carve-out does not outlive its reason.
   /// With [sessionEnded] false another session may be up, and what that one
@@ -446,7 +488,9 @@ class ConfigRepository {
   /// with no interface up. Called at a launch and before a start with no
   /// interface connects; what a session still up carries stays.
   Future<Result<void, RepositoryFailure>> settleUnseenSessionEnd() async {
-    await _active.restored;
+    // A pending row can still have a listed twin with the same address.
+    final joined = await joinSameAddress();
+    if (joined is Err) return joined;
     return dropPendingRemovals(sessionEnded: false);
   }
 

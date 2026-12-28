@@ -8,26 +8,20 @@ part of 'pending_removal_sweeper.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Runs `ConfigRepository.dropPendingRemovals` when a session ends, and when one
-/// has taken another's place, which the status shows as connected, connecting
-/// and connected again. At launch it settles a session whose end nothing saw.
-/// Watched from the composition root; nothing else reads it.
+/// The core can report a disconnect before the session releases its servers,
+/// or without a record at all. Settle once both say the session is over.
 
 @ProviderFor(pendingRemovalSweeper)
 final pendingRemovalSweeperProvider = PendingRemovalSweeperProvider._();
 
-/// Runs `ConfigRepository.dropPendingRemovals` when a session ends, and when one
-/// has taken another's place, which the status shows as connected, connecting
-/// and connected again. At launch it settles a session whose end nothing saw.
-/// Watched from the composition root; nothing else reads it.
+/// The core can report a disconnect before the session releases its servers,
+/// or without a record at all. Settle once both say the session is over.
 
 final class PendingRemovalSweeperProvider
     extends $FunctionalProvider<void, void, void>
     with $Provider<void> {
-  /// Runs `ConfigRepository.dropPendingRemovals` when a session ends, and when one
-  /// has taken another's place, which the status shows as connected, connecting
-  /// and connected again. At launch it settles a session whose end nothing saw.
-  /// Watched from the composition root; nothing else reads it.
+  /// The core can report a disconnect before the session releases its servers,
+  /// or without a record at all. Settle once both say the session is over.
   PendingRemovalSweeperProvider._()
     : super(
         from: null,
@@ -62,7 +56,7 @@ final class PendingRemovalSweeperProvider
 }
 
 String _$pendingRemovalSweeperHash() =>
-    r'2900fbc1c7097482a1c302835185b213353449b9';
+    r'31b8cf1e6d1133973947496730f973f8ba624bf8';
 
 /// Geo downloads outlive the rules that named them: a provider taking its
 /// profile back, or a user editing a URL, leaves tens of megabytes on disk that
