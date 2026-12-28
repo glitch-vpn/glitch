@@ -106,6 +106,13 @@ function ScrolledToEnd({ short = 0, children }) {
 
 // ── Assembled no-servers homes ──
 
+// K4's advanced footer with its rows; `rows` and `total` as StatusBar takes them.
+const SubscriptionRowsFooter = (props) => (
+  <div style={{ flexShrink: 0, padding: 'var(--spacing-md)', borderTop: '1px solid var(--border)' }}>
+    <StatusBar variant="advanced-mode" {...props} />
+  </div>
+);
+
 // No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and
 // centres the mascot and the empty state in it.
 // drawer: the F12 drawer. With it the body keeps its width and slides left by
@@ -142,8 +149,9 @@ function SimpleHome({ drawer, dialog, waiting, row }) {
 
 // drawer: the same F12 drawer as simple; its scrim lies over the servers table, and
 // the details column stays drawn under the panel.
-// waiting: the table's body while a subscription is in and has no servers; subscriptions: the footer's count.
-function AdvancedHome({ drawer, waiting, subscriptions }) {
+// waiting: the table's body while a subscription is in and has no servers; subscriptions: the footer's count, where it draws no rows;
+// rows: K4's rows, every subscription among them.
+function AdvancedHome({ drawer, waiting, subscriptions, rows }) {
   return (
     <div style={FILL}>
       <WinHeader />
@@ -163,7 +171,7 @@ function AdvancedHome({ drawer, waiting, subscriptions }) {
               <ConnectBtn width={151.9} dimmed />
               <AdvancedDetails />
             </div>
-            <SubscriptionsFooter count={subscriptions} />
+            {rows ? <SubscriptionRowsFooter rows={rows} total={rows.length} /> : <SubscriptionsFooter count={subscriptions} />}
             <ModeLine />
           </div>
         </div>
@@ -220,6 +228,7 @@ Object.assign(window, {
   ScrolledToEnd,
   SimpleHome,
   AdvancedHome,
+  SubscriptionRowsFooter,
   MobileHome,
   Stage,
 });

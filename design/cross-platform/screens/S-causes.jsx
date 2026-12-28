@@ -54,7 +54,7 @@ Object.assign(XP.screens, {
   SS66: () => <CauseWindow state="error" cause="installedCopy" />,
 
   SP40: () => <AdvancedServerHome state="reconnecting" inUse="StreamGuard VPN" cause="offline" />,
-  SP41: () => <AdvancedServerHome state="error" cause="app" killSwitch />,
+  SP41: () => <AdvancedServerHome state="error" cause="app" killSwitch rows={[{ name: WAITING_HOST, state: KILL_SWITCH_DOWNLOAD.noPass.title }, ...SUBSCRIPTION_ROWS.slice(0, 2)]} />,
 
   LM51: () => <PlayHomePhone state="reconnecting" cause="offline" />,
   LM52: () => <PlayHomePhone width={360} state="error" cause={german('port')} word={GERMAN_CAUSES.port.state} />,

@@ -58,8 +58,8 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
 // its scrim over the table, as AdvancedHome places it. Between Connect and the details there is no gap: the 16
 // F4 keeps under the dog is the room between them (K5).
 // favourites: the Favourites group's lines, after Auto. switchingTo: the server the
-// `switching` state goes to, which the details name. ipv6: the exit's address, where the frame's is not K5's sample. session: K5's.
-function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo, session, ipv6, cause, tableBody, toTop }) {
+// `switching` state goes to, which the details name. rows: the footer's rows, where not K4's sample. ipv6: the exit's address, where the frame's is not K5's sample. session: K5's.
+function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo, session, ipv6, cause, tableBody, toTop, rows }) {
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
@@ -78,9 +78,7 @@ function AdvancedServerHome({ connected = false, state = connected ? 'connected'
               <HomeConnect state={state} width={151.9} />
               <AdvancedDetails state={state} killSwitch={killSwitch} mode={mode} switchingTo={switchingTo} session={session} ipv6={ipv6} cause={cause} />
             </div>
-            <div style={{ flexShrink: 0, padding: 'var(--spacing-md)', borderTop: '1px solid var(--border)' }}>
-              <StatusBar variant="advanced-mode" />
-            </div>
+            <SubscriptionRowsFooter rows={rows} />
             <ModeLine mode={mode} running={state === 'connected' || state === 'switching'} state={modeMenu ? 'open' : 'default'} />
           </div>
         </div>

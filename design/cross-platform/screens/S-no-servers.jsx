@@ -94,6 +94,10 @@ const TableHeld = () => (
 
 const LOADED_TOAST = '15 servers loaded';
 
+// K4's row of the subscription with no servers, and of the one beside it that is well.
+const waitingFooterRow = (reason) => ({ name: WAITING_HOST, state: reason.title });
+const WORKING_FOOTER_ROW = { name: 'Example VPN', fill: '36%', color: 'var(--accent-green)', traffic: '7.2 GB / 20 GB', trafficColor: 'var(--accent-green-fg)', note: 'refill 12.08', noteColor: 'var(--muted-fg)' };
+
 Object.assign(XP.screens, {
   SM79: () => <PhoneWaiting />,
   SM80: () => <PhoneWaiting loading />,
@@ -117,9 +121,9 @@ Object.assign(XP.screens, {
   SS58: () => <WindowWaiting reason={KILL_SWITCH_DOWNLOAD.ask} />,
   SS59: () => <WindowWaiting reason={NO_SERVERS.devices} message={PROVIDER_SAID} />,
 
-  SP37: () => <AdvancedHome waiting={<TableWaiting />} subscriptions="1" />,
+  SP37: () => <AdvancedHome waiting={<TableWaiting />} rows={[waitingFooterRow(NO_SERVERS.unreachable)]} />,
 
-  SP38: () => <AdvancedHome waiting={<TableHeld />} subscriptions="1" />,
+  SP38: () => <AdvancedHome waiting={<TableHeld />} rows={[waitingFooterRow(KILL_SWITCH_DOWNLOAD.ask), WORKING_FOOTER_ROW]} />,
   SP39: () => (
     <div style={FILL}>
       <AdvancedHome waiting={<div style={{ flex: 1 }}><WorkingGroup /></div>} subscriptions="1" />
