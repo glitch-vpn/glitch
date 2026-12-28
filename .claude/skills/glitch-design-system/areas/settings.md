@@ -19,7 +19,7 @@ drawer with the phone's form (NP31, NP32), and a group's Applies to, Geo files a
 values that open a drawer or a sheet, so the page never grows under a row (B-0438). Edits take hold by themselves: while connected the app
 reconnects a moment after the last one and says nothing (K16). A selected control (a segment, a chip) is
 green, a selected row is a neutral `surface3` fill with no ring; an outbound choice takes its
-outbound's colour. The group rows, Applies to, the reset lines, New group, Delete and the view are drafts
+outbound's colour. The group rows, Applies to, the reset lines, Delete and the view are drafts
 for the copywriter.
 
 | platform | frames |
@@ -175,9 +175,10 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   first** (B-0378, `MimicDialog`; NM35): a tap on a tile other than the active one opens a neutral F13
   dialog over the settings, since Android closes the app's window when the launcher identity changes —
   the tunnel's service lives on in the same process. The icon `visibility_off`, `fg` on `surface2`; the
-  title «Switch to Fast Weather?», the body «The app closes. The VPN stays on.», Cancel and Switch (F1
-  primary); drafts. While the dialog is open the ring stays on the tile in use; Cancel keeps the
-  disguise, Switch applies it.
+  title «Switch to Fast Weather?», Cancel and Switch (F1 primary). The body follows the session while open.
+  «The app closes.» alone without a session (NM60), also while connecting. While connected or switching,
+  add «The VPN stays on.» (NM87) or «The proxy stays on.» (NM86) according to the live session.
+  The ring stays on the tile in use. Cancel keeps the disguise, Switch applies it.
 - **K14 Reduce motion** (B-0579; the person approved the row and its frames NS16, NM51, TV93 on 2026-11-30, q32). A row
   with an F3 toggle turns on the Reduce motion look (K40): the still wordmark and the still mascot. The mode only stops, it swaps nothing (B-0618,
   2026-12-02); which look Connect takes is the Connect button row (K43). It
@@ -512,7 +513,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   user's own group has Rename, Export, Delete (`danger`, opens F13); the default group and a provider's
   group only Export. Under the head of a provider's group, 4 down, a body-s `muted-fg` line «Changes are
   reset when the subscription updates» (draft): its rules and DNS are edited, a subscription update
-  returns them; own DNS records only in the default group. 8 under it the state of the provider's
+  returns them; custom records in every group of your own. 8 under it the state of the provider's
   profile: a profile that came over an http subscription is not applied until Apply — a body-s
   `warning-fg` line «Routing profile not applied» (the http warning's tone, text only, no ring on the
   column) and 8 under it the F1 secondary «Apply»; after Apply both go. Entries the provider's profile left
@@ -535,13 +536,28 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   stays open, so a set is ticked in one visit; closing keeps the set as it is; no footer. Any set may be
   ticked; an empty set does not mean all servers. A set left empty puts a body-s `warning-fg` line «Applies to no servers» in the
   group's head, 4 under the name. Strings are drafts.
+- **K16 Export** (NM90–NM92, NP55–NP57). Export saves a JSON profile. Rules to servers, Auto and chains
+  stay out. When some do and there is other content, neutral F13 with the warning glyph asks «Export without
+  4 rules?», naming the count and explaining the omission. Cancel or Export. With nothing to save, just
+  an F8 warning about the omitted rules, or «No rules» if empty. With no omissions, go straight to Save.
+- **K16 Import from file** (NM88, NM96, NM89, NP53, NP54). Pick on the choice row. Keep an entered name,
+  else suggest the file’s name or the first geo host. Preview under the row before Create, which stays pinned.
+  A file holding only a record still gives a group (NM97, NP61). The summary shows Rules, record count,
+  Applies to, Priority (last), geo and DNS addresses in full, Domain Strategy. A file
+  can restore home DNS, resolver suffixes, custom records and local or http geo addresses. The group keeps
+  its switch («The group will be off» when off). Restricted scope keeps only unique matches by provider name.
+  Mark omissions at their setting, the record count, exceptional geo addresses and through-VPN resolvers
+  that may bypass it in `warning-fg`, the latter under DNS bypassing VPN. Show the F5 bypass count, then
+  records with all addresses, then rules in reject, direct, proxy order. Records and bypass rules take the
+  warning ring. The first of repeated matchers wins. A duplicate name keeps the preview (NM94, NP59).
+  A refused file keeps the previous choice under an F8 warning (NM95, NP60).
 - **K16 New group, Delete, What applies:** New group — the F12 drawer on desktop, the F6 sheet without × on the
-  phone, «New group»: «Name» and an app-input, the RULES section — choice rows Empty, Copy rules from
+  phone, «New group»: «Name» and an app-input, the Rules label above choice rows Empty, Copy rules from
   another group, Import from file, Import from link. Copy rules from another group opens, under the row,
   the K14 select of the group to copy — any, a provider's too: the copy is once, on Create; the new
   group is the user's own, gets no provider updates, and where it applies is chosen by its Applies to (All
   servers by default). Import from link — an app-input for the address under the row. At the bottom the F1 secondary «Create»
-  across the width, disabled without a name. Delete — F13 `Delete "Work"?`, «Its rules are deleted with
+  across the width, disabled without a name or the selected source. Delete — F13 `Delete "Work"?`, «Its rules are deleted with
   it.», Cancel and Delete. Strings are drafts. The «What applies» view (the F12 drawer on desktop, the F6
   sheet without × on the phone — it closes by swipe, back or the scrim), read-only: at the top the server as
   select-server-btn like the home's (a `surface2`
@@ -716,8 +732,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   stays and a scrim goes over it; `DnsSheet` — the F6 sheet without × on the phone): the label over the field
   (8), the settings 24 apart, one under another: DNS through VPN, DNS bypassing VPN, Domain
   Strategy (the K14 segments AsIs, IpIfNonMatch, IpOnDemand at 32 — across the panel's width on the phone —
-  under them «Xray-Core only» and the warning «IpIfNonMatch and IpOnDemand can leak DNS»), and only in the default
-  group (My rules) Custom DNS records. No footer: a field is written when it loses focus. There is no «Use
+  under them «Xray-Core only» and the warning «IpIfNonMatch and IpOnDemand can leak DNS»), and in every group of your own
+  (including My rules) Custom DNS records. No footer: a field is written when it loses focus. There is no «Use
   provider DNS settings» switch (B-0314). Which DNS is used: the first enabled
   group, in order, that applies to the server and sets DNS; it is read in the «See what applies to a server»
   view (K16): the DNS section — the servers, Domain Strategy and «From <group>». The group's own DNS section
@@ -745,8 +761,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   Undo, K16's `UndoToast`, 5s, over the screen, 16 under the status bar, 358 wide.
 - **K19 provider group:** a provider's DNS is edited, like its rules — the same fields with their formats
   lines and tags; under the group's head the line «Changes are reset when the subscription updates» (K16)
-  says that a subscription update returns the provider's values. A provider's group has no records — they
-  are only in the default group. A Domain Strategy locked because the engine is not Xray: the control 0.4
+  says that a subscription update returns the provider's values. A provider’s group has no record editor. A group created from a file is your own
+  (NM93, NP58). On the phone Edit appears with the first record. A Domain Strategy locked because the engine is not Xray: the control 0.4
   and the note «Xray-Core only» in `warning-fg`.
 - **K20 about:** one list, not a card per version: an F19 block (`surface`, no ring, radius 8 on the desktop and 12
   on the phone) of value rows (`SettingsGroupValueRow`), the page's 656 column on the desktop (at its left edge, as every

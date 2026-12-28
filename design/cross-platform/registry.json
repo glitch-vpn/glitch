@@ -17,10 +17,10 @@
     {"id": "K14", "label": "Interface — mode, engine and balancer strategies, language, theme, scale, Mimic to app"},
     {"id": "K43", "label": "Home style and connect button — Home style (Button, List, Table) and Connect button (Glitch Dog, Power Comet) as thumbnails, the Advanced settings switch on its own"},
     {"id": "K15", "label": "Connection — HWID, IPv6, UDP, TLS fingerprint and Ping address (a row and a drawer or a sheet) on desktop and phone, Download updates (direct, own proxy, the server) in the sheet and the drawer; on the phone Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only"},
-    {"id": "K16", "label": "Routing — Standard: toolbar, list sections, Block and Provider rules, DNS server, the Add rule wizard, a toast; Advanced: Catch All and FakeIp above the groups, the groups as one list with where they apply, a group header with ⋮, Applies to, New group, Delete, the What applies view, Rules, Add rule, the Add rule and Edit rule drawers, the copy; an outcome is a server, a group, a chain, or the Route to choice"},
+    {"id": "K16", "label": "Routing — Standard: toolbar, list sections, Block and Provider rules, DNS server, the Add rule wizard, a toast; Advanced: Catch All and FakeIp above the groups, the groups as one list with where they apply, a group header with ⋮, Applies to, New group, file preview and export, Delete, the What applies view, Rules, Add rule, the Add rule and Edit rule drawers, the copy; an outcome is a server, a group, a chain, or the Route to choice"},
     {"id": "K17", "label": "Geo files — geodat: not downloaded, loaded, downloading, failed, the built-in address; the Geo files row with its value and the body of its panel"},
     {"id": "K18", "label": "Split tunneling — the rule’s kind, an app row, running processes on Windows, a typed name and a file, the drawer and the sheet"},
-    {"id": "K19", "label": "DNS — a routing group’s row with its value and its panel: servers, Domain Strategy, the default group’s own records; Standard: the DNS server section in Routing"},
+    {"id": "K19", "label": "DNS — a routing group’s row with its value and its panel: servers, Domain Strategy, custom records in every group of your own; Standard: the DNS server section in Routing"},
     {"id": "K20", "label": "About — versions, copying and the way into Support diagnostics, open-source licences"},
     {"id": "K21", "label": "Routing on the phone — the screen header, a row that opens, Advanced, a rule, an outcome that is a server"},
     {"id": "K22", "label": "Connection details — the advanced strip and the phone’s card: server, time, addresses, protocol, traffic, status"},
@@ -60,6 +60,7 @@
     "cross-platform/flows/flow-A-steps-links.js",
     "cross-platform/flows/flow-A-steps-tv.js",
     "cross-platform/flows/flow-A-steps-no-servers.js",
+    "cross-platform/flows/flow-A-incoming-link.js",
     "cross-platform/flows/flow-S.js",
     "cross-platform/flows/flow-S-steps-choice.js",
     "cross-platform/flows/flow-S-steps-favourites.js",
@@ -82,6 +83,7 @@
     "cross-platform/flows/flow-N-steps-80-81.js",
     "cross-platform/flows/flow-N-steps-82.js",
     "cross-platform/flows/flow-N-steps-83.js",
+    "cross-platform/flows/flow-N-steps-84-86.js",
     "cross-platform/flows/flow-U.js",
     "cross-platform/flows/flow-I.js",
     "cross-platform/flows/flow-D.js",
@@ -185,6 +187,7 @@
     "cross-platform/system/settings-pages.jsx",
     "cross-platform/screens/N-desktop-settings.jsx",
     "cross-platform/screens/N-phone-settings.jsx",
+    "cross-platform/screens/N-routing-files.jsx",
     "cross-platform/data/info-samples.js",
     "cross-platform/system/info-shared.jsx",
     "cross-platform/cards/K22-connection-info.jsx",
@@ -283,6 +286,7 @@
     "cross-platform/cards/K51-autostart.jsx",
     "cross-platform/cards/K52-repository-banner-motion.js",
     "cross-platform/cards/K52-repository-banner.jsx",
-    "cross-platform/screens/G-autostart.jsx"
+    "cross-platform/screens/G-autostart.jsx",
+    "cross-platform/screens/A-incoming-link.jsx"
   ]
 }

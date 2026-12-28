@@ -530,6 +530,9 @@ named in the rules of K32–K35.
   stays on it through a start, a stop and a recording that runs out, and it opens there before the first recording,
   when the tabs and Send are off. «Send» opens the K34 link with
   «Hide app names» (K31) over the code.
+- **A link during Add** (TV209, TV210). The F8 warning holds focus on Open. OK gives up the received
+  config or the earlier link and opens the latest link. Back keeps the confirmation with focus on Add.
+  The other wordings and when the toast stands are in `add-config.md`.
 - **K35 toast with an action** (the person, 2026-11-17): a settings edit takes hold by itself and raises none (K16; the person, 2026-12-24). A toast with an action takes the focus on it at once (the F1 ring) and stays until OK acts or Back dismisses it; the arrows do not take focus out of it. After OK and after Back the focus returns to the row that raised the toast. No timer and no × (F8 `remote`): Back on the remote closes it. Place: at the foot of the safe area, on the left edge of the main column, under the section's rows, so the row with the new value stays in view (`TvToastLayer`, `TV_TOAST_BOX`); no scrim: it is not a dialog, the page under it is the same. Rejected: a toast the focus does not reach, as on the desktop (it goes in 5s and its action cannot be pressed from a remote); a × as a second D-pad stop (it does what Back does, an extra stop at the only action); a toast at the top, as on the phone (it covers the first rows of main, exactly those that raise it); a toast in the centre with a scrim (it reads as an F13 dialog, and it asks nothing).
 - **K35 split tunnelling (B-0469, 2026-11-23; TV60, TV61, TV67, TV68):** OK on the Split tunneling row in Routing
   (TV25) opens a screen under Settings (TV60), not the phone's sheet: a TV has no touch, the D-pad goes a row a press,

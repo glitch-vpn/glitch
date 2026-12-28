@@ -1,4 +1,5 @@
 # K16 · Routing — rules under the card
+Status: proposal #1368
 
 ## The model and the layout
 
@@ -153,7 +154,7 @@ there yet. It comes in a second, in half a minute, or not at all.
   own has Rename, Export, Delete (danger, opens F13). The default group and a provider's group have only Export.
   Under a provider group's header, 4 below, a line of body-s muted «Changes are reset when the subscription
   updates» (a draft): its rules and DNS are edited, and a subscription update puts them back. DNS records of one's
-  own are only in the default group. 8 under that — the provider profile's state. A profile that arrived over an
+  own are available in every group you own (K19). 8 under that — the provider profile's state. A profile that arrived over an
   http subscription is not applied until a press — a line of body-s warning-fg «Routing profile not applied» (the
   http warning's tone, text only, no ring on the column) and 8 below an F1 secondary «Apply». After Apply both
   disappear. Records the provider's profile left out — one line of body-s muted «3 entries left out»: on its own,
@@ -175,13 +176,42 @@ there yet. It comes in a second, in half a minute, or not at all.
   does not mean «every server». When the set has emptied — in the group's header, 4 under the name, a line of
   body-s warning-fg «Applies to no servers». The lines are drafts.
 - New group: an F12 drawer on the desktop, an F6 sheet with no × on the phone, «New group»: «Name» and an
-  app-input, a RULES section — the choice rows Empty, Copy rules from another group, Import from file, Import
+  app-input, a Rules label — the choice rows Empty, Copy rules from another group, Import from file, Import
   from link. Copy rules from another group opens a K14 select under the row, of the group whose rules are copied
   — any group, a provider's too. The copy is once, at Create. The new group is one's own. It does not receive the
-  provider's updates, and where it applies is chosen by its Applies to (All servers by default). From a link — an
-  app-input of the address under the row. At the bottom an F1 secondary «Create» at the full width, inactive with
-  no name. Delete: F13 «Delete "Work"?», «Its rules are deleted with it.», Cancel and Delete. Every line is a
-  draft.
+  provider's updates. Empty, copy and link start on All servers. Import from link reveals an address field.
+  The full-width F1 secondary Create needs a name and the selected source. Delete opens F13 «Delete "Work"?»,
+  «Its rules are deleted with it.», Cancel and Delete.
+
+## A group’s file
+
+- Export (NM90–NM92, NP55–NP57, #1232) writes a JSON profile. A rule to a server, a provider’s Auto or
+  a chain stays out. If the file still has content, ask first in neutral F13 with warning, «Export without
+  4 rules?», «Rules to servers, Auto and chains will not be in the file», Cancel and Export. Count each
+  excluded rule once. Without omissions go straight to Save. If nothing remains, show just the F8 warning
+  with that explanation, or «No rules» for an empty group. Neither opens Save.
+- New group › Import from file opens the picker on that row, also to choose again. Cancel preserves the
+  draft. A refused profile leaves the previous choice under an F8 warning (NM95, NP60). Fill an empty Name
+  from the profile name, else the first geo host if present. Create with a duplicate name keeps the preview
+  and shows «A group with this name exists» under Name (NM94, NP59).
+- The preview (NM88, NM96, NM89, NP53, NP54) sits below Import from file, above Import from link.
+  Keep Create pinned. A file with just a DNS record can create a group with zero rules (NM97, NP61).
+  The summary on surface2 shows Rules, Custom DNS records if any, Applies to, Priority,
+  geo addresses, DNS through VPN and DNS bypassing VPN, then Domain Strategy where set. Each address wraps
+  in full. A picked file can restore home DNS, resolver suffixes, records and local or http geo addresses.
+  Show such geo addresses and the record count in warning-fg. A through-VPN resolver that may go direct
+  (local, +local or a # suffix) appears under DNS bypassing VPN in warning-fg. Explicit bypass DNS stays fg.
+- Show omissions beside their setting in warning-fg, with counts for providers, records and resolvers,
+  «Geo file address refused» or «Domain Strategy refused» for those values. A restricted scope keeps only
+  unique provider matches by name. No matches means No servers. The switch comes back, with «The group
+  will be off» under the summary when off. Priority shows the new place at the end, never the old position.
+- Count rules that can bypass the VPN in the F5 warning. In the scrolling list, records come first, with a
+  DNS chip, the name and each address beneath it in warning-fg. Records and bypass rules take a warning-mark
+  ring, bypass rules also the warning glyph. Values wrap. Rules come back in reject, direct, proxy order,
+  the first match kept for repeated matchers. The new group is independent even for a provider’s file.
+
+## What applies and Rules
+
 - The «What applies» preview (an F12 drawer on the desktop, an F6 sheet on the phone), read only. At the top, the
   server — select-server-btn, as on Home (a surface2 fill on surface; Change on the desktop, › on the phone),
   chosen as on Home — a provider, then a server, Auto across providers among the options. The default is the
