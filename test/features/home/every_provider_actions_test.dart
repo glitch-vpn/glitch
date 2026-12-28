@@ -12,10 +12,12 @@ import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
-import 'package:glitch/data/db/tables.dart' show UpdateRouteChoice;
+import 'package:glitch/data/db/tables.dart'
+    show SubscriptionState, UpdateRouteChoice;
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/sources/parse_failure.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
@@ -29,9 +31,10 @@ import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
+import '../../support/no_servers_store.dart';
 import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
-import '../../support/tv_harness.dart' show homeSubscriptions;
+import '../../support/tv_harness.dart' show homeSubscriptions, pumpHomeOver;
 
 final _labels = AppLocale.en.translations;
 
@@ -65,6 +68,7 @@ void main() {
           tester,
           mode: mode,
           db: store,
+          noticesStream: NoticeRepository(store).watchVisible(),
           extraOverrides: [
             subscriptionTransportProvider.overrideWithValue(
               FakeSubscriptionTransport(answers),
@@ -85,13 +89,17 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
       }
 
-      Future<List<String?>> takeToasts(WidgetTester tester) async {
-        for (var turn = 0; turn < 10; turn++) {
+      Future<void> waitForUpdate(WidgetTester tester, {int turns = 10}) async {
+        for (var turn = 0; turn < turns; turn++) {
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 20)),
           );
           await pumpFrames(tester, frames: 3);
         }
+      }
+
+      Future<List<String?>> takeToasts(WidgetTester tester) async {
+        await waitForUpdate(tester);
         // On the phone only the front toast has text until it is dismissed.
         final messages = <String?>[];
         final toasts = find.byType(GlitchToast);
@@ -104,8 +112,107 @@ void main() {
         return messages;
       }
 
+      testWidgets('a scheduled recovery clears the manual failure', (
+        tester,
+      ) async {
+        final rows = NoServersStore(
+          subscriptionWithProvider(
+            providerId: 2,
+            state: SubscriptionState.transient,
+          ),
+        );
+        await pumpHomeOver(
+          tester,
+          mode: mode,
+          root: const HomeShell(animate: false),
+          selection: null,
+          noServersStore: rows,
+          extraOverrides: [
+            homeControllerProvider.overrideWith(() => CountingRefresh()),
+          ],
+        );
+        context = tester.element(find.byType(HomeShell));
+        CountingRefresh.fetchFails = true;
+        refreshProvider(context, 2).ignore();
+        await pumpFrames(tester);
+        expect(find.text(count(n: 1)), findsOneWidget);
+        rows.row = subscriptionWithProvider(
+          providerId: 2,
+          state: SubscriptionState.ok,
+        );
+        await pumpFrames(tester);
+        expect(find.byType(GlitchToast), findsNothing);
+        await close(tester);
+      });
+
+      testWidgets('success clears just that provider’s failure', (
+        tester,
+      ) async {
+        await open(tester, [
+          fetchResponse(503),
+          fetchResponse(304),
+          fetchResponse(304),
+        ]);
+        for (final (id, visible) in [(2, true), (3, true), (2, false)]) {
+          refreshProvider(context, id).ignore();
+          await waitForUpdate(tester, turns: 4);
+          expect(
+            find.text(count(n: 1)),
+            visible ? findsOneWidget : findsNothing,
+          );
+        }
+        expect(find.byType(GlitchToast), findsNothing);
+        await close(tester);
+      });
+
       testWidgets(
-        'only a new notice replaces the count, even after dismissal',
+        'Update all clears a refusal toast once that provider answers',
+        (tester) async {
+          await open(tester, [fetchResponse(403), fetchResponse(304)]);
+          refreshProvider(context, 2).ignore();
+          await waitForUpdate(tester, turns: 4);
+          expect(
+            tester.widget<GlitchToast>(find.byType(GlitchToast)).title,
+            'Example VPN',
+          );
+          refreshEverySubscription(
+            context,
+            container.read(homeControllerProvider.notifier),
+          ).ignore();
+          await waitForUpdate(tester, turns: 4);
+          expect(find.byType(GlitchToast), findsNothing);
+          await close(tester);
+        },
+      );
+
+      testWidgets(
+        'a repeat opens the standing refusal with the latest status',
+        (tester) async {
+          await open(tester, [fetchResponse(403), fetchResponse(404)]);
+          refreshProvider(context, 2).ignore();
+          expect(await takeToasts(tester), ['Example VPN']);
+          final notices = container.read(noticeRepositoryProvider);
+          final first = await tester.runAsync(
+            () => notices.watchVisible().first,
+          );
+          refreshProvider(context, 2).ignore();
+          await waitForUpdate(tester);
+          final toast = find.byType(GlitchToast);
+          expect(tester.widget<GlitchToast>(toast).title, 'Example VPN');
+          await tester.tap(toast);
+          await pumpFrames(tester, frames: 14);
+          expect(find.textContaining('404'), findsWidgets);
+          final latest = await tester.runAsync(
+            () => notices.watchVisible().first,
+          );
+          expect(latest!.single.id, first!.single.id);
+          expect(latest.single.pushedAt, first.single.pushedAt);
+          await close(tester);
+        },
+      );
+
+      testWidgets(
+        'a repeat names the provider without restoring a dismissed notice',
         (tester) async {
           await open(tester, [fetchResponse(404)]);
           final notices = container.read(noticeRepositoryProvider);
@@ -121,12 +228,12 @@ void main() {
           }
 
           await press('Example VPN');
-          await press(count(n: 1));
+          await press('Example VPN');
           final visible = await tester.runAsync(
             () => notices.watchVisible().first,
           );
           await notices.dismiss([visible!.single.id]);
-          await press(count(n: 1));
+          await press('Example VPN');
           expect(
             await tester.runAsync(() => notices.watchVisible().first),
             isEmpty,

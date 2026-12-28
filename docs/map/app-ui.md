@@ -1651,8 +1651,12 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   (`ServerChoiceRow.unavailable`) and takes no press; the place's own server is the selected row.
   A subscription is refreshed by the reset beside it: in K11's summary and in the header of its K12 group
   (`refreshProvider`; an own group has none). Update and Update all say how many subscriptions failed,
-  except when the only failure created a refusal notice. Its toast says it then. A repeat refusal,
-  even after dismissal, creates no notice, so the count stays. `EveryProviderActions` is the pair over every provider —
+  except when the only failure is a definitive refusal. Its toast names the provider and opens the
+  notification centre at that refusal. Another refusal updates the same item and shows its toast
+  again without another push. After dismissal the toast still names the provider and leaves the item hidden.
+  A successful refresh, manual or scheduled, clears that provider's failure toast, including one behind another toast.
+  Updates already in progress contribute no result to a second press.
+  `EveryProviderActions` is the pair over every provider —
   K5's toolbar beside the search, and the provider choice's header (`GlitchPanelContent.actions`, drawn by
   `GlitchContainerHeader` between the title and the close button, in the sheet and the drawer alike) — reset runs `refreshEverySubscription` (the subscriptions
   together, with any entries that did not read in the same toast). The first line names the providers with

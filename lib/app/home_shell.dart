@@ -51,6 +51,7 @@ import '../features/home/presentation/tv/tv_add_config.dart';
 import '../features/home/presentation/tv/tv_home.dart';
 import '../features/hotspot/presentation/hotspot_screen.dart';
 import '../features/notifications/application/notices.dart';
+import '../features/notifications/presentation/notice_toast.dart';
 import '../features/notifications/presentation/notice_toast_listener.dart';
 import '../features/notifications/presentation/notification_centre.dart';
 import '../features/settings/application/settings_section.dart';
@@ -123,6 +124,23 @@ class HomeShell extends ConsumerWidget {
         ref,
         serversOnPage: false,
       )?.onPressed();
+    });
+
+    // A scheduled retry can succeed while the manual failure is still visible.
+    ref.listen(subscriptionsProvider, (previous, next) {
+      final before = previous?.value;
+      final subscriptions = next.value;
+      if (before == null || subscriptions == null) return;
+      for (final subscription in subscriptions.values) {
+        final id = subscription.providerId;
+        if (before[id]?.state != subscription.state &&
+            (subscription.state == SubscriptionState.ok ||
+                subscription.state == SubscriptionState.paymentRequired)) {
+          GlitchToastMessenger.maybeOf(
+            context,
+          )?.dismissTopic(updateFailureTopic(id));
+        }
+      }
     });
 
     // Home says why a connect failed. Anywhere else a toast does.

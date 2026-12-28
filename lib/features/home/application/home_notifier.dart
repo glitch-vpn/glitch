@@ -194,6 +194,7 @@ final class FirstFetchFailed extends FirstFetch {
 /// refusal of an entry, so [isEmpty] ignores it.
 class RefreshRefusals {
   const RefreshRefusals({
+    this.fetches = const {},
     this.refusedProviderIds = const {},
     this.refused = const [],
     this.routingRefused,
@@ -204,6 +205,10 @@ class RefreshRefusals {
   });
 
   static const empty = RefreshRefusals();
+
+  /// A completed fetch per provider, null on success. An update already
+  /// under way contributes nothing until its own answer comes.
+  final Map<int, FetchFailure?> fetches;
 
   final Set<int> refusedProviderIds;
   final List<ParseFailure> refused;
@@ -1204,6 +1209,7 @@ class HomeController extends _$HomeController {
       return switch (refreshed) {
         Ok(:final value) => Ok(
           RefreshRefusals(
+            fetches: {providerId: value.failure},
             refusedProviderIds: {if (value.refused.isNotEmpty) providerId},
             refused: value.refused,
             routingRefused: value.routingRefused,
@@ -1267,6 +1273,7 @@ class HomeController extends _$HomeController {
     return Ok((
       failed: failures.length,
       refusals: RefreshRefusals(
+        fetches: {for (final answer in answers) ...answer.fetches},
         createdRefusalNotice: answers.any(
           (answer) => answer.createdRefusalNotice,
         ),

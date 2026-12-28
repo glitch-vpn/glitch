@@ -632,6 +632,7 @@ class GlitchToastMessenger {
   /// app is on screen. A press runs [onTap] and closes it; on the television it
   /// takes no press and no focus.
   void showPushed({
+    String? topic,
     required GlitchToastType type,
     required String title,
     required List<NoticeSpan> body,
@@ -643,6 +644,7 @@ class GlitchToastMessenger {
   }) {
     _host.add(
       _ToastMessage(
+        topic: topic,
         type: type,
         title: title,
         message: null,

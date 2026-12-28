@@ -9,6 +9,8 @@ import '../../../core/ui/glitch_toast.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../i18n/translations.g.dart';
 
+String updateFailureTopic(int providerId) => 'subscription-update-$providerId';
+
 /// K46's push toast for a notice that arrives while the app is on screen: the
 /// system notification is not posted then. The item's [title] over its text,
 /// which keeps bold and italic, shows a link as its text and ends in an
@@ -19,6 +21,7 @@ import '../../../i18n/translations.g.dart';
 /// the centre is open.
 void showNoticeToast(
   BuildContext context, {
+  String? topic,
   required GlitchToastType type,
   required String title,
   required String text,
@@ -28,6 +31,7 @@ void showNoticeToast(
   String? actionLabel,
   VoidCallback? onAction,
 }) => GlitchToastMessenger.maybeOf(context)?.showPushed(
+  topic: topic,
   type: type,
   title: title,
   body: parseNoticeMarkup(text),

@@ -16,6 +16,7 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -64,6 +65,7 @@ Future<FakeVpnService> pumpPlayHome(
   ShellMode mode = ShellMode.mobile,
   ShellDestination destination = ShellDestination.home,
   AppDatabase? db,
+  Stream<List<NoticeItem>>? noticesStream,
   Override? geoFileWaits,
   List<Override> extraOverrides = const [],
 }) async {
@@ -84,6 +86,7 @@ Future<FakeVpnService> pumpPlayHome(
     mode: mode,
     size: size ?? mode.frame,
     db: db,
+    noticesStream: noticesStream,
     geoFileWaits: geoFileWaits,
     extraOverrides: [
       homeStyleProvider.overrideWithValue(HomeStyle.list),
