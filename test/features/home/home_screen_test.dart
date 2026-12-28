@@ -29,6 +29,7 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
+import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -44,6 +45,7 @@ import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/subscription_details.dart';
 import 'package:glitch/features/home/presentation/add_config_stepper.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
+import 'package:glitch/features/home/presentation/server_actions.dart';
 import 'package:glitch/features/home/presentation/play_status_head.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
@@ -1078,6 +1080,45 @@ void main() {
       expect(button.autoPicked, isTrue);
       expect(button.title, _labels.serverSelection.auto.title);
       expect(button.provider, _labels.serverSelection.favourites);
+    },
+  );
+
+  testWidgets(
+    'Update all separates a timeout from another provider’s bad entry',
+    (tester) async {
+      await pumpHome(
+        tester,
+        root: const SizedBox(key: ValueKey('target')),
+        overrides: const [],
+      );
+      toastRefusals(
+        GlitchToastMessenger.maybeOf(
+          tester.element(find.byKey(const ValueKey('target'))),
+        ),
+        _labels,
+        const RefreshRefusals(
+          fetches: {1: FetchFailure(FetchFailureKind.timeout), 2: null},
+          refusedProviderIds: {2},
+          refused: [UnsupportedScheme('#', '')],
+        ),
+        failed: 1,
+        subscriptions: {
+          1: subscriptionWithProvider(providerId: 1, providerName: 'Alpha'),
+          2: subscriptionWithProvider(providerId: 2, providerName: 'Beta'),
+        },
+      );
+      await pumpFrames(tester);
+      expect(
+        find.text(
+          [
+            'Alpha',
+            _labels.serverSelection.updateAllFailed(n: 1),
+            'Beta',
+            _labels.addConfig.rejected(count: 1),
+          ].join('\n'),
+        ),
+        findsOneWidget,
+      );
     },
   );
 
