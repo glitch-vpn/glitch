@@ -569,6 +569,9 @@ break device counting when a provider moves domains.
   GET, so a `303` is followed as the `302` is. A redirect from `https` to `http` is refused;
   an `https` target is always followed, an `http` one only from `http`, any other scheme never. Plain
   `http` the user typed is allowed.
+- A subscription's `ETag` and `Last-Modified` belong to the exact address that supplied the list.
+  Only the first request to the stored address sends them. A list from a redirect or backup clears
+  both marks, so the next primary request asks for the full list even if both addresses use the same mark.
 - A plain-http subscription is marked insecure, and only that boolean leaves the repository, never the
   address: the address is a credential, and plain `http` shows it to every hop.
 - A fetched body is capped at 8 MB: a subscription is a list of links, and the cap is the guard

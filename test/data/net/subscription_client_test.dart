@@ -272,6 +272,28 @@ void main() {
   });
 
   group('redirects', () {
+    test('the target cannot set validators for the original path', () async {
+      final server = await serve((request) {
+        if (request.uri.path == '/sub') {
+          request.response.redirect(Uri.parse('/next'));
+          return;
+        }
+        request.response.headers
+          ..set(HttpHeaders.etagHeader, '"1"')
+          ..set(
+            HttpHeaders.lastModifiedHeader,
+            'Wed, 21 Oct 2026 07:28:00 GMT',
+          );
+        request.response
+          ..write('list')
+          ..close();
+      });
+      final response = await transport().getForUser(urlOf(server, '/sub'));
+      expect(response.body, utf8.encode('list'));
+      expect(response.etag, isNull);
+      expect(response.lastModified, isNull);
+    });
+
     Future<HttpServer> chainOf(int hops) => serve((request) {
       final hop = int.parse(request.uri.pathSegments.last);
       if (hop < hops) {

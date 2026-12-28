@@ -45,10 +45,14 @@ bool _hostAllowed(String host, {required bool onUsersNetwork}) =>
 /// What a fetch's hops add up to, the two facts [NamingSource] is judged by.
 /// Every hop is added, the first included.
 class HopTrail {
+  int _hops = 0;
+  bool get redirected => _hops > 1;
+
   bool everyHopOnUsersNetwork = true;
   bool anyHopHttps = false;
 
   void add(Uri hop) {
+    _hops++;
     everyHopOnUsersNetwork &= isLocalHost(hop.host);
     anyHopHttps |= hop.scheme == 'https';
   }

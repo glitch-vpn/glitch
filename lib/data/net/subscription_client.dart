@@ -40,6 +40,7 @@ class FetchResponse {
     required this.status,
     required this.everyHopOnUsersNetwork,
     required this.anyHopHttps,
+    this.redirected = false,
     this.etag,
     this.lastModified,
     this.retryAfter,
@@ -54,6 +55,7 @@ class FetchResponse {
   FetchResponse.failed(this.status)
     : everyHopOnUsersNetwork = false,
       anyHopHttps = true,
+      redirected = false,
       etag = null,
       lastModified = null,
       retryAfter = null,
@@ -71,6 +73,7 @@ class FetchResponse {
 
   final bool everyHopOnUsersNetwork;
   final bool anyHopHttps;
+  final bool redirected;
   final String? etag;
   final String? lastModified;
   final Duration? retryAfter;
@@ -206,6 +209,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
               (response, trail) async => (
                 outcome: await _read(
                   response,
+                  redirected: trail.redirected,
                   everyHopOnUsersNetwork:
                       routeAnswersFromUsersNetwork(route) &&
                       trail.everyHopOnUsersNetwork,
@@ -309,6 +313,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
         if (!isFollowedRedirect(response.statusCode)) {
           return await _read(
             response,
+            redirected: trail.redirected,
             everyHopOnUsersNetwork: false,
             anyHopHttps: trail.anyHopHttps,
           );
@@ -383,6 +388,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
 
   Future<FetchResponse> _read(
     HttpClientResponse response, {
+    required bool redirected,
     required bool everyHopOnUsersNetwork,
     required bool anyHopHttps,
   }) async {
@@ -407,8 +413,12 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       status: StatusCode(status),
       everyHopOnUsersNetwork: everyHopOnUsersNetwork,
       anyHopHttps: anyHopHttps,
-      etag: response.headers.value(HttpHeaders.etagHeader),
-      lastModified: response.headers.value(HttpHeaders.lastModifiedHeader),
+      redirected: redirected,
+      etag: redirected ? null : response.headers.value(HttpHeaders.etagHeader),
+      lastModified:
+          redirected
+              ? null
+              : response.headers.value(HttpHeaders.lastModifiedHeader),
       retryAfter: _retryAfter(
         response.headers.value(HttpHeaders.retryAfterHeader),
       ),
