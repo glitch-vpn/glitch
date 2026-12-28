@@ -207,7 +207,7 @@ void main() {
       await notices.recordUpdateRefused(
         id,
         statusCode: 404,
-        responseText: '<b>Missing</b>',
+        responseText: 'Missing',
         at: now.add(const Duration(hours: 1)),
       );
 
@@ -247,7 +247,7 @@ void main() {
       expect(dismissed.readAt, _start);
     });
 
-    test('reads an error page as its text', () async {
+    test('keeps no text of an error page', () async {
       final id = await provider();
       await notices.recordUpdateRefused(
         id,
@@ -258,7 +258,7 @@ void main() {
         at: now,
       );
 
-      expect((await stored()).single.body, 'Blocked for you');
+      expect((await stored()).single.body, isNull);
     });
 
     test('is a new notice after a success cleared the run', () async {

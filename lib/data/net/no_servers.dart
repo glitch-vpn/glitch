@@ -251,7 +251,6 @@ const _redactedTail = '://…';
 /// of a JSON answer only the message is text.
 String? refusalWords(String body) {
   final text = body.trim();
-  if (text.startsWith('<')) return null;
   if (!text.startsWith('{') && !text.startsWith('[')) {
     return _plain(text);
   }

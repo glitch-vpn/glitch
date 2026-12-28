@@ -1055,7 +1055,7 @@ Endpoint = awg.example.invalid:51820
       expect(row.state, SubscriptionState.transient);
     });
 
-    test('a refused page is stored as its text', () async {
+    test('a refused page leaves only the status in the notice', () async {
       final id = await create();
 
       await refresherWith([
@@ -1070,8 +1070,25 @@ Endpoint = awg.example.invalid:51820
       final notice =
           (await storedNotices(db, kind: NoticeKind.updateRefused)).single;
       expect(notice.statusCode, 403);
-      expect(notice.body, 'Blocked for you');
+      expect(notice.body, isNull);
     });
+
+    for (final (type, body, expected) in [
+      ('text/html; charset=utf-8', 'Sign in', null),
+      ('application/json', '{"detail":"Device blocked"}', 'Device blocked'),
+      ('text/plain', 'Account paused', 'Account paused'),
+    ]) {
+      test('a $type refusal quotes only the provider message', () async {
+        final id = await create();
+        valueOf(
+          await refresherWith([
+            fetchResponse(403, body: body, headers: {'content-type': type}),
+          ]).refresh(id),
+        );
+        expect((await storedNotices(db)).single.body, expected);
+        expect(subscriptions.noServersOf(id)!.providerText, expected);
+      });
+    }
 
     test('a transient page is not kept', () async {
       final id = await create();

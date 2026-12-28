@@ -11,7 +11,6 @@ import '../db/tables.dart';
 import '../geo/geo_group_fetcher.dart';
 import '../repositories/carried_servers.dart';
 import '../repositories/config_repository.dart';
-import '../repositories/notice_repository.dart';
 import '../repositories/repository_failure.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
@@ -562,7 +561,7 @@ class SubscriptionRefresher {
             dueAgain: owesRules,
             countsAsFetch: !wasCutOff,
             statusCode: _statusOf(response),
-            responseText: read.refusalPage,
+            responseText: read.refusalText,
             supportUrl: metadata.supportUrl,
             webPageUrl: metadata.webPageUrl,
             noServers: noServers,
@@ -588,7 +587,7 @@ class SubscriptionRefresher {
                     ? SubscriptionState.ended
                     : SubscriptionState.rejected,
             statusCode: _statusOf(response),
-            responseText: read.refusalPage,
+            responseText: read.refusalText,
             supportUrl: metadata.supportUrl,
             webPageUrl: metadata.webPageUrl,
             noServers: noServers,
@@ -943,7 +942,6 @@ class SubscriptionRefresher {
           ),
           parsed: null,
           refusalText: null,
-          refusalPage: null,
           metadata: mergeMetadata(header, SubscriptionMetadata.empty),
         );
       }
@@ -967,7 +965,6 @@ class SubscriptionRefresher {
         },
         parsed: parsed,
         refusalText: answer.words,
-        refusalPage: null,
         metadata: mergeMetadata(header, parsed.metadata),
       );
     }
@@ -982,26 +979,35 @@ class SubscriptionRefresher {
         retryAfter: response.retryAfter,
       ),
       parsed: null,
-      refusalText: refusal?.words,
-      refusalPage: refusal?.page,
+      refusalText: refusal,
       metadata: mergeMetadata(header, SubscriptionMetadata.empty),
     );
   }
 
-  /// The provider's own words in a refusal, and its whole text for the notice of
-  /// a definitive one.
-  Future<({String? words, String page})?> _refusal(
-    FetchResponse response,
-  ) async {
+  Future<String?> _refusal(FetchResponse response) async {
     final status = _statusOf(response);
-    if (status == null || status < 400 || response.body.isEmpty) return null;
-    return parseBytesOnWorker(
+    if (status == null ||
+        status < 400 ||
+        response.body.isEmpty ||
+        _isMarkup(response.headers)) {
+      return null;
+    }
+    return parseBytesOnWorker<String?>(
       response.body,
-      (text) => (words: refusalWords(text), page: refusalNoticeText(text)),
+      refusalWords,
       allowMalformed: true,
     );
   }
 }
+
+bool _isMarkup(Map<String, String> headers) => switch (headers['content-type']
+    ?.split(';')
+    .first
+    .trim()
+    .toLowerCase()) {
+  'text/html' || 'application/xhtml+xml' => true,
+  _ => false,
+};
 
 Future<bool> _neverOffline() async => false;
 
@@ -1023,6 +1029,7 @@ Future<bool> _neverOffline() async => false;
   // A list's own lines are links that carry keys, and never words.
   final isText =
       paymentRequired &&
+      !_isMarkup(headers) &&
       body.servers.isEmpty &&
       body.placeholders.isEmpty &&
       body.metadata == SubscriptionMetadata.empty &&
@@ -1098,9 +1105,7 @@ typedef _Read =
       FetchOutcome outcome,
       SubscriptionBody? parsed,
 
-      /// The provider's own words, and the whole text a refusal's notice keeps.
       String? refusalText,
-      String? refusalPage,
       SubscriptionMetadata metadata,
     });
 
@@ -1110,7 +1115,6 @@ extension on _Read {
     outcome: const Transient(),
     parsed: parsed,
     refusalText: refusalText,
-    refusalPage: refusalPage,
     metadata: metadata,
   );
 }
