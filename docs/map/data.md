@@ -399,6 +399,8 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   distinct addresses, even after a `304`. It commits one move per update. A further name in the new
   list waits for the next update. A pending move keeps an empty list from clearing servers, a refusal
   from stopping retries and a missing backup header from withdrawing the backup.
+  Only a destination with servers supersedes an accepted answer, including a `304`
+  or an empty `402`. The accepted answer decides notices, the next try and the routing fetch.
 - `SubscriptionRepository.whileAt` compares the stored revision inside each write transaction.
   Changing the link or pending address, writing a list or fetch result (including a `304`), and
   joining another subscription advance that revision in the same transaction. Even within one
