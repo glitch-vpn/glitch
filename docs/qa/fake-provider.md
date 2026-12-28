@@ -104,8 +104,8 @@ WorkManager deems the periodic work due.
 | `/sub/routing-off` | Withdraws provider routing (`routing: off`) |
 | `/sub/routing-disable` | Withdraws provider routing (`routing-enable: 0`) |
 | `/sub/per-app` | `per-app-proxy-mode: bypass` and `per-app-proxy-list` |
-| `/sub/move` | Offers relocation via `new-url` pointing at `/sub/provider-b` |
-| `/sub/move-domain` | Offers relocation via `new-domain: localhost` |
+| `/sub/move` | `new-url` pointing at `/sub/provider-b` |
+| `/sub/move-domain` | `new-domain: localhost` |
 | `/sub/fallback` | Sets `fallback-url` pointing at `/sub/provider-b` |
 | `/sub/provider-a`, `provider-b`, `provider-c` | Three distinct providers (`Northwind Fake`, `Southstar Fake`, `Westgate Fake`) with separate servers, Clash/WireGuard fixtures, traffic, intervals, and links |
 | `/sub/402` | `402 Payment Required` (ended), signed with expired `subscription-userinfo` and empty body |

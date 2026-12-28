@@ -1091,17 +1091,6 @@
       "path": "路径"
     }
   },
-  "subscriptionMove": {
-    "title": "新的订阅地址",
-    "row": {
-      "current": "当前",
-      "proposed": "新"
-    },
-    "move": "迁移",
-    "keep": "保留当前地址",
-    "refused": "无法迁移到本地地址",
-    "insecureOffer": "通过不安全的 http 链接提供"
-  },
   "hotspot": {
     "title": "Wi-Fi 热点",
     "state": {

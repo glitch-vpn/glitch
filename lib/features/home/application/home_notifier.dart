@@ -186,9 +186,7 @@ final class FirstFetchFailed extends FirstFetch {
 }
 
 /// What a manual subscription refresh refused: each server entry that did not
-/// parse, and why the response's routing profile was not applied. Carried
-/// apart from [RefreshOutcome] so the relocation address on the outcome never
-/// crosses into the widget layer.
+/// parse, and why the response's routing profile was not applied.
 ///
 /// [fetchFailed] is a fetch that did not come back with servers; it is not a
 /// refusal of an entry, so [isEmpty] ignores it.
@@ -995,10 +993,6 @@ class HomeController extends _$HomeController {
         letThrough: letThrough,
       );
     }
-    // A move that waits for an answer was the old link's.
-    if (stored?.providerId != providerId) {
-      ref.read(moveOffersProvider).resolve(providerId);
-    }
     return _fetchAdded(
       another ? stored.providerId : providerId,
       cancelled: cancelled ?? () => false,
@@ -1170,9 +1164,7 @@ class HomeController extends _$HomeController {
   }
 
   /// Goes through the scheduler so the response's `Retry-After` is recorded.
-  /// Answers with what the response refused. The address a relocation would
-  /// move to stays off this answer: it reaches the move panel, masked until the
-  /// user shows or copies it, and nowhere else.
+  /// Answers with what the response refused.
   ///
   /// [letThrough] is the person's leave to pass the kill switch, as in
   /// [addSubscription]; nothing but the subscription is fetched under it.

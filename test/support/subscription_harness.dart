@@ -9,7 +9,6 @@ import 'package:glitch/data/geo/geo_group_fetcher.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/retry_holds.dart';
 import 'package:glitch/data/net/subscription_client.dart';
-import 'package:glitch/data/net/subscription_move.dart';
 import 'package:glitch/data/net/subscription_refresher.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -44,9 +43,6 @@ class SubscriptionHarness {
   late HttpSubscriptionTransport transport;
   late ScriptedServer server;
 
-  /// Where the refreshers the harness builds offer a move.
-  late MoveOffers moveOffers;
-
   /// The clock the refresher reads.
   late DateTime now;
 
@@ -72,12 +68,10 @@ class SubscriptionHarness {
     );
     now = DateTime.utc(2026, 8, 8, 12);
     geoFetcher = null;
-    moveOffers = MoveOffers();
     server = await ScriptedServer.start();
   }
 
   Future<void> _close() async {
-    moveOffers.dispose();
     transport.close();
     await server.close();
     for (final extra in _extraServers) {
@@ -106,7 +100,6 @@ class SubscriptionHarness {
         active: active,
         rules: rules,
         nowUtc: () => now,
-        moveOffers: moveOffers,
       );
 
   /// A subscription at [url], or at [server]'s default path.
@@ -147,7 +140,6 @@ class _SettlingRefresher extends SubscriptionRefresher {
     required super.active,
     required super.rules,
     required super.nowUtc,
-    required super.moveOffers,
   }) : super(geoFetcher: _geoFetcher);
 
   final GeoGroupFetcher? _geoFetcher;

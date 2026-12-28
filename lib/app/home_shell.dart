@@ -67,7 +67,6 @@ import 'desktop_window.dart';
 import 'home_style.dart';
 import 'incoming_link_router.dart';
 import 'launcher_disguise.dart';
-import 'move_offer_listener.dart';
 import 'play_home.dart';
 import 'qr_scanner_panel.dart';
 import 'quick_actions.dart';
@@ -274,106 +273,94 @@ class HomeShell extends ConsumerWidget {
 
     if (context.shellMode.isTelevision) {
       final unread = ref.watch(hasUnreadNoticeProvider);
-      return MoveOfferListener(
-        child: TvShell(
+      return TvShell(
+        destinations: destinations,
+        selected: destination,
+        onSelected: controller.select,
+        unreadNotifications: unread,
+        home: TvHome(
           destinations: destinations,
           selected: destination,
           onSelected: controller.select,
+          onAddConfig: () => pushTvAddConfig(context, ref),
+          animate: animate,
           unreadNotifications: unread,
-          home: TvHome(
-            destinations: destinations,
-            selected: destination,
-            onSelected: controller.select,
-            onAddConfig: () => pushTvAddConfig(context, ref),
-            animate: animate,
+        ),
+        lead: switch (destination) {
+          ShellDestination.settings => TvSettingsSections(
             unreadNotifications: unread,
           ),
-          lead: switch (destination) {
-            ShellDestination.settings => TvSettingsSections(
-              unreadNotifications: unread,
-            ),
-            ShellDestination.info => const TvInfoLinks(),
-            ShellDestination.home || ShellDestination.hotspot => null,
-          },
-          body: _body(context, ref, destination, disguise, playLayout: null),
-        ),
+          ShellDestination.info => const TvInfoLinks(),
+          ShellDestination.home || ShellDestination.hotspot => null,
+        },
+        body: _body(context, ref, destination, disguise, playLayout: null),
       );
     }
 
     if (context.shellMode == ShellMode.tablet) {
-      return MoveOfferListener(
-        child: TabletShell(
-          destinations: destinations,
-          selected: destination,
-          onSelected: controller.select,
-          onAdd: () => showAddConfig(context, ref),
-          onScanQr: () => showQrScanner(context, ref),
-          onNotifications: () => _openNotices(context, ref),
-          unreadNotifications: ref.watch(hasUnreadNoticeProvider),
-          page: switch (destination) {
-            ShellDestination.home => TabletHome(
-              animate: animate,
-              onAddConfig: () => showAddConfig(context, ref),
-            ),
-            ShellDestination.settings => TabletPage(
-              lead: const TabletSettingsSections(),
-              main: TabletSettingsDetail(
-                readLauncherIdentity: disguise.supported ? disguise.read : null,
-                selectLauncherIdentity:
-                    disguise.supported ? disguise.select : null,
-                onCollectDiagnostics: () => showDiagnosticsPanel(context),
-                onReceiveFromTv: () => showReceiveFromTv(context),
-              ),
-            ),
-            ShellDestination.info => TabletPage(
-              lead: TabletInfoLead(selection: _connectionSelection(ref)),
-              main: const TabletInfoMain(),
-            ),
-            ShellDestination.hotspot => const SizedBox.shrink(),
-          },
-        ),
-      );
-    }
-
-    return MoveOfferListener(
-      child: GlitchShell(
+      return TabletShell(
+        destinations: destinations,
         selected: destination,
-        play: playsInBar ? const HomePlayButton() : null,
-        fullWidthBody:
-            (playLayout?.playsInBottomBar ?? false) &&
-            destination == ShellDestination.home,
-        homeFillsItsPlace: playLayout == PlayHomeLayout.desktop,
-        statusBar: statusBar,
-        hotspotShown: hotspotShown,
-        statusBarHeight:
-            SubscriptionStatusBar.height * context.tokens.metrics.scale,
-        onSelected: (next) {
-          if (!context.shellMode.isTelevision &&
-              next == ShellDestination.settings &&
-              next != destination) {
-            ref.read(requestedSettingsSectionProvider.notifier).request(null);
-          }
-          controller.select(next);
-        },
-        onToggleTheme: () async {
-          final report = repositoryFailureReporter(context);
-          report(await controller.toggleTheme());
-        },
+        onSelected: controller.select,
         onAdd: () => showAddConfig(context, ref),
         onScanQr: () => showQrScanner(context, ref),
         onNotifications: () => _openNotices(context, ref),
         unreadNotifications: ref.watch(hasUnreadNoticeProvider),
-        onDragWindow: desktopScope ? startWindowDrag : null,
-        onMinimize: desktopScope ? minimizeWindow : null,
-        onClose: desktopScope ? closeWindow : null,
-        body: _body(
-          context,
-          ref,
-          destination,
-          disguise,
-          playLayout: playLayout,
-        ),
-      ),
+        page: switch (destination) {
+          ShellDestination.home => TabletHome(
+            animate: animate,
+            onAddConfig: () => showAddConfig(context, ref),
+          ),
+          ShellDestination.settings => TabletPage(
+            lead: const TabletSettingsSections(),
+            main: TabletSettingsDetail(
+              readLauncherIdentity: disguise.supported ? disguise.read : null,
+              selectLauncherIdentity:
+                  disguise.supported ? disguise.select : null,
+              onCollectDiagnostics: () => showDiagnosticsPanel(context),
+              onReceiveFromTv: () => showReceiveFromTv(context),
+            ),
+          ),
+          ShellDestination.info => TabletPage(
+            lead: TabletInfoLead(selection: _connectionSelection(ref)),
+            main: const TabletInfoMain(),
+          ),
+          ShellDestination.hotspot => const SizedBox.shrink(),
+        },
+      );
+    }
+
+    return GlitchShell(
+      selected: destination,
+      play: playsInBar ? const HomePlayButton() : null,
+      fullWidthBody:
+          (playLayout?.playsInBottomBar ?? false) &&
+          destination == ShellDestination.home,
+      homeFillsItsPlace: playLayout == PlayHomeLayout.desktop,
+      statusBar: statusBar,
+      hotspotShown: hotspotShown,
+      statusBarHeight:
+          SubscriptionStatusBar.height * context.tokens.metrics.scale,
+      onSelected: (next) {
+        if (!context.shellMode.isTelevision &&
+            next == ShellDestination.settings &&
+            next != destination) {
+          ref.read(requestedSettingsSectionProvider.notifier).request(null);
+        }
+        controller.select(next);
+      },
+      onToggleTheme: () async {
+        final report = repositoryFailureReporter(context);
+        report(await controller.toggleTheme());
+      },
+      onAdd: () => showAddConfig(context, ref),
+      onScanQr: () => showQrScanner(context, ref),
+      onNotifications: () => _openNotices(context, ref),
+      unreadNotifications: ref.watch(hasUnreadNoticeProvider),
+      onDragWindow: desktopScope ? startWindowDrag : null,
+      onMinimize: desktopScope ? minimizeWindow : null,
+      onClose: desktopScope ? closeWindow : null,
+      body: _body(context, ref, destination, disguise, playLayout: playLayout),
     );
   }
 

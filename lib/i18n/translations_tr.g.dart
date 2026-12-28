@@ -75,7 +75,6 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$notificationCentre$tr notificationCentre = _Translations$notificationCentre$tr._(_root);
 	@override late final _Translations$subscriptionDetails$tr subscriptionDetails = _Translations$subscriptionDetails$tr._(_root);
 	@override late final _Translations$linkConfirm$tr linkConfirm = _Translations$linkConfirm$tr._(_root);
-	@override late final _Translations$subscriptionMove$tr subscriptionMove = _Translations$subscriptionMove$tr._(_root);
 	@override late final _Translations$hotspot$tr hotspot = _Translations$hotspot$tr._(_root);
 	@override late final _Translations$proxy$tr proxy = _Translations$proxy$tr._(_root);
 	@override late final _Translations$deviceLink$tr deviceLink = _Translations$deviceLink$tr._(_root);
@@ -776,21 +775,6 @@ class _Translations$linkConfirm$tr extends Translations$linkConfirm$en {
 	// Translations
 	@override late final _Translations$linkConfirm$section$tr section = _Translations$linkConfirm$section$tr._(_root);
 	@override late final _Translations$linkConfirm$row$tr row = _Translations$linkConfirm$row$tr._(_root);
-}
-
-// Path: subscriptionMove
-class _Translations$subscriptionMove$tr extends Translations$subscriptionMove$en {
-	_Translations$subscriptionMove$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Yeni abonelik adresi';
-	@override late final _Translations$subscriptionMove$row$tr row = _Translations$subscriptionMove$row$tr._(_root);
-	@override String get move => 'Taşı';
-	@override String get keep => 'Mevcut adresi koru';
-	@override String get refused => 'Yerel adrese taşınamaz';
-	@override String get insecureOffer => 'güvensiz bir http bağlantısı üzerinden sunuldu';
 }
 
 // Path: hotspot
@@ -1856,17 +1840,6 @@ class _Translations$linkConfirm$row$tr extends Translations$linkConfirm$row$en {
 	@override String get name => 'Ad';
 	@override String get sni => 'SNI';
 	@override String get path => 'Yol';
-}
-
-// Path: subscriptionMove.row
-class _Translations$subscriptionMove$row$tr extends Translations$subscriptionMove$row$en {
-	_Translations$subscriptionMove$row$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get current => 'Mevcut';
-	@override String get proposed => 'Yeni';
 }
 
 // Path: hotspot.state
@@ -3497,13 +3470,6 @@ extension on TranslationsTr {
 			'linkConfirm.row.name' => 'Ad',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Yol',
-			'subscriptionMove.title' => 'Yeni abonelik adresi',
-			'subscriptionMove.row.current' => 'Mevcut',
-			'subscriptionMove.row.proposed' => 'Yeni',
-			'subscriptionMove.move' => 'Taşı',
-			'subscriptionMove.keep' => 'Mevcut adresi koru',
-			'subscriptionMove.refused' => 'Yerel adrese taşınamaz',
-			'subscriptionMove.insecureOffer' => 'güvensiz bir http bağlantısı üzerinden sunuldu',
 			'hotspot.title' => 'Wi-Fi erişim noktası',
 			'hotspot.state.running' => 'Çalışıyor',
 			'hotspot.state.runningNoInternet' => 'İnternet olmadan çalışıyor',

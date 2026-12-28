@@ -9,9 +9,7 @@ import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
-import '../net/address_policy.dart';
 import '../net/no_servers.dart';
-import '../net/subscription_move.dart';
 import 'notice_repository.dart';
 import 'repository_failure.dart';
 import 'rule_repository.dart';
@@ -446,43 +444,6 @@ class SubscriptionRepository {
     return const Ok(null);
   });
 
-  /// Stores the address [proposal] names, judged again against the address
-  /// stored now and whether the fetch that named it stayed on the user's
-  /// network: a target that is not to be offered, or a refused one, changes
-  /// nothing. The validators, the fallback address and the routing profile
-  /// address were named by the address being replaced, so they go with it and
-  /// the next fetch is a full one; everything else about the subscription
-  /// stays.
-  Future<Result<void, RepositoryFailure>> applyMove(
-    int providerId,
-    MoveProposal proposal,
-  ) => guardedWrite(
-    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      final row = await _find(providerId);
-      if (row == null) return Err(ProviderMissing(providerId));
-
-      final stored = Uri.tryParse(row.url);
-      final judged =
-          stored == null
-              ? null
-              : judgeMove(
-                storedUrl: row.url,
-                move: PendingMove(newUrl: proposal.target),
-                source: NamingSource(
-                  stored,
-                  everyHopOnUsersNetwork: proposal.everyHopOnUsersNetwork,
-                  anyHopHttps: false,
-                ),
-              );
-      if (judged == null || judged.refused) {
-        return const Err(SubscriptionUrlInvalid());
-      }
-
-      await _setAddress(providerId, judged.target);
-      return const Ok(null);
-    }),
-  );
-
   /// Puts the link the user pasted in place of [providerId]'s address: the same
   /// group, asked at another address. Everything the old address said goes with
   /// it, its name, plan, expiry, routing rules and notices included, since the
@@ -585,17 +546,6 @@ class SubscriptionRepository {
       _noServers[providerId] = noServers;
     }
   }
-
-  Future<void> _setAddress(int providerId, String address) => _update(
-    providerId,
-    SubscriptionsCompanion(
-      url: Value(address),
-      etag: const Value(null),
-      lastModified: const Value(null),
-      fallbackUrl: const Value(null),
-      autoroutingUrl: const Value(null),
-    ),
-  );
 
   /// The subscription that asks the address [url] spells, if one is stored.
   Future<Subscription?> storedAt(String url) =>

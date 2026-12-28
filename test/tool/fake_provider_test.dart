@@ -611,7 +611,7 @@ void main() {
     });
 
     test(
-      'move, move-domain and fallback supply relocation and fallback headers',
+      'move and move-domain over http move nothing, fallback is named',
       () async {
         final moveUri = server.baseUri.resolve('/sub/move');
         final moveMetadata = parseMetadataHeaders(
@@ -622,9 +622,7 @@ void main() {
           move: PendingMove(newUrl: moveMetadata.newUrl),
           source: NamingSource.direct(moveUri),
         );
-        expect(proposal, isNotNull);
-        expect(proposal!.refused, isFalse);
-        expect(proposal.target, '${server.baseUri}/sub/provider-b');
+        expect(proposal, isNull);
 
         final domainUri = server.baseUri.resolve('/sub/move-domain');
         final domainMetadata = parseMetadataHeaders(
@@ -635,9 +633,7 @@ void main() {
           move: PendingMove(newDomain: domainMetadata.newDomain),
           source: NamingSource.direct(domainUri),
         );
-        expect(domainProposal, isNotNull);
-        expect(domainProposal!.refused, isFalse);
-        expect(Uri.parse(domainProposal.target).host, 'localhost');
+        expect(domainProposal, isNull);
 
         final fallbackMetadata = parseMetadataHeaders(
           (await fetch('/sub/fallback')).headers,

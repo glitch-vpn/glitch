@@ -75,7 +75,6 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$notificationCentre$zh notificationCentre = _Translations$notificationCentre$zh._(_root);
 	@override late final _Translations$subscriptionDetails$zh subscriptionDetails = _Translations$subscriptionDetails$zh._(_root);
 	@override late final _Translations$linkConfirm$zh linkConfirm = _Translations$linkConfirm$zh._(_root);
-	@override late final _Translations$subscriptionMove$zh subscriptionMove = _Translations$subscriptionMove$zh._(_root);
 	@override late final _Translations$hotspot$zh hotspot = _Translations$hotspot$zh._(_root);
 	@override late final _Translations$proxy$zh proxy = _Translations$proxy$zh._(_root);
 	@override late final _Translations$deviceLink$zh deviceLink = _Translations$deviceLink$zh._(_root);
@@ -776,21 +775,6 @@ class _Translations$linkConfirm$zh extends Translations$linkConfirm$en {
 	// Translations
 	@override late final _Translations$linkConfirm$section$zh section = _Translations$linkConfirm$section$zh._(_root);
 	@override late final _Translations$linkConfirm$row$zh row = _Translations$linkConfirm$row$zh._(_root);
-}
-
-// Path: subscriptionMove
-class _Translations$subscriptionMove$zh extends Translations$subscriptionMove$en {
-	_Translations$subscriptionMove$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => '新的订阅地址';
-	@override late final _Translations$subscriptionMove$row$zh row = _Translations$subscriptionMove$row$zh._(_root);
-	@override String get move => '迁移';
-	@override String get keep => '保留当前地址';
-	@override String get refused => '无法迁移到本地地址';
-	@override String get insecureOffer => '通过不安全的 http 链接提供';
 }
 
 // Path: hotspot
@@ -1855,17 +1839,6 @@ class _Translations$linkConfirm$row$zh extends Translations$linkConfirm$row$en {
 	@override String get name => '名称';
 	@override String get sni => 'SNI';
 	@override String get path => '路径';
-}
-
-// Path: subscriptionMove.row
-class _Translations$subscriptionMove$row$zh extends Translations$subscriptionMove$row$en {
-	_Translations$subscriptionMove$row$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get current => '当前';
-	@override String get proposed => '新';
 }
 
 // Path: hotspot.state
@@ -3496,13 +3469,6 @@ extension on TranslationsZh {
 			'linkConfirm.row.name' => '名称',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => '路径',
-			'subscriptionMove.title' => '新的订阅地址',
-			'subscriptionMove.row.current' => '当前',
-			'subscriptionMove.row.proposed' => '新',
-			'subscriptionMove.move' => '迁移',
-			'subscriptionMove.keep' => '保留当前地址',
-			'subscriptionMove.refused' => '无法迁移到本地地址',
-			'subscriptionMove.insecureOffer' => '通过不安全的 http 链接提供',
 			'hotspot.title' => 'Wi-Fi 热点',
 			'hotspot.state.running' => '运行中',
 			'hotspot.state.runningNoInternet' => '运行中，无网络',

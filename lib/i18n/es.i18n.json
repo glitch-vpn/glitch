@@ -1111,17 +1111,6 @@
       "path": "Ruta"
     }
   },
-  "subscriptionMove": {
-    "title": "Nueva dirección de suscripción",
-    "row": {
-      "current": "Actual",
-      "proposed": "Nueva"
-    },
-    "move": "Mover",
-    "keep": "Mantener la dirección actual",
-    "refused": "No se puede mover a una dirección local",
-    "insecureOffer": "ofrecido por un enlace http inseguro"
-  },
   "hotspot": {
     "title": "Punto de acceso Wi-Fi",
     "state": {
