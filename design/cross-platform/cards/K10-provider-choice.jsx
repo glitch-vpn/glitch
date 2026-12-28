@@ -11,17 +11,18 @@ const DANGER_DAYS = 4;
 const SOON_DAYS = 7;
 const WARNING_SHARE = 0.7;
 
-// K10 — the provider's meta is one fact, the most urgent, in its K4 colour: traffic ended; an expiry
-// under 4 days (danger) or under a week (warning-fg); the traffic, warning-fg at 70–100 %;
-// with no subscription data, the count. The rest lives in K11's summary. `expiresIn` counts days, or the hours or
+// K10 — the provider's reply takes priority over the saved expiry, traffic and server count.
+// `ended` refers to traffic in the samples. `expiresIn` counts days, or the hours or
 // minutes `expiresUnit` names in the last day. A no-break space keeps the number with its unit, so a place too narrow
 // for the line (`wraps`: this row, and Home's tile, K33) breaks it before the number. `fact` is a fact in another language's words.
-function providerFact({ count, used, limit, ended, expiresIn, expiresUnit = 'day', fact }) {
+function providerFact({ count, used, limit, ended, subscriptionState, expiresIn, expiresUnit = 'day', fact }) {
   if (fact) return fact;
+  if (subscriptionState === 'paymentRequired') return { text: 'Payment required', tone: 'danger' };
+  if (subscriptionState === 'ended' || (expiresIn != null && expiresIn <= 0)) return { text: 'Expired', tone: 'danger' };
   if (ended) return { text: 'traffic ended', tone: 'danger' };
   const expiry = `Expires in ${expiresIn}\u00a0${expiresUnit}${expiresIn === 1 ? '' : 's'}`;
   if (expiresIn != null && (expiresUnit !== 'day' || expiresIn < DANGER_DAYS)) return { text: expiry, tone: 'danger', wraps: true };
-  if (expiresIn < SOON_DAYS) return { text: expiry, tone: 'warning', wraps: true };
+  if (expiresIn != null && expiresIn < SOON_DAYS) return { text: expiry, tone: 'warning', wraps: true };
   if (limit) return { text: `${used} of ${limit} GB`, tone: used / limit >= WARNING_SHARE ? 'warning' : 'muted' };
   return { text: count, tone: 'muted' };
 }
@@ -143,6 +144,8 @@ const PING_ALL_HEAD_STATES = [
 
 // One provider per priority level of the meta fact.
 const META_SAMPLES = [
+  ['payment required', { ...PROVIDERS[3], subscriptionState: 'paymentRequired' }],
+  ['expired', { ...PROVIDERS[3], subscriptionState: 'ended' }],
   ['traffic ended', PROVIDERS[3]],
   ['under 4 days', { name: 'Example VPN', ping: 87, count: '30 servers', used: 5, limit: 20, expiresIn: 3 }],
   ['under a week', { name: 'Example VPN', ping: 87, count: '30 servers', used: 17, limit: 20, expiresIn: 6 }],

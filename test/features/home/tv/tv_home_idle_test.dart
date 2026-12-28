@@ -2,10 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/material.dart' show Text;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/tv_running_text.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/features/home/presentation/shelf_tiles.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -29,6 +33,32 @@ Future<int> _framesDrawnInASecond(WidgetTester tester) async {
 
 void main() {
   setUpAll(loadAppFonts);
+
+  for (final (state, words) in [
+    (
+      SubscriptionState.paymentRequired,
+      AppLocale.en.translations.serverSelection.meta.paymentRequired,
+    ),
+    (SubscriptionState.ended, AppLocale.en.translations.subscription.expired),
+  ]) {
+    testWidgets('the tile says $words while servers remain', (tester) async {
+      await pumpHomeOver(
+        tester,
+        subscriptions: {
+          2: subscriptionWithProvider(providerId: 2, state: state),
+        },
+      );
+      final caption = find.descendant(
+        of: find.byType(ShelfTileContent),
+        matching: find.text(words),
+      );
+      expect(caption, findsOneWidget);
+      final text = tester.widget<Text>(caption);
+      expect(text.maxLines, 1);
+      expect(text.style?.color, tester.element(caption).tokens.colors.dangerFg);
+      expect(tester.getSemantics(caption).label, contains(words));
+    });
+  }
 
   testWidgets('only the wordmark steps at rest while a tile has the focus', (
     tester,

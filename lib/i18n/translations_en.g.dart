@@ -2315,6 +2315,9 @@ class Translations$serverSelection$meta$en {
 
 	// Translations
 
+	/// en: 'Payment required'
+	String get paymentRequired => 'Payment required';
+
 	/// en: 'traffic ended'
 	String get trafficEnded => 'traffic ended';
 
@@ -4928,6 +4931,7 @@ extension on Translations {
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automatic',
 			'serverSelection.auto.allProviders' => 'All providers',
+			'serverSelection.meta.paymentRequired' => 'Payment required',
 			'serverSelection.meta.trafficEnded' => 'traffic ended',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} of ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} server', other: '${n} servers', ), 
@@ -5173,9 +5177,9 @@ extension on Translations {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Not in force under the general Auto',
 			'settings.routing.outOfForce.chosenServers' => 'Not in force for the chosen servers',
 			'settings.routing.outOfForce.providerAuto' => 'This provider\'s Auto',
-			'settings.routing.priority' => 'Priority',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.priority' => 'Priority',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Rule removed', other: '${n} rules removed', ), 
 			'settings.routing.splitTunneling' => 'Split tunneling',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} app', other: '${n} apps', ), 

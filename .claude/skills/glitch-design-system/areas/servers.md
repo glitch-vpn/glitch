@@ -339,12 +339,12 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   search results refreshes every subscription, as the header's `reset` does; the gesture's indicator is a circle, `fg` on
   `surface2`, while the request runs. The outcome is a toast only on failure: «N subscriptions couldn’t be
   updated».
-- **K10 meta:** one fact, the most urgent, in the K4 colour: «traffic ended» `danger`; expiry under 4
-  days «expires in 3 days» `danger`; under a week «expires in 6 days» `warning-fg`; then the
-  traffic — 70–100 % «17 of 20 GB» `warning-fg`, otherwise «2.3 of 30 GB» `muted-fg`; without subscription
-  data (My own servers) the server count, `muted-fg`. Nothing after «traffic ended»: the refill date
-  is in the K11 summary. No separators. A count to the end takes a second line in a list too narrow for it, its number with its unit;
-  the other facts keep one.
+- **K10 meta:** one fact, also spoken. With servers, the provider's «Payment required» or «Expired» comes
+  before a past end, then «traffic ended», then an end under 4 days, all in `danger-fg`. An end from
+  4 days to under a week takes `warning-fg`. Next comes traffic, `warning-fg` from 70% until spent and
+  `muted-fg` below, or the server count in `muted-fg` without a cap. A date a week or more away and the refill date
+  stay in K11. In a narrow list the countdown can wrap before the number, which stays with its unit.
+  All other facts take one line.
 - **K11 choose-server:** the F12 drawer with ← and the provider's name on desktop, the F6 sheet with ←
   on the phone (`ServerList`'s `summary` is null where a server is picked for something other than Home —
   the Route to choice of K16 — and `ProviderList`'s `auto` is false there: Auto across all providers is left
@@ -559,7 +559,7 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
 - On every layout with a pull gesture, pulling down updates the open subscription alone, even with no servers.
   Auto updates all subscriptions. My own servers and Favourites have no pull to refresh.
 - K33's servers part in a narrow column, no shelf (the `phone` density: K33's touch density, the countries strip running the page's 16 to the screen's edge). It holds from 300 to 412.
-- **Provider in the head (q44, C; LM1, LM14, LM15).** The open provider's name with a `keyboard_arrow_down` — one button; a tap opens an F6 sheet «Choose a provider» with K10's choice rows (radio, the meta under the name: traffic, expiry, expired); a tap on a row shows
+- **Provider in the head (q44, C; LM1, LM14, LM15).** The open provider's name with a `keyboard_arrow_down` — one button; a tap opens an F6 sheet «Choose a provider» with K10's choice rows (radio, the same fact under the name); a tap on a row shows
   the provider on the page and closes the sheet. The name in the head is up to two lines, in the sheet the full width: never cut at any width or length. The order in the sheet is the TV's: Auto, Favourites, the providers by last use. The price is two touches instead of one; providers are changed seldom (the person).
   Rejected: K10's rows with a chevron (the chevron says «the servers open here», and here they open on the page) and with ⋮ (it repeats the head's ⋮).
 - **Head.** The name (up to two lines), Update, Ping all and ⋮ as 32 icon-buttons 16 apart, like the phone header's actions (K33's `TvPaneHead` draws them so at the phone density): two labelled buttons and ⋮ would leave the name under 60 at 358. Facts, on one line under the name and the buttons (K33's `TvPaneHead`): the traffic and the expiry; «Updated at» would be cut at 358 — the loader in

@@ -4,6 +4,7 @@
 
 import 'dart:math' as math;
 
+import '../../data/db/tables.dart' show SubscriptionState;
 import '../utils/timestamp_format.dart';
 import 'subscription_usage.dart';
 
@@ -209,6 +210,10 @@ sealed class ProviderFact {
   const ProviderFact();
 }
 
+final class ProviderPaymentRequired extends ProviderFact {
+  const ProviderPaymentRequired();
+}
+
 /// `traffic ended`.
 final class ProviderTrafficEnded extends ProviderFact {
   const ProviderTrafficEnded();
@@ -235,18 +240,28 @@ final class ProviderServerCount extends ProviderFact {
 }
 
 ProviderFact providerFact({
+  required SubscriptionState? state,
   required DateTime? expiresAt,
   required DateTime now,
   required SubscriptionUsage usage,
 }) {
-  final expiry = expiryDeadline(expiresAt: expiresAt, now: now);
-  if (expiry is DeadlineLapsed) return const ProviderExpiry(DeadlineLapsed());
-  if (usage.exhausted) return const ProviderTrafficEnded();
-  if (expiry is DeadlineCountdown) return ProviderExpiry(expiry);
-  if (usage.metered) {
-    return ProviderTraffic(usage: usage, tone: usageToneOf(usage));
+  if (state == SubscriptionState.paymentRequired) {
+    return const ProviderPaymentRequired();
   }
-  return const ProviderServerCount();
+  final expiry =
+      state == SubscriptionState.ended
+          ? const DeadlineLapsed()
+          : expiryDeadline(expiresAt: expiresAt, now: now);
+  return switch (expiry) {
+    DeadlineLapsed() => ProviderExpiry(expiry),
+    _ when usage.exhausted => const ProviderTrafficEnded(),
+    DeadlineCountdown() => ProviderExpiry(expiry),
+    _ when usage.metered => ProviderTraffic(
+      usage: usage,
+      tone: usageToneOf(usage),
+    ),
+    DeadlineOnDate() || DeadlineAtTime() || null => const ProviderServerCount(),
+  };
 }
 
 /// A refill as `HH:MM` today, `DD.MM` this year, `MM.YYYY` beyond.

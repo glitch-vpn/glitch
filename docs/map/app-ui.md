@@ -1753,9 +1753,12 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   (`ConfigRepository.setFingerprint`), which the connect passes (`docs/map/vpn.md`). What the body reads is
   `subscriptionDetailsProvider`.
 - A row's Delete opens F13 and deletes nothing itself; a group deleted from K10 or a server from K11 is
-  refused while the tunnel is on it, by the repository. K10's provider fact is one of
-  `providerFact`'s four (`core/format/deadline.dart`), with the cap's unit chosen by
-  `formatBytesAgainst`. A shelf tile's meta takes one line while it fits beside the ping and, for a counted end and Auto's caption, else two, broken at its last ordinary space: the strings hold a number to its unit with a no-break space. The tile grows with the system's text (`TvLayout.tileSize`), its insets as they are. K11's summary draws a plan with no cap (`trafficTotal` null: the refresher stores
+  refused while the tunnel is on it, by the repository.
+- While servers remain, K10's `providerFact` (`core/format/deadline.dart`) puts the provider's «Payment required»
+  or «Expired» first, in one line of `danger-fg`. Next come a past end, spent traffic, an end under a week away,
+  metered traffic (`formatBytesAgainst` chooses the unit), then the server count. Later dates stay in K11.
+  The provider radios in Play and diagnostics give the same fact to a screen reader as their value.
+  A shelf tile's meta takes one line while it fits beside the ping and, for a counted end and Auto's caption, else two, broken at its last ordinary space: the strings hold a number to its unit with a no-break space. The tile grows with the system's text (`TvLayout.tileSize`), its insets as they are. K11's summary draws a plan with no cap (`trafficTotal` null: the refresher stores
   a reported `total=0` as none) with no bar, only its end.
 - No panel keeps the moment it was opened at: K10's rows, a shelf tile (`ShelfTile.factAt`) and K11's summary each
   watch their own fact through `watchDated`, so a list or a search that hides them does not follow it. In a place too

@@ -83,10 +83,14 @@ Status: approved 2026-12-23 #968
 
 - The meta is one fact, the most urgent, in the K4 colour, one form in the drawer 504 and in the sheet 358. The detail is in the subscription
   summary, K11.
-- By priority: «traffic ended» — danger; under 4 days left, «Expires in 3 days», in the last day «Expires in 5 hours», in the last
-  hour «Expires in 22 minutes» — danger; under a week left, «Expires in 6 days» — warning-fg.
+- While servers remain, the provider's reply comes first. Show «Payment required» even if the saved end has passed,
+  or «Expired» if the provider says the subscription ended, even without a date. Both take one line in danger-fg.
+  A screen reader reads the same fact with the provider's name, including in a radio choice.
+- Next comes «Expired» if the saved end has passed, then «traffic ended», both in danger-fg. Then count down an
+  end less than a week away. Under 4 days use danger-fg («Expires in 3 days», «Expires in 5 hours», «Expires in
+  22 minutes»), otherwise warning-fg («Expires in 6 days»). A date a week or more away stays in K11.
 - A count to the end is never cut: in a list too narrow for it, as the sheet's 288 on a phone of 320 is beside a long ping, it takes a second line,
   broken before the number, which stays with its unit; the phone's row of 56 holds it at the ordinary text size. The other facts keep to one line.
-- Then the traffic: at 70–100% used, «17 of 20 GB» — warning-fg, otherwise «2.3 of 30 GB» — muted-fg. With no subscription data
-  (My own servers) — the server count, muted-fg.
+- Then show traffic in warning-fg from 70% until spent («17 of 20 GB»), otherwise in muted-fg («2.3 of 30 GB»).
+  Without a cap show the server count in muted-fg.
 - After «traffic ended» there is nothing: the reset date is in the K11 summary. No dividers: one fact in the row.

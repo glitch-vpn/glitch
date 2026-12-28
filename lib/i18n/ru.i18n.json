@@ -378,6 +378,7 @@
       "allProviders": "Все провайдеры"
     },
     "meta": {
+      "paymentRequired": "Требуется оплата",
       "trafficEnded": "трафик исчерпан",
       "traffic": "$used из $limit $unit"
     },

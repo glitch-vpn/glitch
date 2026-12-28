@@ -1285,6 +1285,7 @@ class _Translations$serverSelection$meta$tr extends Translations$serverSelection
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get paymentRequired => 'Ödeme gerekli';
 	@override String get trafficEnded => 'trafik bitti';
 	@override String traffic({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}';
 }
@@ -2997,6 +2998,7 @@ extension on TranslationsTr {
 			'serverSelection.auto.title' => 'Otomatik',
 			'serverSelection.auto.chip' => 'Otomatik',
 			'serverSelection.auto.allProviders' => 'Tüm sağlayıcılar',
+			'serverSelection.meta.paymentRequired' => 'Ödeme gerekli',
 			'serverSelection.meta.trafficEnded' => 'trafik bitti',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu', ), 
@@ -3242,9 +3244,9 @@ extension on TranslationsTr {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Genel Otomatik\'te geçerli değil',
 			'settings.routing.outOfForce.chosenServers' => 'Seçilen sunucularda geçerli değil',
 			'settings.routing.outOfForce.providerAuto' => 'Bu sağlayıcının Otomatik\'i',
-			'settings.routing.priority' => 'Öncelik',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.priority' => 'Öncelik',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural kaldırıldı', ), 
 			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} uygulama', other: '${n} uygulama', ), 

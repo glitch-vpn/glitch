@@ -95,6 +95,10 @@ void main() {
       );
 
       expect(find.text('4200 servers, 50 to check'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Open Nodes')).value,
+        '4200 servers, 50 to check',
+      );
       expect(find.textContaining('to check'), findsOneWidget);
       expect(cachesRead, 0);
     });

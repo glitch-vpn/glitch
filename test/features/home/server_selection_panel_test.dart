@@ -2,11 +2,18 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/format/deadline.dart';
+import 'package:glitch/core/l10n/provider_fact_text.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/app_icons.dart';
+import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
@@ -24,6 +31,7 @@ import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/server_list_head.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
+import 'package:glitch/features/home/presentation/provider_pick_sheet.dart';
 import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch/features/home/presentation/share_server.dart';
 import 'package:glitch/features/home/presentation/subscription_summary.dart';
@@ -32,6 +40,7 @@ import 'package:glitch/i18n/translations.g.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
+import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.translations;
@@ -102,6 +111,89 @@ void main() {
   setUpAll(loadAppFonts);
 
   group('the provider choice', () {
+    final answers = [
+      (
+        2,
+        SubscriptionState.paymentRequired,
+        _labels.serverSelection.meta.paymentRequired,
+      ),
+      (3, SubscriptionState.ended, _labels.subscription.expired),
+    ];
+    ProviderWithServers providerWithServer(int id) => ProviderWithServers(
+      provider: subscriptionProvider(id, 'Provider $id'),
+      servers: [savedServer(id, 'Server $id', providerId: id)],
+    );
+
+    for (final (id, state, words) in answers) {
+      for (final (other, used, days) in [
+        ('server count', null, null),
+        ('traffic', 5, null),
+        ('low allowance', 17, null),
+        ('spent allowance', 20, null),
+        ('near end', null, 2),
+        ('end this week', null, 6),
+        ('distant end', null, 10),
+        if (state == SubscriptionState.paymentRequired) ('past end', 20, -1),
+      ]) {
+        test('puts $words before the $other', () {
+          final fact = providerFactText(
+            _labels,
+            group: providerWithServer(id),
+            subscription: subscriptionWithProvider(
+              providerId: id,
+              state: state,
+              trafficUp: used,
+              trafficTotal: used == null ? null : 20,
+              expiresAt: days == null ? null : _now.add(Duration(days: days)),
+            ),
+            now: _now,
+          );
+          expect(fact, (text: words, tone: DeadlineTone.danger, wraps: false));
+        });
+      }
+    }
+
+    for (final (surface, mode, open) in [
+      ('sheet', ShellMode.mobile, showServerSelection),
+      ('drawer', ShellMode.desktopSimple, showServerSelection),
+      ('Play sheet', ShellMode.mobile, showProviderPick),
+    ]) {
+      testWidgets('the $surface shows and speaks the provider’s reply', (
+        tester,
+      ) async {
+        final host = await pumpPanelHost(
+          tester,
+          mode: mode,
+          overrides: homeOverrides(
+            vpn: FakeVpnService(),
+            groups: [for (final (id, _, _) in answers) providerWithServer(id)],
+            subscriptions: {
+              for (final (id, state, _) in answers)
+                id: subscriptionWithProvider(providerId: id, state: state),
+            },
+          ),
+        );
+        unawaited(open(host.context));
+        await pumpFrames(tester);
+        expect(
+          find.byType(mode.isDesktopScope ? GlitchDrawer : GlitchSheet),
+          findsOneWidget,
+        );
+        for (final (_, _, words) in answers) {
+          final caption = find.text(words);
+          expect(caption, findsOneWidget);
+          final text = tester.widget<Text>(caption);
+          expect(text.maxLines, 1);
+          expect(
+            text.style?.color,
+            tester.element(caption).tokens.colors.dangerFg,
+          );
+          final node = tester.getSemantics(caption);
+          expect([node.label, node.value].join(' '), contains(words));
+        }
+      });
+    }
+
     testWidgets('lists the provider picked from last first', (tester) async {
       await _pumpProviders(
         tester,

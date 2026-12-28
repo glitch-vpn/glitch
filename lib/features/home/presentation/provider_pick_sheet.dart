@@ -117,21 +117,19 @@ class _ProviderPickBodyState extends ConsumerState<ProviderPickBody>
                       spacing: tokens.metrics.listGap,
                       children: [
                         for (final tile in tiles)
-                          RadioChoiceRow(
-                            name: tile.name,
-                            subtitle: Consumer(
-                              builder:
-                                  (context, ref, _) => ProviderFactCaption(
-                                    fact: tile.watchFact(ref),
-                                  ),
-                            ),
-                            picked: tile.id == openId,
-                            onPicked: () {
-                              ref
-                                  .read(openProviderTileProvider.notifier)
-                                  .open(tile.id);
-                              widget.onPicked();
-                            },
+                          Consumer(
+                            builder:
+                                (context, ref, _) => RadioChoiceRow.provider(
+                                  name: tile.name,
+                                  fact: tile.watchFact(ref),
+                                  picked: tile.id == openId,
+                                  onPicked: () {
+                                    ref
+                                        .read(openProviderTileProvider.notifier)
+                                        .open(tile.id);
+                                    widget.onPicked();
+                                  },
+                                ),
                           ),
                       ],
                     ),

@@ -184,8 +184,8 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   connected server shows the whole mark in the K5 details beside the table. It is not an error and not a
   block: the server is picked and connected like any other. The word «unencrypted» is a draft until the
   copywriter.
-- **Provider meta** (K10) — the most urgent fact: traffic ended `danger`; expiry under 4 days
-  `danger`, under 7 days `warning-fg`; traffic at 70–100 % `warning-fg`; otherwise `muted-fg`.
+- **Provider meta** (K10) — with servers, the provider's «Payment required» or «Expired» comes first.
+  Then a past end, spent traffic and an end under 4 days, all in `danger-fg`. See `areas/servers.md` for the full order.
 - **Outbounds** (K16 `OUTBOUND`) — proxy `accent-green` / `accent-bg-green`, direct `accent-blue` /
   `accent-bg-blue`, reject `accent-pink` / `accent-bg-pink`. Selected segment: accent fill, text `bg`;
   unselected: accent-bg tint, text `fg`; a table writes the outcome in the accent. A named outcome — a
