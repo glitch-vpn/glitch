@@ -96,10 +96,10 @@ class Glitch {
     expect(written, isA<Ok<void, Object>>(), reason: 'the setting is written');
   }
 
-  Future<void> addSubscription() async {
+  Future<void> addSubscription({Uri? link}) async {
     await press(t.onboarding.addServers.pasteLink);
-    final link = '${provider.baseUri}/sub/live';
-    await Clipboard.setData(ClipboardData(text: link));
+    final address = link ?? provider.liveUri;
+    await Clipboard.setData(ClipboardData(text: '$address'));
     await press(t.accessibility.paste);
     await press(t.addConfig.submit);
     await see(find.text(t.addConfig.addedTitle));
