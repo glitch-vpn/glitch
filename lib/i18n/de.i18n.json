@@ -321,7 +321,7 @@
       "expired": "Abo abgelaufen",
       "trafficUsed": "Traffic aufgebraucht",
       "resets": "Reset am $date",
-      "noSubscription": "Unter diesem Link gibt es kein Abonnement",
+      "noSubscription": "Unter diesem Link gibt es kein Abo",
       "unsupportedFormat": "Falsches Serverformat",
       "killSwitch": "Kill Switch blockiert Download",
       "connectOrTurnOff": "Verbinden oder Kill Switch ausschalten",

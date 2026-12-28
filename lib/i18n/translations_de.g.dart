@@ -1249,7 +1249,7 @@ class _Translations$subscription$noServers$de extends Translations$subscription$
 	@override String get expired => 'Abo abgelaufen';
 	@override String get trafficUsed => 'Traffic aufgebraucht';
 	@override String resets({required Object date}) => 'Reset am ${date}';
-	@override String get noSubscription => 'Unter diesem Link gibt es kein Abonnement';
+	@override String get noSubscription => 'Unter diesem Link gibt es kein Abo';
 	@override String get unsupportedFormat => 'Falsches Serverformat';
 	@override String get killSwitch => 'Kill Switch blockiert Download';
 	@override String get connectOrTurnOff => 'Verbinden oder Kill Switch ausschalten';
@@ -2990,7 +2990,7 @@ extension on TranslationsDe {
 			'subscription.noServers.expired' => 'Abo abgelaufen',
 			'subscription.noServers.trafficUsed' => 'Traffic aufgebraucht',
 			'subscription.noServers.resets' => ({required Object date}) => 'Reset am ${date}',
-			'subscription.noServers.noSubscription' => 'Unter diesem Link gibt es kein Abonnement',
+			'subscription.noServers.noSubscription' => 'Unter diesem Link gibt es kein Abo',
 			'subscription.noServers.unsupportedFormat' => 'Falsches Serverformat',
 			'subscription.noServers.killSwitch' => 'Kill Switch blockiert Download',
 			'subscription.noServers.connectOrTurnOff' => 'Verbinden oder Kill Switch ausschalten',
