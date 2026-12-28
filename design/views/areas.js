@@ -16,7 +16,7 @@ window.DESIGN_AREAS = [
   {
     id: 'add',
     name: 'Add configuration',
-    line: 'The empty Home, the seven steps of adding a subscription or a config, the QR scanner, links from outside, a subscription’s details and moving it to another address.',
+    line: 'The empty Home, the seven steps of adding a subscription or a config, the QR scanner, links from outside and a subscription’s details.',
     rows: [{ flow: 'A', without: 'Send to TV' }],
     view: {
       cardsLine: 'Adding’s components, with specimens and rules under each: the list of supported formats and the seven steps of the stepper.',

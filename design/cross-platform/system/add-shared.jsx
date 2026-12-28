@@ -87,10 +87,9 @@ const INSECURE_MESSAGE = 'insecure http link';
 
 // A block with its tone: the ring over it and, 4 under it, the message in body-s, in the tone's colours
 // (F2's tone rule). Step 2.3's insecure address is a warning — the ring accent-yellow, the words
-// warning-fg; a refused move is an error, both danger.
+// warning-fg.
 const ADDRESS_TONE = {
   warning: { ring: 'var(--warning-mark)', message: 'var(--warning-fg)' },
-  error: { ring: 'var(--danger)', message: 'var(--danger)' },
 };
 
 function ToneAddress({ tone, message, children }) {
@@ -124,59 +123,6 @@ function LinkConfirm({ kind = 'subscription', server, height = 308, insecure = f
         )}
       </div>
       {action && <BtnSecondary label="Add" icon="add" block state={focusAction ? 'focus' : 'calm'} />}
-    </div>
-  );
-}
-
-// ── B-0023: a provider moves a subscription to another address ──
-
-// A provider's response names a new address (`new-url`, `new-domain`); nothing changes until the user
-// confirms. The container is the link confirmation's: the content at the top, the actions pinned to the
-// bottom, full width and stacked (Keep current address is too long for two columns on the phone). PROVIDER
-// names who asks; ADDRESS is one F19 block of two value rows, the current address and the new one, each
-// masked past its host with show and copy, as the details mask it. Move stores the new address and fetches
-// from it; Keep current address leaves everything as it was.
-//
-// A move that arrived over http — the subscription's stored address or the host that answered is http —
-// takes step 2.3's warning as AS17 draws it, whatever the new address's scheme: the ADDRESS block's ring in
-// accent-yellow and, 4 under it, MOVE_INSECURE in body-s warning-fg; Move stays available (AS20, AP15,
-// AM23). The line is a draft until the person approves it.
-//
-// A new address on the user's network is refused: the local-address rule keys off the stored address, so
-// storing it would unlock local autorouting, geo and fallback addresses for that provider. The block's
-// ring and the message under it are danger, there is no Move, and Keep current address is the only action.
-const MOVE_TITLE = 'New subscription address';
-const MOVE_REFUSAL = "Can't move to a local address";
-const MOVE_INSECURE = 'offered over an insecure http link';
-
-function MoveConfirm({ refused = false, insecure = false, height }) {
-  const target = refused ? MOVE_TO_LOCAL : MOVE_TO;
-  const addresses = (
-    <SettingsGroup>
-      <SubscriptionAddressRow label="Current" host={(insecure ? MOVE_FROM_HTTP : MOVE_FROM).host} />
-      <SubscriptionAddressRow label="New" host={target.host} />
-    </SettingsGroup>
-  );
-  return (
-    <div style={{ width: '100%', height, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)' }}>
-      <Sections style={{ flex: '1 0 auto' }}>
-        <DetailsSection title="Provider">
-          <SettingsGroupValueRow label="Name"><span style={{ ...T.bodyS, color: 'var(--fg)' }}>SecureNet VPN</span></SettingsGroupValueRow>
-        </DetailsSection>
-        <Section title="Address">
-          {refused ? (
-            <ToneAddress tone="error" message={MOVE_REFUSAL}>{addresses}</ToneAddress>
-          ) : insecure ? (
-            <ToneAddress tone="warning" message={MOVE_INSECURE}>{addresses}</ToneAddress>
-          ) : (
-            addresses
-          )}
-        </Section>
-      </Sections>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)' }}>
-        {refused ? null : <BtnSecondary label="Move" icon="arrow_forward" block />}
-        <BtnSecondary label="Keep current address" icon="check" block />
-      </div>
     </div>
   );
 }
@@ -342,8 +288,6 @@ Object.assign(window, {
   SubscriptionAddressRow,
   DetailsSection,
   LinkConfirm,
-  MOVE_TITLE,
-  MoveConfirm,
   RoutingImport,
   ImportAction,
   REFRESH_INTERVALS,

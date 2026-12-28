@@ -181,7 +181,7 @@ def kinds():
 def build():
     top = f'<div style="display:flex;gap:32px;align-items:flex-start;">{anatomy()}{constraints()}</div>'
     titles = title_band([
-        ('popup 360 · sheet with an icon and ×', 360, 16, '24px 24px 0 0', ('icon', 'info'), True, 'Subscription moved: use the new address?'),
+        ('popup 360 · sheet with an icon and ×', 360, 16, '24px 24px 0 0', ('icon', 'info'), True, 'Delete the provider and all its servers?'),
         ('phone 390 · sheet with an icon, no ×', 390, 16, '24px 24px 0 0', ('icon', 'vpn_lock'), False, 'Subscription added: servers show in the list after Update'),
     ])
     body = (top + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{titles}</div>'

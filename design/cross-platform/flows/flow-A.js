@@ -10,7 +10,7 @@ const frames = (prefix, stepNumbers, names = labels) => stepNumbers.map((n) => (
 const addConfig = {
   id: 'A',
   name: 'Add Config',
-  short: 'An empty Home, seven steps of adding a subscription or a config, and closing without adding — simple, advanced, mobile; the QR scanner, links from outside, a subscription’s details, moving a subscription to another address, and Send to TV.',
+  short: 'An empty Home, seven steps of adding a subscription or a config, and closing without adding — simple, advanced, mobile; the QR scanner, links from outside, a subscription’s details, and Send to TV.',
   note: 'The flow opens from an empty Home. The containers come from the UI kit: on desktop, in simple and in advanced, adding slides in from the right in the same drawer F12 (536) over the body, and on the phone it rises as a sheet F6 from the bottom, with no ×. Home stays under a flat overlay scrim, with no blur. The content is the same everywhere — add-config-stepper (K7) — and only the container changes. Closing after a subscription that was checked but not added is stopped by an F13 dialog (AS7, AM7).',
   steps: [],
   rows: [
@@ -23,11 +23,11 @@ const addConfig = {
     { name: 'Desktop · simple — links and details', size: '744 × 730', note: 'A link from outside, a Routing link, the details in step 4 and from the provider’s menu. Details from the menu are on Home with servers (SS1): the provider list is in the drawer, and Details replaces it with ←.', w: '744px', h: '730px', r: '16px', frames: [
       { id: 'AS8', label: 'A link from outside · a subscription' }, { id: 'AS14', label: 'A link from outside · one server' }, { id: 'AS27', label: 'A link from outside · a server whose certificate is not checked', status: 'approved 2026-12-23 #933' }, { id: 'AS17', label: 'A link from outside · a subscription over http' }, { id: 'AS15', label: 'A link from outside · step 3, the address hidden' },
       { id: 'AS9', label: 'A Routing link · the group’s name' }, { id: 'AS10', label: 'Step 4 · the subscription’s details' },
-      { id: 'AS11', label: 'The provider’s menu · Details' }, { id: 'AS12', label: 'Details from the menu · the address revealed, copied' }, { id: 'AS18', label: 'Moving the subscription · confirmation' }, { id: 'AS19', label: 'Moving the subscription · a local address, refused' }, { id: 'AS20', label: 'Moving the subscription · it arrived over http' },
+      { id: 'AS11', label: 'The provider’s menu · Details' }, { id: 'AS12', label: 'Details from the menu · the address revealed, copied' },
     ] },
     { name: 'Desktop · advanced — links and details', size: '1180 × 730', note: 'The same drawer over the body. A group’s ⋮ in the table has the same provider options; Details opens the drawer with no ←. Step 4 with the details, the link to one server and step 3 from a link are not drawn — they are as in simple.', w: '1180px', h: '730px', r: '16px', frames: [
       { id: 'AP7', label: 'A link from outside · a subscription' }, { id: 'AP12', label: 'A link from outside · a subscription over http' }, { id: 'AP8', label: 'A Routing link · the group’s name' },
-      { id: 'AP9', label: 'The group’s menu · Details' }, { id: 'AP10', label: 'Details from the menu' }, { id: 'AP13', label: 'Moving the subscription · confirmation' }, { id: 'AP14', label: 'Moving the subscription · a local address, refused' }, { id: 'AP15', label: 'Moving the subscription · it arrived over http' },
+      { id: 'AP9', label: 'The group’s menu · Details' }, { id: 'AP10', label: 'Details from the menu' },
     ] },
     { name: 'Desktop · simple — Send to TV', size: '744 × 730', note: 'A step deeper than the add drawer (← back to step 1), over Home with servers (SS1). Address and Code are typed: a computer has no camera, and the TV cannot read its code.', w: '744px', h: '730px', r: '16px', frames: [
       { id: 'AS21', label: 'Send to TV · address and code', status: 'approved 2026-11-18 B-0473' }, { id: 'AS22', label: 'Send to TV · a wrong code', status: 'approved 2026-11-18 B-0473' }, { id: 'AS26', label: 'Send to TV · the code expired', status: 'approved 2026-11-18 B-0473' }, { id: 'AS25', label: 'Send to TV · the TV did not answer', status: 'approved 2026-11-18 B-0473' },
@@ -48,7 +48,7 @@ const addConfig = {
       { id: 'AM10', label: 'A link from outside · a subscription' },
       { id: 'AM16', label: 'A link from outside · one server' }, { id: 'AM36', label: 'A link from outside · a server whose certificate is not checked', status: 'approved 2026-12-23 #933' }, { id: 'AM20', label: 'A link from outside · a subscription over http' }, { id: 'AM17', label: 'A link from outside · step 3, the address hidden' },
       { id: 'AM11', label: 'A Routing link · the group’s name' }, { id: 'AM12', label: 'Step 4 · the subscription’s details' },
-      { id: 'AM13', label: 'The provider’s menu · Details' }, { id: 'AM14', label: 'Details from the menu · choosing a TLS fingerprint' }, { id: 'AM21', label: 'Moving the subscription · confirmation' }, { id: 'AM22', label: 'Moving the subscription · a local address, refused' }, { id: 'AM23', label: 'Moving the subscription · it arrived over http' },
+      { id: 'AM13', label: 'The provider’s menu · Details' }, { id: 'AM14', label: 'Details from the menu · choosing a TLS fingerprint' },
     ] },
   ],
 };

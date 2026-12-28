@@ -99,7 +99,7 @@ const SAMPLE_THREE_LINKS = [
 ].join('\n');
 const SAMPLE_DUPLICATE_LINK = `vless://${FAKE_UUID}@ams.example.org:443?security=reality&type=xhttp#Amsterdam 1`;
 
-// The frames around the stepper: a link opened from outside, a subscription moved to another address, a routing
+// The frames around the stepper: a link opened from outside, a routing
 // profile a link adds, two providers' subscriptions in full, more providers for a longer list.
 
 const LINKED = {
@@ -127,11 +127,6 @@ const LINKED_UNVERIFIED = {
   ],
   fingerprint: 'From the settings',
 };
-
-const MOVE_FROM = { host: 'https://sub.securenet.io/' };
-const MOVE_FROM_HTTP = { host: 'http://sub.securenet.io/' };
-const MOVE_TO = { host: 'https://sub.securenet.net/' };
-const MOVE_TO_LOCAL = { host: 'http://192.168.1.20/' };
 
 const IMPORTED_RULES = [
   { type: 'domain', value: 'spellbox.io', outcome: 'proxy' },
@@ -206,10 +201,6 @@ Object.assign(window, {
   SAMPLE_DUPLICATE_LINK,
   LINKED,
   LINKED_UNVERIFIED,
-  MOVE_FROM,
-  MOVE_FROM_HTTP,
-  MOVE_TO,
-  MOVE_TO_LOCAL,
   IMPORTED_PROFILE,
   SUBSCRIPTIONS,
   MORE_PROVIDERS,
