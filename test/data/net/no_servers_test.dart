@@ -149,10 +149,10 @@ void main() {
       expect(noServers.unreadKinds, ['json']);
     });
 
-    test("a page is an answer with none, and none of the provider's words", () {
+    test("a page is no subscription and supplies no provider words", () {
       final noServers = why(200, body: '<html>\n<body>Welcome</body>\n</html>');
 
-      expect(noServers.reason, NoServersReason.empty);
+      expect(noServers.reason, NoServersReason.noSubscription);
       expect(noServers.unreadCount, 0);
       expect(noServers.providerText, isNull);
     });

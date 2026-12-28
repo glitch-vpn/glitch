@@ -315,6 +315,7 @@
       "expired": "Abonelik süresi doldu",
       "trafficUsed": "Trafik bitti",
       "resets": "Sıfırlanma $date",
+      "noSubscription": "Bu bağlantıda abonelik yok",
       "unsupportedFormat": "Sunucu biçimi desteklenmiyor",
       "killSwitch": "Kill switch indirmeyi engelliyor",
       "connectOrTurnOff": "Bağlanın veya Kill switch'i kapatın",

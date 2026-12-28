@@ -314,9 +314,7 @@ class AddConfigStepperBody extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // Paste link is that reason's step, and two would paste.
-                        if (showPaste &&
-                            flow.noServers?.reason !=
-                                NoServersReason.refused) ...[
+                        if (showPaste && !flow.needsAnotherLink) ...[
                           SizedBox(height: metrics.spacingMd),
                           _PasteRow(flow: flow, onPaste: onPasteLink),
                         ],

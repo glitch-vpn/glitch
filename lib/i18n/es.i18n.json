@@ -321,6 +321,7 @@
       "expired": "Suscripción vencida",
       "trafficUsed": "Tráfico agotado",
       "resets": "Se restablece $date",
+      "noSubscription": "No hay ninguna suscripción en este enlace",
       "unsupportedFormat": "Formato no admitido",
       "killSwitch": "Descarga bloqueada por Kill switch",
       "connectOrTurnOff": "Conéctate o desactiva Kill switch",

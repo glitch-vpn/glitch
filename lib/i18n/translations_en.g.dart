@@ -2235,6 +2235,9 @@ class Translations$subscription$noServers$en {
 	/// en: 'Resets $date'
 	String resets({required Object date}) => 'Resets ${date}';
 
+	/// en: 'No subscription at this link'
+	String get noSubscription => 'No subscription at this link';
+
 	/// en: 'Unsupported server format'
 	String get unsupportedFormat => 'Unsupported server format';
 
@@ -4901,6 +4904,7 @@ extension on Translations {
 			'subscription.noServers.expired' => 'Subscription expired',
 			'subscription.noServers.trafficUsed' => 'Traffic used up',
 			'subscription.noServers.resets' => ({required Object date}) => 'Resets ${date}',
+			'subscription.noServers.noSubscription' => 'No subscription at this link',
 			'subscription.noServers.unsupportedFormat' => 'Unsupported server format',
 			'subscription.noServers.killSwitch' => 'Download blocked by Kill switch',
 			'subscription.noServers.connectOrTurnOff' => 'Connect or turn off Kill switch',
@@ -5176,9 +5180,9 @@ extension on Translations {
 			'settings.routing.ownServers' => 'Its servers only',
 			'settings.routing.outOfForce.everyProviderAuto' => 'Not in force under the general Auto',
 			'settings.routing.outOfForce.chosenServers' => 'Not in force for the chosen servers',
-			'settings.routing.outOfForce.providerAuto' => 'This provider\'s Auto',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.outOfForce.providerAuto' => 'This provider\'s Auto',
 			'settings.routing.priority' => 'Priority',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Rule removed', other: '${n} rules removed', ), 
 			'settings.routing.splitTunneling' => 'Split tunneling',

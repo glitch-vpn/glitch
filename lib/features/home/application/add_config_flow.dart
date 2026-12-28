@@ -23,6 +23,7 @@ import '../../../data/vpn/engine_support.dart';
 import 'config_sender.dart';
 import 'device_link_steps.dart' show endUnshownStep;
 import 'home_notifier.dart';
+import 'no_servers_step.dart';
 import 'qr_scan_flow.dart';
 import 'qr_scanner.dart';
 import 'send_to_tv_flow.dart';
@@ -685,6 +686,11 @@ class AddConfigFlow extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get needsAnotherLink {
+    final reason = noServers?.reason;
+    return reason != null && noServersStepFor(reason, null) is PasteAnotherLink;
+  }
+
   /// Paste under the field, and step 3.1's Paste link. The link step 3.1 is
   /// about, pasted again, is asked for again: the field would not change, and
   /// nothing would answer the press. Where there is nothing to paste the field
@@ -698,9 +704,9 @@ class AddConfigFlow extends ChangeNotifier {
     }
     if (text.trim().isNotEmpty) return _takeLink(text);
 
-    final refused = noServers?.reason == NoServersReason.refused;
-    if (_addressMasked && refused) _emptyField();
-    if (refused || (_link == null && _fieldError == null)) {
+    final replace = needsAnotherLink;
+    if (_addressMasked && replace) _emptyField();
+    if (replace || (_link == null && _fieldError == null)) {
       _fieldError = AddConfigFieldError.unreadable;
       notifyListeners();
     }

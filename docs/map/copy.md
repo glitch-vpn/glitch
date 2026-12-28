@@ -50,6 +50,8 @@ over the button that leads to the switch, and «Restart the computer» where Win
   `connectFailure.couldNotSwitch`.
 - `subscription.triedAtNext` names the last and the next try, `subscription.triedAt` the last alone, where no hour
   brings the next.
+- «No subscription at this link» goes with Paste link for a page or an error document. «No servers»
+  is an empty list. «Unsupported server format» means the answer names servers the app cannot read.
 
 ### Terms
 
