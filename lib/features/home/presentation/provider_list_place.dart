@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'held_page_head.dart';
@@ -24,8 +25,8 @@ class ProviderListPlace {
   /// The text of the search inside the open provider.
   String search = '';
 
-  /// The tile whose last Update failed; the warning stays under its head.
-  Object? failedUpdateId;
+  /// A refresh can finish after a turn, on a page that no longer draws the warning.
+  final failedUpdateId = ValueNotifier<Object?>(null);
 
   ({Object provider, String query, ListedRows rows, double run})? _shown;
 

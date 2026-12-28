@@ -155,10 +155,14 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   void initState() {
     super.initState();
     listScroll.addListener(followList);
+    listPlace.failedUpdateId.addListener(_updateWarning);
   }
+
+  void _updateWarning() => setState(() {});
 
   @override
   void dispose() {
+    listPlace.failedUpdateId.removeListener(_updateWarning);
     listScroll.dispose();
     countryScroll.dispose();
     countryInView.dispose();
@@ -303,8 +307,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
       provider.id,
       toastsFetchFailure: !saysWhy,
     );
-    listPlace.failedUpdateId = failed && !saysWhy ? listed : null;
-    if (mounted) setState(() {});
+    listPlace.failedUpdateId.value = failed && !saysWhy ? listed : null;
   }
 
   Future<void> pingAll(Object listed) => switch (listed) {
@@ -323,7 +326,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
         () => refreshEverySubscription(context, _controller),
     rename: rename,
     renamingServerId: renamingServerId,
-    failedUpdateId: listPlace.failedUpdateId,
+    failedUpdateId: listPlace.failedUpdateId.value,
     scrollToCountry: scrollToCountry,
     onUserScroll: onUserScroll,
     onListChanged: _followOnceLaidOut,

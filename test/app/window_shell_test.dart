@@ -16,13 +16,16 @@ import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/shell/tablet_shell.dart';
 import 'package:glitch/app/window_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glitch_search_field.dart';
 import 'package:glitch/core/ui/row_order_move.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/data/db/tables.dart' show HomeStyle;
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/country_server_list.dart';
@@ -47,6 +50,21 @@ import '../support/tv_harness.dart';
 // person's place kept. Nothing a golden draws shows the switch itself.
 
 final _labels = AppLocale.en.translations;
+
+class _PendingUpdate extends CountingRefresh {
+  final result = Completer<RefreshRefusals>();
+
+  @override
+  Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
+    int providerId, {
+    FetchLeave? letThrough,
+  }) async {
+    state = state.copyWith(refreshing: {providerId});
+    final outcome = await result.future;
+    state = state.copyWith(refreshing: {});
+    return Ok(outcome);
+  }
+}
 
 Future<void> _pump(WidgetTester tester, Size size) => pumpHome(
   tester,
@@ -238,6 +256,7 @@ void main() {
       Size size, {
       HomeStyle style = HomeStyle.list,
       Stream<List<ProviderWithServers>>? updates,
+      _PendingUpdate? update,
     }) async {
       await pumpHome(
         tester,
@@ -253,6 +272,7 @@ void main() {
             subscriptions: homeSubscriptions(),
           ),
           homeStyleProvider.overrideWithValue(style),
+          if (update != null) homeControllerProvider.overrideWith(() => update),
         ],
       );
       final container = ProviderScope.containerOf(
@@ -264,6 +284,20 @@ void main() {
       await pumpFrames(tester);
       return container;
     }
+
+    testWidgets('shows a failed update that finishes after the turn', (
+      tester,
+    ) async {
+      final update = _PendingUpdate();
+      final container = await pumpList(tester, lying, update: update);
+      await tester.tap(find.text(_labels.serverSelection.update).first);
+      await pumpFrames(tester);
+      expect(container.read(homeControllerProvider).refreshing, contains(2));
+      await _resize(tester, upright);
+      update.result.complete(const RefreshRefusals(fetchFailed: true));
+      await pumpFrames(tester);
+      expect(find.text(_labels.subscription.updateFailed), findsOneWidget);
+    });
 
     ScrollPosition list(WidgetTester tester) =>
         Scrollable.of(
