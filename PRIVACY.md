@@ -1,6 +1,6 @@
 # Glitch privacy policy
 
-Updated 25 December 2026 · Windows and Android
+Updated 28 December 2026 · Windows and Android
 
 Glitch is a VPN client. It connects to servers you add, from a provider's subscription or from your own configuration.
 The app sends the Glitch maintainers no usage analytics, telemetry or crash reports. Your VPN provider operates the
@@ -72,6 +72,7 @@ one download.
 | A rule uses a geo category | The host of the geo files. Glitch carries its own and looks for newer ones on GitHub, about once a week for the list of sites and once a month for the addresses by country, or once a day while it cannot get them; a file at an address you, a provider's routing profile or a routing link set comes from there | Change the geo file addresses or remove the rules |
 | Looking up a domain name | The DNS server in use: Cloudflare's 1.1.1.1 by default (also its IPv6 address, 2606:4700:4700::1111, where your WireGuard tunnel carries IPv6 only), or the one you or a routing profile set. It receives names Glitch has to look up itself. Queries for traffic that bypasses the VPN go outside it. The app's own requests use your device's DNS | Change the DNS server in Settings → Routing |
 | Looking up your VPN server's name | Always outside the VPN. Depending on the protocol, your device's DNS or the DNS server you or a routing profile set. With none set, Cloudflare's 1.1.1.1 and Google's 8.8.8.8 are asked together, and your device's DNS if neither answers within a second. A ping on Android may ask Cloudflare and Google even if you set another DNS server. Android's **Private DNS** setting covers only the queries your device's DNS answers | Set a DNS server in Settings → Routing, or use a server given by its IP address |
+| Checking your VPN server's certificate during a ping or connection on Windows | Windows may fetch a missing issuer certificate from the address in the server's certificate, a root certificate such as Google's, or Microsoft's list of trusted roots. Over plain HTTP, others on your network can read the request | Windows controls these downloads |
 | Connecting to or pinging a server whose link hides the site name (ECH) and names a DNS server for the key | That DNS server, outside the VPN, on the same network as the connection to the server. It receives the name the key belongs to. The key is kept for that session or ping only, for up to ten minutes | Use a server whose link carries the key or does not use ECH |
 | Ping, and checks of the connection while connected | The ping address, reached through the server: `https://www.google.com/generate_204` by default | Change **Ping address** in Settings → Connection, with Advanced settings on. Android TV does not have this setting |
 | On Windows with the VPN service not running: a ping, or a check while the Kill switch's filters are installed | An empty connection attempt to a reserved address that belongs to nobody, `192.0.2.1` or `2001:db8::1`, to learn whether the Kill switch blocks the internet | None: this check is automatic |
