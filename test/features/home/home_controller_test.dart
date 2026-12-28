@@ -59,7 +59,7 @@ import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/no_servers_step.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
-    show VpnEngine, VpnSessionKind, VpnSessionMark;
+    show LinkCheckCode, VpnEngine, VpnSessionKind, VpnSessionMark;
 import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -441,6 +441,15 @@ void main() {
   HomeController controller() =>
       container.read(homeControllerProvider.notifier);
 
+  /// Adds [links] with their pings over and no verdict of the core kept, so the
+  /// next start asks for them.
+  Future<void> addUncheckedConfigs(String links) async {
+    vpn.linkCheckFailed = true;
+    await controller().addConfigs(links);
+    await pumpEventQueue();
+    vpn.linkCheckFailed = false;
+  }
+
   SettingsRepository settings() => container.read(settingsRepositoryProvider);
 
   /// What the first fetch waited between its tries, instead of waiting.
@@ -803,7 +812,7 @@ void main() {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
     await pumpEventQueue();
 
-    expect(vpn.pingedEngines, [null]);
+    expect(vpn.pingedEngines, [VpnEngine.xray]);
     expect(vpn.pingedForCut, [false]);
   });
 
@@ -2042,10 +2051,10 @@ void main() {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
     await pumpEventQueue();
 
-    expect(vpn.pingedEngines, [null]);
+    expect(vpn.pingedEngines, [VpnEngine.xray]);
   });
 
-  group('a ping run and the pinned engine', () {
+  group('a ping run and the engines', () {
     Future<int> addProvider() async {
       await controller().addConfigs('vless://uuid@a.example.com:443#A');
       await pumpEventQueue();
@@ -2056,13 +2065,68 @@ void main() {
           .id;
     }
 
-    test('passes no engine under auto', () async {
+    test('passes no engine under auto where the core refuses the check of the '
+        'links', () async {
+      vpn.linkCheckFailed = true;
       final providerId = await addProvider();
 
       await controller().measureGroupPings(ProviderGroupKey(providerId));
 
       expect(vpn.pingedEngines, [null]);
     });
+
+    test(
+      'measures each server on the engine that carries it, by the app and by '
+      'a press',
+      () async {
+        vpn = FakeVpnService(engines: {...VpnEngine.values});
+        container = makeContainer(
+          db,
+          overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+        );
+        const carried = 'trojan://pw@a.example.com:443?sni=a.example.com#A';
+        const unchecked = 'trojan://pw@b.example.com:443?allowInsecure=1#B';
+        const refused = 'trojan://pw@c.example.com:443?sni=c.example.com#C';
+        vpn
+          ..stubVerdicts[unchecked] = linkVerdictResult(
+            xray: false,
+            xrayCode: LinkCheckCode.unsafe,
+          )
+          ..stubVerdicts[refused] = linkVerdictResult(
+            xray: false,
+            mihomo: false,
+          )
+          ..pingDelays = {carried: 20, unchecked: 30};
+        final configs = container.read(configRepositoryProvider);
+
+        await controller().addConfigs([unchecked, refused, carried].join('\n'));
+        await pumpEventQueue();
+        final group = (await configs.loadProviders()).single;
+        await controller().measureGroupPings(
+          ProviderGroupKey(group.provider.id),
+        );
+
+        expect(vpn.pingedForCut, [false, false, true, true]);
+        for (final press in [0, 2]) {
+          final runs = Map.fromIterables(
+            vpn.pingedEngines.skip(press).take(2),
+            vpn.pingedLinks.skip(press).take(2),
+          );
+          expect(runs[VpnEngine.xray], contains(carried));
+          expect(runs[VpnEngine.xray], isNot(contains(unchecked)));
+          expect(runs[VpnEngine.mihomo], contains(unchecked));
+          expect(runs[VpnEngine.mihomo], isNot(contains(carried)));
+          expect(runs.values.expand((links) => links), hasLength(3));
+        }
+        expect(
+          {
+            for (final server in (await configs.loadProviders()).single.servers)
+              server.rawLink: (server.alive, server.lastPingMs),
+          },
+          {carried: (true, 20), unchecked: (true, 30), refused: (false, null)},
+        );
+      },
+    );
 
     test('passes the default probe address, then the user’s own', () async {
       final providerId = await addProvider();
@@ -2921,7 +2985,7 @@ void main() {
       });
 
       test('$stopped starts and records nothing on Auto', () async {
-        await controller().addConfigs(
+        await addUncheckedConfigs(
           'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
         );
         await controller().selectAllProviders();
@@ -2946,7 +3010,7 @@ void main() {
     late List<SavedServer> servers;
 
     setUp(() async {
-      await controller().addConfigs(
+      await addUncheckedConfigs(
         'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
       );
       servers = await db.select(db.servers).get();
@@ -4404,7 +4468,7 @@ void main() {
 
   group('picking another node while the tunnel is up', () {
     Future<List<SavedServer>> connectedThroughFirstOfTwo() async {
-      await controller().addConfigs(
+      await addUncheckedConfigs(
         'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
       );
       final servers = await db.select(db.servers).get();
@@ -7531,6 +7595,8 @@ void main() {
         await other
             .read(settingsRepositoryProvider)
             .setSelection(const SelectedAllProviders());
+        await pumpEventQueue();
+        unavailableVpn.checkedLinkBatches.clear();
 
         final result = await notifier.connect();
 

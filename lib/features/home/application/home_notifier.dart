@@ -1965,7 +1965,9 @@ class HomeController extends _$HomeController {
     }
   }
 
-  /// One run through the links of [servers]. What arrives is shown from
+  /// One run through the links of [servers], each on the engine a connect to it
+  /// alone would take: under Auto the core picks xray for a link that xray
+  /// refuses as unsafe and mihomo carries. What arrives is shown from
   /// memory a few times a second, through [onArrived] and the unstored
   /// results, and the store is written once with all of it when the run ends:
   /// every write to the servers re-reads them. A refusal that delivered
@@ -1985,12 +1987,20 @@ class HomeController extends _$HomeController {
     void Function(Iterable<ServerPing> pings)? onArrived,
     void Function(Set<int> serverIds)? onLeftOut,
   }) async {
+    final vpn = ref.read(vpnServiceProvider);
     final AppPreferences preferences;
     try {
       preferences = await ref.read(settingsRepositoryProvider).read();
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
     }
+    final pinned = engineFor(preferences.engineMode);
+    final engines =
+        pinned == null
+            ? await vpn.enginesCarrying([
+              for (final server in requested) server.rawLink,
+            ], preferences.engineMode)
+            : const <String, VpnEngine>{};
     if (!ref.mounted ||
         session.stopRequested ||
         automatic && !ref.read(windowsTrafficPastTunnelAllowedProvider)) {
@@ -2058,13 +2068,21 @@ class HomeController extends _$HomeController {
       arriving.stop();
       return const Ok(null);
     }
+    final links = [for (final server in servers) server.rawLink];
+    final probeUrl = preferences.effectiveProbeAddress;
+    final anyEngine = engines.values.firstOrNull;
     return arriving.collect(
-      ref
-          .read(vpnServiceProvider)
-          .measurePings(
-            [for (final server in servers) server.rawLink],
-            engine: engineFor(preferences.engineMode),
-            probeUrl: preferences.effectiveProbeAddress,
+      anyEngine == null
+          ? vpn.measurePings(
+            links,
+            engine: pinned,
+            probeUrl: probeUrl,
+            checkCut: !automatic,
+          )
+          : vpn.measurePingsOnEngines(
+            // What no engine carries fails on either.
+            [for (final link in links) (link, engines[link] ?? anyEngine)],
+            probeUrl: probeUrl,
             checkCut: !automatic,
           ),
     );

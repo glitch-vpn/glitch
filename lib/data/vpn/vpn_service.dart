@@ -1646,6 +1646,7 @@ class VpnService {
   Stream<PingResult> measurePingsOnEngines(
     List<(String link, VpnEngine engine)> servers, {
     required String probeUrl,
+    bool checkCut = false,
   }) {
     final runs = [
       for (final MapEntry(key: engine, value: places)
@@ -1657,6 +1658,7 @@ class VpnService {
           [for (final place in places) servers[place].$1],
           engine: engine,
           probeUrl: probeUrl,
+          checkCut: checkCut,
         ).map(
           (ping) => PingResult(
             index: places.elementAtOrNull(ping.index) ?? -1,
