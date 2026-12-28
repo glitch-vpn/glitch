@@ -36,9 +36,9 @@ function Start-Glitch([string]$Arguments, [string]$Program = $glitch) {
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\..\..\installer\inno\start_as_desktop_user.ps1" -File $Program -Arguments $Arguments
 }
 # seed.dart sets the app up, and says how it went.
-function Start-Seed([string]$Program, [string]$Mode, [string]$Engine) {
-  $script:seeded = "$records\seed-$Mode-$Engine.log"
-  Start-Glitch "$Mode $Engine `"$seeded`"" $Program
+function Start-Seed([string]$Program, [string]$Mode, [string]$Engine, [string]$Subscription) {
+  $script:seeded = "$records\seed-$Mode-$Engine$($Subscription ? '-updates' : '').log"
+  Start-Glitch "$Mode $Engine `"$seeded`" $Subscription" $Program
   Wait-Until { (Get-Content $seeded -Tail 1 -ErrorAction Ignore) -match '^(ready|failed)' } 60 | Should -BeTrue
   Get-Content $seeded -Tail 1 | Should -Be 'ready'
 }
@@ -74,7 +74,7 @@ function Start-Capture([string]$Name) {
   Start-Process "$built\client.exe" "`"$records\$Name.log`" `"$records\stop`""
 }
 function Stop-Capture([string]$Name) { New-Item "$records\stop"; pktmon stop; pktmon etl2pcap "$records\$Name.etl" --out "$records\$Name.pcapng" }
-# What left the PC past the VPN between two moments, but for what seed.dart's rule sends directly. $LASTEXITCODE is 1 when anything did.
-function Read-Leaks([string]$Name, [datetime]$From, [datetime]$To) {
-  python "$PSScriptRoot\..\..\tool\qa\kill_switch\leaks.py" "$records\$Name.pcapng" $adapters 127.0.0.1 ('{0:HH:mm:ss.fff}-{1:HH:mm:ss.fff}' -f $From, $To) --open-before "$records\$Name-open-before.txt" --direct actions.githubusercontent.com | Out-String
+# What left the PC past the VPN between two moments, but for $Direct, which seed.dart's rule sends directly. $LASTEXITCODE is 1 when anything did.
+function Read-Leaks([string]$Name, [datetime]$From, [datetime]$To, [string]$Direct = 'actions.githubusercontent.com') {
+  python "$PSScriptRoot\..\..\tool\qa\kill_switch\leaks.py" "$records\$Name.pcapng" $adapters 127.0.0.1 ('{0:HH:mm:ss.fff}-{1:HH:mm:ss.fff}' -f $From, $To) --open-before "$records\$Name-open-before.txt" --direct $Direct | Out-String
 }

@@ -1,0 +1,1 @@
+vless://6f2c1d5e-8a47-4b39-9c10-3d7e5a42b861@127.0.0.1:9?type=tcp&encryption=none&security=tls&sni=dead.example.test#Dead 01

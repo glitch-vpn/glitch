@@ -2,22 +2,33 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch/app/app_container.dart';
+import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/system_start.dart';
 import 'package:glitch/app/windows_tray_settings.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/data/vpn/traffic_block.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/presentation/server_actions.dart';
 import 'package:glitch/main.dart' as app;
 
 import '../../test/support/awg_forms.dart';
@@ -31,11 +42,14 @@ const _pageOfServer = '203.0.113.1';
 /// on with Connect on launch and Kill switch, or System proxy is chosen.
 ///
 /// Arguments: a [ConnectionMode]'s name, an [EngineMode]'s, the file that says
-/// how it went, and `open` for a VPN without Kill switch. Once the VPN is on, it
-/// uses and pings the server that comes in a file beside that one, since no
-/// other program presses Ping here.
+/// how it went, and `open` for a VPN without Kill switch, or the address of one
+/// more subscription. Once the VPN is on, it uses and pings the server that comes
+/// in a file beside that one, since no other program presses Ping here; with that
+/// subscription it does what [_doAsTold] reads instead.
 Future<void> main(List<String> arguments) async {
   final [mode, engine, record, ...rest] = arguments;
+  final subscription =
+      rest.where((argument) => argument.startsWith('https://')).firstOrNull;
   await app.main(const []);
   await withSystemStartContainer((container) async {
     var outcome = 'ready';
@@ -46,6 +60,7 @@ Future<void> main(List<String> arguments) async {
         ConnectionMode.values.byName(mode),
         EngineMode.values.byName(engine),
         killSwitch: !rest.contains('open'),
+        subscription: subscription,
         onKillSwitchOn: () => killSwitchOnAt = '${DateTime.now()}',
       );
     } on Object catch (error) {
@@ -60,7 +75,9 @@ Future<void> main(List<String> arguments) async {
         outcome,
       ].join('\n'),
     );
-    if (outcome == 'ready' && mode == ConnectionMode.vpn.name) {
+    if (outcome == 'ready' && subscription != null) {
+      await _doAsTold(container, record);
+    } else if (outcome == 'ready' && mode == ConnectionMode.vpn.name) {
       await _pingServerInUse(
         container,
         EngineMode.values.byName(engine),
@@ -68,6 +85,123 @@ Future<void> main(List<String> arguments) async {
       );
     }
   });
+}
+
+/// Does what comes in `<record>.do`, one of [_do]'s, and adds a line to
+/// `<record>.seen` each time what the app shows of it is another.
+Future<void> _doAsTold(ProviderContainer container, String record) async {
+  final told = File('$record.do');
+  final seen = File('$record.seen');
+  void see(String line) => seen.writeAsStringSync(
+    '${DateTime.now()} $line\n',
+    mode: FileMode.append,
+  );
+  // Nothing else holds the list while its page is closed.
+  container.listen(subscriptionsProvider, (_, _) {});
+  var last = '';
+  while (true) {
+    if (told.existsSync()) {
+      final words = told.readAsStringSync().trim().split(' ');
+      told.deleteSync();
+      // An update goes on while the next word comes.
+      unawaited(
+        _do(container, words).catchError(
+          (Object error) => see('failed at ${words.join(' ')}: $error'),
+        ),
+      );
+    }
+    final shown = _shown(container);
+    if (shown != last) see(last = shown);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> _do(ProviderContainer container, List<String> words) async {
+  final home = container.read(homeControllerProvider.notifier);
+  final killSwitch = container.read(windowsKillSwitchProvider.notifier);
+  switch (words) {
+    case ['connect']:
+      _done(await home.connect());
+    case ['disconnect']:
+      await home.disconnect();
+    case ['close']:
+      await _closeInternet(container);
+    case ['open']:
+      _applied(await killSwitch.turnOff());
+    case ['add', final host]:
+      _done(await home.addSubscription('http://$host'));
+    // As a computer that was off for two days finds it.
+    case ['age', final host]:
+      final database = container.read(appDatabaseProvider);
+      final then = Value(DateTime.now().subtract(const Duration(days: 2)));
+      final id = _subscriptionAt(container, host);
+      await (database.update(database.subscriptions)..where(
+        (row) => row.providerId.equals(id),
+      )).write(SubscriptionsCompanion(lastFetchAt: then, lastSuccessAt: then));
+    case ['update', final host]:
+      final onHome = _find((widget) => widget is HomeShell)!;
+      await refreshProvider(onHome, _subscriptionAt(container, host));
+    case ['press', final label]:
+      final dialog = _find((widget) => widget is GlitchDialog)!;
+      final button = _find(
+        (widget) => widget is GlitchButton && widget.label == label,
+        within: dialog,
+      );
+      (button!.widget as GlitchButton).onPressed!();
+    case ['through', final host]:
+      final group = await container
+          .read(configRepositoryProvider)
+          .loadProvider(_subscriptionAt(container, host));
+      _done(
+        await container
+            .read(settingsRepositoryProvider)
+            .setUpdateServer(SelectedServer(group!.servers.first.id)),
+      );
+    default:
+      throw ArgumentError('$words');
+  }
+}
+
+int _subscriptionAt(ProviderContainer container, String host) =>
+    container
+        .read(subscriptionsProvider)
+        .requireValue
+        .values
+        .singleWhere((subscription) => subscription.subscriptionHost == host)
+        .providerId;
+
+/// The connection, whether Kill switch is on and kept, the hosts of the
+/// subscriptions updated within the last day, and the title of the question on
+/// the screen.
+String _shown(ProviderContainer container) {
+  final yesterday = DateTime.now().subtract(const Duration(days: 1));
+  final updated = [
+    for (final subscription
+        in container.read(subscriptionsProvider).value?.values ??
+            const <SubscriptionWithProvider>[])
+      if (subscription.lastSuccessAt?.isAfter(yesterday) ?? false)
+        subscription.subscriptionHost,
+  ];
+  final dialog = _find((widget) => widget is GlitchDialog)?.widget;
+  final killSwitch = container.read(windowsKillSwitchProvider);
+  return [
+    container.read(connectionPhaseProvider).name,
+    killSwitch.on && !killSwitch.awaitingKeepDecision ? 'closed' : 'open',
+    'updated: ${updated.join(' ')}',
+    if (dialog is GlitchDialog) 'asks: ${dialog.title}',
+  ].join(', ');
+}
+
+/// The last element of the app, or of [within], whose widget [isIt].
+Element? _find(bool Function(Widget widget) isIt, {Element? within}) {
+  Element? found;
+  void look(Element element) {
+    if (isIt(element.widget)) found = element;
+    element.visitChildren(look);
+  }
+
+  look(within ?? WidgetsBinding.instance.rootElement!);
+  return found;
 }
 
 /// Uses the server whose config is in `<record>.server` for as long as that file
@@ -130,6 +264,7 @@ Future<void> _seed(
   ConnectionMode mode,
   EngineMode engine, {
   required bool killSwitch,
+  required String? subscription,
   required void Function() onKillSwitchOn,
 }) async {
   final settings = container.read(settingsRepositoryProvider);
@@ -160,6 +295,11 @@ Future<void> _seed(
     await home.addSubscription('http://127.0.0.1:18580/sub/live'),
   );
   if (added is! FirstFetchLanded) throw StateError('$added');
+  if (subscription != null) {
+    final live = added.added.providerId;
+    _done(await home.addSubscription(subscription));
+    _done(await home.selectGroupAuto(ProviderGroupKey(live)));
+  }
   if (mode != ConnectionMode.vpn) {
     // Its window's close is the app's end here.
     final tray = container.read(windowsTrayPreferencesProvider.notifier);
@@ -168,15 +308,23 @@ Future<void> _seed(
   }
 
   if (killSwitch) {
-    final block = container.read(windowsKillSwitchProvider.notifier);
-    _applied(await block.turnOn());
-    onKillSwitchOn();
-    while (!container.read(windowsKillSwitchProvider).awaitingKeepDecision) {
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    }
-    _applied(await block.keep());
+    await _closeInternet(container, onKillSwitchOn: onKillSwitchOn);
   }
   _done(await automaticConnect(container, null, connectionMode: mode));
+}
+
+/// Turns Kill switch on and keeps it.
+Future<void> _closeInternet(
+  ProviderContainer container, {
+  void Function()? onKillSwitchOn,
+}) async {
+  final killSwitch = container.read(windowsKillSwitchProvider.notifier);
+  _applied(await killSwitch.turnOn());
+  onKillSwitchOn?.call();
+  await _until(
+    () => container.read(windowsKillSwitchProvider).awaitingKeepDecision,
+  );
+  _applied(await killSwitch.keep());
 }
 
 T _done<T>(Result<T, Object> result) => switch (result) {

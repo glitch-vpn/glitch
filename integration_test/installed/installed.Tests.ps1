@@ -72,6 +72,146 @@ Describe 'The first start, pressed twice' {
   }
 }
 
+# While Windows' own filters hold, an update may speak to nothing but the subscription's servers. seed.dart does here what a
+# file tells it: no other program can press Update. Between two connects stay under a minute, or GitHub cancels the job.
+Describe 'Updates with Kill switch on and no VPN' {
+  BeforeAll {
+    Install-Glitch seed-setup
+    $script:updatesCaptured = Get-Date
+    Start-Capture updates
+    # A list that anybody may read, of a server that is not there.
+    $list = "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA/integration_test/installed/dead_servers.txt"
+    Start-Seed $glitch vpn xray $list
+    $script:updatesClosed = [datetime](Select-String $seeded -Pattern '^Kill switch on at (.+)$').Matches[0].Groups[1].Value
+    $script:service = (Get-Process glitch_vpn_core_service).Id
+    $script:kestrel = (Select-String "$records\server.log" -Pattern '^Kestrel 02 is on port (\d+)$').Matches[0].Groups[1].Value
+
+    # Gives the moment before the app heard it.
+    function Tell-Glitch([string]$What) {
+      $moment = Get-Date
+      $script:told = @(Get-Content "$seeded.seen" -ErrorAction Ignore).Count
+      Set-Content "$seeded.new" $What
+      Move-Item "$seeded.new" "$seeded.do"
+      Wait-Until { -not (Test-Path "$seeded.do") } 5 | Should -BeTrue
+      $moment
+    }
+    # Waits until the app shows it, and gives the moment it did.
+    function Wait-Shown([string]$Pattern, [int]$Seconds) {
+      Wait-Until { (Get-Content "$seeded.seen" -Tail 1) -match $Pattern } $Seconds | Should -BeTrue -Because "'$Pattern' comes after: $(Get-Content "$seeded.seen" -Tail 5 | Out-String)"
+      [datetime]((Get-Content "$seeded.seen" -Tail 1) -replace '^(\S+ \S+) .*', '$1')
+    }
+    # What the app has shown since it was last told something.
+    function Read-Shown { Get-Content "$seeded.seen" | Select-Object -Skip $told }
+    function Disconnect-Glitch { Tell-Glitch disconnect; Wait-Shown ' disconnected, closed,' 10 }
+    function Connect-Glitch { Tell-Glitch connect; Wait-Until { (Open-Page) -eq $page } 20 | Should -BeTrue }
+    # What the service holds of a relay: its connection to the server that carries the lists, and the port the app is given.
+    function Get-Relay([string]$State) {
+      Get-NetTCPConnection -OwningProcess $service -ErrorAction Ignore | Where-Object {
+        ($State -ne 'Listen' -and $_.State -eq 'Established' -and $_.RemotePort -eq $kestrel) -or
+        ($State -ne 'Established' -and $_.State -eq 'Listen' -and $_.LocalPort -in $relayPorts)
+      }
+    }
+    # Ends with a list that never ends on its way through that server. A ping's connection is gone within the second, and a
+    # press while an update runs changes nothing.
+    function Start-EndlessUpdate {
+      Wait-Until { Tell-Glitch 'update slow.glitch.test' | Out-Null; Start-Sleep -Seconds 1; Get-Relay Established } 15 | Should -BeTrue
+      $script:relayPorts = (Get-NetTCPConnection -OwningProcess $service -State Listen -LocalAddress 127.0.0.1).LocalPort
+      Get-Relay Listen | Should -Not -BeNullOrEmpty
+    }
+    function Wait-RelayGone {
+      Wait-Until { -not (Get-Relay) } 5 | Should -BeTrue
+      (Get-Process glitch_vpn_core_service).Id | Should -Be $service
+    }
+
+    Wait-Until { (Open-Page) -eq $page } 15 | Should -BeTrue
+    # Both lists are only behind the VPN's servers. The first of them comes through the VPN.
+    foreach ($behind in 'provider.glitch.test', 'slow.glitch.test') { Tell-Glitch "add $behind"; Wait-Shown "updated: .*$behind" 15 }
+  }
+
+  It 'bring a list through a server of the subscription, and nothing is asked' {
+    Disconnect-Glitch
+    Tell-Glitch 'age provider.glitch.test'
+    Wait-Shown 'updated: (?!.*provider\.glitch\.test)' 5
+    Tell-Glitch 'update provider.glitch.test'
+    Wait-Shown 'updated: .*provider\.glitch\.test' 15
+    Read-Shown | Should -Not -Match 'asks:'
+  }
+
+  It 'ask once the servers are dead: nothing goes after Cancel, and after Update the list comes' {
+    Tell-Glitch 'age raw.githubusercontent.com'
+    Wait-Shown 'updated: (?!.*raw\.githubusercontent\.com)' 5
+    Tell-Glitch 'update raw.githubusercontent.com'
+    Wait-Shown 'asks: ' 15
+    Tell-Glitch 'press Cancel'
+    Wait-Shown 'updated: [^,]*$' 5
+    # A list that is let past comes in less.
+    Start-Sleep -Seconds 3
+    Read-Shown | Should -Not -Match 'raw\.githubusercontent\.com'
+    Tell-Glitch 'update raw.githubusercontent.com'
+    Wait-Shown 'asks: ' 15
+    $script:letOut = Tell-Glitch 'press Update'
+    $script:letIn = Wait-Shown 'updated: [^,]*raw\.githubusercontent\.com[^,]*$' 20
+    Start-Sleep -Seconds 3
+    Connect-Glitch
+  }
+
+  It 'are cut by Connect, which they do not hold up' {
+    Disconnect-Glitch
+    Start-EndlessUpdate
+    (Measure-Command { Connect-Glitch }).TotalSeconds | Should -BeLessThan 10
+    Wait-RelayGone
+  }
+
+  It 'go on by themselves through a server chosen for them' {
+    Disconnect-Glitch
+    Tell-Glitch 'age provider.glitch.test'
+    Wait-Shown 'updated: (?!.*provider\.glitch\.test)' 5
+    Tell-Glitch 'through provider.glitch.test'
+    Wait-Shown 'updated: .*provider\.glitch\.test' 15
+    Read-Shown | Should -Not -Match 'asks:'
+  }
+
+  It 'are cut when Kill switch goes off' {
+    Start-EndlessUpdate
+    $script:updatesOpened = Tell-Glitch open
+    Wait-Shown ' disconnected, open,' 5
+    Wait-RelayGone
+    Tell-Glitch close
+    $script:updatesClosedAgain = Wait-Shown ' disconnected, closed,' 10
+  }
+
+  It 'are cut within 5 seconds of the app, and the internet stays closed' {
+    Start-EndlessUpdate
+    Stop-Glitch
+    Wait-RelayGone
+    Read-Internet | Should -Be 'closed'
+  }
+
+  It 'let nothing out until Update was pressed on the question' {
+    $script:updatesEnded = Get-Date
+    Stop-Capture updates
+    Read-Leaks updates $updatesCaptured $updatesClosed | Should -Match 'LEAK 1\.1\.1\.1 tcp 443' -Because 'the capture sees what goes out while nothing stops it'
+    Read-Leaks updates $updatesClosed $letOut | Should -Match '\| LEAKS 0\b'
+  }
+
+  It 'let that one list out then, and nothing beside it' {
+    $download = Read-Leaks updates $letOut $letIn raw.githubusercontent.com
+    $download | Should -Match '\| LEAKS 0\b'
+    $download | Should -Match "sent directly by a rule: \{.*'tcp', 443\)"
+  }
+
+  It 'let nothing out after it' {
+    Read-Leaks updates $letIn $updatesOpened | Should -Match '\| LEAKS 0\b'
+    Read-Leaks updates $updatesClosedAgain $updatesEnded | Should -Match '\| LEAKS 0\b'
+  }
+
+  AfterAll {
+    Stop-Process -Name glitch -Force -ErrorAction Ignore
+    Uninstall-Glitch
+    Remove-Item "$env:APPDATA\app.glitch.vpn", "$env:LOCALAPPDATA\app.glitch.vpn" -Recurse -Force
+  }
+}
+
 Describe 'The VPN on <_> with Kill switch on' -ForEach xray, mihomo {
   BeforeAll {
     $script:capture = "kill-switch-$_"
