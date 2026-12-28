@@ -187,6 +187,10 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   provider's support reaches that provider's servers and, through them only, check addresses the user
   can see and change; none of it leaves the device until the user saves or shares the report
   (`docs/map/vpn.md`, *Diagnostics for a provider's support*).
+  When checking a VPN server's certificate on a ping or connection, Windows itself may fetch a missing
+  issuer certificate from the address in the server's certificate, a root certificate such as Google's,
+  or Microsoft's list of trusted roots. The recipient sees the source IP address, and over plain HTTP
+  anyone on the network path can read the request.
 - **No first-party endpoints in code**: no `glitch.zone` API host, no DNS-TXT host resolution, no
   bundled account service. A Glitch subscription is just another URL the user pastes. A documentation
   address handed to the browser on an explicit tap is not an endpoint, since the app never opens a
