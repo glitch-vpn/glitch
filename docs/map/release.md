@@ -231,20 +231,30 @@ An update over the proprietary layout removes `glitch_vpn.exe`, `libxrayawg.dll`
 `glitch_vpn_core_plugin.dll`.
 
 A change to the `.iss` is checked by installing it, and `.github/workflows/installed.yml` does that on GitHub's Windows.
-`integration_test/installed/installed.Tests.ps1` (Pester) asks the shipped app from outside, through `curl`, the registry
-and a packet capture: on each engine an update over a connected copy, the service and the app killed, a route and the
-adapter of the tunnel taken away, a ping of the WireGuard server in use, an uninstall; then the
-system proxy given back. The capture runs from before Kill switch goes on until after the uninstall, and
-`tool/qa/kill_switch/leaks.py` says what counts as a leak. `seed.dart` beside the
-checks is the copy a person already uses, with a rule that sends the runner's own way to GitHub directly: GitHub cancels a
-job whose runner is out of reach for over a minute, so a check keeps the VPN off for less than that. `steps.ps1` holds the
-verbs, 80 lines at most. The workflow runs on a
-pull request that touches the paths it lists, and `release.yml` runs it over the installer of the release, whose draft
-waits for it. It never runs on a PC in use: it cuts the internet and changes the system proxy. Its limits, 25 minutes
-and 12 for the checks, are not raised: a check that does not fit replaces another. The first failure ends the checks. A
-release that GitHub's runner failed goes on by a re-run of the failed jobs of its own run: a run of the workflow by hand
-checks an installer it built itself, and lets no draft through. Its records are the `installed-records`
-artefact.
+`integration_test/installed/installed.Tests.ps1` (Pester) asks the shipped app from outside, through `curl`, the
+registry and a packet capture: on each engine an update over a connected copy, the service and the app killed, a route
+and the adapter of the tunnel taken away, a ping of the WireGuard server in use, an uninstall; then the system proxy
+given back. Before those, updates of subscriptions with Kill switch on and no VPN: through the subscription's own
+server, past the switch once its servers are dead and Update was answered, by themselves through a chosen server, and
+cut in the middle by Connect, by the switch and by the app's end. Their VPN servers stand on the runner itself, where
+Windows lets every program through and the capture sees nothing, so the checks read which process holds the
+connection; the lists are behind names of nobody, whose lookup the capture would show, and the one download let past
+is a file of the commit under test on `raw.githubusercontent.com`. The capture runs from before Kill switch goes on
+until after the uninstall, and `tool/qa/kill_switch/leaks.py` says what counts as a leak. `seed.dart` beside the
+checks is the copy a person already uses, with a rule that sends the runner's own way to GitHub directly: GitHub
+cancels a job whose runner is out of reach for over a minute, so a check keeps the VPN off for less than that.
+`steps.ps1` holds the verbs, 80 lines at most.
+
+A core and a plugin that are not released run there, once their branches are on GitHub, by the branch's top commit, "Try the next
+plugin in CI": it names the plugin in `pubspec.yaml` by its commit and adds a job to `installed.yml` that builds the core's two
+Windows files from its commit. It goes before the merge, and the release takes its place.
+
+The workflow runs on a pull request that touches the paths it lists, and `release.yml` runs it over the installer of
+the release, whose draft waits for it. It never runs on a PC in use: it cuts the internet and changes the system
+proxy. Its limits, 25 minutes and 12 for the checks, are not raised: a check that does not fit replaces another. The
+first failure ends the checks. A release that GitHub's runner failed goes on by a re-run of the failed jobs of its own
+run: a run of the workflow by hand checks an installer it built itself, and lets no draft through. Its records are the
+`installed-records` artefact.
 
 ### Commands
 
