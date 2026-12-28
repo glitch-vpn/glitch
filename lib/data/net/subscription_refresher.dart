@@ -1099,12 +1099,16 @@ class SubscriptionRefresher {
       final parsed = answer.body;
       final outcome = outcomeFor(
         status: status,
-        body: _classify(
-          parsed,
-          signed: _signed(response.headers, parsed.metadata),
-          // No hop of an `https` address goes over anything else.
-          secure: origin.isScheme('https'),
-        ),
+        body:
+            // The web server that sends a page can add the panel's headers to it.
+            answer.isPage
+                ? ResponseBody.unsignedUnreadable
+                : _classify(
+                  parsed,
+                  signed: _signed(response.headers, parsed.metadata),
+                  // No hop of an `https` address goes over anything else.
+                  secure: origin.isScheme('https'),
+                ),
         retryAfter: response.retryAfter,
       );
       return (
