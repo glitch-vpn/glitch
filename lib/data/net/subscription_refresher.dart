@@ -399,6 +399,7 @@ class SubscriptionRefresher {
         outcome.stopsImmediately;
     return why.scheduled(
       tries: scheduledTries,
+      keepsServers: keepsServers,
       letThrough: isLetThrough,
       nextTryAt:
           // Behind a kill switch the app tries nothing by itself.

@@ -8,6 +8,7 @@ import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/traffic_bar.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/features/home/presentation/subscription_summary.dart';
@@ -45,6 +46,27 @@ void main() {
         overrides: [clockProvider.overrideWithValue(() => _now)],
       );
     }
+
+    testWidgets('a device limit takes precedence over the kept list state', (
+      tester,
+    ) async {
+      for (final state in SubscriptionState.values) {
+        await pumpSummary(
+          tester,
+          subscriptionWithProvider(
+            state: state,
+            noServers: const NoServers(
+              NoServersReason.deviceLimit,
+              keepsServers: true,
+            ),
+          ),
+        );
+        expect(
+          find.text(_labels.subscription.noServers.deviceLimit),
+          findsOneWidget,
+        );
+      }
+    });
 
     testWidgets('draws the bar and the end of a metered plan', (tester) async {
       await pumpSummary(

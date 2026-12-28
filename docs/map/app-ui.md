@@ -1734,7 +1734,11 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   above the navigation's 120, so the button's bottom stands at y 714 in the 844 frame; the bar, when
   there is one, takes its own height and the 8 gap under the button, and an absent bar reserves
   nothing. The mascot and K9 centre in what is above (SM1, SM2, SM6, SM7). Both take the deadline in their
-  own slot's form and `state.line` in place of the figures when the subscription did not answer well.
+  own slot's form and the subscription's status line in place of the figures when the subscription did not answer well.
+  With earlier servers still selectable, K4, K10 and K11 show a stated device limit ahead of the refresh state.
+  K11 keeps the provider's Account and Support buttons.
+  A document without a subscription gives the same explanation here as in the add stepper.
+  A refusal that reports spent traffic says so even when the earlier plan had traffic left.
   One clock tells the minute to every place that says a time: `currentMomentProvider` (`lib/core/time/clock.dart`)
   reads the wall clock again every minute, so a device's clock or zone that changed is right within one, and stops
   while the window is not seen. A widget reads it through `watchDated`, which draws it again only when its words

@@ -56,6 +56,7 @@ class NoServers {
     this.unreadKinds = const [],
     this.nextTryAt,
     this.scheduledTries = 0,
+    this.keepsServers = false,
     this.letThrough = false,
   });
 
@@ -84,6 +85,10 @@ class NoServers {
   /// the app's return last asked for one.
   final int scheduledTries;
 
+  /// The old list is still selectable. Its status line explains this answer
+  /// where an empty list has its own explanation.
+  final bool keepsServers;
+
   /// The person let the download past the kill switch, so this says more than
   /// that the kill switch holds.
   final bool letThrough;
@@ -91,6 +96,7 @@ class NoServers {
   NoServers scheduled({
     required int tries,
     required DateTime? nextTryAt,
+    bool keepsServers = false,
     bool letThrough = false,
   }) => NoServers(
     reason,
@@ -100,6 +106,7 @@ class NoServers {
     unreadKinds: unreadKinds,
     nextTryAt: nextTryAt,
     scheduledTries: tries,
+    keepsServers: keepsServers,
     letThrough: letThrough,
   );
 }

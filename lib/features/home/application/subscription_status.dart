@@ -30,7 +30,7 @@ SubscriptionStatus statusOf(
   providerName: displayedText(subscription.providerName),
   usage: usageOf(subscription),
   deadline: deadline,
-  stateLine: subscription.state.line(labels),
+  stateLine: subscription.line(labels),
 );
 
 /// The deadline K4 draws of [subscription] at [now], in the form of [slot]; null
