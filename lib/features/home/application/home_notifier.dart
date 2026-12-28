@@ -348,6 +348,8 @@ class HomeController extends _$HomeController {
   /// The choice before the replace under way, which the picks that take that
   /// replace over leave as it is.
   ServerSelection? _choiceBeforeReplace;
+  ServerSelection? _requestedChoice;
+  int _joinCount = 0;
 
   /// Counts the picks, so one that waited knows whether a newer one was made.
   var _picks = 0;
@@ -420,6 +422,16 @@ class HomeController extends _$HomeController {
       }
     });
     ref.onDispose(changes.cancel);
+    final joins = ref.watch(configRepositoryProvider).subscriptionJoins.listen((
+      change,
+    ) {
+      _joinCount++;
+      _choiceBeforeReplace = change.follow(_choiceBeforeReplace);
+      _requestedChoice = change.follow(_requestedChoice);
+      final choice = change.follow(state.selection);
+      if (choice != state.selection) state = state.withSelection(choice);
+    });
+    ref.onDispose(joins.cancel);
     final moves = ref
         .watch(configRepositoryProvider)
         .selectionInputChanges
@@ -671,12 +683,12 @@ class HomeController extends _$HomeController {
         if (!takesOver) _choiceBeforeReplace = state.selection;
       }
       await before?.call();
-      if (!ref.mounted) return const Ok(null);
-      final askedFor = state.selection;
+      if (_wasInterrupted(cancelsAtStart)) return const Ok(null);
+      _requestedChoice = state.selection;
       await active.restored;
       if (!await _stopDone(stopping, cancelsAtStart)) return const Ok(null);
       if (_wasInterrupted(cancelsAtStart)) return const Ok(null);
-      if (stopping != null && _fellBackFrom(askedFor)) return const Ok(null);
+      if (stopping != null && _fellBack) return const Ok(null);
       final result = await _startTunnel(
         state.selection,
         cancelsAtStart: cancelsAtStart,
@@ -1738,7 +1750,7 @@ class HomeController extends _$HomeController {
     final underway = _startUnderway;
     if (underway != null && _starts.pending) return underway;
     final stopping = _stopping;
-    final askedFor = state.selection;
+    _requestedChoice = state.selection;
     return _startUnderway = _asOneStart(replaces: false, (
       cancelsAtStart,
     ) async {
@@ -1761,7 +1773,7 @@ class HomeController extends _$HomeController {
         if (!ref.mounted) return const Ok(null);
       }
       await _settleDefault();
-      if (_wasInterrupted(cancelsAtStart) || _fellBackFrom(askedFor)) {
+      if (_wasInterrupted(cancelsAtStart) || _fellBack) {
         return const Ok(null);
       }
       return _startTunnel(
@@ -1798,8 +1810,10 @@ class HomeController extends _$HomeController {
 
   /// Whether the choice a waiting start was asked for has gone and the app put
   /// another in its place. A pick made meanwhile takes the start over instead.
-  bool _fellBackFrom(ServerSelection? askedFor) =>
-      askedFor != null && !(state.selection?.sameSessionAs(askedFor) ?? false);
+  bool get _fellBack {
+    final choice = _requestedChoice;
+    return choice != null && !(state.selection?.sameSessionAs(choice) ?? false);
+  }
 
   /// Ends a start that waits for a stop when nothing is left of the choice it
   /// was asked for. Whoever asked for the stop reports how that goes.
@@ -1853,6 +1867,7 @@ class HomeController extends _$HomeController {
     bool forChange = false,
     bool keepsRules = false,
   }) async {
+    _requestedChoice = selection;
     final active = ref.read(activeConnectionProvider);
     // A throw would otherwise leave the record standing with no status event
     // coming to clear it, and every later delete of that server is refused.
@@ -1956,6 +1971,26 @@ class HomeController extends _$HomeController {
     _GeoFilesAttempt? forGeoFiles,
   }) async {
     bool stillCurrent() => !_wasInterrupted(cancelsAtStart);
+    final joins = _joinCount;
+    Future<Result<void, ConnectFailure>> rebuild() {
+      if (!stillCurrent()) return Future.value(const Ok(null));
+      if (forGeoFiles != null) {
+        forGeoFiles.putOff = true;
+        return Future.value(const Err(StartCancelled()));
+      }
+      return _connect(
+        _joinCount == joins ? selection : _requestedChoice ?? selection,
+        active,
+        cancelsAtStart: cancelsAtStart,
+        allowElevation: allowElevation,
+        enablesService: enablesService,
+        replaces: replaces,
+        disclosed: disclosed,
+        proxyRefusal: proxyRefusal,
+        vpnRefusal: vpnRefusal,
+        keepsRules: keepsRules,
+      );
+    }
 
     final List<ProviderWithServers> groups;
     try {
@@ -1997,6 +2032,7 @@ class HomeController extends _$HomeController {
       mihomoBalancerStrategy: preferences.mihomoBalancerStrategy,
       parse: parse,
     );
+    if (joins != _joinCount) return rebuild();
     if (built == null) return Err(_emptyPoolFailure(selection, groups));
     var available = const <VpnEngine>{};
     var verdicts = LinkVerdicts.empty;
@@ -2030,6 +2066,7 @@ class HomeController extends _$HomeController {
     // A record made after the disconnect would refuse deletes with no session
     // and forget that the user disconnected.
     if (!stillCurrent()) return const Ok(null);
+    if (joins != _joinCount) return rebuild();
     if (pool == null) {
       return Err(
         NoEngineCarriesGroup(
@@ -2058,23 +2095,8 @@ class HomeController extends _$HomeController {
       return const Err(ConfigsUnreadable());
     }
     if (!stillCurrent()) return const Ok(null);
-    if (!saved.containsAll(pool.serverIds)) {
-      if (forGeoFiles != null) {
-        forGeoFiles.putOff = true;
-        return const Err(StartCancelled());
-      }
-      return _connect(
-        selection,
-        active,
-        cancelsAtStart: cancelsAtStart,
-        allowElevation: allowElevation,
-        enablesService: enablesService,
-        replaces: replaces,
-        disclosed: disclosed,
-        proxyRefusal: proxyRefusal,
-        vpnRefusal: vpnRefusal,
-        keepsRules: keepsRules,
-      );
+    if (joins != _joinCount || !saved.containsAll(pool.serverIds)) {
+      return rebuild();
     }
 
     final scope = serverScopeOf(selection, pool);
@@ -2600,6 +2622,7 @@ class HomeController extends _$HomeController {
       return;
     }
     if (!ref.mounted) return;
+    if (state.selection != selection) return;
     if (!_isConnectable(selection, groups)) _endWaitingStart();
     if (!_storeMayKeep(selection, groups)) {
       await _select(null);
@@ -2636,9 +2659,8 @@ class HomeController extends _$HomeController {
     final pinned = state.selection;
     if (pinned == null) return _settleDefault();
     final storeMayMoveIt = switch (pinned) {
-      SelectedServer() => true,
-      SelectedBalancer(group: FavouritesGroupKey()) => true,
-      SelectedBalancer() || SelectedAllProviders() => false,
+      SelectedServer() || SelectedBalancer() => true,
+      SelectedAllProviders() => false,
     };
     if (!storeMayMoveIt) return;
 
@@ -2696,9 +2718,16 @@ class HomeController extends _$HomeController {
   /// what raising it here would buy.
   Future<void> _restoreSelection() async {
     try {
-      final stored = await ref.read(settingsRepositoryProvider).readSelection();
-      if (!ref.mounted) return;
-      if (stored != null && state.selection == null) await _adopt(stored);
+      int joins;
+      do {
+        joins = _joinCount;
+        final stored =
+            await ref.read(settingsRepositoryProvider).readSelection();
+        if (!ref.mounted) return;
+        if (stored != null && state.selection == null && joins == _joinCount) {
+          await _adopt(stored);
+        }
+      } while (ref.mounted && state.selection == null && joins != _joinCount);
       if (!ref.mounted) return;
       _restored = true;
       await _settleDefault();
@@ -2710,13 +2739,14 @@ class HomeController extends _$HomeController {
   /// Takes the stored selection into state if something still backs it, and
   /// clears it from the store if not.
   Future<void> _adopt(ServerSelection stored) async {
+    final joins = _joinCount;
     if (stored case SelectedBalancer(group: FavouritesGroupKey())) {
       // Whether a session still runs on the pool is known once the record an
       // earlier process left is read back, as the repository's writes wait for.
       await ref.read(activeConnectionProvider).restored;
     }
     final groups = await ref.read(configRepositoryProvider).loadProviders();
-    if (!ref.mounted || state.selection != null) return;
+    if (!ref.mounted || state.selection != null || joins != _joinCount) return;
 
     if (_storeMayKeep(stored, groups)) {
       state = state.withSelection(stored);

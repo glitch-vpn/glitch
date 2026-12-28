@@ -140,6 +140,9 @@ class ConfigRepository {
   final CarriedServers _active;
   late final _snapshot = _ConfigSnapshot(_db, () => _committedPingWrite);
 
+  final _joins = StreamController<JoinedSubscription>.broadcast(sync: true);
+  Stream<JoinedSubscription> get subscriptionJoins => _joins.stream;
+
   final _selectionInputChanges = StreamController<void>.broadcast();
 
   /// Fires after a write the screen has to follow: a server added, a selection
@@ -436,18 +439,23 @@ class ConfigRepository {
       final keep = oldest.putIfAbsent(address, () => row.providerId);
       if (keep == row.providerId) continue;
       final result = await _announcingMoves<void>(() async {
+        final change = JoinedSubscription._(row.providerId, keep);
         try {
-          await _db.transaction(() async {
+          final committed = await _db.transaction(() async {
             // A headless refresh reads the stored session again under the lock.
             await _active.restored;
-            if (_active.isLive) return;
+            if (_active.isLive) return false;
             final joined = await _SubscriptionJoin(
               _db,
+              change,
             ).join(keep, row.providerId, address);
-            if (!joined) return;
             if (_active.isLive) throw const _JoinDeferred();
-            _announceSelectionMoved();
+            return joined;
           });
+          if (committed) {
+            _joins.add(change);
+            _announceSelectionMoved();
+          }
         } on _JoinDeferred {
           // A session or a route still needs both sets of ids.
         }

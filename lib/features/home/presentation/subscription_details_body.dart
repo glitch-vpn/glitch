@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -64,12 +66,42 @@ class SubscriptionDetailsBody extends ConsumerStatefulWidget {
 
 class _SubscriptionDetailsBodyState
     extends ConsumerState<SubscriptionDetailsBody> {
+  late int _providerId;
+  late final StreamSubscription<void> _joins;
+
+  @override
+  void initState() {
+    super.initState();
+    _providerId = widget.providerId;
+    _joins = ref.read(configRepositoryProvider).subscriptionJoins.listen((
+      change,
+    ) {
+      if (change.removed == _providerId) {
+        setState(() => _providerId = change.kept);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(SubscriptionDetailsBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.providerId != oldWidget.providerId) {
+      _providerId = widget.providerId;
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_joins.cancel());
+    super.dispose();
+  }
+
   Future<void> _setInterval(RefreshInterval interval) async {
     final report = repositoryFailureReporter(context);
     report(
       await ref
           .read(subscriptionRepositoryProvider)
-          .setRefreshInterval(widget.providerId, interval),
+          .setRefreshInterval(_providerId, interval),
     );
   }
 
@@ -78,7 +110,7 @@ class _SubscriptionDetailsBodyState
     report(
       await ref
           .read(configRepositoryProvider)
-          .setFingerprint(widget.providerId, fingerprint),
+          .setFingerprint(_providerId, fingerprint),
     );
   }
 
@@ -87,7 +119,7 @@ class _SubscriptionDetailsBodyState
     final tokens = context.tokens;
     final translations = context.t;
     final labels = translations.subscriptionDetails;
-    final details = ref.watch(subscriptionDetailsProvider(widget.providerId));
+    final details = ref.watch(subscriptionDetailsProvider(_providerId));
     if (details == null) return const Center(child: GlitchLoader());
 
     final subscription = details.subscription;
@@ -95,7 +127,7 @@ class _SubscriptionDetailsBodyState
     final refreshing = ref
         .watch(homeControllerProvider)
         .refreshing
-        .contains(widget.providerId);
+        .contains(_providerId);
     final fingerprint =
         details.fingerprintChoices.contains(details.fingerprint)
             ? details.fingerprint
@@ -110,7 +142,8 @@ class _SubscriptionDetailsBodyState
           title: labels.section.subscription,
           rows: [
             StoredAddressRow(
-              providerId: widget.providerId,
+              key: ValueKey(_providerId),
+              providerId: _providerId,
               label: labels.row.address,
               maskedText: maskedSubscriptionAddress(
                 scheme: subscription.subscriptionScheme,
@@ -135,7 +168,7 @@ class _SubscriptionDetailsBodyState
                   icon: tokens.icons.refresh,
                   semanticLabel: translations.accessibility.update,
                   loading: refreshing,
-                  onPressed: () => refreshProvider(context, widget.providerId),
+                  onPressed: () => refreshProvider(context, _providerId),
                 ),
               ],
               child: AddressValueText(

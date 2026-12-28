@@ -4,12 +4,32 @@
 
 part of 'config_repository.dart';
 
+class JoinedSubscription {
+  JoinedSubscription._(this.removed, this.kept);
+
+  final int removed;
+  final int kept;
+  final _twins = <int, int>{};
+
+  ServerSelection? follow(ServerSelection? choice) => switch (choice) {
+    SelectedBalancer(group: ProviderGroupKey(:final providerId))
+        when providerId == removed =>
+      SelectedBalancer.ofProvider(kept),
+    SelectedServer(:final serverId, :final pickedFrom)
+        when _twins.containsKey(serverId) =>
+      SelectedServer(_twins[serverId]!, pickedFrom: pickedFrom),
+    _ => choice,
+  };
+}
+
 class _JoinDeferred implements Exception {
   const _JoinDeferred();
 }
 
 class _SubscriptionJoin {
-  _SubscriptionJoin(this.db);
+  _SubscriptionJoin(this.db, this.joined);
+
+  final JoinedSubscription joined;
 
   final AppDatabase db;
 
@@ -220,6 +240,7 @@ class _SubscriptionJoin {
         }
       });
       if (twins.isNotEmpty) {
+        joined._twins.addAll(twins);
         await _serverReferences(twins);
         await (db.delete(db.servers)
           ..where((row) => row.id.isIn(twins.keys))).go();
