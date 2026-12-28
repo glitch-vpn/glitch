@@ -1317,7 +1317,11 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   by the controller and handed to `startDiagnostics`; the step's caption is arithmetic). The report says the provider's whole count (`serversTotal`) and how many the run
   checked (`serversChecked`); servers outside the run are not listed.
 - It pings every server of the run in one `measurePings` call, with no connection; each answer stands in its
-  server's state as it comes. Then it takes the servers one at a time: a relay on the engine that carries the
+  server's state as it comes. The call passes `checkCut`, as a ping the user pressed does, since the check pages are
+  too small to meet a cut: a server whose connections the network cuts fails with «Connection closed» and code `cut`
+  in the report, though its pages answer. The Windows service says only `unreachable`; there a server whose ping
+  failed and whose first check, Google's page, then passed fails the same way, with code `ping`. With another address
+  first in the list a cut is not looked for. Then it takes the servers one at a time: a relay on the engine that carries the
   server, and, through it, every check address at once (each waits at most `CheckClient.defaultTimeout`, 10 s,
   so a silent server costs about that, a living one about a second). By default these are the no-content pages of
   Google, Cloudflare, Microsoft and Apple and the echo of the exit's IPv4 and IPv6. The list is shown

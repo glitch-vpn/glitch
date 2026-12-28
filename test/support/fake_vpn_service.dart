@@ -801,7 +801,11 @@ class FakeVpnService extends VpnService {
           engine: 'xray',
           alive: delays.containsKey(link),
           delayMs: delays[link] ?? -1,
-          error: unmeasuredLinks.contains(link) ? 'not_measured' : null,
+          error: switch (link) {
+            _ when unmeasuredLinks.contains(link) => 'not_measured',
+            _ when delays.containsKey(link) => null,
+            _ => pingError,
+          },
         ),
     ];
   }
@@ -811,6 +815,9 @@ class FakeVpnService extends VpnService {
 
   /// The engine each ping run was asked to measure on; null is none pinned.
   final pingedEngines = <VpnEngine?>[];
+
+  /// What the core says of a measured link that did not answer.
+  String? pingError;
 
   /// Whether each ping run was asked to look for cut servers.
   final pingedForCut = <bool>[];

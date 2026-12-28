@@ -11,6 +11,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart'
 
 import '../../core/result.dart';
 import '../db/app_database.dart' show SavedServer;
+import '../net/check_addresses.dart' show defaultProbeAddress;
 import '../net/check_client.dart';
 import '../repositories/active_connection.dart' show asPoolLink;
 import '../repositories/settings_repository.dart';
@@ -160,6 +161,7 @@ final class _Run implements DiagnosticsRun {
           links,
           engine: engineFor(preferences.engineMode),
           probeUrl: checkAddresses.first,
+          checkCut: true,
         )
         .listen(
           (result) {
@@ -261,7 +263,7 @@ final class _Run implements DiagnosticsRun {
 
   Future<void> _checkServers(List<SavedServer> saved) async {
     final pings = await _pingServers(saved);
-    final silent = pings.where((ping) => ping.milliseconds == null).length;
+    final silent = pings.where((ping) => !ping.reachedServer).length;
     _timeLeft.start(silent: silent, living: saved.length - silent);
     _emit();
 
@@ -286,7 +288,7 @@ final class _Run implements DiagnosticsRun {
       );
       if (outcome == null) break;
       _timeLeft.finished(
-        living: ping.milliseconds != null,
+        living: ping.reachedServer,
         took: _now().difference(startedAt),
       );
       _step(index, outcome);
@@ -348,6 +350,7 @@ final class _Run implements DiagnosticsRun {
               DiagnosticFailureKind.other,
             ),
             _ when result.alive => _Ping.answered(result.delayMs),
+            _ when result.wasCut => const _Ping.cut(),
             _ => unreachable,
           });
         });
@@ -502,6 +505,14 @@ final class _Run implements DiagnosticsRun {
           log: List.of(log),
         );
       }
+      if (_failureOfCut(ping, checks.first) case final failure?) {
+        return ServerFailed(
+          server: described,
+          failure: failure,
+          engine: engine,
+          log: List.of(log),
+        );
+      }
       return ServerAnswered(
         server: described,
         pingMilliseconds: pingMilliseconds,
@@ -532,6 +543,25 @@ final class _Run implements DiagnosticsRun {
     }
   }
 
+  /// Why a server whose pages answered still fails: the network cuts its
+  /// connections, and the check pages are too small to meet the cut. Where the
+  /// ping's failure does not say so, the ping's own page passing right after
+  /// ([firstCheck]) leaves the longer connection as what failed. The core looks
+  /// for a cut only over a page such as [defaultProbeAddress].
+  DiagnosticFailure? _failureOfCut(_Ping ping, CheckResult firstCheck) {
+    if (ping.wasCut) return ping.failure;
+    final pageAloneAnswered =
+        ping.failure?.kind == DiagnosticFailureKind.unreachable &&
+        firstCheck.address == defaultProbeAddress &&
+        firstCheck.passed;
+    return pageAloneAnswered
+        ? const DiagnosticFailure(
+          kind: DiagnosticFailureKind.closed,
+          code: DiagnosticFailureCode.ping,
+        )
+        : null;
+  }
+
   ServerFailed _notCarried(
     DiagnosticsServer described, [
     int? pingMilliseconds,
@@ -551,6 +581,17 @@ final class _Ping {
     : milliseconds = null,
       failure = DiagnosticFailure(kind: kind, code: DiagnosticFailureCode.ping);
 
+  const _Ping.cut()
+    : milliseconds = null,
+      failure = const DiagnosticFailure(
+        kind: DiagnosticFailureKind.closed,
+        code: DiagnosticFailureCode.cut,
+      );
+
   final int? milliseconds;
   final DiagnosticFailure? failure;
+
+  bool get wasCut => failure?.code == DiagnosticFailureCode.cut;
+
+  bool get reachedServer => milliseconds != null || wasCut;
 }

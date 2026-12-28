@@ -33,6 +33,9 @@ enum DiagnosticFailureKind {
 abstract final class DiagnosticFailureCode {
   static const ping = 'ping';
 
+  /// The network drops the server's connections after their first kilobytes.
+  static const cut = 'cut';
+
   /// A check address that is not an http or https address of a public host.
   static const address = 'address';
   static const localAddress = 'local_address';

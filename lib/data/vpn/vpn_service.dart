@@ -1579,7 +1579,8 @@ class VpnService {
   /// measured on another engine. The latency is the time of [probeUrl]
   /// through the server. With [checkCut] a server that answered fails when the
   /// network drops its connections after their first kilobytes. That takes some
-  /// thirty times the traffic, so only a ping the user pressed asks for it.
+  /// thirty times the traffic, so only a ping the user pressed and a
+  /// diagnostics run ask for it.
   ///
   /// The core knows a server of the running session by its link alone, so each
   /// goes to it as [poolLinkOf] gives it.
@@ -1654,6 +1655,13 @@ extension PingMeasured on PingResult {
   /// session's tunnel and is not its server, or a start or a change of the Kill
   /// switch ended the run.
   bool get wasMeasured => error != 'not_measured';
+
+  /// The server answered, and the network then dropped its connections after
+  /// their first kilobytes. The words are the core's `pinger.ErrCut`. The
+  /// Windows service says of such a server only that it is unreachable.
+  bool get wasCut =>
+      error ==
+      'the server stops carrying a connection after its first kilobytes';
 }
 
 /// The core refused the whole ping run, so no server has a fresh latency.
