@@ -186,9 +186,8 @@ class SubscriptionDocument {
   }) : body = signed ? read : withoutSignedOnlyServers(read) {
     final isMessage =
         !isList && body.placeholders.isEmpty && body.failures.isNotEmpty;
-    isPage =
-        isMessage &&
-        (!signed && !paymentRequired || text.trimLeft().startsWith('<'));
+    isWebPage = isMessage && text.trimLeft().startsWith('<');
+    isPage = isWebPage || isMessage && !signed && !paymentRequired;
     words =
         isMessage &&
                 !isPage &&
@@ -202,6 +201,9 @@ class SubscriptionDocument {
   late final List<String?> unread = unreadServerKinds(body);
   bool get isList => body.servers.isNotEmpty || unread.isNotEmpty;
   late final bool isPage;
+
+  /// Markup, whose headers a web server in front of the panel can have added.
+  late final bool isWebPage;
   late final String? words;
 }
 
@@ -241,6 +243,7 @@ NoServers noServersIn({
   NoServersReason reasonWhen({required bool isSpent}) => switch (code) {
     null => offline ? NoServersReason.offline : NoServersReason.unreachable,
     >= 500 || 408 || 429 => NoServersReason.providerDown,
+    200 when document?.isWebPage ?? false => NoServersReason.noSubscription,
     _ when saysDeviceLimit(headers) => NoServersReason.deviceLimit,
     _ when !(traffic?.expiresAt?.isAfter(now) ?? true) => NoServersReason.ended,
     _ when isSpent => NoServersReason.trafficUsed,
