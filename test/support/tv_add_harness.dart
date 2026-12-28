@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
@@ -248,6 +249,7 @@ Future<void> pumpTvAdd(
         preferences: preferences(firstRunDone: true),
         noServersStore: store,
       ),
+      if (receiver != null) clockProvider.overrideWithValue(receiver.now),
       lateDetailsOverride(7, details),
       homeControllerProvider.overrideWith(RecordingAddController.new),
       configFilePickerProvider.overrideWithValue(

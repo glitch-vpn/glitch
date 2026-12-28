@@ -4,6 +4,7 @@
 
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/subscription_details.dart';
 
@@ -48,6 +49,8 @@ SubscriptionDetails spellboxDetails({
   subscription: subscriptionWithProvider(
     providerId: added?.providerId ?? providerId,
     providerName: added?.name ?? 'Spellbox VPN',
+    state: added?.state ?? SubscriptionState.ok,
+    trafficDown: added?.trafficUsed,
     trafficTotal: added?.trafficTotal,
     hideTraffic: hideTraffic,
     refillAt: added?.refillAt,

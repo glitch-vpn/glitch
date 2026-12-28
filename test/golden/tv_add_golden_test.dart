@@ -115,6 +115,7 @@ void _frames(
     // The listener has 1:42 left, as the pages draw it.
     final receiver = FakeConfigReceiver(
       remaining: const Duration(seconds: 102),
+      now: () => DateTime(2026, 8, 26, 13, 4),
     );
     await pumpTvAdd(
       tester,

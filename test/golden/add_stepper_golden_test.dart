@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/glitch_shell.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/glitch_icons.g.dart';
@@ -188,6 +189,7 @@ Future<void> _pumpEmptyHome(
   overrides: [
     ...?store?.overrides,
     ...?hold?.overrides,
+    clockProvider.overrideWithValue(() => DateTime(2026, 8, 26, 13, 4)),
     detailsOverride(spellboxDetails(added: _summary)),
     configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
   ],

@@ -15,6 +15,7 @@ import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/core/ui/tv_screen.dart';
 import 'package:glitch/core/utils/picked_text_file.dart';
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -716,6 +717,7 @@ void main() {
                   'A provider whose name runs over several lines of the '
                   'lead column on a television screen',
               serverCount: 128,
+              state: SubscriptionState.paymentRequired,
               trafficTotal: 1024 * 1024 * 1024 * 1024,
               refillAt: DateTime(2026, 12, 31),
               expiresAt: DateTime(2027, 12, 31),
@@ -724,6 +726,10 @@ void main() {
           await pumpFrames(tester);
 
           expect(tester.takeException(), isNull);
+          _expectInLead(
+            tester,
+            find.text(locale.buildSync().serverSelection.meta.paymentRequired),
+          );
           _expectInLead(tester, find.textContaining('spellbox.io').first);
         });
       });
