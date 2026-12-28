@@ -100,6 +100,7 @@ void main() {
       expect(shown, [
         NoServersReason.deviceLimit,
         NoServersReason.ended,
+        NoServersReason.trafficUsed,
         NoServersReason.refused,
         NoServersReason.unreadable,
         NoServersReason.empty,

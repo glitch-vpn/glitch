@@ -108,7 +108,7 @@ void main() {
       );
     });
 
-    test('ended: a 402, an expiry behind, the traffic used up', () {
+    test('an exhausted allowance differs from payment or expiry', () {
       final past = now.subtract(const Duration(days: 1));
       expect(why(402, body: '').reason, NoServersReason.ended);
       expect(
@@ -125,7 +125,7 @@ void main() {
           headers: {'subscription-userinfo': userinfo(down: 10, total: 10)},
           body: '',
         ).reason,
-        NoServersReason.ended,
+        NoServersReason.trafficUsed,
       );
       expect(why(403, storedExpiry: past).reason, NoServersReason.ended);
       expect(why(503, storedExpiry: past).reason, NoServersReason.providerDown);

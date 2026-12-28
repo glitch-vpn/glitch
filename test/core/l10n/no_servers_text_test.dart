@@ -19,18 +19,16 @@ void main() {
     NoServersReason reason, {
     FetchFailure? failure,
     DateTime? expiresAt,
-    int? trafficDown,
     DateTime? refillAt,
   }) => noServersWords(
     t,
-    NoServers(reason, failure: failure),
-    subscription: subscriptionWithProvider(
-      subscriptionHost: 'spellbox.io',
+    NoServers(
+      reason,
+      failure: failure,
       expiresAt: expiresAt,
-      trafficDown: trafficDown,
-      trafficTotal: trafficDown == null ? null : 100,
       refillAt: refillAt,
     ),
+    subscription: subscriptionWithProvider(subscriptionHost: 'spellbox.io'),
     now: now,
   );
 
@@ -97,14 +95,13 @@ void main() {
 
   test('spent traffic names its reset, and an ended plan goes before it', () {
     final reset = DateTime(2026, 8, 12);
-    expect(wordsOf(NoServersReason.ended, trafficDown: 100, refillAt: reset), (
+    expect(wordsOf(NoServersReason.trafficUsed, refillAt: reset), (
       title: 'Traffic used up',
       detail: 'Resets 12.08',
     ));
     expect(
       wordsOf(
-        NoServersReason.ended,
-        trafficDown: 100,
+        NoServersReason.trafficUsed,
         refillAt: reset,
         expiresAt: DateTime(2026, 7, 1),
       ),

@@ -944,7 +944,7 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
       null => (title: t.subscription.noServers.killSwitch, detail: null),
       final noServers => watchDated(
         ref,
-        [subscription?.expiresAt, subscription?.refillAt],
+        [noServers.expiresAt, noServers.refillAt],
         (now) =>
             noServersWords(t, noServers, subscription: subscription, now: now),
       ),

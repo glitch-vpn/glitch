@@ -45,6 +45,7 @@ String? supportAddressFor(
     NoServersReason.noSubscription => null,
     NoServersReason.deviceLimit ||
     NoServersReason.ended ||
+    NoServersReason.trafficUsed ||
     NoServersReason.refused ||
     NoServersReason.unreadable ||
     NoServersReason.empty => opensInBrowser(support) ? support : null,
@@ -71,7 +72,7 @@ NoServersStep noServersStepFor(
       (ProviderPage.account, account),
       (ProviderPage.support, support),
     ],
-    NoServersReason.ended => [
+    NoServersReason.ended || NoServersReason.trafficUsed => [
       (ProviderPage.renew, account),
       (
         unopened.contains(account) ? ProviderPage.support : ProviderPage.renew,

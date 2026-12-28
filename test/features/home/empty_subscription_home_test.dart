@@ -351,7 +351,11 @@ void main() {
           trafficDown: 100,
           refillAt: refillAt,
           expiresAt: DateTime(2026, 8, 12, 18),
-          noServers: const NoServers(NoServersReason.ended),
+          noServers: NoServers(
+            NoServersReason.trafficUsed,
+            refillAt: refillAt,
+            expiresAt: DateTime(2026, 8, 12, 18),
+          ),
         ),
       ),
       clock: () => now,

@@ -1369,9 +1369,9 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final resetsAt = DateTime.now().add(const Duration(days: 40));
-      const ended = NoServers(NoServersReason.ended);
+      final spent = NoServers(NoServersReason.trafficUsed, refillAt: resetsAt);
       final run = _Run(
-        fetch: (_) async => none(ended),
+        fetch: (_) async => none(spent),
         store: NoServersStore(
           subscriptionWithProvider(
             providerId: 7,
@@ -1379,7 +1379,7 @@ void main() {
             trafficTotal: 100,
             trafficDown: 100,
             refillAt: resetsAt,
-            noServers: ended,
+            noServers: spent,
           ),
         ),
       );
@@ -1408,9 +1408,9 @@ void main() {
         'come', (tester) async {
       var now = DateTime(2026, 8, 12, 13, 5);
       final refillAt = DateTime(2026, 8, 12, 14);
-      const ended = NoServers(NoServersReason.ended);
+      final spent = NoServers(NoServersReason.trafficUsed, refillAt: refillAt);
       final run = _Run(
-        fetch: (_) async => none(ended),
+        fetch: (_) async => none(spent),
         clock: () => now,
         store: NoServersStore(
           subscriptionWithProvider(
@@ -1418,7 +1418,7 @@ void main() {
             trafficTotal: 100,
             trafficDown: 100,
             refillAt: refillAt,
-            noServers: ended,
+            noServers: spent,
           ),
         ),
       );

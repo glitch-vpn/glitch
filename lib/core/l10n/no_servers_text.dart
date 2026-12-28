@@ -5,7 +5,6 @@
 import '../../data/net/no_servers.dart';
 import '../../data/net/response_policy.dart';
 import '../../data/repositories/subscription_repository.dart';
-import '../../data/server_choice.dart';
 import '../../i18n/translations.g.dart';
 import '../format/deadline.dart';
 import '../utils/timestamp_format.dart';
@@ -96,18 +95,13 @@ String? _unreachableHost(Translations t, String? host, FetchFailure? failure) =>
       (final host?, _) => host,
     };
 
-NoServersWords _ended(
-  Translations t,
-  SubscriptionWithProvider? subscription,
-  DateTime now,
-) {
+NoServersWords _spent(Translations t, NoServers answer, DateTime now) {
   final words = t.subscription.noServers;
-  final expiresAt = subscription?.expiresAt;
-  final expired = expiresAt != null && hasEnded(expiresAt, now);
-  if (subscription == null || expired || !usageOf(subscription).exhausted) {
+  final expiresAt = answer.expiresAt;
+  if (expiresAt != null && hasEnded(expiresAt, now)) {
     return (title: words.expired, detail: null);
   }
-  final resetsAt = subscription.refillAt;
+  final resetsAt = answer.refillAt;
   return (
     title: words.trafficUsed,
     detail:
