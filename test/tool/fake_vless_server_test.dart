@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/fake_provider/vless_server.dart';
+import '../support/localhost_certificate.dart';
 
 /// Asks [host] for its page the way a VLESS client does.
 Future<Socket> _ask(
@@ -20,7 +21,17 @@ Future<Socket> _ask(
 }) async {
   final link = Uri.parse(server.link);
   final userId = link.userInfo.replaceAll('-', '');
-  final client = await Socket.connect(link.host, link.port);
+  final client =
+      link.queryParameters['security'] == 'tls'
+          ? await SecureSocket.connect(
+            link.host,
+            link.port,
+            context:
+                SecurityContext()..setTrustedCertificatesBytes(
+                  utf8.encode(localhostCertificate),
+                ),
+          )
+          : await Socket.connect(link.host, link.port);
   client.add([
     0,
     for (var i = 0; i < 32; i += 2)
@@ -92,6 +103,41 @@ void main() {
 
       expect(body, server.page);
       expect(head, contains('Content-Length: ${utf8.encode(body).length}\r\n'));
+    });
+
+    test('hands out the list behind it over TLS, and only a slow server never '
+        'ends it', () async {
+      final server = await FakeVlessServer.start(
+        name: 'Kestrel 02',
+        certificate: (
+          context: localhostServerContext(),
+          pem: localhostCertificate,
+        ),
+      );
+      addTearDown(server.close);
+      server.subscription = server.link;
+
+      expect(
+        server.link,
+        matches(RegExp(r'security=tls&sni=localhost&pcs=[0-9a-f]{64}#')),
+      );
+      for (final host in [providerBehindServer, slowProviderBehindServer]) {
+        expect(await _open(server, host), endsWith('\r\n\r\n${server.link}'));
+      }
+
+      server.isSlow = true;
+      expect(
+        await _open(server, providerBehindServer),
+        endsWith('\r\n\r\n${server.link}'),
+      );
+      final client = await _ask(server, slowProviderBehindServer);
+      addTearDown(client.destroy);
+      var received = '';
+      await for (final part in client) {
+        received += latin1.decode(part);
+        if ('# more'.allMatches(received).length == 3) break;
+      }
+      expect(received, contains('${server.link}\n# more to come\n'));
     });
 
     test('keeps a page asked for at /stay going', () async {

@@ -9,31 +9,49 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
+import 'package:crypto/crypto.dart';
 
-/// The names a [FakeVlessServer] answers, on port 80. Neither is anywhere else,
+/// The names a [FakeVlessServer] answers, on port 80. None is anywhere else,
 /// so a page that opens has come through the tunnel.
 const siteBehindServer = 'a-site.glitch.test';
 const pingBehindServer = 'ping.glitch.test';
+const providerBehindServer = 'provider.glitch.test';
+
+/// A provider whose list never ends where [FakeVlessServer.isSlow].
+const slowProviderBehindServer = 'slow.glitch.test';
+
+/// What a TLS server is bound with, and the PEM of the certificate it shows.
+typedef ServerCertificate = ({SecurityContext context, String pem});
 
 /// A VLESS server for a session with no provider behind it, on loopback unless
 /// it is started at another address of this computer. It is
 /// the whole internet of that session: [siteBehindServer] gives [page],
-/// [pingBehindServer] an empty answer, and every other connection is closed.
+/// [pingBehindServer] an empty answer, [providerBehindServer] and
+/// [slowProviderBehindServer] the list [subscription], and every other connection
+/// is closed.
 /// While it does not answer, it takes connections and stays silent. [page] asked
 /// for at `/stay` goes on, a dot at a time, for as long as its session lives.
 class FakeVlessServer {
-  FakeVlessServer._(this._server, this.name, this._userId, this._onAsked) {
+  FakeVlessServer._(
+    this._server,
+    this.name,
+    this._userId,
+    this._onAsked,
+    this._certificate,
+  ) {
     _server.listen((client) => unawaited(_serve(client)));
   }
 
   /// [port] and [userId] make it the server an earlier process of the test had,
-  /// for an app that kept its link.
+  /// for an app that kept its link. With a [certificate] it is reached over TLS,
+  /// and [link] pins that one.
   static Future<FakeVlessServer> start({
     required String name,
     int port = 0,
     List<int>? userId,
     void Function(String place)? onAsked,
     InternetAddress? address,
+    ServerCertificate? certificate,
   }) async {
     final source = Random.secure();
     return FakeVlessServer._(
@@ -43,6 +61,7 @@ class FakeVlessServer {
         userId ?? [for (var i = 0; i < 16; i++) source.nextInt(256)],
       ),
       onAsked,
+      certificate,
     );
   }
 
@@ -50,6 +69,14 @@ class FakeVlessServer {
   final String name;
   final Uint8List _userId;
   final void Function(String place)? _onAsked;
+  final ServerCertificate? _certificate;
+
+  /// The servers a subscription behind this server lists, one link a line.
+  String subscription = '';
+
+  /// Whether the list of [slowProviderBehindServer] goes on, a line at a time,
+  /// for as long as its connection lives.
+  bool isSlow = false;
 
   /// What is asked while this is false is never answered, also once the server
   /// is back.
@@ -77,13 +104,29 @@ class FakeVlessServer {
 
   String get link =>
       'vless://$_id@${_server.address.address}:${_server.port}'
-      '?type=tcp&security=none&encryption=none#${Uri.encodeComponent(name)}';
+      '?type=tcp&encryption=none&$_security#${Uri.encodeComponent(name)}';
+
+  String get _security {
+    final certificate = _certificate;
+    if (certificate == null) return 'security=none';
+    final der = base64.decode(
+      certificate.pem
+          .split('\n')
+          .where((line) => !line.startsWith('-----'))
+          .join(),
+    );
+    return 'security=tls&sni=localhost&pcs=${sha256.convert(der)}';
+  }
 
   Future<void> close() => _server.close();
 
-  Future<void> _serve(Socket client) async {
-    final incoming = _ByteReader(client);
+  Future<void> _serve(Socket connection) async {
+    var client = connection;
     try {
+      if (_certificate case final certificate?) {
+        client = await SecureSocket.secureServer(client, certificate.context);
+      }
+      final incoming = _ByteReader(client);
       final (host, port) = await _readRequest(incoming);
       asked.add('$host:$port');
       _onAsked?.call('$host:$port');
@@ -91,28 +134,39 @@ class FakeVlessServer {
       final answer = switch ((host, port)) {
         (siteBehindServer, 80) => _httpAnswer('200 OK', page),
         (pingBehindServer, 80) => _httpAnswer('204 No Content', ''),
+        (providerBehindServer || slowProviderBehindServer, 80) => _httpAnswer(
+          '200 OK',
+          subscription,
+        ),
         _ => null,
       };
       if (answer == null) return;
       // The answer's header: version 0, nothing added.
       client.add(const [0, 0]);
       final request = await incoming.readThrough(ascii.encode('\r\n\r\n'));
-      if (request.startsWith('GET /stay ')) return await _stay(client);
+      if (request.startsWith('GET /stay ')) {
+        return await _goOn(client, page, '.');
+      }
+      if (isSlow && host == slowProviderBehindServer) {
+        return await _goOn(client, '$subscription\n', '# more to come\n');
+      }
       client.add(answer);
       await client.flush();
       await client.close();
     } on Exception {
       // Either end closing its connection ends this one.
+    } on StateError {
+      // So does the client's end of a TLS one, which a write then throws.
     } finally {
       client.destroy();
     }
   }
 
-  Future<void> _stay(Socket client) async {
-    client.write('HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n$page');
+  Future<void> _goOn(Socket client, String beginning, String more) async {
+    client.write('HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n$beginning');
     // Ends when a write finds the connection gone.
     while (true) {
-      client.write('.');
+      client.write(more);
       await client.flush();
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
