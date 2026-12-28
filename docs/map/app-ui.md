@@ -1834,7 +1834,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   Under the details column stands K4's subscriptions footer (`core/ui/subscriptions_footer.dart`, fed
   by `advanced_home.dart`): three rows at most, the ones running low first (`SubscriptionStatus.runningLow`:
   a state line, a nearly spent or spent allowance, a warning or danger deadline), each in the note's
-  form of the deadline; «$n more» counts the rest, and Manage all opens the provider choice. The mascot is drawn at the design's 151.9
+  form of the deadline. The state line of a subscription with no servers is its page's reason (`EmptySubscriptionStatus.inSummary`),
+  but for a list that is only empty and for no internet, which Home says once. «$n more» counts the rest, and Manage all opens the provider choice. The mascot is drawn at the design's 151.9
   (`AdvancedHome.connectSlotWidth`, F4's D, handed to `ConnectButton.slotWidth`): the visor, label and
   padding scale from the width. A subscription's servers are dated by the provider's last successful fetch, the user's own by
   when they were added.

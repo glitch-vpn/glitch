@@ -66,6 +66,15 @@ class EmptySubscriptionStatus {
     null => _said?.why ?? (title: t.home.empty.title, detail: null),
   };
 
+  /// [why]'s title among the subscriptions K4 sums up. Null where no reason is
+  /// known, for an answer that only lists none, and with no internet, which Home
+  /// says once for all of them.
+  String? inSummary(Translations t) => switch ((held, _said?.reason)) {
+    (_?, _) => why(t).title,
+    (null, null || NoServersReason.empty || NoServersReason.offline) => null,
+    _ => why(t).title,
+  };
+
   /// What it says of itself: that it loads, or [why] it does not.
   NoServersWords words(Translations t) =>
       fetching ? (title: t.addConfig.fetching, detail: null) : why(t);
@@ -95,7 +104,12 @@ class EmptySubscriptionStatus {
 /// date the traffic comes back passes, and so does [nextTryAt], which is null
 /// then, so that no time already past is told as the next.
 typedef SaidOfNoServers =
-    ({NoServersWords why, String inCountPlace, DateTime? nextTryAt});
+    ({
+      NoServersReason reason,
+      NoServersWords why,
+      String inCountPlace,
+      DateTime? nextTryAt,
+    });
 
 SaidOfNoServers _saidOf(
   Translations t,
@@ -103,6 +117,7 @@ SaidOfNoServers _saidOf(
   SubscriptionWithProvider subscription,
   DateTime now,
 ) => (
+  reason: noServers.reasonAt(now),
   why: noServersWords(t, noServers, subscription: subscription, now: now),
   inCountPlace: noServersInCountPlace(
     t,

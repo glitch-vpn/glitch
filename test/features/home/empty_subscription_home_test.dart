@@ -170,7 +170,7 @@ void main() {
         await pump(tester, unreachable);
 
         expect(
-          find.text(_t.subscription.noServers.unreachable),
+          findOutsideSummary(_t.subscription.noServers.unreachable),
           findsOneWidget,
         );
         expect(find.text(_t.home.empty.description), findsNothing);
@@ -685,7 +685,10 @@ void main() {
         mode: ShellMode.desktopAdvanced,
       );
       expect(find.byType(NoServersNotice), findsNothing);
-      expect(find.text(_t.subscription.noServers.unreachable), findsNothing);
+      expect(
+        findOutsideSummary(_t.subscription.noServers.unreachable),
+        findsNothing,
+      );
       expect(find.byType(GlitchOptionsMenu).hitTestable(), findsOneWidget);
       expect(find.text(emptyHost), findsWidgets);
     });
@@ -764,11 +767,11 @@ void main() {
         expect(find.text(_t.serverSelection.serverCount(n: 0)), findsOneWidget);
         expect(find.text(_t.home.empty.title), findsNothing);
         expect(
-          find.text(_t.subscription.noServers.killSwitch),
+          findOutsideSummary(_t.subscription.noServers.killSwitch),
           killSwitch ? findsOneWidget : findsNothing,
         );
         expect(
-          find.text(_t.subscription.noServers.deviceLimit),
+          findOutsideSummary(_t.subscription.noServers.deviceLimit),
           noServers == deviceLimit ? findsOneWidget : findsNothing,
         );
       }, variant: _windows);

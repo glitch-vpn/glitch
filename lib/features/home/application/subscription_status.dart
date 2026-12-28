@@ -22,17 +22,19 @@ import '../../../data/server_choice.dart';
 part 'subscription_status.g.dart';
 
 /// What K4 draws of one subscription. A geo file note takes the deadline's
-/// place when [slot] is null.
+/// place when [slot] is null. [whyEmpty], the words of its page, goes before
+/// any other line of a subscription with no servers.
 SubscriptionStatus statusOf(
   SubscriptionWithProvider subscription,
   Translations$subscription$en labels,
   DeadlineSlot? slot,
-  DateTime now,
-) => SubscriptionStatus(
+  DateTime now, {
+  String? whyEmpty,
+}) => SubscriptionStatus(
   providerName: displayedText(subscription.providerName),
   usage: usageOf(subscription),
   deadline: slot == null ? null : _deadlineOf(subscription, slot, now),
-  stateLine: subscription.line(labels, now),
+  stateLine: whyEmpty ?? subscription.line(labels, now),
 );
 
 /// The deadline K4 draws of [subscription] at [now], in the form of [slot]; null
