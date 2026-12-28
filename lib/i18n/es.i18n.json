@@ -363,6 +363,7 @@
       "allProviders": "Todos los proveedores"
     },
     "meta": {
+      "paymentRequired": "Pago requerido",
       "trafficEnded": "tráfico agotado",
       "traffic": "$used de $limit $unit"
     },

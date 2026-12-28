@@ -1346,6 +1346,7 @@ class _Translations$serverSelection$meta$ru extends Translations$serverSelection
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get paymentRequired => 'Требуется оплата';
 	@override String get trafficEnded => 'трафик исчерпан';
 	@override String traffic({required Object used, required Object limit, required Object unit}) => '${used} из ${limit} ${unit}';
 }
@@ -3084,6 +3085,7 @@ extension on TranslationsRu {
 			'serverSelection.auto.title' => 'Авто',
 			'serverSelection.auto.chip' => 'Автоматически',
 			'serverSelection.auto.allProviders' => 'Все провайдеры',
+			'serverSelection.meta.paymentRequired' => 'Требуется оплата',
 			'serverSelection.meta.trafficEnded' => 'трафик исчерпан',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} из ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} серверов', one: '${n} сервер', few: '${n} сервера', many: '${n} серверов', other: '${n} сервера', ), 
@@ -3329,9 +3331,9 @@ extension on TranslationsRu {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Не действуют под общим Авто',
 			'settings.routing.outOfForce.chosenServers' => 'Не действуют для выбранных серверов',
 			'settings.routing.outOfForce.providerAuto' => 'Авто этого провайдера',
-			'settings.routing.priority' => 'Приоритет',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.priority' => 'Приоритет',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Удалено ${n} правил', one: 'Удалено ${n} правило', few: 'Удалено ${n} правила', many: 'Удалено ${n} правил', other: 'Удалено ${n} правила', ), 
 			'settings.routing.splitTunneling' => 'Раздельное туннелирование',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} приложений', one: '${n} приложение', few: '${n} приложения', many: '${n} приложений', other: '${n} приложения', ), 

@@ -154,8 +154,7 @@ class ChoiceRow extends StatelessWidget {
 }
 
 /// One choice of several as a two-line row: its radio alone marks the one
-/// picked. With a [remote] the row is a stop for it. Nothing inside the row
-/// reads for a screen reader: [name] and the pick stand for it.
+/// picked. With a [remote] the row is a stop for it.
 class RadioChoiceRow extends StatelessWidget {
   const RadioChoiceRow({
     required this.name,
@@ -164,9 +163,20 @@ class RadioChoiceRow extends StatelessWidget {
     required this.onPicked,
     this.remote,
     super.key,
-  });
+  }) : _factText = null;
+
+  RadioChoiceRow.provider({
+    required this.name,
+    required ProviderFactWords fact,
+    required this.picked,
+    required this.onPicked,
+    this.remote,
+    super.key,
+  }) : subtitle = ProviderFactCaption(fact: fact),
+       _factText = fact.text;
 
   final String name;
+  final String? _factText;
   final Widget subtitle;
   final bool picked;
   final VoidCallback onPicked;
@@ -190,6 +200,7 @@ class RadioChoiceRow extends StatelessWidget {
         child: Semantics(
           inMutuallyExclusiveGroup: true,
           checked: picked,
+          value: _factText,
           child: remote.stop(
             label: name,
             radius: context.tokens.metrics.roundCard,
@@ -205,6 +216,7 @@ class RadioChoiceRow extends StatelessWidget {
       oneOfGroup: true,
       checked: picked,
       label: name,
+      value: _factText,
       onTap: onPicked,
       child: row(),
     );

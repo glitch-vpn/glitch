@@ -65,7 +65,7 @@ SubscriptionDeadline? _bar({
 ProviderFact _fact({
   DateTime? expiresAt,
   SubscriptionUsage usage = _halfSpent,
-}) => providerFact(expiresAt: expiresAt, now: _now, usage: usage);
+}) => providerFact(state: null, expiresAt: expiresAt, now: _now, usage: usage);
 
 /// The end's moment and what is said of it in Russian, the language of three
 /// plural forms. [left] is what is left of the plan.
@@ -471,7 +471,7 @@ void main() {
   });
 
   group('the provider meta', () {
-    test('says the traffic ended before anything else', () {
+    test('puts spent traffic before a countdown', () {
       expect(
         _fact(expiresAt: DateTime(2026, 8, 2), usage: _spent),
         isA<ProviderTrafficEnded>(),

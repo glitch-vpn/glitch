@@ -124,9 +124,9 @@ class _ProviderChoice extends ConsumerWidget {
       ),
     );
 
-    return RadioChoiceRow(
+    return RadioChoiceRow.provider(
       name: name,
-      subtitle: ProviderFactCaption(fact: fact),
+      fact: fact,
       picked: picked,
       onPicked: onPicked,
       remote: remote,

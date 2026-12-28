@@ -14,6 +14,7 @@ class ControlSemantics extends StatefulWidget {
     required this.label,
     required this.onTap,
     required this.child,
+    this.value,
     this.hint,
     this.button = false,
     this.selected,
@@ -29,6 +30,7 @@ class ControlSemantics extends StatefulWidget {
   /// Null is a control that is drawn and does not answer.
   final VoidCallback? onTap;
   final Widget child;
+  final String? value;
   final String? hint;
   final bool button;
   final bool? selected;
@@ -79,6 +81,7 @@ class _ControlSemanticsState extends State<ControlSemantics> {
       inMutuallyExclusiveGroup: widget.oneOfGroup,
       expanded: widget.expanded,
       label: widget.label,
+      value: widget.value,
       hint: widget.hint,
       enabled: enabled,
       focusable: enabled,

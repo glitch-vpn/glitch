@@ -1285,6 +1285,7 @@ class _Translations$serverSelection$meta$zh extends Translations$serverSelection
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get paymentRequired => '需要付款';
 	@override String get trafficEnded => '流量已用尽';
 	@override String traffic({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}';
 }
@@ -2996,6 +2997,7 @@ extension on TranslationsZh {
 			'serverSelection.auto.title' => '自动',
 			'serverSelection.auto.chip' => '自动',
 			'serverSelection.auto.allProviders' => '所有提供商',
+			'serverSelection.meta.paymentRequired' => '需要付款',
 			'serverSelection.meta.trafficEnded' => '流量已用尽',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个服务器', ), 
@@ -3241,9 +3243,9 @@ extension on TranslationsZh {
 			'settings.routing.outOfForce.everyProviderAuto' => '在通用“自动”下不生效',
 			'settings.routing.outOfForce.chosenServers' => '对所选服务器不生效',
 			'settings.routing.outOfForce.providerAuto' => '此提供商的自动',
-			'settings.routing.priority' => '优先级',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.priority' => '优先级',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已移除 ${n} 条规则', ), 
 			'settings.routing.splitTunneling' => '分流',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个应用', ), 

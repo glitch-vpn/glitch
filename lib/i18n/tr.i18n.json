@@ -357,6 +357,7 @@
       "allProviders": "Tüm sağlayıcılar"
     },
     "meta": {
+      "paymentRequired": "Ödeme gerekli",
       "trafficEnded": "trafik bitti",
       "traffic": "$used / $limit $unit"
     },

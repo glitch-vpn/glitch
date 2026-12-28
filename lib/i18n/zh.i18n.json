@@ -357,6 +357,7 @@
       "allProviders": "所有提供商"
     },
     "meta": {
+      "paymentRequired": "需要付款",
       "trafficEnded": "流量已用尽",
       "traffic": "$used / $limit $unit"
     },

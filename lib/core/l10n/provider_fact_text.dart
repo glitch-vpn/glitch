@@ -55,10 +55,16 @@ ProviderFactWords providerFactText(
   }
 
   return switch (providerFact(
+    state: empty ? null : subscription?.state,
     expiresAt: subscription?.expiresAt,
     now: now,
     usage: usageOf(subscription),
   )) {
+    ProviderPaymentRequired() => (
+      text: labels.meta.paymentRequired,
+      tone: DeadlineTone.danger,
+      wraps: false,
+    ),
     ProviderTrafficEnded() => (
       text: labels.meta.trafficEnded,
       tone: DeadlineTone.danger,

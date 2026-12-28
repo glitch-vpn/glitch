@@ -1300,6 +1300,7 @@ class _Translations$serverSelection$meta$de extends Translations$serverSelection
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override String get paymentRequired => 'Zahlung erforderlich';
 	@override String get trafficEnded => 'Traffic aufgebraucht';
 	@override String traffic({required Object used, required Object limit, required Object unit}) => '${used} von ${limit} ${unit}';
 }
@@ -3018,6 +3019,7 @@ extension on TranslationsDe {
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automatisch',
 			'serverSelection.auto.allProviders' => 'Alle Anbieter',
+			'serverSelection.meta.paymentRequired' => 'Zahlung erforderlich',
 			'serverSelection.meta.trafficEnded' => 'Traffic aufgebraucht',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} von ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Server', other: '${n} Server', ), 
@@ -3263,9 +3265,9 @@ extension on TranslationsDe {
 			'settings.routing.outOfForce.everyProviderAuto' => 'Unter dem allgemeinen Auto nicht aktiv',
 			'settings.routing.outOfForce.chosenServers' => 'Für die gewählten Server nicht aktiv',
 			'settings.routing.outOfForce.providerAuto' => 'Auto dieses Anbieters',
-			'settings.routing.priority' => 'Priorität',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.priority' => 'Priorität',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Regel entfernt', other: '${n} Regeln entfernt', ), 
 			'settings.routing.splitTunneling' => 'Split-Tunneling',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} App', other: '${n} Apps', ), 
