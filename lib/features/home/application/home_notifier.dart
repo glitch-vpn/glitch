@@ -382,6 +382,11 @@ class HomeController extends _$HomeController {
   @visibleForTesting
   Duration pingCancelGrace = const Duration(seconds: 2);
 
+  /// How long the repeat of an update that a connect cut waits for the VPN to
+  /// carry it.
+  @visibleForTesting
+  Duration letOutWait = const Duration(seconds: 15);
+
   /// The one ping run in progress, of any kind, and what waits for it to end.
   _PingRequest? _openRun;
   _PingRequest? _nextRun;
@@ -1384,10 +1389,12 @@ class HomeController extends _$HomeController {
   /// subscription that can have one, they go past the kill switch in turn, and
   /// no geo file with them. The first to find no service ends the round: the
   /// leave says so, and it and those behind it have no answer. Those of [except]
-  /// are left as they are.
+  /// are left as they are. Once [stillWanted] says no, nothing the connect cut
+  /// is asked for again.
   Future<Result<EveryRefresh, RepositoryFailure>> refreshEverySubscription({
     Map<int, FetchLeave>? letThrough,
     Set<int> except = const {},
+    bool Function() stillWanted = _always,
   }) async {
     if (letThrough == null &&
         _windowsKillSwitchHolds &&
@@ -1412,7 +1419,11 @@ class HomeController extends _$HomeController {
       _fetchAwaitedGeoFiles(providerIds);
       results = await _refreshTogether(providerIds);
     } else {
-      results = await _refreshInTurn(providerIds, letThrough);
+      results = await _refreshInTurn(
+        providerIds,
+        letThrough,
+        stillWanted: stillWanted,
+      );
     }
     if (!ref.mounted) return const Ok({});
     final scheduler = ref.read(refreshSchedulerProvider);
@@ -1461,8 +1472,9 @@ class HomeController extends _$HomeController {
   /// none, and what is left once a VPN is up, goes the ordinary way.
   Future<List<_ProviderAnswer>> _refreshInTurn(
     Set<int> providerIds,
-    Map<int, FetchLeave> letThrough,
-  ) async {
+    Map<int, FetchLeave> letThrough, {
+    required bool Function() stillWanted,
+  }) async {
     final waiting = providerIds.difference(state.refreshing);
     state = state.copyWith(refreshing: {...state.refreshing, ...waiting});
     final offer = ref.container.listen(letThroughOfferedProvider, (_, _) {});
@@ -1498,7 +1510,71 @@ class HomeController extends _$HomeController {
       if (ref.mounted) _endRefreshing(waiting);
     }
     if (!ref.mounted) return results;
-    return [...results, ...await _refreshTogether(ordinary)];
+    final elapsed = ref.read(newStopwatchProvider)()..start();
+    return [
+      ...results,
+      ...await Future.wait([
+        for (final providerId in ordinary)
+          _refreshAfterConnect(providerId, elapsed, stillWanted: stillWanted),
+      ]),
+    ];
+  }
+
+  static bool _always() => true;
+
+  /// An ordinary update that is made once more where the connect cut it too
+  /// ([RefreshOutcome.wasCutOff]), as soon as the VPN carries it. [elapsed] runs
+  /// for all that a connect left of one press: the repeats have what the first
+  /// tries leave of the time any download has. One that is not over by then goes
+  /// on by itself.
+  Future<_ProviderAnswer> _refreshAfterConnect(
+    int providerId,
+    Stopwatch elapsed, {
+    required bool Function() stillWanted,
+  }) async {
+    final first = _answerOf(providerId, await _refreshSubscription(providerId));
+    final (owner, result, outcome) = first;
+    final wasCutOff = switch (result) {
+      Ok(:final value) => value.fetchFailed && (outcome?.wasCutOff ?? false),
+      Err() => false,
+    };
+    if (!wasCutOff || !ref.mounted || state.refreshing.contains(owner)) {
+      return first;
+    }
+
+    final limit = ref.read(subscriptionTransportProvider).totalTimeout;
+    Duration left() => limit - elapsed.elapsed;
+    state = state.copyWith(refreshing: {...state.refreshing, owner});
+    try {
+      final wait = left() < letOutWait ? left() : letOutWait;
+      if (!await _isLetOutWithin(wait) || !ref.mounted || !stillWanted()) {
+        return first;
+      }
+      final again = await _askProvider(owner, letThrough: null).timeout(left());
+      return _answerOf(owner, again);
+    } on TimeoutException {
+      return first;
+    } finally {
+      if (ref.mounted) _endRefreshing({owner});
+    }
+  }
+
+  Future<bool> _isLetOutWithin(Duration limit) async {
+    final letOut = Completer<void>();
+    final watch = ref.container.listen(windowsDownloadsKnownToPassProvider, (
+      _,
+      isKnownToPass,
+    ) {
+      if (isKnownToPass && !letOut.isCompleted) letOut.complete();
+    }, fireImmediately: true);
+    try {
+      await letOut.future.timeout(limit);
+      return true;
+    } on TimeoutException {
+      return false;
+    } finally {
+      watch.close();
+    }
   }
 
   /// Completes once no connect or disconnect is under way.

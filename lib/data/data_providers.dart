@@ -421,7 +421,7 @@ SubscriptionRefresher subscriptionRefresher(Ref ref) {
     trafficSpell:
         () =>
             ref.mounted &&
-                    (ref.read(windowsTrafficPastTunnelAllowedProvider) ||
+                    (ref.read(windowsDownloadsKnownToPassProvider) ||
                         ref.read(windowsChosenServerCarriesProvider))
                 ? spell
                 : null,

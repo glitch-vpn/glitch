@@ -46,8 +46,8 @@ import 'update_routes.dart' show ProviderOwner;
 /// subscription. [refused] holds unreadable entries with their reasons. A 402
 /// without servers carries the plan's status alone. [routingRefused] is why
 /// the response's routing profile, or an app in its list, was not applied.
-/// [wasCutOff] says that no answer came and the
-/// Windows kill switch let nothing out for a part of the try.
+/// [wasCutOff] says that no answer came and, for a part of the try, the Windows
+/// kill switch let nothing out or the VPN was not yet known to carry anything.
 class RefreshOutcome {
   const RefreshOutcome({
     this.retryAfter,
@@ -125,12 +125,13 @@ class SubscriptionRefresher {
   final Future<bool> Function() _isOffline;
 
   /// The stretch of time, by number, for which the Windows kill switch has let
-  /// downloads out without a break; null while it does not.
+  /// downloads out without a break; null while it does not, and while a VPN that
+  /// has just come up is not known to carry them.
   final int? Function() _trafficSpell;
 
   static int? _oneSpell() => 0;
 
-  /// Whether the Windows kill switch lets downloads out now.
+  /// Whether downloads are known to get past the Windows kill switch now.
   bool get isLetOut => _trafficSpell() != null;
 
   /// [Ok] carries a [RefreshOutcome], with a `Retry-After` when a transient

@@ -16,6 +16,7 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_file_waits.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/sources/dns_editor_text.dart';
@@ -368,6 +369,15 @@ class Glitch {
     if (login != null) ...['--proxy-user', login],
     'http://$site:${port ?? _internet.port}',
   ]);
+
+  /// Ends once the core has seen the session carry something.
+  Future<void> carries() async {
+    final known = Completer<void>();
+    _container.listen(reportedStatsProvider, fireImmediately: true, (_, stats) {
+      if (stats?.linkUp == true && !known.isCompleted) known.complete();
+    });
+    await known.future;
+  }
 
   /// Ends once Home says «Reconnecting» in place of «Connected».
   Future<void> linkIsLost() async {

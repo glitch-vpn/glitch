@@ -551,6 +551,7 @@ Future<void> refreshEverySubscription(
 ) async {
   final translations = context.t;
   final navigator = Navigator.of(context);
+  final page = ModalRoute.of(context);
   final report = repositoryFailureReporter(context);
   final container = ProviderScope.containerOf(context, listen: false);
   final subscriptions = container.read(subscriptionsProvider).value;
@@ -597,6 +598,7 @@ Future<void> refreshEverySubscription(
     final result = await controller.refreshEverySubscription(
       letThrough: leaves,
       except: {...brought.keys},
+      stillWanted: () => page?.isActive ?? true,
     );
 
     switch (result) {
