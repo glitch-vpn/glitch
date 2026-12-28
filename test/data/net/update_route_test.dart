@@ -13,6 +13,7 @@ import 'package:glitch/data/db/tables.dart' show UpdateRouteChoice;
 import 'package:glitch/data/geo/geo_transport.dart';
 import 'package:glitch/data/net/address_policy.dart';
 import 'package:glitch/data/net/response_policy.dart';
+import 'package:glitch/data/net/routed_http_client.dart';
 import 'package:glitch/data/net/socks5_connector.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/update_route.dart';
@@ -21,6 +22,7 @@ import 'package:path/path.dart' as p;
 
 import '../../support/fake_transport.dart';
 import '../../support/localhost_certificate.dart';
+import '../../support/results.dart';
 
 typedef _Login = ({String user, String password});
 
@@ -665,6 +667,70 @@ void main() {
     await closed.close();
     return 'socks5://127.0.0.1:$port';
   }
+
+  group('a try with a time to begin', () {
+    Future<(RouteAttempt<String>, Duration)> fetch(
+      int port,
+      ServerSearch search, {
+      int sitePort = 80,
+    }) async {
+      final client = RoutedHttpClient(
+        userAgent: 'test',
+        connectionTimeout: const Duration(seconds: 5),
+      );
+      addTearDown(client.close);
+      final proxy = valueOf(ProxyAddress.parse('socks5://127.0.0.1:$port'));
+      final took = Stopwatch()..start();
+      search.resume();
+      final attempt = await client.fetch<String>(
+        RelayedUpdates(proxy, search: search),
+        Uri.parse('http://provider.test:$sitePort/sub'),
+        stallTimeout: const Duration(seconds: 5),
+        prepare: (_, _) {},
+        read: (response, _) async {
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+          return (
+            outcome: await utf8.decodeStream(response),
+            end: AttemptEnd.answered,
+          );
+        },
+        failed: (error, _) => (outcome: '$error', end: AttemptEnd.failed),
+      );
+      return (attempt, took.elapsed);
+    }
+
+    test('ends with that time where the server is silent', () async {
+      final silent = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(silent.close);
+      silent.listen((_) {});
+      final search = ServerSearch(limit: const Duration(milliseconds: 200))
+        ..beginTry(last: false);
+
+      final (attempt, took) = await fetch(silent.port, search);
+
+      expect(attempt.end, AttemptEnd.failed);
+      expect(took, lessThan(const Duration(seconds: 2)));
+      expect(search.left, greaterThan(Duration.zero));
+    });
+
+    test('is not counted while the download comes', () async {
+      final site = await origin();
+      final proxy = await socks5();
+      final search = ServerSearch(limit: const Duration(seconds: 3));
+
+      final (attempt, _) = await fetch(
+        proxy.port,
+        search,
+        sitePort: site.server.port,
+      );
+      final left = search.left;
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      expect(attempt, (outcome: 'origin', end: AttemptEnd.answered));
+      expect(search.left, left);
+      expect(left, greaterThan(const Duration(milliseconds: 100)));
+    });
+  });
 
   group('a download through a relay', () {
     RelayedUpdates relayThrough(_Socks5Proxy proxy) => RelayedUpdates(

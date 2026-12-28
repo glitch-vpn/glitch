@@ -9,7 +9,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../app_folders.dart';
 import '../data_providers.dart';
+import '../db/tables.dart' show UpdateRouteChoice;
 import '../live_session.dart';
+import '../net/download_routes.dart' show DownloadsOut;
+import '../repositories/active_connection.dart' show storedServersOf;
+import '../repositories/store_failure.dart';
+import '../sources/share_link_server.dart' show carriesPastKillSwitch;
 import 'traffic_block.dart';
 import 'windows_service_presence.dart';
 
@@ -49,6 +54,142 @@ bool windowsTrafficPastTunnelAllowed(Ref ref) {
   if (!ref.watch(windowsAutomaticTrafficAllowedProvider)) return false;
   if (!ref.watch(windowsKillSwitchProvider).on) return true;
   return ref.watch(reportedStatsProvider)?.linkUp != false;
+}
+
+/// Whether the core's service opens relays past the kill switch now: it is on
+/// and kept, and no session stands, a dead one included.
+@riverpod
+bool windowsServiceCarriesRelays(Ref ref) {
+  if (defaultTargetPlatform != TargetPlatform.windows) return false;
+  final killSwitch = ref.watch(windowsKillSwitchProvider);
+  if (!killSwitch.on ||
+      !killSwitch.linkRelay ||
+      killSwitch.awaitingKeep != null ||
+      killSwitch.service != WindowsServicePresence.running) {
+    return false;
+  }
+  return switch (ref.watch(connectionPhaseProvider)) {
+    ConnectionPhase.disconnected || ConnectionPhase.error => true,
+    _ => false,
+  };
+}
+
+/// How a download may leave now.
+@riverpod
+DownloadsOut windowsDownloadsOut(Ref ref) {
+  if (ref.watch(windowsTrafficPastTunnelAllowedProvider)) {
+    return DownloadsOut.freely;
+  }
+  if (ref.watch(windowsAutomaticTrafficAllowedProvider)) {
+    return DownloadsOut.intoTunnel;
+  }
+  return ref.watch(windowsServiceCarriesRelaysProvider)
+      ? DownloadsOut.throughServers
+      : DownloadsOut.none;
+}
+
+/// Whether downloads go «Through a server» and the choice holds one that carries
+/// them past the kill switch ([carriesPastKillSwitch]) on an engine allowed here.
+@Riverpod(keepAlive: true)
+Future<bool> chosenServerCarriesPastKillSwitch(Ref ref) async {
+  try {
+    final (chosen, engineMode) = await ref.watch(
+      preferencesProvider.selectAsync(
+        (preferences) => (
+          preferences.updateRoute == UpdateRouteChoice.server
+              ? preferences.updateServer
+              : null,
+          preferences.engineMode,
+        ),
+      ),
+    );
+    if (chosen == null) return false;
+    final groups = await ref.watch(configGroupsProvider.future);
+    final vpn = ref.watch(vpnServiceProvider);
+    final servers = [
+      for (final group in storedServersOf(chosen, groups)) ...group.servers,
+    ];
+    final engines = await vpn.enginesCarrying(
+      servers.map((server) => server.rawLink),
+      engineMode,
+    );
+    final carries = servers.any(
+      (server) =>
+          engines.containsKey(server.rawLink) &&
+          carriesPastKillSwitch(server.protocol, server.rawLink),
+    );
+    if (!carries && ref.mounted) {
+      // The core may have refused the check, and answer one asked later.
+      final laterCheck = vpn.onLinkVerdicts.listen((_) => ref.invalidateSelf());
+      ref.onDispose(laterCheck.cancel);
+    }
+    return carries;
+  } on StoreFailure {
+    return false;
+  }
+}
+
+/// Whether the kill switch holds and downloads go on all the same, through the
+/// server chosen for them.
+@riverpod
+bool windowsChosenServerCarries(Ref ref) =>
+    ref.watch(windowsDownloadsOutProvider) == DownloadsOut.throughServers &&
+    (ref.watch(chosenServerCarriesPastKillSwitchProvider).value ?? false);
+
+/// Whether the app may download by itself.
+@riverpod
+bool windowsDownloadsAllowed(Ref ref) =>
+    ref.watch(windowsAutomaticTrafficAllowedProvider) ||
+    ref.watch(windowsChosenServerCarriesProvider);
+
+/// Whether the kill switch refuses downloads: it holds, and the server chosen
+/// for them does not carry them past it.
+@riverpod
+bool windowsDownloadsHeld(Ref ref) =>
+    ref.watch(windowsKillSwitchHoldsProvider) &&
+    !ref.watch(windowsChosenServerCarriesProvider);
+
+/// [windowsDownloadsHeld] for a download somebody pressed for: where a server
+/// was chosen that can carry it, a stopped service is started first.
+Future<bool> windowsHoldsPressedDownload(ProviderContainer container) async {
+  if (!container.read(windowsKillSwitchHoldsProvider)) return false;
+  final killSwitch = container.read(windowsKillSwitchProvider);
+  final isStopped = killSwitch.service == WindowsServicePresence.stopped;
+  if (!isStopped && !container.read(windowsServiceCarriesRelaysProvider)) {
+    return true;
+  }
+  // Riverpod pauses the stored choice under a provider nobody listens to.
+  final watch = container.listen(
+    chosenServerCarriesPastKillSwitchProvider,
+    (_, _) {},
+  );
+  try {
+    if (!await container.read(
+      chosenServerCarriesPastKillSwitchProvider.future,
+    )) {
+      return true;
+    }
+    if (isStopped) {
+      await container
+          .read(windowsKillSwitchProvider.notifier)
+          .startStoppedService();
+    }
+    return container.read(windowsDownloadsHeldProvider);
+  } finally {
+    watch.close();
+  }
+}
+
+/// Runs [stop] each time the way that downloads take past a tunnel ends or
+/// becomes another, for as long as [ref]'s provider lives.
+void whenDownloadsChangeWay(Ref ref, void Function() stop) {
+  final watch = ref.container.listen(windowsDownloadsOutProvider, (before, _) {
+    if (before == DownloadsOut.freely ||
+        before == DownloadsOut.throughServers) {
+      stop();
+    }
+  });
+  ref.onDispose(watch.close);
 }
 
 /// Runs [stop] each time [windowsTrafficPastTunnelAllowed] ends, for as long as
@@ -93,6 +234,7 @@ class WindowsKillSwitchState {
     this.awaitingKeep,
     this.trial,
     this.notKept = false,
+    this.linkRelay = false,
     this.reported = false,
     this.startedWithoutReport = false,
   });
@@ -104,6 +246,9 @@ class WindowsKillSwitchState {
   final int? awaitingKeep;
   final int? trial;
   final bool notKept;
+
+  /// Whether the service that reported can open relays past the switch.
+  final bool linkRelay;
 
   /// A 601 has arrived, so the service is running whatever the service manager
   /// last said.
@@ -137,6 +282,7 @@ class WindowsKillSwitchState {
       other.awaitingKeep == awaitingKeep &&
       other.trial == trial &&
       other.notKept == notKept &&
+      other.linkRelay == linkRelay &&
       other.reported == reported &&
       other.startedWithoutReport == startedWithoutReport;
 
@@ -149,6 +295,7 @@ class WindowsKillSwitchState {
     awaitingKeep,
     trial,
     notKept,
+    linkRelay,
     reported,
     startedWithoutReport,
   );
@@ -263,6 +410,7 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
           awaitingKeep: state.awaitingKeep,
           trial: state.trial,
           notKept: state.notKept,
+          linkRelay: state.linkRelay,
           reported: state.reported,
           startedWithoutReport: state.startedWithoutReport,
         );
@@ -298,6 +446,13 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
       _blockCheck?.cancel();
       _blockCheck = null;
     }
+  }
+
+  /// Starts a stopped service whose block still holds, for a download somebody
+  /// pressed for: only a service that runs says what it can carry.
+  Future<void> startStoppedService() async {
+    if (!state.on || state.service != WindowsServicePresence.stopped) return;
+    await ref.read(vpnServiceProvider).startServiceBehindBlock();
   }
 
   Future<TrafficBlockAnswer> turnOn() async {
@@ -367,6 +522,7 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
     awaitingKeep: report.awaitingKeep,
     trial: report.trial,
     notKept: notKept,
+    linkRelay: report.linkRelay,
     reported: true,
   );
 

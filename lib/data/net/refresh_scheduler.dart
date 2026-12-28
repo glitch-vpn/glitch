@@ -21,6 +21,7 @@ import 'response_policy.dart';
 import 'retry_holds.dart';
 import 'subscription_refresh_interval.dart';
 import 'subscription_refresher.dart';
+import 'update_route.dart' show ServerSearch;
 
 /// How soon a subscription with no servers is tried again when nothing is known
 /// of its last try, as in a run that starts without the interface.
@@ -212,16 +213,22 @@ class RefreshScheduler {
   /// provider's side is picked up at once, even after a `410` ended the
   /// automatic refresh or under a `Retry-After`. A fetch already open for the
   /// provider answers this one too, but not one with [letThrough], which asks
-  /// past the kill switch by itself once that one has ended.
+  /// past the kill switch by itself once that one has ended. [throughItsServers]
+  /// is [SubscriptionRefresher.refresh]'s.
   Future<Result<RefreshOutcome, RepositoryFailure>> refreshNow(
     int providerId, {
     FetchLeave? letThrough,
+    ServerSearch? throughItsServers,
   }) async {
     // Whoever else waited for the open fetch may have started the next one.
     while (letThrough != null && _open.containsKey(providerId)) {
       await _open[providerId];
     }
-    return _fetch(providerId, letThrough: letThrough);
+    return _fetch(
+      providerId,
+      letThrough: letThrough,
+      throughItsServers: throughItsServers,
+    );
   }
 
   /// Runs [write], which puts another address in place of [providerId]'s, once
@@ -261,6 +268,7 @@ class RefreshScheduler {
     bool background = false,
     int scheduledTries = 0,
     FetchLeave? letThrough,
+    ServerSearch? throughItsServers,
   }) {
     final open = _open[providerId];
     if (open != null) return open;
@@ -275,6 +283,7 @@ class RefreshScheduler {
           scheduledTries: scheduledTries,
           held: await _holds.standing(providerId, now: _nowUtc()),
           letThrough: letThrough,
+          throughItsServers: throughItsServers,
         );
         if (result case Ok(:final value) when !value.isOvertaken) {
           final owner = value.providerId;

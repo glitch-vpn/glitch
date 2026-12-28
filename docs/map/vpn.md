@@ -275,11 +275,13 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   this way, the link has the keys of the session's WireGuard or AmneziaWG tunnel and is not its server, or a
   start or a change of the Kill switch ended the run. A held Kill switch refuses no ping the user asks for; the app starts none by itself under it
   (`windowsAutomaticTrafficAllowed`), and what it began over a VPN ends with the VPN (`whenTrafficPastTunnelEnds`): the
-  pings of a new server or a changed address, a diagnostics run, and every download but the one let through, a pressed
-  one too, which gets no further route, ping or relay (`DownloadRoutes`). A session that lost its link
+  pings of a new server or a changed address, a diagnostics run, and a download, which gets no further route, ping or relay
+  (`DownloadRoutes`). Downloads that a server carries past the switch ping up to eight for themselves, by the schedule too
+  (`docs/map/data.md`, *Downloads through a server past the Windows kill switch*). A session that lost its link
   counts there as none, but for the direct try, which goes into the tunnel (`windowsTrafficPastTunnelAllowed`).
 - `openRelay(link)` opens a loopback SOCKS5 listener whose connections leave through that one link, with a
-  login of its own: a download through a chosen server, with a tunnel up or not. It is no session: no
+  login of its own: a download through a chosen server, with a tunnel up or not. While the Windows kill switch is on and
+  kept and there is no session, the core has the service open it. It is no session: no
   consent, no TUN, no status, and it runs beside a connection, a proxy-mode session or none. The answer is a
   `ServerRelay` whose `address` is `socks5://user:password@127.0.0.1:port`, login inside, so the data layer
   reads it with `ProxyAddress.parse` and never logs it. The core closes an unused relay after
@@ -1361,15 +1363,19 @@ is the only call, and event 601 is the state of the switch while the service run
 left) and whether the service is there.
 The row and the dialog read that. `windowsKillSwitchHoldsProvider` combines the reported switch with the
 connection phase and mode. When it is on, a connected proxy is still subject to the block. Update checks, geo-file
-refreshes and diagnostics raise the connect-first warning in that state; a ping goes through. Diagnostics raise it
+refreshes and diagnostics raise the connect-first warning in that state, geo files only where no chosen server carries
+them (`windowsDownloadsHeld`); a ping goes through. Diagnostics raise it
 wherever the switch would stop a run under way, so also while a session starts, changes or has lost its link, and a run
 asked for before the switch is known waits for that. A subscription's download
 asks to be let past the block once, with the person's leave (`docs/map/app-ui.md`, and `docs/map/data.md`, *One download
-past the Windows kill switch*). Automatic traffic waits for event 601, for the service manager to report the service
+past the Windows kill switch*). A download that goes through a server needs no leave: the service opens its relay
+(`TrafficBlockReport.linkRelay` in event 601 says that this one can, `windowsServiceCarriesRelays` that it does now), and ends
+it with a start and with every change of the switch. Automatic traffic waits for event 601, for the service manager to report the service
 absent or stopped and Windows to say whether its block still holds, or for startup to finish, after that read, with the
 plugin holding no report, which means the switch is not holding. A stopped or absent service whose block still holds is
 a switch that is on. When the switch is on,
-automatic traffic waits for the core to report Connected.
+automatic traffic waits for the core to report Connected, but for downloads through a chosen server
+(`windowsDownloadsAllowed`).
 A switch that falls back to stopping and starting waits for the new tunnel. The foreground refresh
 lifecycle restarts due subscription and geo work and the daily update check when traffic can pass again, and a
 resume runs the daily check again while traffic can pass.

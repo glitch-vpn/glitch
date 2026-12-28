@@ -121,7 +121,7 @@ Future<HeldDownload?> readHeldUpdate(
     origin: origin,
     held: true,
     offered: container.read(letThroughOfferedProvider),
-    holds: container.read(windowsKillSwitchHoldsProvider),
+    holds: container.read(windowsDownloadsHeldProvider),
     last: last,
   );
 }

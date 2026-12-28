@@ -16,7 +16,10 @@ import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/update_routes.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/subscription_body.dart';
 import 'package:glitch/data/updates/app_update.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
@@ -444,6 +447,68 @@ void main() {
         expect(update.checks, 2);
       },
     );
+
+    test('sweeps by a chosen server past the switch, and checks for an update '
+        'once a VPN is up', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      final vpn = FakeVpnService();
+      addTearDown(vpn.blockReports.close);
+      final update = _RecordingUpdate();
+      final transport = FakeSubscriptionTransport([
+        fetchResponse(503),
+        fetchResponse(200, body: oneServerLink),
+      ]);
+      final id =
+          valueOf(
+            await SubscriptionRepository(
+              db,
+            ).createSubscription('https://panel.example.com/sub'),
+          ).providerId;
+      final server = await db
+          .into(db.servers)
+          .insert(
+            ServersCompanion.insert(
+              providerId: id,
+              rawLink: 'trojan://pw@server.test:443',
+              protocol: ServerProtocol.trojan,
+              name: 'Server',
+              host: 'server.test',
+              port: 443,
+              addedAt: DateTime.utc(2026),
+            ),
+          );
+      valueOf(
+        await SettingsRepository(db).setUpdateServer(SelectedServer(server)),
+      );
+      final container = makeContainer(
+        db,
+        overrides: [
+          geoGroupFetcherProvider.overrideWithValue(_NoGeoFiles()),
+          subscriptionTransportProvider.overrideWithValue(transport),
+          vpnServiceProvider.overrideWithValue(vpn),
+          windowsServicePresenceProvider.overrideWithValue(
+            const FakeWindowsServicePresence(WindowsServicePresence.running),
+          ),
+          appUpdateProvider.overrideWith(() => update),
+        ],
+      );
+      container.listen(refreshLifecycleProvider, (_, _) {});
+
+      vpn.reportBlock(on: true, linkRelay: true);
+      await fetches(transport, 1);
+      expect(transport.calls, hasLength(1));
+      expect(update.checks, 0);
+
+      vpn.emit(VpnStatus.connecting);
+      await pumpEventQueue();
+      vpn.emit(VpnStatus.connected);
+      await container.pump();
+      await pumpEventQueue();
+      expect(update.checks, 1);
+    });
 
     test('a resume finds the block taken off with the service gone', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;

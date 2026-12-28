@@ -8,19 +8,22 @@ part of 'refresh_lifecycle.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The foreground sweep and daily check share a gate. Android's
+/// The foreground sweep and the daily check, each behind its own gate of the
+/// Windows kill switch. Android's
 /// `BackgroundRefreshWorker` has its own lifecycle.
 
 @ProviderFor(refreshLifecycle)
 final refreshLifecycleProvider = RefreshLifecycleProvider._();
 
-/// The foreground sweep and daily check share a gate. Android's
+/// The foreground sweep and the daily check, each behind its own gate of the
+/// Windows kill switch. Android's
 /// `BackgroundRefreshWorker` has its own lifecycle.
 
 final class RefreshLifecycleProvider
     extends $FunctionalProvider<void, void, void>
     with $Provider<void> {
-  /// The foreground sweep and daily check share a gate. Android's
+  /// The foreground sweep and the daily check, each behind its own gate of the
+  /// Windows kill switch. Android's
   /// `BackgroundRefreshWorker` has its own lifecycle.
   RefreshLifecycleProvider._()
     : super(
@@ -55,4 +58,4 @@ final class RefreshLifecycleProvider
   }
 }
 
-String _$refreshLifecycleHash() => r'afec91ee066e7b4ca1d70703e99519947f62b989';
+String _$refreshLifecycleHash() => r'faaf2daa530cdf45c22b4d1c97110ffb3c766aa3';

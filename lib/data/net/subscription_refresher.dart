@@ -35,6 +35,7 @@ import 'retry_holds.dart';
 import 'routed_http_client.dart' show maximumRedirects;
 import 'subscription_client.dart';
 import 'subscription_move.dart';
+import 'update_route.dart' show ServerSearch;
 import 'update_routes.dart' show ProviderOwner;
 
 /// The success payload of a refresh. [retryAfter] carries a transient
@@ -147,6 +148,12 @@ class SubscriptionRefresher {
   /// With [letThrough] this one download goes past the kill switch, to the new
   /// address too, and the leave ends with it. The backup, profile and geo files
   /// wait.
+  ///
+  /// With [throughItsServers], for a press while the kill switch holds, the
+  /// provider's own servers may carry the refresh within that time. One that
+  /// brings no answer to keep is not recorded: the person is asked for the direct
+  /// way next.
+  ///
   /// The rules its answer brought wait, so a landed one leaves no validators and
   /// no time of a fetch, and the next refresh is due at once and answered in full.
   Future<Result<RefreshOutcome, RepositoryFailure>> refresh(
@@ -155,6 +162,7 @@ class SubscriptionRefresher {
     int scheduledTries = 0,
     RetryHold? held,
     FetchLeave? letThrough,
+    ServerSearch? throughItsServers,
   }) async {
     final isLetThrough = letThrough != null;
     final startedIn = _trafficSpell();
@@ -186,7 +194,10 @@ class SubscriptionRefresher {
         }
       }
 
-      final owner = ProviderOwner(providerId);
+      final owner = ProviderOwner(
+        providerId,
+        throughItsServers: throughItsServers,
+      );
       final elapsed = letThrough?.taken ?? (Stopwatch()..start());
       Duration timeLeft() => _transport.totalTimeout - elapsed.elapsed;
       final asked = <Uri>{};
@@ -323,6 +334,16 @@ class SubscriptionRefresher {
         letThrough.end = null;
       }
 
+      if (throughItsServers != null && !answer.read.outcome.accepted) {
+        return Ok(
+          RefreshOutcome(
+            providerId: providerId,
+            held: held,
+            failure: fetchFailureOf(answer.response.status),
+          ),
+        );
+      }
+
       final response = answer.response;
       final source = answer.source;
       var read = answer.read;
@@ -383,7 +404,7 @@ class SubscriptionRefresher {
       _Profile? profile;
       if (!isLetThrough && profileUrl != null) {
         await checkpoint();
-        profile = await _profileAt(providerId, profileUrl, source, timeLeft());
+        profile = await _profileAt(owner, profileUrl, source, timeLeft());
       }
       final now = _nowUtc();
       final heldNext = _holdAfter(response, read.outcome, held, now);
@@ -1027,7 +1048,7 @@ class SubscriptionRefresher {
   /// to the same bar as every other address a response names, and a body that
   /// names another address is not followed: one hop, or nothing.
   Future<_Profile?> _profileAt(
-    int providerId,
+    ProviderOwner owner,
     String url,
     NamingSource source,
     Duration within,
@@ -1036,7 +1057,7 @@ class SubscriptionRefresher {
 
     final response = await _transport.get(
       Uri.parse(url),
-      owner: ProviderOwner(providerId),
+      owner: owner,
       within: within,
     );
     final status = response.status;

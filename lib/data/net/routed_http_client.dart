@@ -67,7 +67,8 @@ class RoutedHttpClient {
   /// Asks for [url] by [route], following redirects itself, and hands the answer
   /// to [read]. A route that breaks at any hop has failed, and [failed] is given
   /// its error; it is given null for a hop the policy refuses, which is no fault
-  /// of the route. A silence of [stallTimeout] ends a hop.
+  /// of the route. A silence of [stallTimeout] ends a hop, and so does the end of
+  /// the route's own time to begin.
   Future<RouteAttempt<T>> fetch<T>(
     UpdateRoute route,
     Uri url, {
@@ -81,6 +82,15 @@ class RoutedHttpClient {
     required RouteAttempt<T> Function(Object? error, HopTrail trail) failed,
     HopTrail? hops,
   }) async {
+    final search = switch (route) {
+      RelayedUpdates(:final search) => search,
+      _ => null,
+    };
+    Duration limit() {
+      final left = search?.leftForTry;
+      return left != null && left < stallTimeout ? left : stallTimeout;
+    }
+
     var current = url;
     final trail = hops ?? HopTrail();
     for (var hop = 0; ; hop++) {
@@ -88,16 +98,17 @@ class RoutedHttpClient {
       trail.add(current);
       HttpClientRequest? request;
       try {
-        request = await obtain(route).getUrl(current).timeout(stallTimeout);
+        request = await obtain(route).getUrl(current).timeout(limit());
         request.followRedirects = false;
         request.headers.set(HttpHeaders.acceptHeader, '*/*');
         prepare(request.headers, hop);
-        final response = await request.close().timeout(stallTimeout);
+        final response = await request.close().timeout(limit());
         // The proxy's own word about its login, not the provider's.
         if (response.statusCode == HttpStatus.proxyAuthenticationRequired) {
           throw const HttpException('proxy authentication required');
         }
         if (!isFollowedRedirect(response.statusCode)) {
+          search?.downloadBegan();
           return await read(response, trail);
         }
 
@@ -111,7 +122,7 @@ class RoutedHttpClient {
           response.headers,
           hop < maximumRedirects ? next : null,
         );
-        await response.drain<void>().timeout(stallTimeout);
+        await response.drain<void>().timeout(limit());
         // A refused downgrade, an absent Location and an exhausted budget are
         // all transient: the caller keeps what it has and retries, never a
         // silent follow of a link we would not have dialled ourselves.

@@ -8,6 +8,27 @@ import 'package:glitch/data/sources/parsed_server.dart' show ServerProtocol;
 
 import 'fixtures.dart' show xrayCarriedLink;
 
+/// Adds a server of [host] on [link] to [providerId] and gives its id.
+Future<int> addServer(
+  AppDatabase store,
+  int providerId,
+  String host, {
+  required String link,
+  ServerProtocol protocol = ServerProtocol.vless,
+}) => store
+    .into(store.servers)
+    .insert(
+      ServersCompanion.insert(
+        providerId: providerId,
+        rawLink: link,
+        protocol: protocol,
+        name: host,
+        host: host,
+        port: 443,
+        addedAt: DateTime.utc(2026, 8, 2),
+      ),
+    );
+
 /// Adds made-up VLESS servers to [providerId], in list order with the list's
 /// order as their sort order. Ids run on from the store's last, so from 1 in an
 /// empty store.

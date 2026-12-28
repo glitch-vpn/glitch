@@ -1158,6 +1158,29 @@ void main() {
           expect(flow.step, AddConfigStep.noServers);
         });
 
+        test('one that waited for a connect is asked about once that '
+            'failed', () async {
+          answers = [
+            const Err(KillSwitchHolding()),
+            const Err(KillSwitchHolding()),
+          ];
+          var questions = 0;
+          final flow = newFlow(incoming: confirmation)
+            ..askToBypass =
+                (_, {last}) async =>
+                    ++questions == 1
+                        ? ordinaryDownload
+                        : (isCancelled: false, leave: FetchLeave({own}));
+
+          await flow.submit();
+
+          expect(questions, 2);
+          expect(leaves.map((leave) => leave?.origins), [
+            null,
+            {own},
+          ]);
+        });
+
         test('a link from outside goes with the leave, asked once', () async {
           final questions = <String>[];
           final flow = newFlow(incoming: confirmation)

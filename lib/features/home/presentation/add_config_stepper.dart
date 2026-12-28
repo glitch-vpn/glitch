@@ -892,7 +892,7 @@ HeldDownload? _watchHeldDownload(
         flow.killSwitchHolds ||
         offered && flow.noServers?.reason == NoServersReason.unreachable,
     offered: offered,
-    holds: ref.watch(windowsKillSwitchHoldsProvider),
+    holds: ref.watch(windowsDownloadsHeldProvider),
     last: flow.leave,
   );
 }
