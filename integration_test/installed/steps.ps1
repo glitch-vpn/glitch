@@ -36,9 +36,9 @@ function Start-Glitch([string]$Arguments, [string]$Program = $glitch) {
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\..\..\installer\inno\start_as_desktop_user.ps1" -File $Program -Arguments $Arguments
 }
 # seed.dart sets the app up, and says how it went.
-function Start-Seed([string]$Program, [string]$Mode, [string]$Engine, [string]$Subscription) {
-  $script:seeded = "$records\seed-$Mode-$Engine$($Subscription ? '-updates' : '').log"
-  Start-Glitch "$Mode $Engine `"$seeded`" $Subscription" $Program
+function Start-Seed([string]$Program, [string]$Mode, [string]$Engine, [string]$Rest, [string]$Name = "$Mode-$Engine") {
+  $script:seeded = "$records\seed-$Name.log"
+  Start-Glitch "$Mode $Engine `"$seeded`" $Rest" $Program
   Wait-Until { (Get-Content $seeded -Tail 1 -ErrorAction Ignore) -match '^(ready|failed)' } 60 | Should -BeTrue
   Get-Content $seeded -Tail 1 | Should -Be 'ready'
 }

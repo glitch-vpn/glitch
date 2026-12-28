@@ -35,6 +35,25 @@ BeforeAll {
     [Tray.Native]::SetCursorPos($place.X + $place.Width / 2, $place.Y + $place.Height / 2) | Should -BeTrue
     foreach ($button in 2, 4) { [Tray.Native]::mouse_event($button, 0, 0, 0, [UIntPtr]::Zero) }
   }
+
+  # What seed.dart does once it is told, with Kill switch on.
+  # Gives the moment before the app heard it.
+  function Tell-Glitch([string]$What) {
+    $moment = Get-Date
+    $script:told = @(Get-Content "$seeded.seen" -ErrorAction Ignore).Count
+    Set-Content "$seeded.new" $What
+    Move-Item "$seeded.new" "$seeded.do"
+    Wait-Until { -not (Test-Path "$seeded.do") } 5 | Should -BeTrue
+    $moment
+  }
+  # Waits until the app shows it, and gives the moment it did.
+  function Wait-Shown([string]$Pattern, [int]$Seconds) {
+    Wait-Until { (Get-Content "$seeded.seen" -Tail 1) -match $Pattern } $Seconds | Should -BeTrue -Because "'$Pattern' comes after: $(Get-Content "$seeded.seen" -Tail 5 | Out-String)"
+    [datetime]((Get-Content "$seeded.seen" -Tail 1) -replace '^(\S+ \S+) .*', '$1')
+  }
+  # What the app has shown since it was last told something.
+  function Read-Shown { Get-Content "$seeded.seen" | Select-Object -Skip $told }
+  function Disconnect-Glitch { Tell-Glitch disconnect; Wait-Shown ' disconnected, closed,' 10 }
 }
 
 # First, while the app has no data: with some the window mostly draws even where a second start breaks it.
@@ -81,28 +100,11 @@ Describe 'Updates with Kill switch on and no VPN' {
     Start-Capture updates
     # A list that anybody may read, of a server that is not there.
     $list = "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA/integration_test/installed/dead_servers.txt"
-    Start-Seed $glitch vpn xray $list
+    Start-Seed $glitch vpn xray $list updates
     $script:updatesClosed = [datetime](Select-String $seeded -Pattern '^Kill switch on at (.+)$').Matches[0].Groups[1].Value
     $script:service = (Get-Process glitch_vpn_core_service).Id
     $script:kestrel = (Select-String "$records\server.log" -Pattern '^Kestrel 02 is on port (\d+)$').Matches[0].Groups[1].Value
 
-    # Gives the moment before the app heard it.
-    function Tell-Glitch([string]$What) {
-      $moment = Get-Date
-      $script:told = @(Get-Content "$seeded.seen" -ErrorAction Ignore).Count
-      Set-Content "$seeded.new" $What
-      Move-Item "$seeded.new" "$seeded.do"
-      Wait-Until { -not (Test-Path "$seeded.do") } 5 | Should -BeTrue
-      $moment
-    }
-    # Waits until the app shows it, and gives the moment it did.
-    function Wait-Shown([string]$Pattern, [int]$Seconds) {
-      Wait-Until { (Get-Content "$seeded.seen" -Tail 1) -match $Pattern } $Seconds | Should -BeTrue -Because "'$Pattern' comes after: $(Get-Content "$seeded.seen" -Tail 5 | Out-String)"
-      [datetime]((Get-Content "$seeded.seen" -Tail 1) -replace '^(\S+ \S+) .*', '$1')
-    }
-    # What the app has shown since it was last told something.
-    function Read-Shown { Get-Content "$seeded.seen" | Select-Object -Skip $told }
-    function Disconnect-Glitch { Tell-Glitch disconnect; Wait-Shown ' disconnected, closed,' 10 }
     function Connect-Glitch { Tell-Glitch connect; Wait-Until { (Open-Page) -eq $page } 20 | Should -BeTrue }
     # What the service holds of a relay: its connection to the server that carries the lists, and the port the app is given.
     function Get-Relay([string]$State) {
@@ -209,6 +211,67 @@ Describe 'Updates with Kill switch on and no VPN' {
     Stop-Process -Name glitch -Force -ErrorAction Ignore
     Uninstall-Glitch
     Remove-Item "$env:APPDATA\app.glitch.vpn", "$env:LOCALAPPDATA\app.glitch.vpn" -Recurse -Force
+  }
+}
+
+# The name is a root server's, for its address that never changes: DNS over HTTPS gives it to the app from the internet, and here
+# the PC has that address itself. The network's DNS server is Google's, which the PC takes too: its answer comes first.
+Describe 'A server given by a name, with Kill switch on' {
+  BeforeAll {
+    $serverName = 'a.root-servers.net'
+    $serverAddress = '198.41.0.4'
+    $networkDns = '8.8.8.8'
+    # The runner reaches GitHub by its own DNS server. installed.yml gives it back from this file when the checks are cut off.
+    $script:dnsBefore = Get-DnsClientServerAddress -InterfaceIndex $ethernet -AddressFamily IPv4
+    $dnsBefore | Select-Object InterfaceIndex, ServerAddresses | Export-Clixml "$records\dns-before.xml"
+
+    # Without the first an added address ends DHCP, and with it the runner's own. Azure answers for every address, so Windows
+    # would take each of these for a duplicate.
+    netsh interface ipv4 set interface $ethernet dhcpstaticipcoexistence=enabled
+    Set-NetIPInterface -InterfaceIndex $ethernet -AddressFamily IPv4 -DadTransmits 0
+    foreach ($address in $serverAddress, $networkDns) {
+      netsh interface ipv4 add address $ethernet "$address/32" store=active skipassource=true
+      Wait-Until { (Get-NetIPAddress $address -ErrorAction Ignore).AddressState -eq 'Preferred' } 10 | Should -BeTrue -Because "the PC has $address"
+    }
+    $script:namedServer = Start-Process dart "run integration_test/installed/named_server.dart $serverName $serverAddress $networkDns" -WindowStyle Hidden -PassThru -RedirectStandardOutput "$records\named-server.log" -RedirectStandardError "$records\named-server-errors.log"
+    Wait-Until { Select-String "$records\named-server.log" -Pattern '^Named 03 is ' } 60 | Should -BeTrue
+    $script:namedPage = (Select-String "$records\named-server.log" -Pattern '^Named 03 answers: (.+)$').Matches[0].Groups[1].Value
+    $script:namedLink = (Select-String "$records\named-server.log" -Pattern '^Named 03 is (.+)$').Matches[0].Groups[1].Value
+    $namedLink | Should -BeLike "*@${serverName}:*"
+    function Read-Address([string]$Dns) { (Resolve-DnsName $serverName -Type A -Server $Dns -DnsOnly).IPAddress }
+    Read-Address 127.0.0.1 | Should -Be $serverAddress
+    Read-Address $networkDns | Should -Be '192.0.2.1'
+
+    Install-Glitch seed-setup
+    Start-Seed $glitch vpn xray told named
+    Wait-Until { (Open-Page) -eq $page } 15 | Should -BeTrue
+  }
+
+  Context 'on <_>' -ForEach xray, mihomo {
+    BeforeAll { $script:engine = $_ }
+
+    # xray turns to the other address once two probes of the false one have failed, 11 seconds after the start.
+    It 'connects and opens a page where <network>' -ForEach @(
+      @{ network = "the PC's only DNS server is a program of its own"; dns = '127.0.0.1'; seconds = 15 }
+      @{ network = "the network's DNS gives a false address for it, and first"; dns = '8.8.8.8'; seconds = 30 }
+    ) {
+      Disconnect-Glitch
+      Set-DnsClientServerAddress -InterfaceIndex $ethernet -ServerAddresses $dns
+      Clear-DnsClientCache
+      Tell-Glitch "connect $engine $namedLink"
+      $opened = Wait-Until { (Open-Page) -eq $namedPage } $seconds
+      $opened | Should -BeTrue -Because "the app showed: $(Read-Shown | Out-String)"
+    }
+  }
+
+  AfterAll {
+    Set-DnsClientServerAddress -InterfaceIndex $ethernet -ServerAddresses $dnsBefore.ServerAddresses
+    Stop-Process -Name glitch -Force -ErrorAction Ignore
+    Uninstall-Glitch
+    Remove-Item "$env:APPDATA\app.glitch.vpn", "$env:LOCALAPPDATA\app.glitch.vpn" -Recurse -Force
+    # Ends dart's own child too, which holds the two DNS servers.
+    taskkill.exe /PID $namedServer.Id /T /F
+    foreach ($address in $serverAddress, $networkDns) { netsh interface ipv4 delete address $ethernet $address }
   }
 }
 
