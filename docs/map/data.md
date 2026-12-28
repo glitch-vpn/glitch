@@ -672,20 +672,32 @@ break device counting when a provider moves domains.
   or a space is refused at parse), an `https` one through a TLS dial of the proxy, and SOCKS5 through
   `connectThroughSocks5`, which sends the target's name to the proxy so the lookup is its own. `server`
   goes through the selection stored with it (`AppPreferences.updateServer`, written with the choice by
-  `setUpdateServer`; `setUpdateRoute` refuses it): one server's link, or the best of a provider's servers or
-  of every server by `VpnService.measurePings` on the pinned engine, at most three tried in turn
-  (`maximumServerAttempts`); none alive is `UnusableUpdateRoute`. A server is reached through a loopback
-  relay the core opens for its link (`ServerRelayRoutes`, the route `RelayedUpdates`): kept for 45
-  seconds, inside the 60 the core keeps an unused one, one open shared by downloads made together. A
-  relay that is replaced, or whose download failed, is retired, never closed on the spot: a
-  download may still hold its connection and the core closes it once it has been idle. The next request
-  closes the retired relays that have been retired for as long as the core keeps an idle one, so they do
-  not hold one of the core's few slots, and closing the routes closes the rest. The ranking of a pool is kept as long as a relay, so one refresh
-  measures it once. An explicit choice never falls back to direct: a proxy that cannot be dialled fails
+  `setUpdateServer`; `setUpdateRoute` refuses it): one server's link, or those of a provider or
+  of every provider, at most three tried in turn
+  (`maximumServerAttempts`); none alive is `UnusableUpdateRoute`. A download needs a server that works, not the best one, so
+  of a pool of any size eight are asked (`maximumCandidates`; the person, 2026-12-28: a subscription can hold 4,000):
+  the one used last, those with the best stored pings, then others, of different hosts before several of one
+  (`likeliestServersFirst`). They are pinged together (`VpnService.measurePings` on the pinned engine), the first that answers
+  is taken and the pings of the rest end; when it fails the rest are asked again. Where none answers the next eight follow,
+  48 at the most (`maximumAsked`) and for half a minute of pings in all; a server that answers has the time of any download,
+  ten seconds of silence, fifteen for a geo file. Servers that did not answer
+  or brought nothing are asked in turns of their own, since the first that answers is taken, and these alternate with turns of
+  those not tried yet: a pool whose best eight are blocked is gone through, 24 new ones a download, and after a try without a
+  network the servers that worked come by the second turn. Both kinds go by the list sorted by the last ping, not by when a
+  server was asked (the person, 2026-12-28), and one server of a turn of those that gave nothing is tried where others follow.
+  With those not tried yet stand the server the session is on, one that answered a ping after it gave nothing, and one that
+  carried a download and has not failed one or been silent twice since. The memory is kept while the app runs; once all had
+  their turn they begin anew. A server is reached through a loopback
+  relay the core opens for its link (`ServerRelayRoutes`, the route `RelayedUpdates`): one for each server,
+  shared by every download through it for as long as one is on it, then kept for 45
+  seconds, inside the 60 the core keeps an unused one. Two at once would greet a WireGuard or AmneziaWG server with the same
+  keys, and it answers only the last, so the first download would stall. Every download gives its route back
+  (`letGo`), and the last one closes the relay where it failed. Which of a pool answered first is kept as long as a relay, so one refresh
+  asks it once; that none did, or that the one which did failed, is not kept, since the next press may find the network back. An explicit choice never falls back to direct: a proxy that cannot be dialled fails
   the download, and a chosen proxy whose stored address reads as none, or a server no relay opens
   through, is `UnusableUpdateRoute`, which dials nothing. **`directly` falls back**, in Standard and in Advanced
   alike, since it is also what a person who chose nothing has: after a download the direct route failed, the
-  owner's servers by ping, one not measured after those that answered, at most three, stopping at the first that
+  owner's servers, asked as a pool is, one not measured only where none answered, at most three, stopping at the first that
   does not fail, and an owner with none leaves the failure as it was. The owner is the provider for its
   subscription, its `fallback-url`, its `autorouting` profile and the geo files its group names, and
   the user for the groups made from a routing link and the geo addresses the user typed (a subscription

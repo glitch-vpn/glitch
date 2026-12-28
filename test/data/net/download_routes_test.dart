@@ -26,12 +26,15 @@ import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/server_relay.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/kill_switch_hold.dart';
 import '../../support/provider_container.dart';
 import '../../support/results.dart';
+import '../../support/spent_time.dart';
 
 String _linkOf(String host) => 'vless://uuid@$host:443';
 
@@ -144,7 +147,7 @@ void main() {
 
       expect(attempts.first, const DirectUpdates());
       expect(attempts.skip(1), everyElement(isA<RelayedUpdates>()));
-      expect(hostsRelayed(), ['alpha-2.example.com', 'alpha-1.example.com']);
+      expect(hostsRelayed(), ['alpha-1.example.com', 'alpha-2.example.com']);
     });
 
     test(
@@ -160,7 +163,7 @@ void main() {
     );
 
     test(
-      'falls back to the provider\'s servers in Standard, best by ping',
+      'falls back to the provider\'s servers in Standard, as they answer',
       () async {
         answerWith({
           'alpha-1.example.com': 80,
@@ -174,9 +177,9 @@ void main() {
         expect(attempts.first, const DirectUpdates());
         expect(attempts.skip(1), everyElement(isA<RelayedUpdates>()));
         expect(hostsRelayed(), [
+          'alpha-1.example.com',
           'alpha-2.example.com',
           'alpha-3.example.com',
-          'alpha-1.example.com',
         ]);
       },
     );
@@ -200,8 +203,8 @@ void main() {
       () async {
         await tried(ProviderOwner(alphaId));
 
-        expect(vpn.pingedForCut, [false]);
-        expect(vpn.pingedLinks.single, [
+        expect(vpn.pingedForCut, everyElement(isFalse));
+        expect(vpn.pingedLinks.first, [
           for (final host in servers.keys)
             if (host.startsWith('alpha-')) _linkOf(host),
         ]);
@@ -214,7 +217,7 @@ void main() {
       () async {
         await tried(const UserOwner());
 
-        expect(vpn.pingedLinks.single, [
+        expect(vpn.pingedLinks.first, [
           _linkOf('own-1.example.com'),
           _linkOf('own-2.example.com'),
         ]);
@@ -222,12 +225,12 @@ void main() {
       },
     );
 
-    test('ranks through the user’s probe address', () async {
+    test('pings the user’s probe address', () async {
       await settings.setProbeAddress('https://probe.example.com/204');
 
       await tried(ProviderOwner(alphaId));
 
-      expect(vpn.pingedProbeUrls, ['https://probe.example.com/204']);
+      expect(vpn.pingedProbeUrls.toSet(), {'https://probe.example.com/204'});
     });
 
     test('goes through three servers at the most', () async {
@@ -323,15 +326,20 @@ void main() {
       },
     );
 
-    test('measures a pool once for the downloads of one refresh', () async {
-      await tried(ProviderOwner(alphaId));
+    test('asks a pool once for the downloads of one refresh', () async {
+      Future<void> download() =>
+          routes
+              .attempts(ProviderOwner(alphaId), _subscription)
+              .take(2)
+              .drain();
+      await download();
       now = now.add(const Duration(seconds: 10));
-      await tried(ProviderOwner(alphaId));
+      await download();
 
       expect(vpn.pingedLinks, hasLength(1));
 
       now = now.add(ServerRelayRoutes.reuseWindow);
-      await tried(ProviderOwner(alphaId));
+      await download();
 
       expect(vpn.pingedLinks, hasLength(2));
     });
@@ -341,7 +349,7 @@ void main() {
 
       await tried(ProviderOwner(alphaId));
 
-      expect(vpn.pingedEngines, [VpnEngine.mihomo]);
+      expect(vpn.pingedEngines.toSet(), {VpnEngine.mihomo});
       expect(vpn.relayEngines, everyElement(VpnEngine.mihomo));
     });
 
@@ -355,14 +363,11 @@ void main() {
     });
 
     test(
-      'leaves the relay of a server that did not connect to the core',
+      'closes the relay of a server that did not bring the download',
       () async {
         await tried(ProviderOwner(alphaId));
 
-        expect(vpn.openRelays, hasLength(DownloadRoutes.maximumServerAttempts));
-
-        await relays.close();
-
+        expect(vpn.relayLinks, hasLength(DownloadRoutes.maximumServerAttempts));
         expect(vpn.openRelays, isEmpty);
       },
     );
@@ -387,6 +392,391 @@ void main() {
         const UnusableUpdateRoute(UpdateRouteChoice.server),
         isA<RelayedUpdates>(),
       ]);
+    });
+  });
+
+  group('a pool of many servers', () {
+    String linkOf(int n, {String? host}) =>
+        'vless://uuid-$n@${host ?? 'many-$n.test'}:443?security=tls';
+    Future<void> addMany(int count, {String Function(int n)? hostOf}) =>
+        db.batch(
+          (batch) => batch.insertAll(db.servers, [
+            for (var n = 0; n < count; n++)
+              ServersCompanion.insert(
+                providerId: emptyId,
+                rawLink: linkOf(n, host: hostOf?.call(n)),
+                protocol: ServerProtocol.vless,
+                name: 'Many $n',
+                host: hostOf?.call(n) ?? 'many-$n.test',
+                port: 443,
+                addedAt: DateTime.utc(2026, 8, 2),
+              ),
+          ]),
+        );
+    String user(String link) => Uri.parse(link).userInfo;
+    void allAnswer(int count) =>
+        vpn.pingDelays = {for (var n = 0; n < count; n++) linkOf(n): 50};
+    Future<void> measured(int n, {int? ms}) => (db.update(db.servers)..where(
+      (row) => row.name.equals('Many $n'),
+    )).write(ServersCompanion(alive: Value(ms != null), lastPingMs: Value(ms)));
+    Future<void> download() =>
+        routes.attempts(ProviderOwner(emptyId), _subscription).take(2).drain();
+    Set<int> asked() => {
+      for (final link in vpn.pingedLinks.expand((links) => links))
+        int.parse(user(link).substring('uuid-'.length)),
+    };
+    Set<int> between(int first, int end) => {
+      for (var n = first; n < end; n++) n,
+    };
+
+    test('asks eight of four thousand where one of them answers', () async {
+      await addMany(4000);
+      allAnswer(4000);
+      await download();
+      expect(vpn.pingedLinks.single, hasLength(8));
+
+      vpn.pingedLinks.clear();
+      await chooseServer(const SelectedAllProviders());
+      await routes.attempts(const UserOwner(), _subscription).take(1).drain();
+      expect(vpn.pingedLinks.single, hasLength(8));
+    });
+
+    test('asks the server used last and the best known before the others, and '
+        'those that failed last', () async {
+      await addMany(12);
+      for (var n = 0; n < 6; n++) {
+        await measured(n);
+      }
+      await measured(8, ms: 90);
+      await measured(9, ms: 20);
+      final used =
+          await (db.select(db.servers)
+            ..where((row) => row.name.equals('Many 11'))).getSingle();
+      valueOf(await settings.setSelection(SelectedServer(used.id)));
+
+      await download();
+
+      expect(vpn.pingedLinks.first.map(user), [
+        for (final n in [11, 9, 8, 6, 7, 10, 0, 1]) 'uuid-$n',
+      ]);
+    });
+
+    test('asks different hosts before several servers of one', () async {
+      await addMany(30, hostOf: (n) => n < 24 ? 'one.test' : 'host-$n.test');
+
+      await download();
+
+      expect(vpn.pingedLinks.first.map(user), [
+        for (final n in [0, 24, 25, 26, 27, 28, 29, 1]) 'uuid-$n',
+      ]);
+    });
+
+    test(
+      'takes the first that answers and ends the pings of the rest',
+      () async {
+        await addMany(20);
+        vpn.holdPingRun = true;
+        final attempts = StreamIterator(
+          routes.attempts(ProviderOwner(emptyId), _subscription),
+        );
+        addTearDown(attempts.cancel);
+        await attempts.moveNext();
+        final next = attempts.moveNext();
+        while (vpn.pingedLinks.isEmpty) {
+          await Future<void>.delayed(Duration.zero);
+        }
+        vpn
+          ..emitPing(index: 2, alive: false)
+          ..emitPing(index: 5, alive: true, delayMs: 900);
+
+        expect(await next, isTrue);
+        expect(attempts.current, isA<RelayedUpdates>());
+        expect(vpn.pingSubscriptionCancelled, isTrue);
+        expect(user(vpn.relayLinks.single), 'uuid-5');
+      },
+    );
+
+    test('asks the rest again when the first that answered fails', () async {
+      await addMany(20);
+      allAnswer(20);
+      await tried(ProviderOwner(emptyId));
+
+      expect(vpn.pingedLinks.map((links) => links.length), [8, 7, 6]);
+      expect(vpn.relayLinks.map(user), ['uuid-0', 'uuid-1', 'uuid-2']);
+    });
+
+    test('goes on to the next eight where none answers, and never through the '
+        'whole list', () async {
+      await addMany(60);
+
+      expect(await tried(ProviderOwner(emptyId)), [const DirectUpdates()]);
+      expect(vpn.pingedLinks.map((links) => links.length), List.filled(6, 8));
+      expect(asked(), between(0, 48));
+
+      vpn.pingedLinks.clear();
+      await tried(ProviderOwner(emptyId));
+      expect(vpn.pingedLinks.first.map(user), [
+        for (var n = 48; n < 56; n++) 'uuid-$n',
+      ]);
+      expect(asked(), containsAll(between(48, 60)));
+      expect(asked(), containsAll(between(0, 8)), reason: 'then the oldest');
+    });
+
+    test('finds the one that lives behind the best known that died', () async {
+      await addMany(20);
+      for (var n = 0; n < 8; n++) {
+        await measured(n, ms: 10 + n);
+      }
+      vpn.pingDelays = {linkOf(15): 50};
+
+      expect(await tried(ProviderOwner(emptyId)), hasLength(2));
+      expect(vpn.relayLinks.map(user), ['uuid-15']);
+    });
+
+    test(
+      'puts one that answers and brings nothing behind the others',
+      () async {
+        await addMany(8);
+        allAnswer(8);
+        await tried(ProviderOwner(emptyId));
+        await tried(ProviderOwner(emptyId));
+        await tried(ProviderOwner(emptyId));
+
+        expect(vpn.relayLinks.map(user), [
+          for (final n in [0, 1, 2, 3, 4, 5, 6, 7]) 'uuid-$n',
+          'uuid-0',
+        ]);
+      },
+    );
+
+    test('keeps no failure for the next press', () async {
+      await addMany(3);
+      expect(await tried(ProviderOwner(emptyId)), [const DirectUpdates()]);
+
+      allAnswer(3);
+      now = now.add(const Duration(seconds: 1));
+
+      expect(await tried(ProviderOwner(emptyId)), hasLength(4));
+    });
+
+    test('goes by the last ping over every eight, those that gave nothing '
+        'too', () async {
+      await addMany(120);
+      // The slowest stands first in the store.
+      for (var n = 0; n < 60; n++) {
+        await measured(n, ms: 600 - n);
+      }
+      final byPing = [
+        for (var n = 59; n >= 0; n--) 'uuid-$n',
+        for (var n = 60; n < 120; n++) 'uuid-$n',
+      ];
+      List<String> links() => [
+        for (final links in vpn.pingedLinks) ...links.map(user),
+      ];
+
+      await tried(ProviderOwner(emptyId));
+      expect(links(), byPing.take(48));
+
+      for (final notTried in [48, 72]) {
+        vpn.pingedLinks.clear();
+        await tried(ProviderOwner(emptyId));
+        expect(links(), [
+          for (var from = 0; from < 24; from += 8) ...[
+            ...byPing.skip(notTried + from).take(8),
+            ...byPing.skip(from).take(8),
+          ],
+        ]);
+      }
+    });
+
+    group('after a try without a network', () {
+      /// The turn, from one, that found a server, null where none did.
+      Future<int?> turnThatFinds(UpdateOwner owner) async {
+        now = now.add(const Duration(minutes: 1));
+        vpn.pingedLinks.clear();
+        vpn.relayLinks.clear();
+        await routes.attempts(owner, _subscription).take(2).drain();
+        return vpn.relayLinks.isEmpty ? null : vpn.pingedLinks.length;
+      }
+
+      void onlyAnswer(Iterable<int> live) =>
+          vpn.pingDelays = {for (final n in live) linkOf(n): 50};
+
+      for (final (count, live) in [
+        (50, 5),
+        (200, 20),
+        (1000, 40),
+        (4000, 40),
+      ]) {
+        test('finds the $live of $count that answered before by the second '
+            'turn', () async {
+          await addMany(count);
+          for (var n = 0; n < live; n++) {
+            await measured(n, ms: 10 + n);
+          }
+          final owner = ProviderOwner(emptyId);
+          for (var tries = 1; tries <= 3; tries++) {
+            onlyAnswer([]);
+            expect(await turnThatFinds(owner), isNull);
+          }
+
+          onlyAnswer(between(0, live));
+          expect(await turnThatFinds(owner), lessThanOrEqualTo(2));
+        });
+      }
+
+      test('asks the server that carried the last download first', () async {
+        await addMany(200);
+        onlyAnswer([20]);
+        expect(await turnThatFinds(ProviderOwner(emptyId)), 3);
+        onlyAnswer([]);
+        await turnThatFinds(ProviderOwner(emptyId));
+
+        onlyAnswer([20]);
+        expect(await turnThatFinds(ProviderOwner(emptyId)), 1);
+      });
+
+      test('asks one that answered a ping by hand first', () async {
+        await addMany(200);
+        onlyAnswer([]);
+        await turnThatFinds(ProviderOwner(emptyId));
+        await (db.update(db.servers)
+          ..where((row) => row.name.equals('Many 30'))).write(
+          ServersCompanion(
+            alive: const Value(true),
+            lastPingMs: const Value(900),
+            lastPingAt: Value(now.add(const Duration(seconds: 1))),
+          ),
+        );
+
+        onlyAnswer([30]);
+        expect(await turnThatFinds(ProviderOwner(emptyId)), 1);
+      });
+
+      test('asks the one the session is on first', () async {
+        await addMany(200);
+        onlyAnswer([]);
+        await turnThatFinds(ProviderOwner(emptyId));
+        final row =
+            await (db.select(db.servers)
+              ..where((row) => row.name.equals('Many 30'))).getSingle();
+        await settings.setConnectedServerIds([row.id]);
+        vpn
+          ..reportedStatus = VpnStatusUpdate.now(VpnStatus.connected)
+          ..reportedSelection = VpnServerSelection(
+            engine: 'xray',
+            strategy: '',
+            total: 1,
+            selected: VpnServerInfo(
+              index: 0,
+              name: row.name,
+              host: row.host,
+              port: row.port,
+              protocol: 'vless',
+            ),
+            servers: const [],
+            at: now,
+          );
+
+        onlyAnswer([30]);
+        expect(await turnThatFinds(ProviderOwner(emptyId)), 1);
+      });
+    });
+
+    test('goes through a pool whose best known are blocked for good, with '
+        'eight that answer every ping and bring nothing', () async {
+      await addMany(200);
+      for (var n = 0; n < 16; n++) {
+        await measured(n, ms: 10 + n);
+      }
+      vpn.pingDelays = {
+        for (var n = 8; n < 16; n++) linkOf(n): 10,
+        linkOf(199): 50,
+      };
+
+      var downloads = 0;
+      while (!vpn.relayLinks.contains(linkOf(199))) {
+        await tried(ProviderOwner(emptyId));
+        expect(++downloads, lessThan(12));
+      }
+      expect(
+        vpn.pingedLinks.map((links) => links.length),
+        everyElement(lessThanOrEqualTo(8)),
+      );
+    });
+
+    test('says nothing of the servers where the run was refused', () async {
+      await addMany(20);
+      vpn.pingRunFailed = true;
+      await tried(ProviderOwner(emptyId));
+      await tried(ProviderOwner(emptyId));
+
+      expect(asked(), between(0, 8));
+    });
+
+    group('by a clock', () {
+      late SpentTime time;
+      setUp(() => time = SpentTime());
+
+      Future<Duration> timeOf(
+        Future<void> Function(DownloadRoutes routes) download,
+      ) => time.of(
+        () => download(
+          DownloadRoutes(
+            settings: settings,
+            configs: configs,
+            resetter: resetter,
+            relays: relays,
+            vpn: vpn,
+            now: () => now,
+            newStopwatch: time.newStopwatch,
+          ),
+        ),
+      );
+
+      Future<void> hanging(
+        DownloadRoutes routes,
+        List<UpdateRoute> tried, {
+        required Duration silence,
+      }) => attemptAcross<void>(
+        routes.attempts(ProviderOwner(emptyId), _subscription),
+        (route, _) async {
+          tried.add(route);
+          if (route is RelayedUpdates) await Future<void>.delayed(silence);
+          return (outcome: null, end: AttemptEnd.failed);
+        },
+      );
+
+      for (final seconds in [10, 15]) {
+        test('three servers that hang have $seconds seconds of silence '
+            'each', () async {
+          await addMany(3);
+          allAnswer(3);
+          final tried = <UpdateRoute>[];
+
+          final took = await timeOf(
+            (routes) =>
+                hanging(routes, tried, silence: Duration(seconds: seconds)),
+          );
+
+          expect(tried.skip(1), hasLength(3));
+          expect(took, Duration(seconds: 3 * seconds));
+        });
+      }
+
+      for (final count in [1, 50, 4000]) {
+        test('$count servers that never answer hold a download for half a '
+            'minute at the most', () async {
+          await addMany(count);
+          vpn.holdPingRun = true;
+
+          final took = await timeOf(
+            (routes) =>
+                routes.attempts(ProviderOwner(emptyId), _subscription).drain(),
+          );
+          expect(took, Duration(seconds: count == 1 ? 10 : 30));
+        });
+      }
     });
   });
 
@@ -616,7 +1006,7 @@ void main() {
       expect(attempts, isNot(contains(const DirectUpdates())));
     });
 
-    test('goes through the best server of one provider\'s Auto', () async {
+    test('goes through one provider\'s Auto as its servers answer', () async {
       answerWith({
         'alpha-1.example.com': 90,
         'alpha-2.example.com': 30,
@@ -627,15 +1017,15 @@ void main() {
       final attempts = await tried(const UserOwner());
 
       expect(attempts, everyElement(isA<RelayedUpdates>()));
-      expect(hostsRelayed(), ['alpha-2.example.com', 'alpha-1.example.com']);
-      expect(vpn.pingedLinks.single, [
+      expect(hostsRelayed(), ['alpha-1.example.com', 'alpha-2.example.com']);
+      expect(vpn.pingedLinks.first, [
         for (final host in servers.keys)
           if (host.startsWith('alpha-')) _linkOf(host),
       ]);
     });
 
     test(
-      'goes through the best of every server across providers, the user\'s included',
+      'goes through every server across providers, the user\'s included',
       () async {
         answerWith({
           'alpha-1.example.com': 90,
@@ -648,10 +1038,10 @@ void main() {
 
         expect(hostsRelayed(), [
           'own-2.example.com',
-          'beta-1.example.com',
           'alpha-1.example.com',
+          'beta-1.example.com',
         ]);
-        expect(vpn.pingedLinks.single, hasLength(servers.length));
+        expect(vpn.pingedLinks.first, hasLength(servers.length));
       },
     );
 
@@ -866,7 +1256,7 @@ void main() {
                 .attempts(ProviderOwner(alphaId), _subscription)
                 .toList();
         expect(later, hasLength(4));
-        expect(vpn.pingedLinks, hasLength(2));
+        expect(vpn.pingedLinks[1], vpn.pingedLinks[0]);
       },
     );
 

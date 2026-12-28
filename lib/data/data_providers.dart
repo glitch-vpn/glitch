@@ -330,6 +330,7 @@ UpdateRoutes updateRoutes(Ref ref) {
         () => ref.mounted && ref.read(windowsAutomaticTrafficAllowedProvider),
     mayPassTunnel:
         () => ref.mounted && ref.read(windowsTrafficPastTunnelAllowedProvider),
+    newStopwatch: ref.watch(newStopwatchProvider),
   );
   whenTrafficPastTunnelEnds(ref, routes.stopPinging);
   return routes;

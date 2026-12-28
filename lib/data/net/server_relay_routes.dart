@@ -14,17 +14,15 @@ import 'update_route.dart';
 /// Turns a server's link into a route that downloads leave through, keeping the
 /// relay it opened for the next download.
 ///
-/// One relay is kept per link and engine. It is reused for [reuseWindow], which
-/// stays well inside [ServerRelay.idle]: the core closes a relay nobody
-/// connected to, and a download must not be handed one that is about to go. A
-/// later request opens another and stops handing out the one it replaces, and
-/// concurrent requests for one link share the open that is under way.
+/// One relay is kept per link and engine: every download through that server
+/// shares it for as long as one is on it, and it is reused for [reuseWindow]
+/// after the last. Two at once would each greet a WireGuard or AmneziaWG server
+/// with the same keys, and it answers only the last to greet it. The window stays
+/// well inside [ServerRelay.idle], after which the core closes a relay nobody is
+/// connected to: a download must not be handed one that is about to go.
 ///
-/// A relay that is no longer handed out is retired, never closed on the spot: a
-/// download may still hold its connection, and the core closes the relay once it
-/// has been idle for [ServerRelay.idle]. A retired relay is closed here only once
-/// it has been retired that long, so it does not hold one of the core's few
-/// relay slots past its use; [close] ends every one that is left.
+/// Whoever asked for a route gives it back with [letGo], and no relay is closed
+/// under a download.
 class ServerRelayRoutes {
   ServerRelayRoutes({
     required VpnService vpn,
@@ -37,61 +35,51 @@ class ServerRelayRoutes {
   final VpnService _vpn;
   final DateTime Function() _now;
   final _held = <_RelayKey, _HeldRelay>{};
-  final _retired = <_HeldRelay, DateTime>{};
 
   /// The route through [link], on the engine [engineMode] pins. A relay the core
   /// will not open, or whose address reads as none, is [UnusableUpdateRoute]: a
   /// download never goes round the server it was asked to go through.
   Future<UpdateRoute> routeThrough(String link, EngineMode engineMode) {
-    _closeLongRetired();
     final key = (link, engineMode);
     var held = _held[key];
-    if (held != null && _now().difference(held.openedAt) >= reuseWindow) {
-      _retire(held);
+    if (held != null &&
+        held.users == 0 &&
+        _now().difference(held.freeSince) >= reuseWindow) {
+      unawaited(held.close());
       held = null;
     }
-    return (_held[key] = held ?? _open(key)).route;
+    final given = _held[key] = held ?? _open(key);
+    given.users++;
+    return given.route;
   }
 
-  /// Stops handing out the relay [route] came from, after a download through it
-  /// failed, so the next request opens another. The relay stays open for
-  /// any other download on it, and a route already replaced changes nothing.
-  void discard(UpdateRoute route) {
-    for (final entry in _held.entries.toList()) {
-      if (identical(entry.value.resolved, route)) {
-        _held.remove(entry.key);
-        _retire(entry.value);
-      }
-    }
-  }
-
-  /// Closes every relay, the retired ones included.
-  Future<void> close() async {
-    final all = [..._held.values, ..._retired.keys];
-    _held.clear();
-    _retired.clear();
-    await Future.wait(all.map((held) => held.close()));
-  }
-
-  void _retire(_HeldRelay held) => _retired[held] = _now();
-
-  void _closeLongRetired() {
-    final now = _now();
-    final done = [
-      for (final entry in _retired.entries)
-        if (now.difference(entry.value) >= ServerRelay.idle) entry.key,
-    ];
-    for (final held in done) {
-      _retired.remove(held);
+  /// Takes back [route] from a download that is done with it. The last one done
+  /// closes the relay where its download [failed], so the next request opens
+  /// another.
+  void letGo(UpdateRoute route, {bool failed = false}) {
+    for (final held in [..._held.values]) {
+      if (!identical(held.resolved, route)) continue;
+      if (--held.users > 0) return;
+      held.freeSince = _now();
+      if (!failed) return;
+      _held.removeWhere((_, other) => identical(other, held));
       unawaited(held.close());
+      return;
     }
+  }
+
+  /// Closes every relay, whoever is on it.
+  Future<void> close() async {
+    final all = [..._held.values];
+    _held.clear();
+    await Future.wait(all.map((held) => held.close()));
   }
 
   _HeldRelay _open((String, EngineMode) key) {
     final (link, engineMode) = key;
     late final _HeldRelay held;
     held = _HeldRelay(
-      openedAt: _now(),
+      freeSince: _now(),
       opening: _vpn.openRelay(link, engine: engineFor(engineMode)),
       onUnusable: () {
         if (identical(_held[key], held)) _held.remove(key);
@@ -106,7 +94,7 @@ typedef _RelayKey = (String link, EngineMode engineMode);
 /// A relay being opened or open, and the route it gives.
 class _HeldRelay {
   _HeldRelay({
-    required this.openedAt,
+    required this.freeSince,
     required Future<Result<ServerRelay, RelayFailure>> opening,
     required void Function() onUnusable,
   }) {
@@ -114,7 +102,11 @@ class _HeldRelay {
     route = _routeOf(onUnusable);
   }
 
-  final DateTime openedAt;
+  /// The downloads on this relay.
+  int users = 0;
+
+  /// Since when none is.
+  DateTime freeSince;
   late final Future<ServerRelay?> _relay;
   late final Future<UpdateRoute> route;
 

@@ -66,6 +66,58 @@ final class ClockProvider
 
 String _$clockHash() => r'3f65ad34ac6fcd532de9004042bdf2ed2bd85b13';
 
+/// How a span is measured. A provider so that a test sets how long it took.
+
+@ProviderFor(newStopwatch)
+final newStopwatchProvider = NewStopwatchProvider._();
+
+/// How a span is measured. A provider so that a test sets how long it took.
+
+final class NewStopwatchProvider
+    extends
+        $FunctionalProvider<
+          Stopwatch Function(),
+          Stopwatch Function(),
+          Stopwatch Function()
+        >
+    with $Provider<Stopwatch Function()> {
+  /// How a span is measured. A provider so that a test sets how long it took.
+  NewStopwatchProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'newStopwatchProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$newStopwatchHash();
+
+  @$internal
+  @override
+  $ProviderElement<Stopwatch Function()> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  Stopwatch Function() create(Ref ref) {
+    return newStopwatch(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Stopwatch Function() value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Stopwatch Function()>(value),
+    );
+  }
+}
+
+String _$newStopwatchHash() => r'7e00baae636a45f4432b248399624ba813768686';
+
 /// The moment the widgets count their times from, read from [clock] afresh every
 /// minute: a day turns, an hour comes, and the device's clock or its time zone
 /// changes with no timer set for any of them. A tree nobody sees pauses its
