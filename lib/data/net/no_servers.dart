@@ -4,6 +4,7 @@
 
 import 'dart:convert';
 
+import '../../core/format/deadline.dart' show hasEnded;
 import '../../core/utils/untrusted_input.dart';
 import '../db/tables.dart';
 import '../repositories/notice_repository.dart' show refusalPlainText;
@@ -59,6 +60,7 @@ enum NoServersReason {
 class NoServers {
   const NoServers(
     this.reason, {
+    this.reasonOnceRefilled,
     this.failure,
     this.providerText,
     this.expiresAt,
@@ -73,6 +75,9 @@ class NoServers {
 
   final NoServersReason reason;
 
+  /// What else the answer stated, for spent traffic whose reset has come.
+  final NoServersReason? reasonOnceRefilled;
+
   /// The technical reason, for whoever writes to support; null when the
   /// provider answered as it should and the answer held no servers.
   final FetchFailure? failure;
@@ -83,6 +88,8 @@ class NoServers {
 
   /// A refusal can date the spent allowance without replacing the saved plan.
   final DateTime? expiresAt;
+
+  /// When the allowance comes back, a time still ahead as the answer came.
   final DateTime? refillAt;
 
   /// How many servers of the answer the app does not read, and their kinds
@@ -108,6 +115,18 @@ class NoServers {
   /// that the kill switch holds.
   final bool letThrough;
 
+  /// Whether the reset that the answer named has come and the plan still runs:
+  /// the allowance is no longer what stands in the way.
+  bool isRefilledAt(DateTime now) =>
+      refillAt != null &&
+      !refillAt!.isAfter(now) &&
+      (expiresAt == null || !hasEnded(expiresAt!, now));
+
+  NoServersReason reasonAt(DateTime now) =>
+      reason == NoServersReason.trafficUsed && isRefilledAt(now)
+          ? reasonOnceRefilled ?? reason
+          : reason;
+
   NoServers scheduled({
     required int tries,
     required DateTime? nextTryAt,
@@ -115,6 +134,7 @@ class NoServers {
     bool letThrough = false,
   }) => NoServers(
     reason,
+    reasonOnceRefilled: reasonOnceRefilled,
     failure: failure,
     providerText: providerText,
     expiresAt: expiresAt,
@@ -219,12 +239,12 @@ NoServers noServersIn({
       code != 429;
 
   final traffic = metadata.userinfo;
-  final reason = switch (code) {
+  NoServersReason reasonWhen({required bool isSpent}) => switch (code) {
     null => offline ? NoServersReason.offline : NoServersReason.unreachable,
     >= 500 || 408 || 429 => NoServersReason.providerDown,
     _ when saysDeviceLimit(headers) => NoServersReason.deviceLimit,
     _ when !(traffic?.expiresAt?.isAfter(now) ?? true) => NoServersReason.ended,
-    _ when traffic?.isSpentAt(now) ?? false => NoServersReason.trafficUsed,
+    _ when isSpent => NoServersReason.trafficUsed,
     402 => NoServersReason.paymentRequired,
     _
         when refused &&
@@ -237,6 +257,7 @@ NoServers noServersIn({
     _ => NoServersReason.empty,
   };
 
+  final reason = reasonWhen(isSpent: traffic?.isSpentAt(now) ?? false);
   final placeholders = body?.placeholders ?? const <String>[];
   final words =
       metadata.announce ??
@@ -245,9 +266,14 @@ NoServers noServersIn({
           : placeholders.join('\n'));
   return NoServers(
     reason,
+    reasonOnceRefilled:
+        reason == NoServersReason.trafficUsed
+            ? reasonWhen(isSpent: false)
+            : null,
     failure: failure,
     expiresAt: traffic?.expiresAt,
-    refillAt: metadata.refillAt,
+    refillAt:
+        metadata.refillAt?.isAfter(now) ?? false ? metadata.refillAt : null,
     providerText:
         words == null
             ? null

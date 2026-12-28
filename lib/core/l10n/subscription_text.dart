@@ -45,6 +45,14 @@ extension DeadlineText on SubscriptionDeadline {
   };
 }
 
+/// The moments that can change what is said of [subscription].
+List<DateTime?> deadlineMoments(SubscriptionWithProvider? subscription) => [
+  subscription?.expiresAt,
+  subscription?.refillAt,
+  subscription?.noServers?.expiresAt,
+  subscription?.noServers?.refillAt,
+];
+
 extension SubscriptionStateText on SubscriptionWithProvider {
   /// A specific answer can explain why a list still stands even when the
   /// refresh state alone would say the plan ended.
@@ -59,7 +67,8 @@ extension SubscriptionStateText on SubscriptionWithProvider {
         title: labels.noServers.deviceLimit,
         detail: null,
       ),
-      NoServersReason.trafficUsed when state != SubscriptionState.ok =>
+      NoServersReason.trafficUsed
+          when state != SubscriptionState.ok && !answer.isRefilledAt(now) =>
         spentTrafficWords(labels, answer, now),
       _ => null,
     };
@@ -74,6 +83,7 @@ extension SubscriptionStateText on SubscriptionWithProvider {
           expiresAt: expiresAt,
           now: now,
           usage: usageOf(this),
+          isRefilled: noServers?.isRefilledAt(now) ?? false,
         )) {
           ProviderExpiry(deadline: DeadlineLapsed()) => labels.expired,
           ProviderTrafficEnded() => labels.noServers.trafficUsed,

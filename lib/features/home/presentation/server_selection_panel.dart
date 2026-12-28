@@ -12,6 +12,7 @@ import '../../../core/ui/own_route.dart';
 import '../../../data/server_display_name.dart';
 import '../../../core/l10n/provider_fact_text.dart';
 import '../../../core/l10n/provider_name.dart';
+import '../../../core/l10n/subscription_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/empty_state.dart';
@@ -583,7 +584,7 @@ class _ProviderRow extends ConsumerWidget {
     final name = providerDisplayName(translations, provider);
     final fact = watchDated(
       ref,
-      [subscription?.expiresAt, subscription?.noServers?.expiresAt],
+      deadlineMoments(subscription),
       (now) => providerFactText(
         translations,
         group: ProviderWithServers(provider: provider, servers: group.servers),

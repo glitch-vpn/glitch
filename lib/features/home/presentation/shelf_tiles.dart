@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/deadline.dart' show DeadlineTone;
 import '../../../core/l10n/provider_fact_text.dart';
 import '../../../core/l10n/provider_name.dart';
+import '../../../core/l10n/subscription_text.dart';
 import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_motion.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -38,7 +39,7 @@ class ShelfTile {
     required this.id,
     required this.name,
     required this.factAt,
-    this.factTurnsAt,
+    this.factTurnsAt = const [],
     this.icon,
     this.pingMilliseconds,
     this.chosen = false,
@@ -53,8 +54,8 @@ class ShelfTile {
   /// The one fact under the name at a moment, which [watchFact] keeps true.
   final ProviderFactWords Function(DateTime now) factAt;
 
-  /// The moment [factAt] is said of; null for a fact no time changes.
-  final DateTime? factTurnsAt;
+  /// The moments that change [factAt]; none for a fact no time changes.
+  final List<DateTime?> factTurnsAt;
 
   /// The glyph before the name; Auto and Favourites have one.
   final IconData? icon;
@@ -70,7 +71,7 @@ class ShelfTile {
   final List<GlitchMenuItem>? menuItems;
 
   ProviderFactWords watchFact(WidgetRef ref) =>
-      watchDated(ref, [factTurnsAt], factAt);
+      watchDated(ref, factTurnsAt, factAt);
 }
 
 /// What a tile shows inside its box, the television's and the tablet's alike:
@@ -463,7 +464,7 @@ ShelfTile _groupTile(
         group.kind != ServerGroupKind.favourites &&
         (provider == null || !providerHasDefaultManualName(provider)),
     factAt: factAt,
-    factTurnsAt: subscription?.noServers?.expiresAt ?? subscription?.expiresAt,
+    factTurnsAt: deadlineMoments(subscription),
     pingMilliseconds: pingMilliseconds,
     chosen: chosen,
     menuItems:

@@ -20,10 +20,12 @@ void main() {
     FetchFailure? failure,
     DateTime? expiresAt,
     DateTime? refillAt,
+    NoServersReason? reasonOnceRefilled,
   }) => noServersWords(
     t,
     NoServers(
       reason,
+      reasonOnceRefilled: reasonOnceRefilled,
       failure: failure,
       expiresAt: expiresAt,
       refillAt: refillAt,
@@ -116,5 +118,17 @@ void main() {
       (title: 'Subscription expired', detail: null),
     );
     expect(wordsOf(NoServersReason.ended).title, 'Subscription expired');
+  });
+
+  test('a refusal does not call the traffic spent once its reset has come', () {
+    expect(
+      wordsOf(
+        NoServersReason.trafficUsed,
+        reasonOnceRefilled: NoServersReason.refused,
+        refillAt: now,
+        failure: const FetchFailure(FetchFailureKind.rejected, status: 410),
+      ),
+      (title: 'Rejected by the provider (410)', detail: null),
+    );
   });
 }

@@ -52,14 +52,6 @@ SubscriptionDeadline? _deadlineOf(
   );
 }
 
-/// The moments that can change a subscription's status.
-List<DateTime?> deadlineMoments(SubscriptionWithProvider subscription) =>
-    switch (subscription.state) {
-      SubscriptionState.ok => [subscription.expiresAt, subscription.refillAt],
-      SubscriptionState.paymentRequired => [subscription.expiresAt],
-      _ => [subscription.noServers?.expiresAt],
-    };
-
 SubscriptionStatus watchStatus(
   WidgetRef ref,
   SubscriptionWithProvider subscription,
