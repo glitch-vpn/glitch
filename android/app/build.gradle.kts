@@ -84,6 +84,9 @@ android {
         }
     }
 
+    // `--split-per-abi` also makes one APK with all three ABIs, from the same compiled Dart and core.
+    splits.abi.isUniversalApk = true
+
     signingConfigs {
         create("release") {
             keyAlias = keystoreProperties["keyAlias"] as String?
@@ -150,6 +153,18 @@ android {
         getByName("release") {
             jniLibs.srcDirs("src/release/jniLibs")
         }
+    }
+}
+
+// Android installs no APK over one with a higher version code, and an update leads from the universal APK to an ABI's
+// own, so every APK of a build carries one code. Flutter gives a split one 1000 to 4000 more than the universal one;
+// this runs after its plugin and wins. The base is above every code published with those additions;
+// .github/workflows/release.yml holds each APK to it.
+android.applicationVariants.configureEach {
+    if (flavorName != "github") return@configureEach
+    val sharedVersionCode = 10000 + versionCode
+    outputs.forEach { output ->
+        (output as com.android.build.gradle.api.ApkVariantOutput).versionCodeOverride = sharedVersionCode
     }
 }
 

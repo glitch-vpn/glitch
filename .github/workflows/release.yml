@@ -149,7 +149,8 @@ jobs:
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=../upload-keystore.jks\n' \
             "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
 
-      # One APK per ABI the core ships for, so a phone downloads one core; Play splits the AAB.
+      # One APK per ABI the core ships for, so a phone downloads one core, and the universal one with all three, which
+      # android/app/build.gradle.kts adds to the same build; Play splits the AAB.
       # The `github` flavour installs updates itself; the `play` flavour never does.
       - name: Build APKs
         run: flutter build apk --release --flavor github --split-per-abi --target-platform android-arm,android-arm64,android-x64
@@ -183,7 +184,45 @@ jobs:
           for abi in armeabi-v7a arm64-v8a x86_64; do
             cp "build/app/outputs/flutter-apk/app-${abi}-github-release.apk" "dist/apk/Glitch-${VERSION}-${abi}.apk"
           done
+          cp build/app/outputs/flutter-apk/app-github-release.apk "dist/apk/Glitch-${VERSION}-universal.apk"
           cp build/app/outputs/bundle/playRelease/app-play-release.aab "dist/aab/Glitch-${VERSION}.aab"
+
+      # Another ABI's folder would let a phone install a build that cannot load the core. A lower version code would keep
+      # an APK from installing over another or over an earlier release; 10000 is also in android/app/build.gradle.kts.
+      - name: The APKs carry the core for their ABIs and the release's version code
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          expected_code=$((10000 + RUN_NUMBER))
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          for name in armeabi-v7a arm64-v8a x86_64 universal; do
+            apk="dist/apk/Glitch-${VERSION}-${name}.apk"
+            [ -f "$apk" ] || { echo "::error::$apk is missing"; exit 1; }
+            case "$name" in
+              universal) expected='arm64-v8a armeabi-v7a x86_64' ;;
+              *) expected=$name ;;
+            esac
+            files=$(unzip -Z1 "$apk")
+            abis=$(sed -n 's|^lib/\([^/]*\)/.*|\1|p' <<< "$files" | LC_ALL=C sort -u | xargs)
+            cores=$(sed -n 's|^lib/\([^/]*\)/libglitchcore\.so$|\1|p' <<< "$files" | LC_ALL=C sort -u | xargs)
+            code=$("$aapt2" dump badging "$apk" | sed -n "s/^package:.* versionCode='\([0-9]*\)'.*/\1/p")
+            echo "$apk: version code $code, libraries for $abis, the core for $cores"
+            if [ "$abis" != "$expected" ] || [ "$cores" != "$expected" ]; then
+              echo "::error::$apk does not carry the core for exactly: $expected"
+              exit 1
+            fi
+            if [ "$code" != "$expected_code" ]; then
+              echo "::error::$apk has the version code $code, not $expected_code"
+              exit 1
+            fi
+          done
+          count=$(find dist/apk -type f | wc -l)
+          if [ "$count" -ne 4 ]; then
+            echo "::error::dist/apk holds $count files, not the four APKs"
+            exit 1
+          fi
 
       - name: The APKs carry the release key's certificate
         if: github.repository == 'glitch-vpn/glitch' && env.KEPT_BUILD == 'true'

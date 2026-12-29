@@ -14,9 +14,10 @@ Cutting a release on a machine: the `release` skill.
   installer and portable ZIP, the corresponding source archive, their SHA-256 sums and
   `release.json`, and the app's daily update check
   reads that asset (`releases/latest/download/release.json`, no GitHub API). The published names are
-  `Glitch-<version>-<abi>.apk`, `Glitch-<version>.exe`,
+  `Glitch-<version>-<abi>.apk`, `Glitch-<version>-universal.apk`, `Glitch-<version>.exe`,
   `Glitch-<version>-portable.zip` and `Glitch-<version>-sources.tar.gz`. `release.json`
-  records each APK's file name, and the app downloads that name. There is no S3 upload and
+  records the file name of each ABI's APK, and the app downloads that name, so an install of the universal APK is
+  updated to its ABI's own. There is no S3 upload and
   no DNS manifest.
 - A release is cut by pushing a tag, `v<version>`; CI builds the artefacts and attaches them to a
   draft GitHub release whose body comes from the version's notes (*Release notes*), and the workflow
@@ -30,6 +31,10 @@ Cutting a release on a machine: the `release` skill.
 - The run number orders the builds: a final tagged after its candidate has the higher `versionCode`, which
   Android needs to install it over the candidate. A re-run keeps its number, so a final that failed before a
   later candidate was tagged is tagged anew, not re-run.
+- Every APK of a release carries one `versionCode`, 10000 plus the run number: Android would refuse the universal APK
+  over an ABI's own, or an update from the one to the other, if the codes differed. `android/app/build.gradle.kts`
+  sets it over Flutter's own numbering of split APKs, and the release fails when an APK has another. The AAB carries the
+  run number alone.
 - A candidate's page is a GitHub pre-release, and `releases/latest` leaves those out: the update check offers it
   to nobody. A candidate's install is offered the final, and takes a later candidate by hand. Until a first
   final is published the address answers 404 with no redirect, and a candidate says it is up to date; a final
@@ -290,7 +295,9 @@ flutter build windows --release
 
 The Android builds name the three ABIs the core ships for (armeabi-v7a, arm64-v8a, x86_64). A build
 for any other ABI would install and fail to load the core. The GitHub release carries one APK per ABI,
-since the core is about 70 MB in each; Play splits the AAB by itself.
+since the core is about 70 MB in each, and one universal APK with all three for whoever does not know their ABI or
+passes the file on. The first command builds it too, as `app-github-release.apk`, without naming it in its output;
+Play splits the AAB by itself.
 
 The Inno script compiles with `ISCC.exe` (`AGENTS.local.md` says where it is); from Git Bash its
 `/D…` and `/O…` options need `MSYS2_ARG_CONV_EXCL='*'` (`windows-host`).
