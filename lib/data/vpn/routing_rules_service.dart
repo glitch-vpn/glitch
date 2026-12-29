@@ -123,21 +123,6 @@ class AssembledRouting {
   final List<RuleSupport> ruleSupport;
 }
 
-/// What a connect needs of the installed apps, from the rules it assembles.
-enum InstalledAppsNeed {
-  /// No whitelist is made: the mode is `proxy-all`, or no rule sends an app
-  /// through the tunnel.
-  none,
-
-  /// Only a provider's rules make the whitelist; without the installed apps
-  /// none is sent.
-  fallbackOnUnknown,
-
-  /// The user's own `app → proxy` rule in `direct-all` is the whitelist, and
-  /// dropping it unchecked would send that app outside the tunnel.
-  refuseOnUnknown,
-}
-
 /// This app's own package ids. A split tunnel never names them, from whatever
 /// rule: an allowed own process routes the engine's connection into the tunnel
 /// it carries. Also copied in `android/app/build.gradle.kts` (`applicationId`
@@ -465,34 +450,18 @@ class RoutingRulesService {
     );
   }
 
-  /// What the connect needs of the installed apps, given the [included] groups.
-  static InstalledAppsNeed installedAppsNeed(
-    List<RuleGroupWithRules> included,
-    CatchAll catchAll,
-  ) {
-    if (catchAll == CatchAll.proxyAll) return InstalledAppsNeed.none;
-    var needed = InstalledAppsNeed.none;
-    for (final group in included) {
-      for (final rule in group.rules) {
-        if (!_sendsAppThroughTunnel(rule)) continue;
-        if (group.group.providerId == null) {
-          return InstalledAppsNeed.refuseOnUnknown;
-        }
-        needed = InstalledAppsNeed.fallbackOnUnknown;
-      }
-    }
-    return needed;
-  }
-
-  /// The packages the [included] groups' rules send through the tunnel: the
-  /// ones whose installation [installedAppsNeed] asks about.
+  /// The packages the [included] groups' rules send through the tunnel, whose
+  /// installation the connect asks about. None in `proxy-all`, which makes no
+  /// whitelist.
   static Set<String> packagesSentThroughTunnel(
     List<RuleGroupWithRules> included,
+    CatchAll catchAll,
   ) => {
-    for (final group in included)
-      for (final rule in group.rules)
-        if (_sendsAppThroughTunnel(rule) && rule.value.trim().isNotEmpty)
-          rule.value.trim(),
+    if (catchAll == CatchAll.directAll)
+      for (final group in included)
+        for (final rule in group.rules)
+          if (_sendsAppThroughTunnel(rule) && rule.value.trim().isNotEmpty)
+            rule.value.trim(),
   };
 
   /// The apps the rules of the [included] groups name for the tunnel's list. In

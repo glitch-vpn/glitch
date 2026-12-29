@@ -1280,25 +1280,21 @@ class VpnService {
           preferences: preferences,
           engine: engine,
         );
-        final need =
+        final named =
             proxy == null
-                ? RoutingRulesService.installedAppsNeed(
+                ? RoutingRulesService.packagesSentThroughTunnel(
                   plan.groups,
                   plan.catchAll,
                 )
-                : InstalledAppsNeed.none;
+                : const <String>{};
         Set<String>? installedApps;
-        if (need != InstalledAppsNeed.none) {
-          final named = RoutingRulesService.packagesSentThroughTunnel(
-            plan.groups,
-          );
+        if (named.isNotEmpty) {
           switch (await _installedAppsSource.installedPackages(named)) {
             case Ok(:final value):
               installedApps = value;
-            case Err(failure: InstalledAppsCoreError())
-                when need == InstalledAppsNeed.refuseOnUnknown:
+            case Err(failure: InstalledAppsCoreError()):
               return const Err(TunnelSetupFailed());
-            case Err():
+            case Err(failure: InstalledAppsUnsupported()):
               break;
           }
         }

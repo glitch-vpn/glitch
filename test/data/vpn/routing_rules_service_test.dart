@@ -595,39 +595,18 @@ void main() {
                 routingRule(4, RuleKind.app, ' ', RuleOutcome.proxy),
               ],
             ),
-          ]);
+          ], CatchAll.directAll);
 
           expect(packages, {'com.in'});
         },
       );
 
-      test('the installed apps are needed only where a whitelist can form', () {
-        RuleGroupWithRules group(
-          RuleOutcome outcome, {
-          bool provider = false,
-        }) => ruleGroupWithRules(
-          provider: provider,
-          rules: [routingRule(1, RuleKind.app, 'com.app', outcome)],
-        );
-
-        InstalledAppsNeed need(RuleGroupWithRules g, CatchAll catchAll) =>
-            RoutingRulesService.installedAppsNeed([g], catchAll);
-
+      test('a proxy-all tunnel needs no list of installed apps', () {
         expect(
-          need(group(RuleOutcome.direct), CatchAll.directAll),
-          InstalledAppsNeed.none,
-        );
-        expect(
-          need(group(RuleOutcome.proxy, provider: true), CatchAll.directAll),
-          InstalledAppsNeed.fallbackOnUnknown,
-        );
-        expect(
-          need(group(RuleOutcome.proxy), CatchAll.proxyAll),
-          InstalledAppsNeed.none,
-        );
-        expect(
-          need(group(RuleOutcome.proxy), CatchAll.directAll),
-          InstalledAppsNeed.refuseOnUnknown,
+          RoutingRulesService.packagesSentThroughTunnel([
+            onList(['com.present']),
+          ], CatchAll.proxyAll),
+          isEmpty,
         );
       });
 
