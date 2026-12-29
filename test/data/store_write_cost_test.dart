@@ -378,7 +378,7 @@ void main() {
   );
 
   test(
-    'a ping save leaves the rule screens alone when Auto’s pool is within the cap',
+    'one ping batch updates rule previews once even below the Auto cap',
     () async {
       final database = AppDatabase(
         DatabaseConnection(
@@ -440,8 +440,8 @@ void main() {
       ]);
       await settle();
 
-      expect(supportEmissions, 0);
-      expect(previewEmissions, 0);
+      expect(supportEmissions, 1);
+      expect(previewEmissions, 1);
     },
   );
 

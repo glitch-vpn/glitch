@@ -256,10 +256,10 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   the core picks both. A ping the user pressed passes `checkCut`: a server that answered is then asked for
   some 20 KB over one connection and fails where the network cuts its connections before that, after 12 to
   20 seconds by its distance; a good one costs some 30 KB more. The core checks only through Google's two
-  `generate_204` pages, the default among them: with any other ping address there is no check. The pings the app begins by itself (a server just added,
-  a changed address, a download choosing its server) never pass it, so they
-  stay light on mobile data and such a server looks good to them. With an engine pinned in settings the ping
-  carries it: the core measures every link on that engine alone, and a link it cannot carry comes back not alive with the core's reason.
+  `generate_204` pages, the default among them. With any other ping address there is no check.
+  Pings the app starts for Auto, an add, an address change or a download stay light and skip
+  this check. With an engine pinned in settings the ping runs on that engine alone. Auto skips
+  links it cannot carry. A pressed ping reports them as failed.
   Under Auto Home sends each server to the engine that a connect to it alone would take (`enginesCarrying`), one run an engine
   (`measurePingsOnEngines`): left to itself the core tries xray, and takes mihomo only where xray lacks something, not where it refuses a link
   as unsafe, such as one that skips the certificate check. What no engine carries fails as before, and where the core refuses the check of the links no engine is passed.
@@ -281,13 +281,13 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   says nothing about its server, and the row keeps the number it had: Windows let nothing out, the name was not found
   this way, the link has the keys of the session's WireGuard or AmneziaWG tunnel and is not its server, or a
   start or a change of the Kill switch ended the run. Under a Kill switch that is on with no VPN up, a session that lost
-  its link among them, a ping the user asks for is made of every server whose link holds nothing but settings known to be
+  its link among them, a pressed ping and Auto's own ping use the service only for servers whose links hold nothing but settings known to be
   harmless (`holdsOnlyHarmlessSettings`, `docs/map/data.md`, *Downloads through a server past the Windows kill switch*),
   one without encryption too, so nothing leaves but the connections to the server and the lookup of its name. The rest are left as not measured, and a
   run that has one of them ends with the VPN. A press that leaves out every server it asked for answers `KillSwitchHolding`, «Connect first», while no VPN is up;
   over a session that lost its link, and where only some are left out, nothing is said, and the rows keep their number and wait for nothing. An Xray document with WireGuard is always
   left out: the core has the ping address itself looked up by the system for it, so under the switch it gives `not_measured` too.
-  A mihomo document never holds WireGuard, which is kept as an `awg://` link and is pinged. The app starts none by itself under it
+  A mihomo document never holds WireGuard, which is kept as an `awg://` link and is pinged. The following automatic runs do not start under the switch
   (`windowsAutomaticTrafficAllowed`), and what it began over a VPN ends with the VPN (`whenTrafficPastTunnelEnds`): the
   pings of a new server or a changed address, a diagnostics run, and a download, which gets no further route, ping or relay
   (`DownloadRoutes`). Downloads that a server carries past the switch ping up to eight for themselves, by the schedule too
@@ -684,16 +684,40 @@ verdicts before narrowing any Auto pool, including on a stored start. A failed c
 path. Diagnostics checks each relay's link under its own fingerprint and reports a failed check
 as a server error.
 
+Before connecting to an Auto that leaves servers out, even on a short list split between engines,
+Home checks whether ten servers (all on a shorter list) answered in the last six hours. Only
+servers an available engine can carry count, limited to the pinned engine if set. If too few
+answered, Home stops an open ping, counts again and pings the choice, recent answers first and the
+rest shuffled. After a Disconnect with the link down it shuffles and asks the whole choice regardless
+of age on each start until a server answers. An automatic change skips this step.
+Home stops at 50 answers, at two seconds if any answered, at the first answer thereafter or at six
+seconds. Cancellation has its own grace. Auto shows the results only once stored. With no
+answer it writes nothing. Even on error the start reads the choice, servers and rules again,
+unless another start or a Disconnect took over.
+
+While the app watches a connected Auto, ten seconds of lost link with a network start a check of
+the choice's stored servers outside the recorded session, even if the list has shrunk below 50.
+It yields to a running ping and waits up to 30 seconds for an answer. With a reply and the link
+still down, Home asks for a replacement that keeps the running routing groups and geo rules.
+The same routing digest can cover different subscription servers, so this is a pool change even
+when the digest matches. A recovered link, another start, a different choice or a lost network
+ends the attempt. A continuing outage, including one on the replacement, waits five minutes
+before trying again. A restored network or link or a new choice resets that wait.
+
 Every Auto, a provider's, Favourites', a group's and across providers, takes its pool from `poolHandedOver`
 (`lib/data/repositories/active_connection.dart`) by one rule:
 
 1. Take the best 50: the best last ping first, then unmeasured, then failed, ties in the store's
-   order (`serversByPing`). If an engine here carries every one of them, nothing is left out and the engine is
+   order (`serversByPing`). Where the cap cuts the list, take up to ten recent answers first, fastest
+   first across all providers. Recent means within six hours of the latest answer in the list. After
+   link loss, the start that found a reply reserves those places for that run, since even a fast
+   answer from minutes ago can belong to the silent pool. If an engine carries all 50, it is
    chosen by `sessionEngine`: the one that also carries what the rules name, xray when both do.
 2. Otherwise the engine is the one that carries the most, counted over the whole list, before the 50, xray on a
-   tie. The other one takes its place only with more than twice as many servers that are not known to have failed
-   their ping, so a list of dead servers does not win. Then what that engine cannot carry is left out, and the
-   best 50 of the rest go to it.
+   tie. When only the other engine has recent answers, it wins with ten of them, or one if this
+   start just checked the list. After link loss only replies to the new check count for this choice.
+   The other engine also wins with more than twice as many servers whose ping is not known to have
+   failed. Then the best 50 that the chosen engine carries go to it.
 3. Nothing measured decides more than that: no latency, no plain majority of the answering, which a few random
    timeouts in lists of like size would turn over at each refresh, and a session with it.
 
@@ -706,7 +730,7 @@ unanswered links stay eligible on a pinned engine. An empty pool reports the pro
 engines, or names the pinned engine when another engine could carry a link. A pinned server goes to
 the core for its own verdict.
 
-The connect hands over the kept servers in that same order, the best last ping first, and records their ids in it:
+The connect hands over the kept servers in that same order and records their ids in it:
 until an engine has measured its pool it sends everything through the first server, on mihomo for ten seconds after
 each connect and each change of the network. A list never measured keeps the store's order.
 When the cap drops servers, it recomputes the provider list and fingerprint from the providers that
@@ -1338,7 +1362,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 - The user starts a run (Settings › About › Support, «Collect diagnostics») and picks one provider,
   My own included; nothing starts it on its own.
 - The run's servers are all of the provider's up to `autoPoolSize` (50); above that, exactly 50: the selected
-  server when it is this provider's, then the provider's Auto pool by ping using the verdicts in hand,
+  server when it is this provider's, then the provider's Auto pool using the verdicts in hand,
   then the provider's other servers in their order to fill the sample (`diagnosticsServersOf`, chosen once
   by the controller and handed to `startDiagnostics`; the step's caption is arithmetic). The report says the provider's whole count (`serversTotal`) and how many the run
   checked (`serversChecked`); servers outside the run are not listed.

@@ -19,6 +19,7 @@ import '../data/data_providers.dart';
 import '../data/live_session.dart';
 import '../data/exit_country_learning.dart';
 import '../data/pending_removal_sweeper.dart';
+import '../features/home/application/home_notifier.dart';
 import '../i18n/translations.g.dart';
 import 'connect_failure_notice.dart';
 import 'background_refresh_host.dart';
@@ -101,6 +102,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     ref.watch(hotspotLifecycleProvider);
     ref.watch(quickActionsProvider);
     ref.watch(connectFailureNoticeProvider);
+    ref.watch(silentPoolProvider);
 
     ref.listen(connectionPhaseProvider, (_, _) => _sendNotificationTexts());
     ref.listen(connectedTunnelProvider, (_, _) => _sendNotificationTexts());

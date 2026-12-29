@@ -135,7 +135,13 @@ bool _isCutShort(String link, List<ParsedServer> servers) =>
     link.startsWith(servers.last.rawLink);
 
 class ConfigRepository {
-  ConfigRepository(this._db, this._active);
+  ConfigRepository(
+    this._db,
+    this._active, {
+    DateTime Function() clock = DateTime.now,
+  }) : _clock = clock;
+
+  final DateTime Function() _clock;
 
   final AppDatabase _db;
   final CarriedServers _active;
@@ -1056,7 +1062,7 @@ class ConfigRepository {
     Iterable<ServerPing> pings,
   ) => guardedWrite(() async {
     final write = await _db.transaction(() async {
-      final measuredAt = DateTime.now();
+      final measuredAt = _clock();
       final write = ++_pingWrites;
       for (final portion in pings.slices(_configWritePage)) {
         await _db.writeConfigRows(

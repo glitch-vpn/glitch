@@ -184,20 +184,60 @@ ConnectPool? connectPoolFor(
 /// At most how many servers a balancing pool hands the core.
 const autoPoolSize = 50;
 
-/// At most [autoPoolSize] servers of a balancing pool, in [serversByPing]'s
-/// order: the best last ping first, then unmeasured, then failed, the store's
-/// order among ties. An engine sends the first traffic through the first of
-/// them, before it has measured any. Where the cap drops servers, providers and
-/// the fingerprint are those of the servers kept.
-ConnectPool autoPoolOf(ConnectPool pool) {
+const _recentPlaces = 10;
+
+/// A full pool needs no check. Count only links a reply could put in it.
+List<SavedServer> serversToAsk(
+  ConnectPool choice,
+  ConnectPool pool,
+  DateTime now, {
+  required bool afterLoss,
+  required VpnEngine? pinned,
+  required Set<VpnEngine> available,
+  required LinkVerdicts verdicts,
+  required String? fingerprint,
+}) {
+  if (choice.servers.length == pool.servers.length) return [];
+  final engines = pinned == null ? candidateEngines(available) : {pinned};
+  final eligible = [
+    for (final server in choice.servers)
+      if (engines.any(
+        (engine) => engineCarries(
+          engine,
+          server.parsed,
+          verdicts,
+          fingerprint: fingerprint,
+        ),
+      ))
+        server.saved,
+  ];
+  if (eligible.length <= pool.servers.length) return [];
+  if (afterLoss) return eligible..shuffle();
+  final recent = recentlyAnswered(eligible, now: now);
+  if (recent.length >= _recentPlaces || recent.length == eligible.length) {
+    return [];
+  }
+  eligible.removeWhere(recent.contains);
+  eligible.shuffle();
+  return [...serversByPing(recent), ...eligible];
+}
+
+/// An engine can send its first traffic through the first server. A capped
+/// pool opens with recent answers, then takes the best last pings.
+ConnectPool autoPoolOf(ConnectPool pool, {Duration age = autoPingAge}) {
   final capped = pool.servers.length > autoPoolSize;
   final pooledOf = {for (final pooled in pool.servers) pooled.saved.id: pooled};
-  final best = [
-    for (final saved in serversByPing([
-      ...pool.savedServers,
-    ]).take(autoPoolSize))
-      pooledOf[saved.id]!,
-  ];
+  final ranked = serversByPing([...pool.savedServers]);
+  final order = <int>{
+    if (capped)
+      for (final server in recentlyAnswered(
+        ranked,
+        age: age,
+      ).take(_recentPlaces))
+        server.id,
+    for (final server in ranked) server.id,
+  };
+  final best = [for (final id in order.take(autoPoolSize)) pooledOf[id]!];
   final providerIds = {for (final server in best) server.saved.providerId};
   final providers = [
     for (final provider in pool.providers)
@@ -237,10 +277,14 @@ ConnectPool? poolHandedOver(
   required EngineMode mode,
   required LinkVerdicts verdicts,
   String? fingerprint,
+  bool afterLoss = false,
+  bool asked = false,
 }) {
   if (selection is SelectedServer) return pool;
   return narrowToEngine(
     pool,
+    afterLoss: afterLoss,
+    asked: asked,
     available: available,
     mode: mode,
     verdicts: verdicts,
@@ -347,7 +391,8 @@ Future<Map<String, Set<String>>> linkCheckBatchesFor(
 ///
 /// When an engine carries each of the best [autoPoolSize], they are the pool.
 /// Otherwise the engine that carries the most is taken, xray on a tie, counted
-/// before the cap; the other one only where it has more than twice as many
+/// before the cap. Only the other engine answering wins it the pool with ten
+/// replies, or one when this start checked. It also wins with over twice as many
 /// servers whose ping is not known to have failed, a margin a few timeouts do
 /// not cross. A pinned engine keeps what it carries, and one this build does not
 /// link leaves the choice to the connect, which refuses it.
@@ -364,13 +409,18 @@ ConnectPool? narrowToEngine(
   required EngineMode mode,
   required LinkVerdicts verdicts,
   String? fingerprint,
+  bool afterLoss = false,
+  bool asked = false,
 }) {
+  // A run is stored with one timestamp. Even a recent ping from before
+  // the loss can put the silent pool ahead of the server that just replied.
+  final age = afterLoss ? Duration.zero : autoPingAge;
   final linked = candidateEngines(available);
   bool? carries(VpnEngine engine, PooledServer server) =>
       verdicts.carries(engine, server.parsed.rawLink, fingerprint: fingerprint);
   ConnectPool? bestWhere(bool Function(PooledServer) keeps) {
     final kept = _keepWhere(pool, keeps);
-    return kept.servers.isEmpty ? null : autoPoolOf(kept);
+    return kept.servers.isEmpty ? null : autoPoolOf(kept, age: age);
   }
 
   if (engineFor(mode) case final pinned?) {
@@ -381,7 +431,7 @@ ConnectPool? narrowToEngine(
   if (pool.servers.any(
     (server) => linked.any((engine) => carries(engine, server) == null),
   )) {
-    return autoPoolOf(pool);
+    return autoPoolOf(pool, age: age);
   }
 
   final best = bestWhere(
@@ -402,7 +452,15 @@ ConnectPool? narrowToEngine(
       on(VpnEngine.mihomo).length > on(VpnEngine.xray).length
           ? (VpnEngine.mihomo, VpnEngine.xray)
           : (VpnEngine.xray, VpnEngine.mihomo);
-  final engine = answering(other) > answering(most) * 2 ? other : most;
+  final recent = recentlyAnswered(pool.savedServers, age: age).toSet();
+  int replies(VpnEngine engine) =>
+      on(engine).where((server) => recent.contains(server.saved)).length;
+  final needed = asked || afterLoss ? 1 : _recentPlaces;
+  final engine =
+      answering(other) > answering(most) * 2 ||
+              replies(most) == 0 && replies(other) >= needed
+          ? other
+          : most;
   return bestWhere((server) => carries(engine, server)!);
 }
 

@@ -91,6 +91,7 @@ ConnectPool _connectHands(
   String? globalFingerprint,
   String? xrayBalancerStrategy,
   String? mihomoBalancerStrategy,
+  bool asked = false,
 }) {
   final pool =
       connectPoolFor(
@@ -106,6 +107,7 @@ ConnectPool _connectHands(
     mode: mode,
     verdicts: verdicts,
     fingerprint: pool.fingerprint ?? globalFingerprint,
+    asked: asked,
   )!;
 }
 
@@ -2039,7 +2041,102 @@ void main() {
       },
     );
 
-    test('one measured server does not outweigh an unmeasured list', () {
+    test('Ping all keeps the fastest answers across subscription writes', () {
+      final start = DateTime.utc(2026, 12, 29);
+      ProviderWithServers group(int providerId, int first, DateTime savedAt) =>
+          ProviderWithServers(
+            provider: subscriptionProvider(providerId, 'Provider $providerId'),
+            servers: [
+              for (var id = first; id < first + 40; id++)
+                _pinged(
+                  id,
+                  id,
+                  providerId: providerId,
+                ).copyWith(lastPingAt: Value(savedAt)),
+            ],
+          );
+      final pool = _connectHands(const SelectedAllProviders(), [
+        group(1, 1, start),
+        group(2, 41, start.add(const Duration(seconds: 3))),
+      ]);
+      expect(pool.serverIds, [for (var id = 1; id <= 50; id++) id]);
+    });
+
+    test('a new answer leads the fifty until the whole list answers', () {
+      final today = DateTime.utc(2026, 12, 29);
+      final yesterday = today.subtract(const Duration(days: 1));
+      List<int> handed({required bool complete}) =>
+          _connectHands(
+            SelectedBalancer.ofProvider(manualProvider.id),
+            _groups([
+              for (var id = 1; id <= 300; id++)
+                _pinged(id, id == 300 ? 900 : id).copyWith(
+                  lastPingAt: Value(complete || id == 300 ? today : yesterday),
+                ),
+            ]),
+          ).serverIds;
+      expect(handed(complete: true), [for (var id = 1; id <= 50; id++) id]);
+      expect(handed(complete: false), [
+        300,
+        for (var id = 1; id < 50; id++) id,
+      ]);
+    });
+
+    for (final count in [51, 2]) {
+      test(
+        'a single recent reply beats $count old ones only after a check',
+        () {
+          final split = _splitProvider(xrayOnly: count, mihomoOnly: 1);
+          final selection = SelectedBalancer.ofProvider(manualProvider.id);
+          final groups = _groups([
+            for (final server in split.servers)
+              _withPing(server, server.id).copyWith(
+                lastPingAt: Value(
+                  DateTime.utc(2026, 12, server.id > count ? 29 : 28),
+                ),
+              ),
+          ]);
+          const available = {VpnEngine.xray, VpnEngine.mihomo};
+          final preview = _session(
+            selection,
+            groups,
+            available: available,
+            verdicts: split.verdicts,
+          );
+          expect(preview.serverIds, [
+            for (var id = 1; id <= count && id <= 50; id++) id,
+          ]);
+          final checked = _connectHands(
+            selection,
+            groups,
+            available: available,
+            verdicts: split.verdicts,
+            asked: true,
+          );
+          expect(checked.serverIds, [count + 1]);
+        },
+      );
+    }
+
+    test('ten recent answers keep the other engine without another check', () {
+      final split = _splitProvider(xrayOnly: 51, mihomoOnly: 10);
+      final pool = _session(
+        SelectedBalancer.ofProvider(manualProvider.id),
+        _groups([
+          for (final server in split.servers)
+            _withPing(server, server.id).copyWith(
+              lastPingAt: Value(
+                DateTime.utc(2026, 12, server.id > 51 ? 29 : 28),
+              ),
+            ),
+        ]),
+        available: {VpnEngine.xray, VpnEngine.mihomo},
+        verdicts: split.verdicts,
+      );
+      expect(pool.serverIds, [for (var id = 52; id <= 61; id++) id]);
+    });
+
+    test('a ping without a date does not outweigh an unmeasured list', () {
       final split = _splitProvider(xrayOnly: 10, mihomoOnly: 1);
       final pool = _session(
         SelectedBalancer.ofProvider(manualProvider.id),

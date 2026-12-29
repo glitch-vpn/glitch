@@ -294,7 +294,7 @@ final class HomeControllerProvider
   }
 }
 
-String _$homeControllerHash() => r'1238680cfd145bb106aad6f9b60a65928fb03bd7';
+String _$homeControllerHash() => r'd2eb91aacfbc17f22b78afc24f9aa874b94d432d';
 
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway
@@ -311,6 +311,57 @@ abstract class _$HomeController extends $Notifier<HomeState> {
             as $ClassProviderElement<
               AnyNotifier<HomeState, HomeState>,
               HomeState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(SilentPool)
+final silentPoolProvider = SilentPoolProvider._();
+
+final class SilentPoolProvider extends $NotifierProvider<SilentPool, void> {
+  SilentPoolProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'silentPoolProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$silentPoolHash();
+
+  @$internal
+  @override
+  SilentPool create() => SilentPool();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+}
+
+String _$silentPoolHash() => r'8441011c15b7394ba44c306d6338e64671c8abd2';
+
+abstract class _$SilentPool extends $Notifier<void> {
+  void build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<void, void>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<void, void>,
+              void,
               Object?,
               Object?
             >;

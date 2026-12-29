@@ -1709,7 +1709,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   A run keeps its results in memory
   (`UnstoredPings`; the groups stay the store's, and a server's ping badge reads that server's result over the stored number) and publishes them at most
   every `pingShowWindow`, never once per result; the store is written once when the run ends,
-  however it ends, and a run that delivered nothing writes nothing. Each shown result is tied to that
+  however it ends, and a run that delivered nothing writes nothing. Auto shows only stored results
+  and discards an entirely failed batch. Ping all stops it and starts its own run. Each shown result is tied to that
   write and leaves once the store has emitted after it, including when a later write cleared the ping,
   and a controller that is disposed or rebuilt while the run goes still drops or keeps them.
   A row in an open run shows the loader
