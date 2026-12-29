@@ -37,7 +37,11 @@ void main() {
   var fromPlay = false;
   var fromPlayThrows = false;
 
-  AppUpdateChecker checker({String running = '1.3.0'}) => AppUpdateChecker(
+  AppUpdateChecker checker({
+    String running = '1.3.0',
+    bool Function()? throughTunnel,
+  }) => AppUpdateChecker(
+    throughTunnel: throughTunnel,
     runningVersion: running,
     installedFromPlay: () async {
       if (fromPlayThrows) throw StateError('no install source');
@@ -199,6 +203,103 @@ void main() {
   );
 
   group('once a day for real', () {
+    test(
+      'a connect during a failed fetch brings the release on the second try',
+      () async {
+        var connected = false;
+        final updates = checker(throughTunnel: () => connected);
+        answer = () {
+          if (connected) return _release();
+          connected = true;
+          throw const SocketException('offline');
+        };
+        expect(await updates.checkDaily(), isA<UpdateCheckFound>());
+        expect(await updates.checkDaily(), isA<UpdateCheckSkipped>());
+        expect(fetches, 2);
+      },
+    );
+
+    test('a failed manual check leaves the automatic retry due', () async {
+      var connected = false;
+      final updates = checker(throughTunnel: () => connected);
+      answer = () => throw const SocketException('offline');
+      expect(await updates.checkDaily(), isA<UpdateCheckFailed>());
+      expect(await updates.checkNow(), isA<UpdateCheckFailed>());
+      connected = true;
+      answer = () => _release();
+      expect(await updates.checkDaily(), isA<UpdateCheckFound>());
+      expect(await updates.checkDaily(), isA<UpdateCheckSkipped>());
+      expect(fetches, 3);
+    });
+
+    test('a connect during Check now still gets the pending retry', () async {
+      var connected = false;
+      final updates = checker(throughTunnel: () => connected);
+      answer = () => throw const SocketException('offline');
+      expect(await updates.checkDaily(), isA<UpdateCheckFailed>());
+      late Future<UpdateCheckResult> onConnect;
+      answer = () {
+        connected = true;
+        onConnect = updates.checkDaily();
+        answer = _release;
+        throw const SocketException('offline');
+      };
+      expect(await updates.checkNow(), isA<UpdateCheckFound>());
+      expect(await onConnect, isA<UpdateCheckFound>());
+      expect(await updates.checkDaily(), isA<UpdateCheckSkipped>());
+      expect(fetches, 3);
+    });
+
+    test('a successful manual check settles the pending retry', () async {
+      var connected = false;
+      final updates = checker(throughTunnel: () => connected);
+      answer = () => throw const SocketException('offline');
+      expect(await updates.checkDaily(), isA<UpdateCheckFailed>());
+      answer = () => _release();
+      expect(await updates.checkNow(), isA<UpdateCheckFound>());
+      connected = true;
+      expect(await updates.checkDaily(), isA<UpdateCheckSkipped>());
+      expect(fetches, 2);
+    });
+
+    test('the switch and a successful check both stop a retry', () async {
+      var connected = false;
+      final updates = checker(throughTunnel: () => connected);
+      expect(await updates.checkDaily(), isA<UpdateCheckFound>());
+      connected = true;
+      expect(await updates.checkDaily(), isA<UpdateCheckSkipped>());
+      now = now.add(releaseCheckInterval);
+      connected = false;
+      answer = () => throw const SocketException('offline');
+      expect(await updates.checkDaily(), isA<UpdateCheckFailed>());
+      await settings.setAppUpdateChecks(false);
+      connected = true;
+      expect(await updates.checkDaily(), isA<UpdateCheckSkipped>());
+      expect(fetches, 2);
+    });
+
+    test('a failed check inside the tunnel does not get another try', () async {
+      final updates = checker(throughTunnel: () => true);
+      answer = () => throw const SocketException('offline');
+      expect(await updates.checkDaily(), isA<UpdateCheckFailed>());
+      expect(await updates.checkDaily(), isA<UpdateCheckSkipped>());
+      expect(fetches, 1);
+    });
+
+    test('a late retry counts for the next 24 hours', () async {
+      var connected = false;
+      final updates = checker(throughTunnel: () => connected);
+      answer = () => throw const SocketException('offline');
+      await updates.checkDaily();
+      now = now.add(const Duration(hours: 23));
+      connected = true;
+      expect(await updates.checkDaily(), isA<UpdateCheckFailed>());
+      now = now.add(const Duration(hours: 2));
+      connected = false;
+      expect(await updates.checkDaily(), isA<UpdateCheckSkipped>());
+      expect(fetches, 2);
+    });
+
     test('two overlapping calls fetch once', () async {
       now = now.add(const Duration(days: 2));
       final one = checker();

@@ -128,7 +128,7 @@ final class AppUpdateCheckerProvider
   }
 }
 
-String _$appUpdateCheckerHash() => r'cb95f36ea1e142ed1b41ed7786e38fecf6dd8513';
+String _$appUpdateCheckerHash() => r'0197a90ce2b15d3ae4cfbcc9d8fec0da0e6f18d1';
 
 /// Where «Update» leads: Google Play's page for an install from Play, in-app
 /// self-update for the GitHub Android flavour, and the release's page for

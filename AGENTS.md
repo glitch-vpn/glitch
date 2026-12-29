@@ -181,9 +181,10 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   show the network whom a download is from, or whose link holds a setting not known to be harmless, such as a DNS server to ask, carries none (`docs/map/data.md`, *Downloads through a server past the Windows kill switch*).
   On Windows, while the VPN service is not running, a connection attempt to an address that belongs to nobody
   (`192.0.2.1`, `2001:db8::1`), by the app where the Kill switch's filters are installed and by the core's ping, to
-  know whether they block. At most once a day, unless the user turns it
-  off in Settings, the latest release's `release.json` from the public repository's GitHub releases, read
-  by its download address with no identifier (B-0149). A diagnostics run the user starts for a
+  know whether they block. Unless turned off in Settings, the app reads the latest release's
+  `release.json` from the public repository's GitHub releases by its download address with no identifier
+  at most once a day (B-0149). On Windows, if that check failed outside the tunnel, the app tries once
+  more when the tunnel connects. A diagnostics run the user starts for a
   provider's support reaches that provider's servers and, through them only, check addresses the user
   can see and change; none of it leaves the device until the user saves or shares the report
   (`docs/map/vpn.md`, *Diagnostics for a provider's support*).

@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../data/data_providers.dart';
+import '../data/live_session.dart';
 import '../data/updates/app_update.dart';
 import '../data/vpn/windows_kill_switch.dart';
 
@@ -23,19 +24,25 @@ void refreshLifecycle(Ref ref) {
   var foreground = true;
   var running = false;
   var checking = false;
+  var throughTunnel = false;
 
   void reconcile() {
     final trafficAllowed =
         foreground && ref.read(windowsAutomaticTrafficAllowedProvider);
     final shouldRun = foreground && ref.read(windowsDownloadsAllowedProvider);
     final checksNow = trafficAllowed && !checking;
+    final tunnel =
+        defaultTargetPlatform == TargetPlatform.windows &&
+        ref.read(connectedTunnelProvider);
+    final connected = tunnel && !throughTunnel;
+    throughTunnel = tunnel;
     // A VPN that comes up over a chosen server's sweeps begins them anew: what
     // that server did not bring is asked for by the new way.
     if (shouldRun && (!running || checksNow)) scheduler.start();
     if (!shouldRun && running) scheduler.stop();
     running = shouldRun;
     checking = trafficAllowed;
-    if (checksNow) {
+    if (checksNow || trafficAllowed && connected) {
       unawaited(ref.read(appUpdateProvider.notifier).checkDaily());
     }
   }
@@ -46,6 +53,9 @@ void refreshLifecycle(Ref ref) {
   }
 
   ref.listen(windowsDownloadsAllowedProvider, (_, _) => reconcile());
+  if (defaultTargetPlatform == TargetPlatform.windows) {
+    ref.listen(connectedTunnelProvider, (_, _) => reconcile());
+  }
   for (final passes in [
     windowsDownloadsKnownToPassProvider,
     windowsChosenServerCarriesProvider,

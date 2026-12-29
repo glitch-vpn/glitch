@@ -2,12 +2,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
@@ -76,6 +79,50 @@ void main() {
 
   AppUpdateState state() => container.read(appUpdateProvider);
   AppUpdate notifier() => container.read(appUpdateProvider.notifier);
+
+  for (final platform in [TargetPlatform.windows, TargetPlatform.android]) {
+    test(
+      'the release checker follows tunnel and traffic changes on ${platform.name}',
+      () async {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        var connected = false;
+        var allowed = true;
+        final scope = ProviderContainer.test(
+          overrides: [
+            settingsRepositoryProvider.overrideWithValue(
+              SettingsRepository(db),
+            ),
+            noticeRepositoryProvider.overrideWithValue(NoticeRepository(db)),
+            appVersionProvider.overrideWithValue('1.0.0'),
+            connectedTunnelProvider.overrideWith((_) => connected),
+            windowsAutomaticTrafficAllowedProvider.overrideWith((_) => allowed),
+          ],
+        );
+        final updates = scope.read(appUpdateCheckerProvider);
+        var attempts = 0;
+        await HttpOverrides.runZoned(
+          () async {
+            expect(await updates.checkDaily(), isA<UpdateCheckFailed>());
+            connected = true;
+            allowed = false;
+            scope.invalidate(connectedTunnelProvider);
+            scope.invalidate(windowsAutomaticTrafficAllowedProvider);
+            expect(await updates.checkDaily(), isA<UpdateCheckSkipped>());
+            allowed = true;
+            scope.invalidate(windowsAutomaticTrafficAllowedProvider);
+            await updates.checkDaily();
+            expect(attempts, platform == TargetPlatform.windows ? 2 : 1);
+            expect(await updates.checkDaily(), isA<UpdateCheckSkipped>());
+          },
+          createHttpClient: (_) {
+            attempts++;
+            throw const SocketException('offline');
+          },
+        );
+      },
+    );
+  }
 
   test(
     'the Windows kill switch leaves both update checks unattempted',

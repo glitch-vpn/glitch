@@ -5,7 +5,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show appFlavor;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -13,6 +13,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../core/result.dart';
 import '../../core/time/clock.dart';
 import '../data_providers.dart';
+import '../live_session.dart';
 import '../repositories/notice_repository.dart';
 import '../repositories/repository_failure.dart';
 import '../vpn/windows_kill_switch.dart';
@@ -62,6 +63,13 @@ AppUpdateChecker appUpdateChecker(Ref ref) => AppUpdateChecker(
   settings: ref.watch(settingsRepositoryProvider),
   notices: ref.watch(noticeRepositoryProvider),
   clock: ref.watch(clockProvider),
+  throughTunnel:
+      defaultTargetPlatform == TargetPlatform.windows
+          ? () =>
+              ref.mounted &&
+              ref.read(connectedTunnelProvider) &&
+              ref.read(windowsAutomaticTrafficAllowedProvider)
+          : null,
 );
 
 /// Where «Update» leads: Google Play's page for an install from Play, in-app

@@ -1266,9 +1266,14 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   `tableColumnWidthsProvider(table)` streams them. A new table is a `StoredTable` value, a column and a schema step.
 - Schema 45 adds `app_settings.app_update_checks` (default on: Settings › Notifications › App updates, which decides both
   the daily check and its notice), `last_app_update_check_at` and `app_update_shown_version`. `AppUpdateChecker`
-  (`data/updates/`) reads `release.json` through `fetchReleaseManifest` (https, 10 s, 64 KB, no identifier), at most once a
-  day while the switch is on (`checkDaily`; the time is stored before the fetch and a time that cannot be stored means no check, a failed attempt counts for the day, a stored time in the future counts as due, and calls that overlap share one fetch) and on «Check now» whatever the switch
-  says (`checkNow`). A newer version is recorded through `NoticeRepository.recordNewVersion`, the running one clears it;
+  (`data/updates/`) reads `release.json` through `fetchReleaseManifest` (https, 10 s, 64 KB, no identifier).
+  `checkDaily` runs at most once a day while the switch is on. It stores the time before the fetch,
+  skips the check if the write fails and treats a future time as due. Overlapping calls share one fetch.
+  On Windows a failed automatic check outside the tunnel gets one more try when the tunnel connects,
+  while automatic traffic is allowed. Neither proxy mode routes Dart's HTTP client through the VPN.
+  Android keeps the app outside its own VPN. «Check now» works whatever the setting (`checkNow`).
+  A successful manual check settles a pending retry. A failed one leaves it due.
+  A newer version is recorded through `NoticeRepository.recordNewVersion`, the running one clears it;
   an install from Google Play (`package_info_plus`' `installerStore`, `com.android.vending`) is told only when the file's
   `play` is true. `runDailyUpdateCheck(container)` in `app_update.dart` is the one call the Android background job makes; a version found there keeps its notes in the notice's `body` (`ReleaseManifest.storedNotes`), which `NoticeItem.releaseNotes` carries and `text` does not.
 - Schema 46 adds `app_settings.ending_notices`, which nothing reads, and `announcements_enabled` (default on: All
