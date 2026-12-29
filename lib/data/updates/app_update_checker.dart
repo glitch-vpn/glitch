@@ -67,10 +67,12 @@ class AppUpdateChecker {
     required NoticeRepository notices,
     required DateTime Function() clock,
     ReleaseFetcher fetch = fetchReleaseManifest,
+    bool Function()? throughTunnel,
   }) : _settings = settings,
        _notices = notices,
        _clock = clock,
-       _fetch = fetch;
+       _fetch = fetch,
+       _throughTunnel = throughTunnel;
 
   final String runningVersion;
   final Future<bool> Function() installedFromPlay;
@@ -78,37 +80,80 @@ class AppUpdateChecker {
   final NoticeRepository _notices;
   final DateTime Function() _clock;
   final ReleaseFetcher _fetch;
+  final bool Function()? _throughTunnel;
 
   Future<UpdateCheckResult>? _inFlight;
+  bool _retryOnConnect = false;
 
-  /// The automatic check: only while «App updates» is on, and once a day. A
-  /// stored time later than now is not a check made. The time is stored before
-  /// the fetch, so a second process that reads the store while this one waits
-  /// finds the day taken; a time that cannot be stored means no check.
+  /// Checks once a day while automatic checks are on. On Windows a failure
+  /// outside the tunnel gets one more try through it. A future time is ignored.
+  /// Storing the time before the fetch lets another process see the day taken.
+  /// If the time cannot be stored, the check waits.
   /// [windowFollows] says the foreground shows the window for what is found, so
   /// its notice arrives read.
-  Future<UpdateCheckResult> checkDaily({bool windowFollows = false}) =>
-      _once(() async {
-        final preferences = await _settings.read();
-        final last = preferences.lastAppUpdateCheckAt;
-        final now = _clock();
-        final due =
-            last == null ||
-            last.isAfter(now) ||
-            !now.isBefore(last.add(releaseCheckInterval));
-        if (!preferences.appUpdateChecks || !due) {
-          return const UpdateCheckSkipped();
-        }
-        final stored = await _settings.markAppUpdateChecked(now);
-        if (stored is Err) return const UpdateCheckSkipped();
+  Future<UpdateCheckResult> checkDaily({bool windowFollows = false}) => _once(
+    () async {
+      final preferences = await _settings.read();
+      final last = preferences.lastAppUpdateCheckAt;
+      final now = _clock();
+      final due =
+          last == null ||
+          last.isAfter(now) ||
+          !now.isBefore(last.add(releaseCheckInterval));
+      if (!preferences.appUpdateChecks) return const UpdateCheckSkipped();
+      if (!due) return _retry(windowFollows);
+      _retryOnConnect = false;
+      final stored = await _settings.markAppUpdateChecked(now);
+      if (stored case Err()) return const UpdateCheckSkipped();
+      final direct = _throughTunnel?.call() == false;
+      final result = await _check(windowFollows);
+      switch (result) {
+        case UpdateCheckFailed():
+          _retryOnConnect = direct;
+          // The connect may have shared this very fetch.
+          if (direct &&
+              _throughTunnel?.call() == true &&
+              (await _settings.read()).appUpdateChecks) {
+            return _retry(windowFollows);
+          }
+        case UpdateCheckFound() || UpdateCheckCurrent() || UpdateCheckSkipped():
+          break;
+      }
+      return result;
+    },
+  );
+
+  Future<UpdateCheckResult> _retry(bool windowFollows) async {
+    if (!_retryOnConnect || _throughTunnel?.call() != true) {
+      return const UpdateCheckSkipped();
+    }
+    switch (await _settings.markAppUpdateChecked(_clock())) {
+      case Err():
+        return const UpdateCheckSkipped();
+      case Ok():
+        if (_throughTunnel?.call() != true) return const UpdateCheckSkipped();
+        _retryOnConnect = false;
         return _check(windowFollows);
-      });
+    }
+  }
 
   /// The check the user asked for: it ignores the switch and the day.
   Future<UpdateCheckResult> checkNow({bool windowFollows = false}) =>
       _once(() async {
         await _settings.markAppUpdateChecked(_clock());
-        return _check(windowFollows);
+        final result = await _check(windowFollows);
+        switch (result) {
+          case UpdateCheckCurrent() || UpdateCheckFound():
+            _retryOnConnect = false;
+          case UpdateCheckFailed()
+              when _retryOnConnect && _throughTunnel?.call() == true:
+            if ((await _settings.read()).appUpdateChecks) {
+              return _retry(windowFollows);
+            }
+          case UpdateCheckSkipped() || UpdateCheckFailed():
+            break;
+        }
+        return result;
       });
 
   /// One check at a time: a call made while another runs takes its answer, so

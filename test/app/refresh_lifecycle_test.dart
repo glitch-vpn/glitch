@@ -23,6 +23,7 @@ import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/subscription_body.dart';
 import 'package:glitch/data/updates/app_update.dart';
+import 'package:glitch/data/updates/app_update_checker.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
@@ -129,6 +130,55 @@ void main() {
   }
 
   group('the refresh lifecycle', () {
+    for (final platform in [TargetPlatform.windows, TargetPlatform.android]) {
+      test(
+        'a tunnel retries a failed daily check only once on $platform',
+        () async {
+          debugDefaultTargetPlatformOverride = platform;
+          addTearDown(() => debugDefaultTargetPlatformOverride = null);
+          final db = AppDatabase.inMemory();
+          addTearDown(db.close);
+          final vpn = FakeVpnService();
+          var fetches = 0;
+          final container = makeContainer(
+            db,
+            overrides: [
+              vpnServiceProvider.overrideWithValue(vpn),
+              windowsAutomaticTrafficAllowedProvider.overrideWithValue(true),
+              geoGroupFetcherProvider.overrideWithValue(_NoGeoFiles()),
+              appUpdateCheckerProvider.overrideWith(
+                (ref) => AppUpdateChecker(
+                  runningVersion: '1.0.0',
+                  installedFromPlay: () async => false,
+                  settings: ref.watch(settingsRepositoryProvider),
+                  notices: ref.watch(noticeRepositoryProvider),
+                  clock: () => DateTime(2026, 12, 4),
+                  throughTunnel: () => ref.read(connectedTunnelProvider),
+                  fetch: () async {
+                    fetches++;
+                    throw StateError('unreachable');
+                  },
+                ),
+              ),
+            ],
+          );
+          container.listen(refreshLifecycleProvider, (_, _) {});
+          await pumpEventQueue();
+          expect(fetches, 1);
+          for (final status in [
+            VpnStatus.connected,
+            VpnStatus.disconnected,
+            VpnStatus.connected,
+          ]) {
+            vpn.emit(status);
+            await container.pump();
+            await pumpEventQueue();
+            expect(fetches, platform == TargetPlatform.windows ? 2 : 1);
+          }
+        },
+      );
+    }
+
     for (final on in [false, true]) {
       test(
         'waits for event 601, then resumes once with the switch ${on ? 'on' : 'off'}',
