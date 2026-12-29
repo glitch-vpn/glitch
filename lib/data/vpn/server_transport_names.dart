@@ -5,12 +5,15 @@
 import 'dart:io' show InternetAddress;
 
 import '../sources/clash_yaml.dart' show ClashMap;
+import '../sources/flexible_base64.dart';
+import '../sources/link_parser.dart' show isRawWireguardConfig;
 import '../sources/link_syntax.dart';
 import '../sources/mieru_link.dart';
 import '../sources/mihomo_document.dart';
 import '../sources/share_link.dart' show splitHostPort;
 import '../sources/stored_document.dart';
 import '../sources/vmess_link.dart';
+import '../sources/wireguard_config.dart';
 import 'host_spelling.dart';
 
 /// What a stored link says of its server besides the [address]. `hosts` are the
@@ -34,13 +37,28 @@ import 'host_spelling.dart';
           ..addOwnBorrowed(address);
     return (hosts: names.hosts, paths: names.paths);
   }
-  if (rawLink.toLowerCase().startsWith('mieru://')) {
+  final lower = rawLink.toLowerCase();
+  if (lower.startsWith('mieru://')) {
     return (hosts: mieruHosts(rawLink), paths: <String>{});
+  }
+  const prefix = 'awg://';
+  if (lower.startsWith(prefix)) {
+    final payload = rawLink.substring(prefix.length).split('#').first;
+    final ini = decodeBase64Flexible(payload);
+    return (
+      hosts: ini == null ? <String>{} : wireguardPeerHosts(ini),
+      paths: <String>{},
+    );
+  }
+  if (isRawWireguardConfig(rawLink)) {
+    return (hosts: wireguardPeerHosts(rawLink), paths: <String>{});
   }
   final params =
       readVmessLink(rawLink)?.params ?? firstQueryValues(rawLinkQuery(rawLink));
   final names = _TransportNames();
   if (params.isEmpty) return (hosts: names.hosts, paths: names.paths);
+  if (lower.startsWith('tuic://')) names.addHosts(params['ip']);
+  if (lower.startsWith('ss://')) names.addPlugin(params['plugin']);
 
   final isReality =
       trimLikeGo(params['security'] ?? '').toLowerCase() == 'reality' &&
@@ -84,6 +102,19 @@ class _TransportNames {
       if (hosts.length >= _mostNames) return;
       final host = _hostIn(entry);
       if (host != null) hosts.add(host);
+    }
+  }
+
+  void addPlugin(String? plugin) {
+    if (plugin == null) return;
+    for (final field in _pluginField.allMatches(plugin).skip(1)) {
+      final setting = field[0]!.replaceAll(r'\', '');
+      final equals = setting.indexOf('=');
+      if (equals < 0) continue;
+      final key = trimLikeGo(setting.substring(0, equals));
+      if (key == 'host' || key == 'obfs-host') {
+        addHosts(setting.substring(equals + 1));
+      }
     }
   }
 
@@ -270,6 +301,8 @@ const _secondLevelZones = {
 };
 
 final _authorityEnd = RegExp('[/?#]');
+// SIP002 lets a backslash quote a semicolon inside a setting.
+final _pluginField = RegExp(r'(?:\\.|[^;\\])+');
 final _segmentEnd = RegExp('[/|]');
 
 /// Dotted labels whose last is not a number, so a version is no host.

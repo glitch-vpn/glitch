@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/repositories/proxy_settings.dart'
     show ProxyCredentials;
+import 'package:glitch/data/sources/link_parser.dart' show awgLinkFor;
 import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch/data/vpn/server_names.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
@@ -66,6 +67,49 @@ void main() {
       );
     }
   });
+  final peers = [
+    '[Interface]',
+    for (var index = 0; index < 34; index++)
+      '[Peer]\nEndpoint = peer$index.example.net:51820',
+    '[Peer]\nEndpoint = one.test:51820\nAllowedIPs = 0.0.0.0/0',
+  ].join('\n');
+  for (final (kind, link, host) in [
+    ('WireGuard', peers, 'peer33.example.net'),
+    (
+      'AmneziaWG',
+      awgLinkFor(
+        peers.replaceFirst('[Interface]', '[Interface]\nJc = 4'),
+        name: 'Work',
+      ),
+      'peer33.example.net',
+    ),
+    (
+      'TUIC',
+      'tuic://u:p@one.test:443?ip=other.example.net',
+      'other.example.net',
+    ),
+    for (final option in ['host', 'obfs-host'])
+      (
+        'Shadowsocks $option',
+        'ss://YWVzLTI1Ni1nY206cHc=@one.test:443?plugin=obfs-local%3B$option%3Dmask.example.net',
+        'mask.example.net',
+      ),
+  ]) {
+    test('a shared log masks the $kind endpoint', () {
+      final names = ServerHostsAndPaths()..add(host: 'one.test', rawLink: link);
+      final redactor = RecordRedactor(
+        serverHosts: names.hosts,
+        subscriptionHosts: {},
+        proxyNames: {},
+        poolProxyNames: {},
+      );
+      expect(
+        redactor.log(_line('resolve $host')).message.value,
+        'resolve <server>',
+      );
+    });
+  }
+
   test('a stored mieru profile masks every endpoint in shared logs', () {
     final names =
         ServerHostsAndPaths()..add(

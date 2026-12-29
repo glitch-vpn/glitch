@@ -137,6 +137,11 @@ WireguardConfig? readWireguardIni(String ini) {
   );
 }
 
+Set<String> wireguardPeerHosts(String ini) => {
+  for (final peer in _readSections(ini).peers)
+    if (splitHostPort(peer['endpoint'] ?? '') case (final host, _)) host,
+};
+
 /// The core's `ParseINI`: a repeated key keeps its last value, and the keys of
 /// a section that is neither `[Interface]` nor `[Peer]` are ignored.
 ({Map<String, String> interface, List<Map<String, String>> peers})
