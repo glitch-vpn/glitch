@@ -804,7 +804,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   before where the panel has one: a content's `onBack` is ← and Back in one, held by the route
   (`_PanelRoute`), which asks no guard for it and keeps each step's scroll; the other gestures go through
   `askOwnRouteToClose` (`SteppedRoute.askToClose`) and close the whole. A dialog is answered, not dismissed:
-  its scrim ignores a tap.
+  its scrim ignores a tap. In a rule's Route step, Back asks before dropping a changed sequence of
+  servers. Closing the whole panel skips that question.
 - A drawer and a dialog leave the desktop window's chrome outside their scrim. The shell says how far
   each region sits inside the window with `ContainerRegionInset` (the top bar's height and the rail's
   drawn edge, its own numbers rather than measured boxes), and a container lays itself out in what is

@@ -11,7 +11,7 @@ import '../../../app/open_kill_switch_setting.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
-import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/discard_changes.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_toast.dart';
@@ -463,18 +463,9 @@ Future<bool> confirmAddConfigExit(
   BuildContext context,
   AddConfigFlow flow,
 ) async {
-  final translations = context.t;
   final fetching = flow.step == AddConfigStep.fetching;
   final report = repositoryFailureReporter(context);
-  final discard = await showGlitchDialog(
-    context,
-    title: translations.addConfig.exit.title,
-    body: translations.addConfig.exit.body,
-    cancel: translations.common.cancel,
-    verb: translations.addConfig.exit.verb,
-    icon: context.tokens.icons.discardPending,
-    mode: context.shellMode,
-  );
+  final discard = await DiscardChanges.addConfig.confirm(context);
   if (!discard || !context.mounted) return false;
 
   if (fetching) {

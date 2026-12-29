@@ -2,12 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/discard_changes.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_segmented.dart';
@@ -64,6 +66,20 @@ class RouteToFlow {
   bool get _holdsChoice =>
       _mode.value != _initialMode || !identical(_hops.value, _initialHops);
 
+  bool get _chainChanged =>
+      !const IterableEquality<int>().equals(
+        _initialHops.map((hop) => hop?.serverId).nonNulls,
+        _hops.value.map((hop) => hop?.serverId).nonNulls,
+      );
+
+  Future<void> _back(BuildContext context, VoidCallback onBack) async {
+    if (_chainChanged) {
+      final discard = await DiscardChanges.chain.confirm(context);
+      if (!discard || !context.mounted) return;
+    }
+    onBack();
+  }
+
   /// The server that stands in the chain's place [hop]; null for an empty place
   /// and for a plain server.
   SelectedServer? _serverAt(int? hop) {
@@ -105,7 +121,7 @@ class RouteToFlow {
           title: t.title,
           bodyKey: 'home',
           focusesField: false,
-          onBack: onBack,
+          onBack: onBack == null ? null : () => _back(panelContext, onBack),
           holdsChoice: holds,
           slivers: [
             _RouteHome(mode: mode, hops: hops, step: step, onChosen: onChosen),

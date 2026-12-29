@@ -10,11 +10,13 @@ import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart';
+import 'package:glitch/features/settings/presentation/route_target_panel.dart';
 import 'package:glitch/features/settings/presentation/routing_settings_body.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -33,6 +35,49 @@ void main() {
 
   Future<void> pump(WidgetTester tester, ShellMode mode) async {
     repository = await pumpRouteFixturePage(tester, mode);
+  }
+
+  for (final mode in [ShellMode.tablet, ShellMode.television]) {
+    testWidgets('Back asks only for a changed chain on ${mode.name}', (
+      tester,
+    ) async {
+      const chain = RouteTarget.chain([
+        RouteHop(serverId: 1, label: 'Amsterdam'),
+        RouteHop(serverId: 2, label: 'Frankfurt'),
+        RouteHop(serverId: 3, label: 'Warsaw'),
+      ]);
+      final flow = RouteToFlow(initial: chain);
+      addTearDown(flow.dispose);
+      const host = SizedBox.shrink(key: Key('route'));
+      await pumpScreen(tester, host, mode: mode);
+      var backs = 0;
+      showGlitchPanel<void>(
+        tester.element(find.byWidget(host)),
+        mode: mode,
+        rebuildOn: flow.changes,
+        builder:
+            (context) =>
+                flow.content(context, onChosen: (_) {}, onBack: () => backs++),
+      ).ignore();
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(backs, 1);
+      await tester.tap(
+        find
+            .byWidgetPredicate(
+              (widget) =>
+                  widget is GlitchButton &&
+                  widget.semanticLabel == common.delete,
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text(labels.route.discardChain), findsOneWidget);
+      expect(backs, 1);
+    });
   }
 
   for (final mode in [ShellMode.desktopAdvanced, ShellMode.mobile]) {
@@ -279,6 +324,32 @@ void main() {
           await pumpFrames(tester, frames: 12);
           expect(done(), findsOneWidget);
         }
+
+        testWidgets('Back asks before dropping the chain and Cancel keeps it', (
+          tester,
+        ) async {
+          await startChain(tester);
+          await openPlace(tester, 1);
+          await openServers(tester);
+          await tester.tap(rowOf('Frankfurt'));
+          await pumpFrames(tester, frames: 12);
+
+          final discard = AppLocale.en.translations.editConfig.discard;
+          await tester.binding.handlePopRoute();
+          await pumpFrames(tester, frames: 12);
+          expect(find.text(discard.title), findsOneWidget);
+          expect(find.text(labels.route.discardChain), findsOneWidget);
+          await tester.tap(find.text(common.cancel).last);
+          await pumpFrames(tester, frames: 12);
+          expect(tester.widget<GlitchButton>(done()).onPressed, isNotNull);
+
+          await tester.tap(find.byIcon(const AppIcons().back));
+          await pumpFrames(tester, frames: 12);
+          await tester.tap(find.text(discard.verb));
+          await pumpFrames(tester, frames: 12);
+          expect(find.text(labels.route.chooseServer), findsOneWidget);
+          expect(find.text('example.org'), findsOneWidget);
+        });
 
         void expectTaken(WidgetTester tester) {
           expect(

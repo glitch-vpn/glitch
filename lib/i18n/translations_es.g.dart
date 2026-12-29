@@ -2428,6 +2428,7 @@ class _Translations$settings$routing$route$es extends Translations$settings$rout
 	@override String get title => 'Enrutar a';
 	@override String get server => 'Servidor';
 	@override String get chain => 'Cadena';
+	@override String get discardChain => 'La cadena no se guardará.';
 	@override String get chooseServer => 'Elegir servidor';
 	@override String get choose => 'Elegir';
 	@override String get addServer => 'Añadir servidor';
@@ -3251,6 +3252,7 @@ extension on TranslationsEs {
 			'settings.routing.route.title' => 'Enrutar a',
 			'settings.routing.route.server' => 'Servidor',
 			'settings.routing.route.chain' => 'Cadena',
+			'settings.routing.route.discardChain' => 'La cadena no se guardará.',
 			'settings.routing.route.chooseServer' => 'Elegir servidor',
 			'settings.routing.route.choose' => 'Elegir',
 			'settings.routing.route.addServer' => 'Añadir servidor',
@@ -3264,9 +3266,9 @@ extension on TranslationsEs {
 			'settings.routing.entryKind.country' => 'País',
 			'settings.routing.entryKind.ip' => 'Dirección IP',
 			'settings.routing.entryStatus.ipOnly' => 'Solo IP',
-			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Anula la regla de ${provider}',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Anula la regla de ${provider}',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'No compatible con Android',
 			'settings.routing.entryLeftOut.proxy' => 'No compatible con el modo Proxy',

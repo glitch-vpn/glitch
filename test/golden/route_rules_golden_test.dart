@@ -133,6 +133,25 @@ void main() {
         await expectScreen(tester, 'route_to_chain_$suffix');
       });
 
+      testWidgets('discard chain $suffix', (tester) async {
+        await pump(tester, shell.value, variant.value);
+        await openRouteTo(tester, shell.value, chain: true);
+        await tester.tap(
+          shell.value.isDesktopScope
+              ? find.widgetWithText(GlitchButton, 'Change').last
+              : find.text('Frankfurt').last,
+        );
+        await pumpFrames(tester, frames: 12);
+        await tester.tap(find.text('NotAVPN').last);
+        await pumpFrames(tester, frames: 12);
+        await tester.tap(find.text('Warsaw').last);
+        await pumpFrames(tester, frames: 12);
+        await tester.binding.handlePopRoute();
+        await pumpFrames(tester, frames: 12);
+        expect(find.text(labels.route.discardChain), findsOneWidget);
+        await expectScreen(tester, 'discard_chain_$suffix');
+      });
+
       testWidgets('what applies routes ${shell.key} ${variant.key}', (
         tester,
       ) async {

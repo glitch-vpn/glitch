@@ -4165,6 +4165,9 @@ class Translations$settings$routing$route$en {
 	/// en: 'Chain'
 	String get chain => 'Chain';
 
+	/// en: 'The chain won't be saved.'
+	String get discardChain => 'The chain won\'t be saved.';
+
 	/// en: 'Choose a server'
 	String get chooseServer => 'Choose a server';
 
@@ -5176,6 +5179,7 @@ extension on Translations {
 			'settings.routing.route.title' => 'Route to',
 			'settings.routing.route.server' => 'Server',
 			'settings.routing.route.chain' => 'Chain',
+			'settings.routing.route.discardChain' => 'The chain won\'t be saved.',
 			'settings.routing.route.chooseServer' => 'Choose a server',
 			'settings.routing.route.choose' => 'Choose',
 			'settings.routing.route.addServer' => 'Add server',
@@ -5189,9 +5193,9 @@ extension on Translations {
 			'settings.routing.entryKind.country' => 'Country',
 			'settings.routing.entryKind.ip' => 'IP address',
 			'settings.routing.entryStatus.ipOnly' => 'IP only',
-			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Overrides ${provider} rule',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Overrides ${provider} rule',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Not supported on Android',
 			'settings.routing.entryLeftOut.proxy' => 'Not supported in Proxy mode',

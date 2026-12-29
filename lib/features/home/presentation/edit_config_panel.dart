@@ -13,6 +13,7 @@ import '../../../core/result.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/config_editor/budgeted_column.dart';
+import '../../../core/ui/discard_changes.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
@@ -170,7 +171,7 @@ GlitchPanelContent editConfigPanelContent(
     body: _EditConfigBody(session: session),
     footer: GlitchPanelExitGuard(
       canPop: !session.holdsClose,
-      confirm: session.saving ? null : _confirmDiscard,
+      confirm: session.saving ? null : DiscardChanges.editConfig.confirm,
       child: _SaveButton(session: session),
     ),
   );
@@ -183,25 +184,10 @@ Future<void> _leave(
 ) async {
   if (session.saving) return;
   if (session.asksBeforeClosing) {
-    final discard = await _confirmDiscard(context);
+    final discard = await DiscardChanges.editConfig.confirm(context);
     if (!discard || !context.mounted) return;
   }
   onBack();
-}
-
-/// F13 when the editor closes on a text that is not the server's config. The
-/// dialog is the add flow's, with this case's words and icon (SM53).
-Future<bool> _confirmDiscard(BuildContext context) {
-  final translations = context.t;
-  return showGlitchDialog(
-    context,
-    title: translations.editConfig.discard.title,
-    body: translations.editConfig.discard.body,
-    cancel: translations.common.cancel,
-    verb: translations.editConfig.discard.verb,
-    icon: context.tokens.icons.editConfig,
-    mode: context.shellMode,
-  );
 }
 
 /// The line an edit shows when [result] cannot replace the server, or null

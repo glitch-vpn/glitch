@@ -2408,6 +2408,7 @@ class _Translations$settings$routing$route$tr extends Translations$settings$rout
 	@override String get title => 'Yönlendirme hedefi';
 	@override String get server => 'Sunucu';
 	@override String get chain => 'Zincir';
+	@override String get discardChain => 'Zincir kaydedilmeyecek.';
 	@override String get chooseServer => 'Sunucu seç';
 	@override String get choose => 'Seç';
 	@override String get addServer => 'Sunucu ekle';
@@ -3230,6 +3231,7 @@ extension on TranslationsTr {
 			'settings.routing.route.title' => 'Yönlendirme hedefi',
 			'settings.routing.route.server' => 'Sunucu',
 			'settings.routing.route.chain' => 'Zincir',
+			'settings.routing.route.discardChain' => 'Zincir kaydedilmeyecek.',
 			'settings.routing.route.chooseServer' => 'Sunucu seç',
 			'settings.routing.route.choose' => 'Seç',
 			'settings.routing.route.addServer' => 'Sunucu ekle',
@@ -3243,9 +3245,9 @@ extension on TranslationsTr {
 			'settings.routing.entryKind.country' => 'Ülke',
 			'settings.routing.entryKind.ip' => 'IP adresi',
 			'settings.routing.entryStatus.ipOnly' => 'Yalnızca IP',
-			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '${provider} kuralını geçersiz kılar',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '${provider} kuralını geçersiz kılar',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android\'de desteklenmiyor',
 			'settings.routing.entryLeftOut.proxy' => 'Proxy modunda desteklenmiyor',
