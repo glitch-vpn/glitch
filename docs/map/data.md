@@ -1391,6 +1391,9 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   deletes nothing. A busy store, a full disk, a refused write and every other code offer only Try again. Sealed
   bytes cut short are refused as damaged ones are: ERROR_INVALID_PARAMETER on Windows, `RejectedSealingKey` on
   Android. `test/data/db/damaged_store_test.dart` holds both.
+- **A failed read does not repeat itself.** Riverpod's pause and resume while a provider rebuilds would make drift
+  read again at once, for ever and without a frame. `reportingReadFailures` keeps the pause from drift after a
+  failure; the next read comes from a table change or Riverpod's timed retry.
 - **Delete data needs the same closed store.** Connections share a SQLite lock on `glitch.db.lock`
   from before the key read through close. Only a busy lock blocks opening. Delete data needs the exclusive lock
   to recheck the sealed bytes, the size and modification time of the database, journal and WAL and the refusal.

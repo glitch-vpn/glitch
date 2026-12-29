@@ -100,13 +100,35 @@ Future<Result<T, RepositoryFailure>> guardedWrite<T>(
 }
 
 extension ReadFailureReporting<T> on Stream<T> {
-  Stream<T> reportingReadFailures() => transform(
-    StreamTransformer<T, T>.fromHandlers(
-      handleError:
-          (error, stackTrace, sink) =>
-              sink.addError(reportReadFailure(error, stackTrace), stackTrace),
-    ),
-  );
+  /// Riverpod pauses and resumes this stream while a provider over it rebuilds,
+  /// and drift reads again on a resume without rows. After a failed read a pause
+  /// therefore stays here: passed on, each failure would start the next read at
+  /// once, and the interface would never get a frame.
+  Stream<T> reportingReadFailures() => Stream.multi((controller) {
+    var failed = false;
+    final reads = listen(
+      (rows) {
+        failed = false;
+        controller.addSync(rows);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        failed = true;
+        controller.addErrorSync(
+          reportReadFailure(error, stackTrace),
+          stackTrace,
+        );
+      },
+      onDone: controller.closeSync,
+    );
+    controller
+      ..onPause = () {
+        if (!failed) reads.pause();
+      }
+      ..onResume = () {
+        if (reads.isPaused) reads.resume();
+      }
+      ..onCancel = reads.cancel;
+  }, isBroadcast: isBroadcast);
 }
 
 StoreFailure _report(

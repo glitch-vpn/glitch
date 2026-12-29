@@ -48,7 +48,7 @@ class _DamagedTable extends QueryInterceptor {
     String statement,
     List<Object?> args,
   ) =>
-      statement.contains('FROM "$table"')
+      statement.contains('"$table"')
           ? throw DatabaseDamaged(11, reset)
           : super.runSelect(executor, statement, args);
 }
@@ -218,6 +218,7 @@ void main() {
   for (final (name, damaged) in [
     ('the settings', 'app_settings'),
     ('the servers', 'servers'),
+    ('the providers', 'providers'),
   ]) {
     for (final live in [false, true]) {
       testWidgets('with $name damaged ${live ? 'a running VPN' : 'Home'} '
@@ -250,7 +251,7 @@ void main() {
           ],
         );
         final words = t.storeFailure;
-        if (live && damaged == 'servers') {
+        if (live && damaged != 'app_settings') {
           expect(find.text(words.startOver), findsNothing);
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump(const Duration(seconds: 1));
