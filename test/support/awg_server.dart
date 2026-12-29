@@ -11,17 +11,30 @@ import 'until.dart';
 
 /// A real AmneziaWG server of one version, or a `WireGuard` one, of
 /// `tool/awg_server`, whose page only its own VPN opens. `AWG_SERVER` names the
-/// program built from it.
+/// program built from it. Its page also gives the files it is started with, by
+/// their names: `fileUrl('list')`.
 class AwgServer {
   AwgServer._(this.version);
 
-  static Future<AwgServer> start(String version) async {
+  static Future<AwgServer> start(
+    String version, {
+    Map<String, List<int>> files = const {},
+  }) async {
     final server = AwgServer._(version);
-    await server._run();
+    final folder = await Directory.systemTemp.createTemp('awg_server');
+    addTearDown(() => folder.delete(recursive: true));
+    for (final MapEntry(key: name, value: bytes) in files.entries) {
+      await File('${folder.path}/$name').writeAsBytes(bytes);
+    }
+    await server._run(folder.path);
     return server;
   }
 
   static const address = '203.0.113.1';
+
+  /// Where the file [name] is, which takes [seconds] to come.
+  static String fileUrl(String name, {int seconds = 0}) =>
+      'http://$address/$name?seconds=$seconds';
 
   final String version;
 
@@ -31,11 +44,16 @@ class AwgServer {
   /// Every datagram that came, in hex.
   final datagrams = <String>[];
 
+  /// The files that were given whole, by their names.
+  final given = <String>[];
+
   String get page => 'from the server of $version';
 
-  Future<void> _run() async {
+  Future<void> _run(String folder) async {
     final program = await Process.start(Platform.environment['AWG_SERVER']!, [
       '-datagrams',
+      '-files',
+      folder,
       version,
     ]);
     addTearDown(() {
@@ -49,7 +67,9 @@ class AwgServer {
         .transform(utf8.decoder)
         .transform(const LineSplitter())
         .listen((line) {
-          if (serves) {
+          if (line.startsWith('gave ')) {
+            given.add(line.substring('gave '.length));
+          } else if (serves) {
             datagrams.add(line);
           } else if (line.startsWith('# Serving')) {
             serves = true;

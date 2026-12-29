@@ -912,6 +912,22 @@ void main() {
         });
       }
 
+      test('with the kill switch on, Auto stops after 30 seconds even '
+          'with servers left to ask', () async {
+        await addMany(48);
+        await chooseServer(SelectedBalancer.ofProvider(emptyId));
+        vpn.holdPingRun = true;
+
+        final took = await timeOf(
+          (routes) =>
+              routes.attempts(ProviderOwner(emptyId), _subscription).drain(),
+          out: DownloadsOut.throughServers,
+        );
+
+        expect(took, const Duration(seconds: 30));
+        expect(vpn.pingedLinks.map((links) => links.length), [8, 8, 8]);
+      });
+
       for (final count in [1, 50, 4000]) {
         test('$count servers that never answer hold a download for half a '
             'minute at the most, and the question for ten seconds', () async {
