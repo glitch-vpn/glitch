@@ -8,36 +8,38 @@
   </picture>
 </p>
 
-Glitch is a VPN client.
+<p align="center">
+  Glitch is a VPN client.<br>
+  <strong><a href="https://github.com/glitch-vpn/glitch/releases">Download for Android and Windows</a></strong> (release&nbsp;candidate)
+</p>
 
 <p align="center">
   <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="https://github.com/glitch-vpn/glitch/raw/main/docs/assets/readme/phone-light.png">
+    <source media="(max-width: 600px)" srcset="https://github.com/glitch-vpn/glitch/raw/main/docs/assets/readme/phone-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="https://github.com/glitch-vpn/glitch/raw/main/docs/assets/readme/screens-light.png">
-    <img src="https://github.com/glitch-vpn/glitch/raw/main/docs/assets/readme/screens-dark.png" alt="Glitch on a phone, a desktop and a TV" width="100%">
+    <img src="https://github.com/glitch-vpn/glitch/raw/main/docs/assets/readme/screens-dark.png" alt="Glitch Home connected to Amsterdam 1 through Example VPN" width="100%">
   </picture>
+</p>
+
+<p align="center">
+  <a href="https://glitch-vpn.github.io/docs/guides/">Guides</a> (<a href="https://glitch-vpn.github.io/docs/ru/guides/">на русском</a>) ·
+  <a href="https://glitch-vpn.github.io/docs/providers/">For providers</a> ·
+  <a href="https://t.me/glitch_vpn_client">Telegram</a>
 </p>
 
 ## Features
 
 - VLESS (Reality, XHTTP), VMess, Trojan, Shadowsocks, Hysteria2, TUIC, AnyTLS, WireGuard and AmneziaWG
-- Wi-Fi hotspot that shares the VPN with your other devices (Windows)
 - Remnawave subscriptions
-- Logs and a Routing Inspector
+- Provider announcements in a notification centre, with push notifications and no Firebase
 - Three Home layouts: Button, List and Table (desktop)
 - Routing in two modes: presets for most people, full rules for advanced users
+- Logs and a Routing Inspector
 - Diagnostics for the server groups you pick
-- Provider announcements in a notification centre, with push notifications and no Firebase
+- Wi-Fi hotspot that shares the VPN with your other devices (Windows)
 - Disguise as another app: its name and icon in the launcher
 - No telemetry
-
-## Documentation
-
-- [Guides](https://glitch-vpn.github.io/docs/guides/) ([на русском](https://glitch-vpn.github.io/docs/ru/guides/))
-- [For providers](https://glitch-vpn.github.io/docs/providers/)
-
-## Download
-
-[GitHub releases](https://github.com/glitch-vpn/glitch/releases)
 
 ## Build from source
 
@@ -59,21 +61,7 @@ Windows, with the Visual Studio C++ workload:
 flutter build windows --release
 ```
 
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Security
-
-See [SECURITY.md](SECURITY.md).
-
-## Privacy
-
-See [PRIVACY.md](PRIVACY.md).
-
-## Community
-
-[Telegram](https://t.me/glitch_vpn_client)
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
 
 ## Licence
 
