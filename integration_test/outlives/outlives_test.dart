@@ -50,17 +50,37 @@ void main() {
     await glitch.open();
     await glitch.see(t.accessibility.disconnect);
     await runInAndroid('input keyevent KEYCODE_BACK');
-    await glitch.waitFor(
-      "dumpsys activity activities | grep -q 'ActivityRecord.*$installedApp' "
-          '|| echo gone',
-      'gone',
-    );
+    await glitch.waitFor(_noActivity, 'gone');
     await glitch.open();
     await glitch.see(t.connectionInfo.state.connected);
     expect(before, contains('network{'));
     expect(await runInAndroid(_vpnNetwork), before);
     await glitch.press(t.accessibility.disconnect);
     expect(await glitch.siteCloses(), isNull);
+  });
+
+  outlives('Swiped away, the app starts the same whoever opens it, and has the '
+      'same VPN', (glitch) async {
+    await glitch.connect();
+    final before = await runInAndroid(_vpnAndProcess);
+    expect(before, matches(r'^network\{\d+\}\s+\d+\s*$'));
+    for (final extra in _embeddingExtras) {
+      printOnFailure('Opened with $extra');
+      await _swipeAway(glitch);
+      await runInAndroid(
+        'am start -W -n $installedApp/$installedApp.launcher.Glitch '
+        '--es $extra other',
+      );
+      await glitch.see(t.accessibility.disconnect);
+      expect(await runInAndroid(_vpnAndProcess), before, reason: extra);
+    }
+
+    printOnFailure('Opened with the link');
+    await _swipeAway(glitch);
+    await glitch.followLink();
+    await glitch.see(t.addConfig.submit);
+    expect(await runInAndroid(_vpnAndProcess), before, reason: 'the link');
+    expect(await glitch.siteOpens(), glitch.server.page);
   });
 
   outlives('The VPN comes back after a crash with one notification, and stays '
@@ -191,6 +211,31 @@ const _shortcuts =
 
 Future<void> _shortcutSays(InstalledGlitch glitch, String word) =>
     glitch.waitFor(_shortcuts, 'shortLabel=$word,');
+
+/// Names Flutter's activity knows and the app answers none of.
+const _embeddingExtras = [
+  'cached_engine_id',
+  'cached_engine_group_id',
+  'dart_entrypoint',
+  'dart_entrypoint_args',
+  'background_mode',
+];
+
+Future<void> _swipeAway(InstalledGlitch glitch) async {
+  await runInAndroid(
+    r"am stack remove $(am stack list | sed -n 's|^ *taskId=\([0-9]*\): "
+    "$installedApp/.*|\\1|p')",
+  );
+  await glitch.waitFor(_noActivity, 'gone');
+}
+
+const _noActivity =
+    "dumpsys activity activities | grep -q 'ActivityRecord.*$installedApp' "
+    '|| echo gone';
+
+/// The VPN's number, and that of the process that holds it. The start time `ps`
+/// gives moves by a second between two calls, so it is not asked for.
+const _vpnAndProcess = '$_vpnNetwork; pidof $installedApp';
 
 /// Android gives every VPN that comes up a number of its own.
 const _vpnNetwork =

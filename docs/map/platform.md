@@ -46,11 +46,16 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   toasts a link that carries nothing importable. It never adds anything by itself. The channel is
   our own rather than `app_links`: no dependency, no licence to check, and the Windows runner needs
   the same channel anyway.
+- **The app starts the same whoever opens it.** `MainActivity`, the one activity behind every exported door, puts
+  `answeredIntent` (`LaunchIntent.kt`) in the intent's place before anything reads it: the action, the link, the flags,
+  the notice tapped and the wish to see Home. An extra the app's own parts add is named there, or it does not arrive. Only
+  a release does so, since `flutter run` and the profile build take their switches as extras. `LaunchIntentTest` holds which
+  parts of an intent the embedding reads, `integration_test/outlives` the start itself. `main` heeds its arguments on Windows alone.
 - **A link is handed over once** (`PressHandover.kt`), and so is a notice tapped in the shade. Android starts an activity it makes anew — after it ended the
   process, or closed the activity — with the intent of its first start, and an app opened from the recent apps
   with the task's. So the launch intent's link counts only without a saved state and without
   `FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`. Until Dart asks with `takeInitialLink` a link waits in the activity, and
-  in its saved state: the engine drops what is sent to it before Dart runs, and the link pressed after Android ended
+  in its saved state, unless it is longer than the app reads: the engine drops what is sent to it before Dart runs, and the link pressed after Android ended
   the app arrives just then, as a new intent. Of several links pressed before that the last one is taken, and the first
   goes to Dart right after it as a link that arrives while the app runs, so it opens or its toast asks whether to
   (`WaitingLink` does the same on Windows). Nothing more is held, however many come.
@@ -640,7 +645,7 @@ Areas: `docs/map/areas/platform.yaml`.
 
 ### Where it is
 
-- `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/kotlin/**/MainActivity.kt`,
+- `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/kotlin/**/MainActivity.kt`, `LaunchIntent.kt` beside it,
   `android/app/src/main/kotlin/**/PhoneUpright.kt`,
   `android/app/src/main/res/`, `android/app/build.gradle.kts`, `android/*.gradle.kts`.
 - `packages/database_key/` — the Android keystore side of the database's key (`docs/map/data.md`, *The encrypted database*).

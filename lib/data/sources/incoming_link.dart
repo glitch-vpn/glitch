@@ -20,7 +20,7 @@ import 'vmess_link.dart';
 /// The longest link the OS may hand over. A server link is a few hundred
 /// characters and a subscription address a few thousand; the Windows runner
 /// already refuses more than this, and the Android intent has no limit of its
-/// own.
+/// own. The same number is `MAXIMUM_LINK_LENGTH` in `LaunchIntent.kt`.
 const maximumIncomingLinkLength = 64 * 1024;
 
 /// What stands after the host of a subscription address shown masked.
