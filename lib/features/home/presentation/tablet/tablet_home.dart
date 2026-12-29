@@ -12,7 +12,6 @@ import '../../../../core/layout/tablet_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/choice_rows.dart';
 import '../../../../core/ui/empty_state.dart';
-import '../../../../core/ui/glitch_content_warning.dart';
 import '../../../../core/ui/store_failure_card.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/empty_subscription.dart';
@@ -254,7 +253,7 @@ class _Pane extends ConsumerWidget {
                       SizedBox(height: tokens.metrics.spacingSm),
                       if (updateWarning(context, ref, group)
                           case final warning?) ...[
-                        GlitchContentWarning(text: warning),
+                        warning,
                         SizedBox(height: tokens.metrics.spacingSm),
                       ],
                     ],

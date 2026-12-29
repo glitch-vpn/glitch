@@ -20,6 +20,7 @@ import '../../../data/repositories/subscription_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/server_choice.dart';
 import 'ping_all_button.dart';
+import 'provider_words_card.dart';
 
 /// K11's summary at the top of a provider's servers: the usage bar and its
 /// value, the status and the dates under it, F1 ghost icon buttons (the links
@@ -89,6 +90,7 @@ class SubscriptionSummary extends ConsumerWidget {
           Text(line, style: body.copyWith(color: colors.dangerFg))
         else
           _Figures(subscription: subscription),
+        if (subscription.refusalText case final text?) RefusalCard(text: text),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [

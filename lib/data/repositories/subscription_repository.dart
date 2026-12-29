@@ -30,6 +30,8 @@ class SubscriptionWithProvider {
     this.subscriptionPort,
     required this.announceEnabled,
     this.noServers,
+    String? refusalText,
+    RefusalReason? noticeReason,
     this.lastTryAt,
     this.lastSuccessAt,
     this.updateIntervalHours,
@@ -42,7 +44,8 @@ class SubscriptionWithProvider {
     this.trafficTotal,
     this.expiresAt,
     this.refillAt,
-  });
+  }) : _refusalText = refusalText,
+       _noticeReason = noticeReason;
 
   final int providerId;
   final String providerName;
@@ -67,6 +70,18 @@ class SubscriptionWithProvider {
   /// still stand. Null where it brought some, and until the first try since the
   /// app started for a list that is empty.
   final NoServers? noServers;
+
+  final String? _refusalText;
+  final RefusalReason? _noticeReason;
+
+  /// The notice survives a temporary failure and may describe an older answer.
+  String? get refusalText => switch (state) {
+    SubscriptionState.rejected || SubscriptionState.ended
+        when noServers?.keepsServers != false &&
+            noServers?.refusalReason == _noticeReason =>
+      _refusalText,
+    _ => null,
+  };
 
   /// When the last try ended, whatever it came to.
   final DateTime? lastTryAt;
@@ -129,7 +144,7 @@ class SubscriptionRepository {
 
   /// The full answer and retry schedule live only for this process. A reason
   /// over saved servers can outlast it and comes from the row.
-  final Map<int, NoServers> _noServers = {};
+  final Map<int, ({NoServers answer, int? revision})> _noServers = {};
 
   /// When each provider's last try ended, where the kill switch cut it off and
   /// the row keeps the time of the fetch before it.
@@ -241,7 +256,7 @@ class SubscriptionRepository {
 
   /// Why the last try of [providerId] brought no servers; see
   /// [SubscriptionWithProvider.noServers].
-  NoServers? noServersOf(int providerId) => _noServers[providerId];
+  NoServers? noServersOf(int providerId) => _noServers[providerId]?.answer;
 
   /// Updates the in-memory reason outside a fetch write, including when a
   /// joined list supplies this subscription's first servers.
@@ -454,9 +469,11 @@ class SubscriptionRepository {
         final row = await _find(providerId);
         if (row == null) return Err(ProviderMissing(providerId));
 
+        final answer = _withAnswer(row, noServers);
         _setNoServers(
           providerId,
           noServers,
+          revision: answer.revision.value,
           cutOffAt: countsAsFetch ? null : at,
         );
         final support = _openableUrl(supportUrl);
@@ -464,7 +481,7 @@ class SubscriptionRepository {
         final refused = statusCode != null && isDefinitiveRefusal(statusCode);
         await _update(
           providerId,
-          _withAnswer(row, noServers).copyWith(
+          answer.copyWith(
             state: Value(state),
             lastFetchAt:
                 countsAsFetch
@@ -657,7 +674,7 @@ class SubscriptionRepository {
       NoServersReason.insecureRedirect,
       keepsServers: true,
     ),
-    null => switch (_noServers[row.providerId]) {
+    null => switch (noServersOf(row.providerId)) {
       NoServers(keepsServers: true) => null,
       final answer => answer,
     },
@@ -666,6 +683,7 @@ class SubscriptionRepository {
   void _setNoServers(
     int providerId,
     NoServers? noServers, {
+    int? revision,
     DateTime? cutOffAt,
   }) {
     if (cutOffAt == null) {
@@ -676,7 +694,7 @@ class SubscriptionRepository {
     if (noServers == null) {
       _noServers.remove(providerId);
     } else {
-      _noServers[providerId] = noServers;
+      _noServers[providerId] = (answer: noServers, revision: revision);
     }
   }
 
@@ -707,15 +725,22 @@ class SubscriptionRepository {
 
   JoinedSelectStatement<HasResultSet, dynamic> _joined() =>
       _db.select(_db.subscriptions).join([
-        innerJoin(
-          _db.providers,
-          _db.providers.id.equalsExp(_db.subscriptions.providerId),
-        ),
-      ])..orderBy([
-        OrderingTerm.desc(_db.providers.pinned),
-        OrderingTerm.asc(_db.providers.sortIndex),
-        OrderingTerm.asc(_db.providers.id),
-      ]);
+          innerJoin(
+            _db.providers,
+            _db.providers.id.equalsExp(_db.subscriptions.providerId),
+          ),
+          leftOuterJoin(
+            _db.notices,
+            _notices.standingRefusal(_db.subscriptions.providerId),
+            useColumns: false,
+          ),
+        ])
+        ..addColumns([_db.notices.body, _db.notices.refusalReason])
+        ..orderBy([
+          OrderingTerm.desc(_db.providers.pinned),
+          OrderingTerm.asc(_db.providers.sortIndex),
+          OrderingTerm.asc(_db.providers.id),
+        ]);
 
   List<SubscriptionWithProvider> _rows(List<TypedResult> rows) => [
     for (final row in rows) _projected(row),
@@ -724,6 +749,10 @@ class SubscriptionRepository {
   SubscriptionWithProvider _projected(TypedResult joined) {
     final row = joined.readTable(_db.subscriptions);
     final address = Uri.tryParse(row.url);
+    // A background refresh can replace the answer while this process stays open.
+    final current = _noServers[row.providerId];
+    final words =
+        current?.revision == row.revision ? current?.answer.providerText : null;
     return SubscriptionWithProvider(
       providerId: row.providerId,
       providerName: joined.readTable(_db.providers).name,
@@ -736,6 +765,10 @@ class SubscriptionRepository {
           address != null && address.hasPort ? address.port : null,
       announceEnabled: row.announceEnabled,
       noServers: _answerOf(row),
+      refusalText: words ?? joined.read(_db.notices.body),
+      noticeReason: joined.readWithConverter<RefusalReason?, String>(
+        _db.notices.refusalReason,
+      ),
       lastTryAt: _cutOffAt[row.providerId] ?? row.lastFetchAt,
       lastSuccessAt: row.lastSuccessAt,
       updateIntervalHours: row.updateIntervalHours,

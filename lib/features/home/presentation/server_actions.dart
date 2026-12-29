@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/open_kill_switch_setting.dart';
+import '../../../core/format/notice_markup.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/l10n/no_servers_text.dart';
 import '../../../core/l10n/update_route_text.dart';
@@ -17,6 +18,7 @@ import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_content_warning.dart';
 import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_toast.dart';
@@ -42,6 +44,7 @@ import '../application/subscription_status.dart';
 import '../application/let_through_offer.dart';
 import 'bypass_question.dart';
 import 'held_download.dart';
+import 'provider_words_card.dart';
 
 /// What the menus of a provider and of a server do, shared by the picker's rows
 /// (K10, K11) and the advanced servers table (K12): each reads what it needs
@@ -352,10 +355,15 @@ _heldToast(BuildContext context) {
   };
 }
 
+({String line, String tooltip}) refusalPreview(String text) {
+  final words = plainNoticeText(text);
+  return (line: noticeWithoutBreaks(words), tooltip: words);
+}
+
 /// What a page says of the last update of [providerId] where it failed. A plan
 /// that lapsed is an update that came: the provider's figures tell it.
 /// [onHome] leaves the lack of internet to Home's own line.
-String? watchUpdateWarning(
+Widget? watchUpdateWarning(
   BuildContext context,
   WidgetRef ref,
   int providerId, {
@@ -369,13 +377,52 @@ String? watchUpdateWarning(
     case SubscriptionState.ok || SubscriptionState.paymentRequired:
       return null;
     case SubscriptionState.transient when ref.watch(deviceOfflineProvider):
-      return onHome ? null : context.t.common.noInternet;
+      return onHome
+          ? null
+          : GlitchContentWarning(text: context.t.common.noInternet);
     case SubscriptionState.transient ||
         SubscriptionState.rejected ||
         SubscriptionState.ended:
       break;
   }
-  return watchStatus(ref, subscription, context.t.subscription, null).stateLine;
+  final line =
+      watchStatus(ref, subscription, context.t.subscription, null).stateLine;
+  if (line == null) return null;
+  final warning = GlitchContentWarning(text: line);
+  final text = subscription.refusalText;
+  if (text == null) return warning;
+  final mode = context.shellMode;
+  if (onHome && mode.isWide) {
+    final words = refusalPreview(text);
+    final preview = GlitchContentWarning(
+      text: line,
+      detail: words.line,
+      onTap:
+          mode.isTelevision
+              ? null
+              : () => showGlitchPanel<void>(
+                context,
+                mode: mode,
+                builder:
+                    (_) => GlitchPanelContent(
+                      title: line,
+                      body: RefusalCard(text: text),
+                    ),
+              ),
+    );
+    return mode == ShellMode.desktopSimple
+        ? Tooltip(
+          message: words.tooltip,
+          excludeFromSemantics: true,
+          child: preview,
+        )
+        : preview;
+  }
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: context.tokens.metrics.spacingXs,
+    children: [warning, RefusalCard(text: text, inHead: onHome)],
+  );
 }
 
 /// A notice already on its way to the screen speaks for its provider. One of

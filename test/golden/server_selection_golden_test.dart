@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -173,6 +174,7 @@ void main() {
         // Design golden: SS4 goldens/server_selection_servers_simple
         // Design golden: SM4 goldens/server_selection_servers_mobile
         ('servers', true),
+        ('refused', true),
         ('own', false),
       ]) {
         testWidgets('$subject ${shell.key} ${variant.key}', (tester) async {
@@ -185,7 +187,16 @@ void main() {
               ...homeOverrides(
                 vpn: FakeVpnService(),
                 groups: subject == 'providers' ? _providerGroups : _groups,
-                subscriptions: _subscriptionsFor(summary: servers),
+                subscriptions: _subscriptionsFor(summary: servers)..addAll({
+                  if (subject == 'refused')
+                    2: subscriptionWithProvider(
+                      providerId: 2,
+                      state: SubscriptionState.rejected,
+                      lastSuccessAt: _now,
+                      refusalText:
+                          'Your subscription has expired. Renew at https://pay.example/plan',
+                    ),
+                }),
               ),
               homeControllerProvider.overrideWith(
                 () => SelectedHomeController(

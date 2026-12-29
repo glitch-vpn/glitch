@@ -569,6 +569,82 @@ void main() {
         expect(noted.body, 'Account blocked');
       });
 
+      test(
+        'the refusal keeps the full provider card up to 300 characters',
+        () async {
+          final providerId = await create();
+          await fail(providerId, 403, 'x' * 350);
+          final notice = (await refusals()).single;
+          expect(notice.body, '${'x' * 299}…');
+          await NoticeRepository(db).dismiss([notice.id]);
+          final reopened = SubscriptionRepository(db);
+          Future<String?> words() async =>
+              (await reopened.watchAll().first).single.refusalText;
+          expect(await words(), notice.body);
+          await fail(providerId, 403, 'Renew your plan');
+          expect(await words(), 'Renew your plan');
+          await repository.applySuccess(providerId, at: DateTime(2026, 8, 6));
+          expect(await words(), isNull);
+        },
+      );
+
+      test('a 502 leaves the refusal in history alone', () async {
+        final providerId = await create();
+        await fail(providerId, 403, 'Subscription expired');
+        await repository.applyFailure(
+          providerId,
+          state: SubscriptionState.transient,
+          statusCode: 502,
+          at: DateTime(2026, 8, 6),
+        );
+        expect((await refusals()).single.body, 'Subscription expired');
+        expect((await repository.watchAll().first).single.refusalText, isNull);
+      });
+
+      test(
+        'a saved device limit keeps its own refusal after a restart',
+        () async {
+          final providerId = await create();
+          await repository.applyFailure(
+            providerId,
+            state: SubscriptionState.rejected,
+            statusCode: 403,
+            at: DateTime(2026, 8, 5),
+            responseText: 'Remove a device',
+            noServers: const NoServers(
+              NoServersReason.deviceLimit,
+              keepsServers: true,
+            ),
+          );
+          final reopened = SubscriptionRepository(db);
+          expect(
+            (await reopened.watchAll().first).single.refusalText,
+            'Remove a device',
+          );
+        },
+      );
+
+      test(
+        'the notice quotes the response body even with an announcement',
+        () async {
+          final providerId = await create();
+          await repository.setAnnounceEnabled(providerId, enabled: false);
+          await repository.applyFailure(
+            providerId,
+            state: SubscriptionState.rejected,
+            statusCode: 403,
+            at: DateTime(2026, 8, 5),
+            responseText: 'Subscription expired',
+            noServers: const NoServers(
+              NoServersReason.refused,
+              keepsServers: true,
+              providerText: 'Announcement',
+            ),
+          );
+          expect((await refusals()).single.body, 'Subscription expired');
+        },
+      );
+
       test('a refusal keeps one notice while it repeats', () async {
         final providerId = await create();
 

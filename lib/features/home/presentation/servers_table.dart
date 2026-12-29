@@ -57,6 +57,7 @@ import 'back_to_top.dart';
 import 'connect_press.dart';
 import '../application/live_node.dart';
 import '../application/no_servers_step.dart';
+import '../application/subscription_status.dart';
 import '../application/provider_geo_files.dart';
 import '../../../data/server_choice.dart';
 import '../../../data/net/no_servers.dart';
@@ -368,11 +369,13 @@ class _ServersTableState extends ConsumerState<ServersTable>
           folded ? const <GroupMember>[] : _rankedOf(group.key, members);
       final provider = group.provider;
       final empty = isEmptySubscription(group);
+      final subscription = provider == null ? null : subscriptions[provider.id];
+      final refusal = empty || folded ? null : subscription?.refusalText;
       final saysWhy =
           empty &&
           !folded &&
           group.key != noticed?.key &&
-          (killSwitchHolds || !_headSaysWhy(subscriptions[provider!.id]));
+          (killSwitchHolds || !_headSaysWhy(subscription));
       final headerLast =
           ranked.isEmpty && !saysWhy && (folded || group.key != noticed?.key);
       final headerExtent =
@@ -411,7 +414,28 @@ class _ServersTableState extends ConsumerState<ServersTable>
           );
         }),
       );
-      if (saysWhy) {
+      if (refusal != null && subscription != null) {
+        lines.add(
+          _BodyLine(
+            ValueKey(('refusal', group.key)),
+            rowExtent,
+            (context) => Consumer(
+              builder: (context, ref, _) {
+                final status = watchStatus(
+                  ref,
+                  subscription,
+                  context.t.subscription,
+                  null,
+                );
+                return _SubscriptionLine(
+                  title: status.stateLine!,
+                  detail: refusalPreview(refusal),
+                );
+              },
+            ),
+          ),
+        );
+      } else if (saysWhy) {
         lines.add(
           _BodyLine(
             ValueKey(('why', group.key)),
@@ -890,10 +914,15 @@ class _WhyEmptyLine extends ConsumerWidget {
         status.saysOffline && ref.watch(connectCauseProvider) is NoNetwork) {
       return const SizedBox.shrink();
     }
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
     final words = status.words(context.t);
-    final said = status.noServers?.providerText ?? words.detail;
+    final providerText = status.noServers?.providerText;
+    final said =
+        providerText == null
+            ? switch (words.detail) {
+              null => null,
+              final detail => (line: detail, tooltip: detail),
+            }
+            : refusalPreview(providerText);
     final refused = switch (status.noServers) {
       final noServers? when !status.fetching =>
         noServersStepFor(noServers.reason, status.subscription)
@@ -901,6 +930,45 @@ class _WhyEmptyLine extends ConsumerWidget {
       _ => false,
     };
 
+    return _SubscriptionLine(
+      title: status.inCountPlace(context.t),
+      detail: status.fetching ? null : said,
+      actions: [
+        if (status.held case final held?)
+          GlitchButton.secondary(
+            label: held.button,
+            size: GlitchButtonSize.compact,
+            loading: status.fetching,
+            onPressed: () => pressHeldUpdate(context, ref, providerId, held),
+          ),
+        if (refused)
+          GlitchButton.secondary(
+            label: context.t.subscription.pasteLink,
+            size: GlitchButtonSize.compact,
+            onPressed:
+                () =>
+                    unawaited(pasteSubscriptionLink(context, ref, providerId)),
+          ),
+      ],
+    );
+  }
+}
+
+class _SubscriptionLine extends StatelessWidget {
+  const _SubscriptionLine({
+    required this.title,
+    required this.detail,
+    this.actions = const [],
+  });
+
+  final String title;
+  final ({String line, String tooltip})? detail;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
     return Padding(
       padding: EdgeInsets.only(
         left: _GroupHeader.chevronBox * metrics.scale + metrics.spacingSm,
@@ -910,17 +978,17 @@ class _WhyEmptyLine extends ConsumerWidget {
         spacing: metrics.spacingSm,
         children: [
           Text(
-            status.inCountPlace(context.t),
+            title,
             maxLines: 1,
             style: tokens.typography.bodyS.copyWith(color: tokens.colors.fg),
           ),
-          if (said != null && !status.fetching)
+          if (detail case final said?)
             Flexible(
               child: Tooltip(
-                message: said,
+                message: said.tooltip,
                 excludeFromSemantics: true,
                 child: Text(
-                  said,
+                  said.line,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: tokens.typography.bodyS.copyWith(
@@ -929,22 +997,7 @@ class _WhyEmptyLine extends ConsumerWidget {
                 ),
               ),
             ),
-          if (status.held case final held?)
-            GlitchButton.secondary(
-              label: held.button,
-              size: GlitchButtonSize.compact,
-              loading: status.fetching,
-              onPressed: () => pressHeldUpdate(context, ref, providerId, held),
-            ),
-          if (refused)
-            GlitchButton.secondary(
-              label: context.t.subscription.pasteLink,
-              size: GlitchButtonSize.compact,
-              onPressed:
-                  () => unawaited(
-                    pasteSubscriptionLink(context, ref, providerId),
-                  ),
-            ),
+          ...actions,
         ],
       ),
     );

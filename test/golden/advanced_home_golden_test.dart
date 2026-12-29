@@ -16,6 +16,7 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -225,6 +226,7 @@ void main() {
 
   for (final variant in goldenVariants.entries) {
     for (final (name, connected, size) in [
+      ('refused', false, null),
       ('idle', false, null),
       // Design golden: SP2 goldens/advanced_home_connected
       ('connected', true, null),
@@ -259,7 +261,16 @@ void main() {
                 favourites: _favouriteIds,
                 leading: name == 'unverified' ? _unverified : null,
               ),
-              subscriptions: _subscriptions,
+              subscriptions: {
+                ..._subscriptions,
+                if (name == 'refused')
+                  _secureNetId: subscriptionWithProvider(
+                    providerId: _secureNetId,
+                    providerName: 'SecureNet Pro',
+                    state: SubscriptionState.rejected,
+                    refusalText: 'Renew at https://pay.example/plan',
+                  ),
+              },
             ),
             clockProvider.overrideWithValue(() => _moment),
             if (connected)
@@ -285,6 +296,12 @@ void main() {
         await precacheVisibleImages(tester, settle: false);
         await pumpFrames(tester);
 
+        if (name == 'refused') {
+          expect(
+            find.text('Renew at https://pay.example/plan'),
+            findsOneWidget,
+          );
+        }
         final longest = find.text('trojan tls httpupgrade', findRichText: true);
         expect(
           tester.renderObject<RenderParagraph>(longest.first).didExceedMaxLines,
