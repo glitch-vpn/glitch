@@ -109,7 +109,6 @@ Future<void> connectNotedLaunch(
     try {
       preferences = await container.read(settingsRepositoryProvider).read();
     } on StoreFailure {
-      // Home says so and offers the retry.
       return;
     }
     if (afterUpdate && !resumeSession && !elevatedConnect) return;

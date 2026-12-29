@@ -376,7 +376,13 @@ class _Translations$storeFailure$es extends Translations$storeFailure$en {
 
 	// Translations
 	@override String get title => 'No se pudieron cargar los servidores guardados';
-	@override String get keyUnavailable => 'El llavero del sistema no respondió, por lo que la base de datos cifrada siguió bloqueada.';
+	@override String get keyUnavailable => 'El llavero del sistema no responde';
+	@override String get unavailableHere => 'Los datos guardados no están disponibles en este dispositivo';
+	@override String get startOver => 'Empezar de nuevo';
+	@override String get windowsPassword => 'Si se restableció la contraseña de Windows, volver a usar la anterior podría restaurar el acceso.';
+	@override String get confirm => '¿Empezar de nuevo?';
+	@override String get loss => 'Se eliminarán todos los datos de ${_root.appName} de este dispositivo, incluidas las suscripciones, los servidores, las reglas y los ajustes.';
+	@override String get deleteData => 'Eliminar datos';
 	@override String get unreadable => 'No se pudo abrir la base de datos local.';
 	@override String get notSaved => 'No se pudo escribir en la base de datos local, por lo que este cambio no se guardó.';
 	@override String get retry => 'Reintentar';
@@ -2962,7 +2968,13 @@ extension on TranslationsEs {
 			'configImport.malformedLink' => 'No se pudo leer el enlace',
 			'configImport.missingEndpoint' => 'El enlace no tiene dirección de servidor',
 			'storeFailure.title' => 'No se pudieron cargar los servidores guardados',
-			'storeFailure.keyUnavailable' => 'El llavero del sistema no respondió, por lo que la base de datos cifrada siguió bloqueada.',
+			'storeFailure.keyUnavailable' => 'El llavero del sistema no responde',
+			'storeFailure.unavailableHere' => 'Los datos guardados no están disponibles en este dispositivo',
+			'storeFailure.startOver' => 'Empezar de nuevo',
+			'storeFailure.windowsPassword' => 'Si se restableció la contraseña de Windows, volver a usar la anterior podría restaurar el acceso.',
+			'storeFailure.confirm' => '¿Empezar de nuevo?',
+			'storeFailure.loss' => 'Se eliminarán todos los datos de ${_root.appName} de este dispositivo, incluidas las suscripciones, los servidores, las reglas y los ajustes.',
+			'storeFailure.deleteData' => 'Eliminar datos',
 			'storeFailure.unreadable' => 'No se pudo abrir la base de datos local.',
 			'storeFailure.notSaved' => 'No se pudo escribir en la base de datos local, por lo que este cambio no se guardó.',
 			'storeFailure.retry' => 'Reintentar',
@@ -3263,14 +3275,14 @@ extension on TranslationsEs {
 			'settings.routing.route.addServer' => 'Añadir servidor',
 			'settings.routing.route.inChain' => 'Ya está en la cadena',
 			'settings.routing.route.exitNote' => 'El tráfico pasa por cada servidor en orden y sale por el último',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
 			'settings.routing.route.missing.server' => 'Servidor no encontrado, tráfico bloqueado',
 			'settings.routing.route.missing.chain' => 'Servidor de la cadena no encontrado, tráfico bloqueado',
 			'settings.routing.entryKind.site' => 'Sitio',
 			'settings.routing.entryKind.app' => 'App',
 			'settings.routing.entryKind.country' => 'País',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.entryKind.ip' => 'Dirección IP',
 			'settings.routing.entryStatus.ipOnly' => 'Solo IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Anula la regla de ${provider}',

@@ -274,7 +274,13 @@
   },
   "storeFailure": {
     "title": "No se pudieron cargar los servidores guardados",
-    "keyUnavailable": "El llavero del sistema no respondió, por lo que la base de datos cifrada siguió bloqueada.",
+    "keyUnavailable": "El llavero del sistema no responde",
+    "unavailableHere": "Los datos guardados no están disponibles en este dispositivo",
+    "startOver": "Empezar de nuevo",
+    "windowsPassword": "Si se restableció la contraseña de Windows, volver a usar la anterior podría restaurar el acceso.",
+    "confirm": "¿Empezar de nuevo?",
+    "loss": "Se eliminarán todos los datos de @:appName de este dispositivo, incluidas las suscripciones, los servidores, las reglas y los ajustes.",
+    "deleteData": "Eliminar datos",
     "unreadable": "No se pudo abrir la base de datos local.",
     "notSaved": "No se pudo escribir en la base de datos local, por lo que este cambio no se guardó.",
     "retry": "Reintentar"

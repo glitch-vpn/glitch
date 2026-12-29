@@ -2177,12 +2177,15 @@ closes without asking after it.
 
 ### The first run
 
-`FirstRunGate` (`app/first_run/`) stands between the link listener and `HomeShell` and shows
-`FirstRunStepper` (K44, OM1 to OM5, OS1 to OS3, OB1, OB2, TV128) while `firstRunDoneProvider` is false, and only
-the page's `bg` while it is null, on the desktop the window's header over a loader; the fact is read from the
-stored preferences, so a finished first run never shows again. Where the preferences end in an error the gate shows `HomeShell`, whose Home draws
-`StoreFailureCard` with its retry, and an automatic start (`connectNotedLaunch`, `onVpnSystemStart`) connects
-nothing. `firstRunStepsFor` is the steps' one list: Add servers, Home style and Settings mode, the television
+`FirstRunGate` shows `FirstRunStepper` (K44, OM1 to OM5, OS1 to OS3, OB1, OB2, TV128) until the stored
+`firstRunDoneProvider` is true. While loading it shows the page's `bg` or the desktop header and loader.
+A key error precedes Home (OM27–OM29, OS5–OS7). Try again reopens. A missing or refused key offers Start over.
+For NTE_BAD_KEY_STATE Windows adds the password hint and focuses Try again beside Start over. The question
+focuses Cancel. Only Delete data resets. Both actions wait for the new read. A failed reset shows an error toast.
+A reset with a running session or a Windows Kill switch holding traffic goes straight to Home for its controls.
+Other read failures show `HomeShell`, whose Home draws `StoreFailureCard` with its retry. An automatic start
+(`connectNotedLaunch`, `onVpnSystemStart`) connects nothing while the store is closed.
+`firstRunStepsFor` is the steps' one list: Add servers, Home style and Settings mode, the television
 only the first, a launch through an import link without the first (`FirstRunImportLaunch`, which `OsLinkListener`
 marks when a provider's import or several servers arrive from outside; a link the person scans does not).
 - A step opens at its top, whatever the step before it was scrolled to. The system's back returns to the step before, as ← does.

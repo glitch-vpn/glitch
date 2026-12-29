@@ -225,6 +225,7 @@ extension GeoRefreshFailureText on GeoRefreshFailure {
 
 extension StoreFailureText on StoreFailure {
   String localized(Translations t) => switch (this) {
+    StoreKeyUnavailable(reset: _?) => t.storeFailure.unavailableHere,
     StoreKeyUnavailable() => t.storeFailure.keyUnavailable,
     StoreUnreadable() => t.storeFailure.unreadable,
     StoreUnwritable() => t.storeFailure.notSaved,

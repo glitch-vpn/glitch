@@ -660,8 +660,26 @@ class Translations$storeFailure$en {
 	/// en: 'Saved servers could not be loaded'
 	String get title => 'Saved servers could not be loaded';
 
-	/// en: 'The system keychain did not answer, so the encrypted database stayed locked.'
-	String get keyUnavailable => 'The system keychain did not answer, so the encrypted database stayed locked.';
+	/// en: 'System keychain not responding'
+	String get keyUnavailable => 'System keychain not responding';
+
+	/// en: 'Saved data unavailable on this device'
+	String get unavailableHere => 'Saved data unavailable on this device';
+
+	/// en: 'Start over'
+	String get startOver => 'Start over';
+
+	/// en: 'If your Windows password was reset, changing it back may restore access.'
+	String get windowsPassword => 'If your Windows password was reset, changing it back may restore access.';
+
+	/// en: 'Start over?'
+	String get confirm => 'Start over?';
+
+	/// en: 'All Glitch data on this device will be deleted, including subscriptions, servers, rules and settings.'
+	String get loss => 'All ${_root.appName} data on this device will be deleted, including subscriptions, servers, rules and settings.';
+
+	/// en: 'Delete data'
+	String get deleteData => 'Delete data';
 
 	/// en: 'The local database could not be opened.'
 	String get unreadable => 'The local database could not be opened.';
@@ -4895,7 +4913,13 @@ extension on Translations {
 			'configImport.malformedLink' => 'This link could not be read',
 			'configImport.missingEndpoint' => 'This link has no server address',
 			'storeFailure.title' => 'Saved servers could not be loaded',
-			'storeFailure.keyUnavailable' => 'The system keychain did not answer, so the encrypted database stayed locked.',
+			'storeFailure.keyUnavailable' => 'System keychain not responding',
+			'storeFailure.unavailableHere' => 'Saved data unavailable on this device',
+			'storeFailure.startOver' => 'Start over',
+			'storeFailure.windowsPassword' => 'If your Windows password was reset, changing it back may restore access.',
+			'storeFailure.confirm' => 'Start over?',
+			'storeFailure.loss' => 'All ${_root.appName} data on this device will be deleted, including subscriptions, servers, rules and settings.',
+			'storeFailure.deleteData' => 'Delete data',
 			'storeFailure.unreadable' => 'The local database could not be opened.',
 			'storeFailure.notSaved' => 'The local database could not be written, so this change was not saved.',
 			'storeFailure.retry' => 'Try again',
@@ -5196,14 +5220,14 @@ extension on Translations {
 			'settings.routing.route.addServer' => 'Add server',
 			'settings.routing.route.inChain' => 'Already in the chain',
 			'settings.routing.route.exitNote' => 'Traffic goes through each server in order and exits at the last',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
 			'settings.routing.route.missing.server' => 'Server not found, traffic blocked',
 			'settings.routing.route.missing.chain' => 'Chain server not found, traffic blocked',
 			'settings.routing.entryKind.site' => 'Site',
 			'settings.routing.entryKind.app' => 'App',
 			'settings.routing.entryKind.country' => 'Country',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.entryKind.ip' => 'IP address',
 			'settings.routing.entryStatus.ipOnly' => 'IP only',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Overrides ${provider} rule',

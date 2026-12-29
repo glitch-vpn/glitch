@@ -374,7 +374,13 @@ class _Translations$storeFailure$zh extends Translations$storeFailure$en {
 
 	// Translations
 	@override String get title => '无法加载已保存的服务器';
-	@override String get keyUnavailable => '系统密钥链没有响应，加密数据库仍处于锁定状态。';
+	@override String get keyUnavailable => '系统密钥链无响应';
+	@override String get unavailableHere => '无法在此设备上访问已保存的数据';
+	@override String get startOver => '重新开始';
+	@override String get windowsPassword => '如果 Windows 密码已被重置，改回原密码后或许可以恢复访问。';
+	@override String get confirm => '要重新开始吗？';
+	@override String get loss => '此设备上的所有 ${_root.appName} 数据都将被删除，包括订阅、服务器、规则和设置。';
+	@override String get deleteData => '删除数据';
 	@override String get unreadable => '无法打开本地数据库。';
 	@override String get notSaved => '无法写入本地数据库，此更改未保存。';
 	@override String get retry => '重试';
@@ -2939,7 +2945,13 @@ extension on TranslationsZh {
 			'configImport.malformedLink' => '无法解析该链接',
 			'configImport.missingEndpoint' => '该链接没有服务器地址',
 			'storeFailure.title' => '无法加载已保存的服务器',
-			'storeFailure.keyUnavailable' => '系统密钥链没有响应，加密数据库仍处于锁定状态。',
+			'storeFailure.keyUnavailable' => '系统密钥链无响应',
+			'storeFailure.unavailableHere' => '无法在此设备上访问已保存的数据',
+			'storeFailure.startOver' => '重新开始',
+			'storeFailure.windowsPassword' => '如果 Windows 密码已被重置，改回原密码后或许可以恢复访问。',
+			'storeFailure.confirm' => '要重新开始吗？',
+			'storeFailure.loss' => '此设备上的所有 ${_root.appName} 数据都将被删除，包括订阅、服务器、规则和设置。',
+			'storeFailure.deleteData' => '删除数据',
 			'storeFailure.unreadable' => '无法打开本地数据库。',
 			'storeFailure.notSaved' => '无法写入本地数据库，此更改未保存。',
 			'storeFailure.retry' => '重试',
@@ -3240,14 +3252,14 @@ extension on TranslationsZh {
 			'settings.routing.route.addServer' => '添加服务器',
 			'settings.routing.route.inChain' => '已在代理链中',
 			'settings.routing.route.exitNote' => '流量按顺序经过各服务器，从最后一个流出',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} 自动',
 			'settings.routing.route.missing.server' => '未找到服务器，流量已拦截',
 			'settings.routing.route.missing.chain' => '未找到代理链中的服务器，流量已拦截',
 			'settings.routing.entryKind.site' => '网站',
 			'settings.routing.entryKind.app' => '应用',
 			'settings.routing.entryKind.country' => '国家/地区',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.entryKind.ip' => 'IP 地址',
 			'settings.routing.entryStatus.ipOnly' => '仅 IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '覆盖 ${provider} 的规则',

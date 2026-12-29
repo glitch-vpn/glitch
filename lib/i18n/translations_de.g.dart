@@ -376,7 +376,13 @@ class _Translations$storeFailure$de extends Translations$storeFailure$en {
 
 	// Translations
 	@override String get title => 'Gespeicherte Server konnten nicht geladen werden';
-	@override String get keyUnavailable => 'Der Schlüsselbund des Systems hat nicht geantwortet, daher blieb die verschlüsselte Datenbank gesperrt.';
+	@override String get keyUnavailable => 'Systemschlüsselbund reagiert nicht';
+	@override String get unavailableHere => 'Gespeicherte Daten auf diesem Gerät nicht verfügbar';
+	@override String get startOver => 'Neu anfangen';
+	@override String get windowsPassword => 'Falls das Windows-Passwort zurückgesetzt wurde, kann das alte Passwort den Zugriff wiederherstellen.';
+	@override String get confirm => 'Neu anfangen?';
+	@override String get loss => 'Alle Daten von ${_root.appName} auf diesem Gerät werden gelöscht, einschließlich Abos, Servern, Regeln und Einstellungen.';
+	@override String get deleteData => 'Daten löschen';
 	@override String get unreadable => 'Die lokale Datenbank konnte nicht geöffnet werden.';
 	@override String get notSaved => 'Die lokale Datenbank konnte nicht beschrieben werden, daher wurde diese Änderung nicht gespeichert.';
 	@override String get retry => 'Erneut versuchen';
@@ -2962,7 +2968,13 @@ extension on TranslationsDe {
 			'configImport.malformedLink' => 'Der Link konnte nicht gelesen werden',
 			'configImport.missingEndpoint' => 'Der Link enthält keine Serveradresse',
 			'storeFailure.title' => 'Gespeicherte Server konnten nicht geladen werden',
-			'storeFailure.keyUnavailable' => 'Der Schlüsselbund des Systems hat nicht geantwortet, daher blieb die verschlüsselte Datenbank gesperrt.',
+			'storeFailure.keyUnavailable' => 'Systemschlüsselbund reagiert nicht',
+			'storeFailure.unavailableHere' => 'Gespeicherte Daten auf diesem Gerät nicht verfügbar',
+			'storeFailure.startOver' => 'Neu anfangen',
+			'storeFailure.windowsPassword' => 'Falls das Windows-Passwort zurückgesetzt wurde, kann das alte Passwort den Zugriff wiederherstellen.',
+			'storeFailure.confirm' => 'Neu anfangen?',
+			'storeFailure.loss' => 'Alle Daten von ${_root.appName} auf diesem Gerät werden gelöscht, einschließlich Abos, Servern, Regeln und Einstellungen.',
+			'storeFailure.deleteData' => 'Daten löschen',
 			'storeFailure.unreadable' => 'Die lokale Datenbank konnte nicht geöffnet werden.',
 			'storeFailure.notSaved' => 'Die lokale Datenbank konnte nicht beschrieben werden, daher wurde diese Änderung nicht gespeichert.',
 			'storeFailure.retry' => 'Erneut versuchen',
@@ -3263,14 +3275,14 @@ extension on TranslationsDe {
 			'settings.routing.route.addServer' => 'Server hinzufügen',
 			'settings.routing.route.inChain' => 'Bereits in der Kette',
 			'settings.routing.route.exitNote' => 'Der Datenverkehr läuft der Reihe nach durch die Server und tritt am letzten aus',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
 			'settings.routing.route.missing.server' => 'Server nicht gefunden, Datenverkehr blockiert',
 			'settings.routing.route.missing.chain' => 'Server der Kette nicht gefunden, Datenverkehr blockiert',
 			'settings.routing.entryKind.site' => 'Website',
 			'settings.routing.entryKind.app' => 'App',
 			'settings.routing.entryKind.country' => 'Land',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.entryKind.ip' => 'IP-Adresse',
 			'settings.routing.entryStatus.ipOnly' => 'Nur IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Überschreibt die Regel von ${provider}',
