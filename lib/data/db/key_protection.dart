@@ -10,6 +10,8 @@ import 'package:database_key/database_key.dart';
 import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/utils/platform_channels.dart';
+
 /// Seals the database's key for this device or account. Only [seal] changes
 /// anything: it can make the system's key.
 abstract interface class KeyProtection {
@@ -17,6 +19,16 @@ abstract interface class KeyProtection {
 
   Future<Uint8List> open(Uint8List sealed);
 }
+
+/// NTE_BAD_KEY_STATE can clear on sign-in.
+const windowsBadKeyState = 'CryptUnprotectData 2148073483';
+
+bool rejectedSealedKey(Object error) => switch (error) {
+  KeyProtectionFailure(code: 'CryptUnprotectData 13' || windowsBadKeyState) =>
+    true,
+  PlatformException(code: 'MissingSealingKey' || 'RejectedSealingKey') => true,
+  _ => false,
+};
 
 /// [code] is logged, so it never quotes the data.
 class KeyProtectionFailure implements Exception {
@@ -42,6 +54,27 @@ class AndroidKeyProtection implements KeyProtection {
 
   @override
   Future<Uint8List> open(Uint8List sealed) => _bytes('open', sealed);
+
+  Future<void> forgetStore(Duration timeout) async {
+    try {
+      await noticesChannel.invokeMethod<void>('forgetStore').timeout(timeout);
+    } catch (_) {
+      // The next publication refreshes the tile and shortcut.
+    }
+    try {
+      final aliases = await databaseKeyChannel
+          .invokeListMethod<String>('aliases')
+          .timeout(timeout);
+      // Even a late delivery can remove only the aliases seen under the lock.
+      if (aliases != null) {
+        await databaseKeyChannel
+            .invokeMethod<void>('forget', aliases)
+            .timeout(timeout);
+      }
+    } catch (_) {
+      // Without the sealed bytes an old alias opens nothing.
+    }
+  }
 
   Future<Uint8List> _bytes(String method, Uint8List argument) async {
     final answer = await databaseKeyChannel.invokeMethod<Uint8List>(

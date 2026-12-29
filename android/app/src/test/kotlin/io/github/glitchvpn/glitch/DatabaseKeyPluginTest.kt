@@ -23,6 +23,10 @@ private class FakeSealingKeys : SealingKeys {
     val made = ConcurrentHashMap<String, SecretKey>()
     var failure: Exception? = null
 
+    override fun discard(name: String) {
+        made.remove(name)
+    }
+
     override fun existing(name: String): SecretKey? {
         failure?.let { throw it }
         return made[name]
@@ -55,6 +59,16 @@ class DatabaseKeyPluginTest {
 
         assertThrows(UnrecoverableKeyException::class.java) { seal.open(sealed) }
         assertEquals(0, keys.made.size)
+    }
+
+    @Test
+    fun aNullLookupFromADeadKeystoreDoesNotReportALostKey() {
+        val sealed = seal.seal(plain)
+        val dead = object : SealingKeys by keys {
+            override fun existing(name: String): SecretKey? = null
+        }
+        assertThrows(IllegalStateException::class.java) { DatabaseKeySeal(dead).open(sealed) }
+        assertEquals(1, keys.made.size)
     }
 
     @Test

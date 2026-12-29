@@ -71,6 +71,13 @@ class Notices(private val context: Context) {
                 cancel(call.argument<List<Int>>("ids") ?: emptyList())
                 result.success(null)
             }
+            "forgetStore" -> {
+                cancel(activeNoticeIds())
+                manager.cancel(TAG, SUMMARY_ID)
+                tapped.takeWaiting()
+                if (QuickActions.forgetStore(context)) result.success(null)
+                else result.error("preferences", null, null)
+            }
             "activeIds" -> result.success(activeNoticeIds())
             "channelStates" -> result.success(channelStates())
             "openChannel" -> {

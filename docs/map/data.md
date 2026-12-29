@@ -1369,12 +1369,21 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
 - **A read of the key never writes, and the key is made only when no key and no `glitch.db` exist.** Losing it loses
   every server and subscription. `DatabaseKey.obtain` takes a file for missing only when the system says that the file
   or its folder is not there and the data folder is (`_isAbsence`): Dart's `PathNotFoundException` stands for a dead
-  network path too; every other failure is a `DatabaseKeyUnavailable` with an error code in the log, nothing touched,
-  and Retry and the next start read again. `KeyProtection` (`key_protection.dart`) only seals and opens: DPAPI through
+  network path too. A missing key, ERROR_INVALID_DATA, permanent invalidation or a failed authentication tag
+  offers Start over. Through Android 11 a null lookup needs a working temporary key and another null lookup.
+  NTE_BAD_KEY_STATE adds Try again since sign-in can restore access. Timeouts, locked devices, thrown lookups,
+  unknown errors and failures making or checking an unpublished key offer only Try again.
+  `KeyProtection` (`key_protection.dart`) seals and opens through DPAPI over
   FFI on Windows, in an isolate of its own, `packages/database_key` on Android, where every
-  sealing makes a keystore key of its own, named in the sealed bytes: no lock, no key replaced by another engine's, and
+  sealing makes a keystore key of its own, named in the sealed bytes. No key replaces another engine's, and
   calls run side by side, so one that hangs holds up neither the timeout nor a Retry. No library: `flutter_secure_storage` deletes its Windows file on one failed read, in 4.2.2 of
   its Windows part too (read on 2026-12-23).
+- **Delete data needs the same closed store.** Installed connections share a SQLite lock on `glitch.db.lock`
+  from before the key read through close. Only a busy lock blocks opening. Delete data needs the exclusive lock
+  to recheck the sealed bytes, the size and modification time of the database, journal and WAL and the refusal.
+  Android cleanup is best effort (`platform.md`). Unfinished key publications and retry times go first, then
+  the sealed file, SQLite side files and database. A lone sealed file goes last. Interruption leaves a closed
+  store that can be confirmed again or a fresh start. Every attempt reopens. Portable copies skip key and lock.
 - **`database_key/sealed` is published by renaming a finished folder, so it is never replaced.** The sealed bytes are
   opened again first, and no system renames a folder over one that is not empty: of two engines that start at once,
   one publishes and the other opens what is there. An empty folder, as a sync client leaves, is removed first. The key

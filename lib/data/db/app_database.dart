@@ -10,7 +10,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
-import 'package:sqlite3/sqlite3.dart' show Database, SqliteException;
+import 'package:sqlite3/sqlite3.dart' show Database, SqlError, SqliteException;
 
 import '../../core/theme/theme_variant.dart';
 import '../app_folders.dart';
@@ -22,6 +22,7 @@ import '../sources/rule_values.dart' show matcherKey;
 import '../vpn/engine_support.dart';
 import 'database_key.dart';
 import 'key_protection.dart';
+import 'store_lock.dart';
 import 'schema_versions.dart'
     show
         Schema14,
@@ -43,6 +44,8 @@ import 'schema_versions.dart'
         Schema5,
         Schema6;
 import 'tables.dart';
+
+export 'database_key.dart' show databaseKeyReadTimeout;
 
 part 'app_database.g.dart';
 
@@ -1232,15 +1235,6 @@ final class ConfigRowsChanged extends TableUpdate {
   int get hashCode => identityHashCode(this);
 }
 
-/// Longer than a first keystore read on the slowest hardware the app runs on
-/// (a 1 GB Android TV stick took over 10 s), because drift's `LazyDatabase`
-/// keeps a failed open for the life of the process: a read abandoned here
-/// leaves every query failing until a restart or Retry, although the key was
-/// written.
-/// A platform channel that never answers still ends in
-/// [DatabaseKeyUnavailable].
-const databaseKeyReadTimeout = Duration(seconds: 60);
-
 QueryExecutor openEncryptedDatabase({
   AppFolders folders = const AppFolders(),
   @visibleForTesting KeyProtection? keyProtection,
@@ -1253,20 +1247,29 @@ QueryExecutor openEncryptedDatabase({
       return NativeDatabase(file, setup: _portableDatabaseSetup());
     }
 
-    // A platform channel that never answers would otherwise leave every query
-    // pending forever, which reads as a spinner that never resolves.
-    final key = await DatabaseKey(keyProtection ?? defaultKeyProtection())
-        .obtain(database: file)
-        .timeout(
-          databaseKeyReadTimeout,
-          onTimeout: () => throw const DatabaseKeyUnavailable('timeout'),
-        );
+    StoreLock? lock;
+    try {
+      lock = StoreLock(file);
+    } on SqliteException catch (error) {
+      if (error.resultCode == SqlError.SQLITE_BUSY) {
+        throw const DatabaseKeyUnavailable('busy');
+      }
+    }
+    try {
+      final key = await DatabaseKey(
+        keyProtection ?? defaultKeyProtection(),
+      ).obtain(database: file);
 
-    // Opened on this isolate rather than a background one: the sqlite3mc build
-    // arrives as a native asset, and resolving it from a spawned isolate races
-    // with the embedder's own initialisation, so the open succeeds only some of
-    // the time. The workload here is a few hundred rows.
-    return NativeDatabase(file, setup: encryptedDatabaseSetup(key));
+      // Opened on this isolate rather than a background one: the sqlite3mc build
+      // arrives as a native asset, and resolving it from a spawned isolate races
+      // with the embedder's own initialisation, so the open succeeds only some of
+      // the time. The workload here is a few hundred rows.
+      final store = NativeDatabase(file, setup: encryptedDatabaseSetup(key));
+      return lock == null ? store : store.interceptWith(lock);
+    } catch (_) {
+      lock?.release();
+      rethrow;
+    }
   });
 }
 

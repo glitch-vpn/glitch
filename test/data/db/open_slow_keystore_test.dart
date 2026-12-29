@@ -80,6 +80,21 @@ void main() {
     expect(await firstQueryFailure(const Duration(seconds: 15)), isNull);
   });
 
+  test('sealing and checking a new key share one timeout', () async {
+    expect(
+      await firstQueryFailure(const Duration(seconds: 35)),
+      isA<DatabaseKeyUnavailable>().having(
+        (error) => error.reason,
+        'reason',
+        'timeout',
+      ),
+    );
+    expect(
+      File(p.join(dir.path, 'database_key', 'sealed')).existsSync(),
+      isFalse,
+    );
+  });
+
   test('a keystore that never answers names the timeout', () async {
     expect(
       await firstQueryFailure(databaseKeyReadTimeout * 2),
