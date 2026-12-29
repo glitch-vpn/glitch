@@ -1,6 +1,14 @@
-// Area: settings | NS1–NS31, NS35, NS37–NS39, NP1–NP52, NP58 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// Area: settings | NS1–NS31, NS35, NS37–NS39, NP1–NP52, NP58, NP63 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
 // dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the kill switch, the
 // licences and the Telegram group. The window and page are system/settings-pages.jsx.
+
+const APP_RULES = [
+  { type: 'process', value: 'telegram.exe', outcome: 'proxy' },
+  { type: 'process', value: 'slack.exe', outcome: 'proxy' },
+  SAMPLE_RULES[0],
+  SAMPLE_RULES[1],
+  SAMPLE_RULES[3],
+];
 
 Object.assign(XP.screens, {
   NS8: () => (
@@ -222,6 +230,11 @@ Object.assign(XP.screens, {
       <SettingsPage>
         <ConnectionTab advanced />
       </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP63: () => (
+    <SettingsWindow advanced tab="routing">
+      <AdvancedRoutingTab {...DIRECT_ROUTING} rows={APP_RULES} filters={ruleFilters(APP_RULES)} />
     </SettingsWindow>
   ),
   NP3: () => (

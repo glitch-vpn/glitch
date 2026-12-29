@@ -213,11 +213,11 @@ function PhoneGroupSection({ group, menu = null, profile, geoFiles }) {
 // «RULES» with «Table | Text» on the overline's line. Table: «Add rule» and the filter chips, or the
 // selection bar, then the rows; adding and editing go through RuleSheet. Text: the editor. A long press
 // selects.
-function PhoneRoutingAdvanced({ view = 'table', rules = MOBILE_RULES, filter = 'all', filters, groups = ROUTING_GROUPS, selected = 'mine', menu = null, profile, geoFiles }) {
+function PhoneRoutingAdvanced({ catchAll, fakeIp, view = 'table', rules = MOBILE_RULES, filter = 'all', filters, groups = ROUTING_GROUPS, selected = 'mine', menu = null, profile, geoFiles }) {
   const picked = rules.filter((r) => r.checked).length;
   return (
     <Sections>
-      <UngroupedSettings phone />
+      <UngroupedSettings phone catchAll={catchAll} fakeIp={fakeIp} />
       <OrderedGroupsList groups={groups} selected={selected} phone />
       <PhoneGroupSection group={groupById(selected)} menu={menu} profile={profile} geoFiles={geoFiles} />
       <Section title="Rules" trailing={<ViewToggle view={view} />}>

@@ -8,6 +8,7 @@ const traySteps = [
   { n: '3', name: 'Icon', rule: 'The app’s mask at 16 (#797): not connected — an outline with the visor, the bar showing through (WS2); connecting — amber with three dots (WS3); connected — the logo’s four colours (WS1); an error — pink with two crosses. A left click opens the window and brings it forward. Under the cursor — the tooltip «Glitch» and the status line (WS3).' },
   { n: '4', name: 'Menu', rule: 'A right click — the Windows menu at the cursor: the status in grey («Connected to <server>», «Not connected», «Connecting to <server>…», «Connection failed»), a divider, Disconnect or Connect, Show window, a divider, «Quit Glitch» (WS1 — connected, WS2 — not). Disconnect while connecting cancels the attempt; with no servers, Connect is grey. In a proxy mode (#34) the first grey line names the mode and the address while it runs, and the second the server, in the menu (WS7) and the tooltip (WS8), with no «Connected» (approved 2026-12-22); not connected reads «Proxy not running» (WS6, approved 2026-12-17). An item runs and the menu closes; a click outside and Esc close it with no action.' },
   { n: '5', name: 'Quit', rule: '«Quit Glitch» (and × with the toggle off) closes the app and always stops the Connection: on Windows the VPN does not run without the app; a process that dies without quitting leaves no Connection either — the service closes the session when the app’s channel drops (B-0147).' },
+  { n: '6', name: 'The tunnel is gone, Kill switch off', rule: 'Proposal (WS13, WS14). The tooltip and menu use the same line as Home (SS69, SP42). Keep the amber mask with three dots while Glitch tries again. Windows draws the text in its own colours. The error mask would suggest the attempts have stopped.' },
 ];
 const trayLabels = { 1: 'Menu, connected — the cursor on Disconnect', 2: 'Menu, not connected — the cursor on Connect', 3: 'Connecting — the tooltip under the cursor', 4: 'The first close — a Windows notification', 6: 'Proxy mode, not connected — the tooltip under the cursor', 7: 'Menu, a proxy running — the mode and the address, the server under them; the cursor on Disconnect', 8: 'A proxy running — the tooltip with the same lines' };
 const tray = {
@@ -20,5 +21,10 @@ const tray = {
     { name: 'Windows · taskbar', size: '560 × 280', note: 'A corner of the desktop: wallpaper (bg), the taskbar 48 (surface), ^ on the right, two other icons, the Glitch icon, the clock.', w: '560px', h: '280px', r: '8px', frames: [1, 2, 3, 4, 6, 7, 8].map((n) => ({ id: 'WS' + n, label: trayLabels[n], status: n > 6 ? 'approved 2026-12-22 #34' : n > 4 ? 'approved 2026-12-17 #34' : 'approved 2026-12-05 B-0147' })) },
   ],
 };
+
+tray.rows[0].frames.push(
+  { id: 'WS13', label: 'Tunnel gone, Kill switch off. Hover for the status while the app connects again.', status: 'proposal' },
+  { id: 'WS14', label: 'The same status in the menu. Disconnect stops the attempts.', status: 'proposal' },
+);
 
 XP.flows.W = tray;

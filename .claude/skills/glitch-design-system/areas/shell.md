@@ -35,6 +35,12 @@ Shell cards, from flow S's K-card rules:
   content fades into `bg`, 36, over the status bar while there is more below (`OverStatusBar`), and under the header on a page with no
   strip (K37); not at the window's edge in Advanced. A drawer's scrim is cut by the corners, and its line goes on along the
   header and the status bar.
+- **Windows retry without a tunnel (K9, K5, proposal SS69, SP42).** With Kill switch off, traffic can pass
+  outside the VPN. Replace «Reconnecting» with «VPN is off, connecting» in `warning-fg`. Use body-s above
+  the server in simple and title in the details in advanced. A 16 `warning` in `warning-mark` leads by 8,
+  taking the place of the dot in advanced. The loader stays. The words fit on one line in English and Russian
+  at both frame widths. Where narrower, wrap after the comma with the second line under the first word.
+  The tray carries the same words (K49, `settings.md`).
 - **K9 status** (with the kill switch holding and no tunnel up, one more line, «Internet blocked by kill switch»: Flow S step 29, SS36, SS37, SP28, SM54; `areas/settings.md`, K15): desktop simple — under the mascot, centred: the status in body-s `muted-fg`, 8 under
   it the server's name in headline 20/28 `fg`; mobile — «Connected» in body-s `muted-fg`, 8 on the
   timer code-s `accent-green`, 8 under it the name in headline, 8 under that the traffic in code-s

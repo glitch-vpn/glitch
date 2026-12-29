@@ -67,6 +67,10 @@ function groupFrames(phone) {
   ];
 }
 
+const dnsLeakFrame = (id) => ({
+  id, status: 'proposal',
+  label: 'Advanced Routing, Catch All direct and FakeIp off. Keep the description. A separate yellow warning with its own sign names the DNS leak. A muted line reads like help and a toast disappears while the setting still applies.',
+});
 const chainBack = (id) => ({ id, label: 'Back from Route to before Done — Cancel keeps both servers in the editor, Discard returns to the unchanged rule', status: 'proposal #1292' });
 
 const settings = {
@@ -83,7 +87,7 @@ const settings = {
       hwidFrame('NP49', 'changing it asks first'),
       hwidFrame('NP50', 'just changed: the new number, the button confirms it'),
       hwidFrame('NP51', 'switching off asks first'),
-      hwidFrame('NP52', 'not shared: the number stays, muted')] },
+      hwidFrame('NP52', 'not shared: the number stays, muted'), dnsLeakFrame('NP63')] },
     { name: 'Mobile', size: '390 × 844', note: 'General, four links and About. Each link opens a screen under the back header. The bottom bar stays on Settings. The two modes share Interface and Notifications (UM9).', w: '390px', h: '844px', r: '0px', frames: [{ id: 'NM1', label: 'Settings, Standard' }, { id: 'NM69', label: 'Settings, Advanced' },
       pageFrame('NM52', 'every choice but the scale stands on the page, in three blocks: Home style and Connect button; App theme, Interface scale and Reduce motion; Disguise as app'),
       pageFrame('NM53', 'List picked: the Connect button row has left'),
@@ -97,7 +101,7 @@ const settings = {
       { id: 'NM60', label: 'Disguise as app, no session — only the window closes (proposal #1261)' },
       { id: 'NM87', label: 'Disguise as app, VPN connected — the VPN stays on', status: 'proposal #1261' },
       { id: 'NM86', label: 'Disguise as app, proxy running — the proxy stays on', status: 'proposal #1261' },
-      ...settingsFrames('NM', [[27, 44], [34, 52], [35, 53], [2, 14], [33, 51], [36, 56], [40, 60], [28, 45], [37, 57], [38, 58], [39, 59], [3, 15], [4, 16], [5, 17], [6, 18], [7, 19], [23, 40], [8, 21], [24, 41], [25, 42], [26, 43], [29, 46], [30, 50], [31, 47], [32, 49]]), chainBack('NM98'), ...settingsFrames('NM', [[9, 26], [10, 27], [41, 63], [42, 64], [43, 20], [11, 22], [12, 23]]), ...groupFrames(true), ...settingsFrames('NM', [[14, 28], [15, 29], [16, 30], [17, 31], [18, 32], [19, 33], [20, 34], [21, 35], [22, 36], [44, 65], [45, 67], [46, 66], [64, 68], [49, 71]]), proxyFrame('NM63', 'Proxy panel, the port in use'), leftOutFrame('NM65', 'password'), ...settingsFrames('NM', [[48, 70], [50, 72]]), killSwitchFrame('NM62', 'not connected: the row has no value, ↗ still opens Android’s VPN settings, after the VPN consent where it is missing (OM21)', 'approved 2026-12-22 #892'), communityFrame('NM61'), geoWaitFrame('NM70', 'coming'), geoWaitFrame('NM71', 'there'), geoWaitFrame('NM72', 'failed'), geoWaitFrame('NM73', 'comingAdvanced'), geoWaitFrame('NM74', 'failedAdvanced'),
+      ...settingsFrames('NM', [[27, 44], [34, 52], [35, 53], [2, 14], [33, 51], [36, 56], [40, 60], [28, 45], [37, 57], [38, 58], [39, 59], [3, 15], [4, 16], [5, 17], [6, 18], [7, 19], [23, 40], [8, 21], [24, 41], [25, 42], [26, 43], [29, 46], [30, 50], [31, 47], [32, 49]]), chainBack('NM98'), ...settingsFrames('NM', [[9, 26], [10, 27], [41, 63], [42, 64], [43, 20], [11, 22], [12, 23]]), ...groupFrames(true), ...settingsFrames('NM', [[14, 28], [15, 29], [16, 30], [17, 31], [18, 32], [19, 33], [20, 34], [21, 35], [22, 36], [44, 65], [45, 67], [46, 66], [64, 68], [49, 71]]), proxyFrame('NM63', 'Proxy panel, the port in use'), leftOutFrame('NM65', 'password'), ...settingsFrames('NM', [[48, 70], [50, 72]]), killSwitchFrame('NM62', 'not connected: the row has no value, ↗ still opens Android’s VPN settings, after the VPN consent where it is missing (OM21)', 'approved 2026-12-22 #892'), communityFrame('NM61'), geoWaitFrame('NM70', 'coming'), geoWaitFrame('NM71', 'there'), geoWaitFrame('NM72', 'failed'), geoWaitFrame('NM73', 'comingAdvanced'), geoWaitFrame('NM74', 'failedAdvanced'), dnsLeakFrame('NM106'),
       hwidFrame('NM75', 'Advanced: the number under the switch, change and copy at the end of its line'),
       hwidFrame('NM76', 'changing it asks first'),
       hwidFrame('NM77', 'just changed: the new number, the button confirms it'),

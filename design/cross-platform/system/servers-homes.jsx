@@ -21,7 +21,7 @@ const SELECT_BUTTON_WIDTH = 361;
 // geoFiles: the state of the provider's geo files in K4's bar (GeoFilesNote).
 // cause: why there is no VPN (K9-status-cause.jsx); on the phone and in advanced too.
 // duration: the session's time in K4's bar, where the frame's moment is not the bar's own 23m 58s (K9, #840).
-function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false, allowance, killSwitch = false, duration, geoFiles, cause }) {
+function SimpleServerHome({ tunnelGone = false, state = 'disconnected', drawer, dialog, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false, allowance, killSwitch = false, duration, geoFiles, cause }) {
   const comet = useConnectLook() === 'comet';
   return (
     <div style={FILL}>
@@ -42,7 +42,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
           }}
         >
           <HomeConnect state={state} hover={connectHover} />
-          <ConnectionStatus state={state} location={selection.title} mode={mode} killSwitch={killSwitch} cause={cause} />
+          <ConnectionStatus state={state} location={selection.title} mode={mode} tunnelGone={tunnelGone} killSwitch={killSwitch} cause={cause} />
           <SelectServerBtn variant="desktop" {...selection} style={{ width: SELECT_BUTTON_WIDTH }} />
         </div>
       </DesktopBody>
@@ -59,7 +59,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
 // F4 keeps under the dog is the room between them (K5).
 // favourites: the Favourites group's lines, after Auto. switchingTo: the server the
 // `switching` state goes to, which the details name. rows: the footer's rows, where not K4's sample. dialog: as in SimpleServerHome. ipv6: the exit's address, where the frame's is not K5's sample. session: K5's.
-function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo, session, ipv6, cause, tableBody, toTop, rows, dialog }) {
+function AdvancedServerHome({ tunnelGone = false, connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo, session, ipv6, cause, tableBody, toTop, rows, dialog }) {
   return (
     <div style={FILL}>
       <WinHeader unread={unread} blocked={Boolean(dialog)} />
@@ -76,7 +76,7 @@ function AdvancedServerHome({ connected = false, state = connected ? 'connected'
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={{ flex: 1, minHeight: 0, padding: 'var(--spacing-md)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <HomeConnect state={state} width={151.9} />
-              <AdvancedDetails state={state} killSwitch={killSwitch} mode={mode} switchingTo={switchingTo} session={session} ipv6={ipv6} cause={cause} />
+              <AdvancedDetails state={state} tunnelGone={tunnelGone} killSwitch={killSwitch} mode={mode} switchingTo={switchingTo} session={session} ipv6={ipv6} cause={cause} />
             </div>
             <SubscriptionRowsFooter rows={rows} />
             <ModeLine mode={mode} running={state === 'connected' || state === 'switching'} state={modeMenu ? 'open' : 'default'} />

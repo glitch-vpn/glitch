@@ -1,4 +1,4 @@
-// Area: settings | NM1–NM46, NM48–NM79, NM81–NM87, NM93 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
+// Area: settings | NM1–NM46, NM48–NM79, NM81–NM87, NM93, NM106 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
 // a rule's sheet, the connection mode and the proxy, the licences, the Telegram group. The page and the pushed screen are
 // system/settings-pages.jsx.
 
@@ -64,6 +64,11 @@ Object.assign(XP.screens, {
   NM4: () => <PhoneRouting sheet={<AddRuleWizard container="sheet" />} />,
   NM5: () => <PhoneRouting sheet={<AddRuleWizard container="sheet" step="app" apps={SHEET_APPS} />} />,
   NM6: () => <PhoneRouting scrolled={24} />,
+  NM106: () => (
+    <MobileScreen title="Routing">
+      <PhoneRoutingAdvanced {...DIRECT_ROUTING} />
+    </MobileScreen>
+  ),
   NM7: () => <PhoneAdvanced scrolled view="text" />,
   NM8: () => <PhoneAdvanced rules={MOBILE_RULES_SELECTED} />,
   NM9: () => <PhoneAdvanced selected="example-vpn-rules" rules={PHONE_PROVIDER_RULES} />,

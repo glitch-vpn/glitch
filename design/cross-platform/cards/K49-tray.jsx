@@ -110,6 +110,7 @@ const TASKBAR_HEIGHT = 48;
 const SAMPLE_TRAY_SERVER = 'Amsterdam 1 Amsterdam 2';
 const TRAY_STATUS = {
   disconnected: () => 'Not connected',
+  tunnelGone: () => TUNNEL_GONE,
   connecting: (server) => `Connecting to ${server}…`,
   connected: (server) => `Connected to ${server}`,
   error: () => 'Connection failed',
@@ -131,7 +132,7 @@ const trayHolds = (state) => state === 'disconnected' || state === 'error';
 
 // What the menu holds in each state: the status, greyed; Connect or Disconnect — Disconnect also cancels a connecting
 // attempt; Show window; Quit, after a separator.
-const trayAction = (state) => (state === 'connected' || state === 'connecting' ? 'Disconnect' : 'Connect');
+const trayAction = (state) => (state === 'connected' || state === 'connecting' || state === 'tunnelGone' ? 'Disconnect' : 'Connect');
 
 function TrayMenuItem({ label, disabled = false, hover = false }) {
   return (

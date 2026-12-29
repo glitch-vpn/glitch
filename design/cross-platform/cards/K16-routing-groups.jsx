@@ -21,6 +21,8 @@ const ROUTING_GROUPS = [
   { id: 'surfshark-rules', provider: 'Surfshark', on: false },
 ];
 
+const DIRECT_ROUTING = { catchAll: 'direct', fakeIp: false, groups: ROUTING_GROUPS.filter(group => group.id !== 'work') };
+
 // A group of the user's own whose only provider was deleted: its set is empty, so it applies nowhere.
 const EMPTIED_GROUP = { id: 'streaming', name: 'Streaming', own: true, on: true, servers: [] };
 
@@ -54,17 +56,22 @@ const ORDERED_GROUPS_COLUMN = 256;
 const ROUTING_RIGHT_ADVANCED = DESKTOP_ADVANCED_BODY + 32 - (ORDERED_GROUPS_COLUMN + 32) - 32;
 
 const FAKE_IP = { label: 'Enable FakeIp', description: 'Shows domains in Routing Inspector' };
+const DNS_LEAK = 'DNS leak: your internet provider will see the sites of the chosen apps';
 
 // The settings that belong to no group, at the top of the groups column over a divider. Desktop: rows of
 // the column's 256, padding 0 12 so their controls end where the groups' toggles do — Catch All 40 with
 // direct | proxy, FakeIp with its description under the label (it wraps, never cut) and the checkbox.
 // Phone: one F19 block — Catch All 48, FakeIp 56.
-function UngroupedSettings({ phone = false }) {
+function UngroupedSettings({ phone = false, catchAll = 'proxy', fakeIp = true }) {
+  const selector = <OutboundSelector options={APP_OUTBOUNDS} selected={catchAll} />;
+  const warning = !fakeIp && catchAll === 'direct' && <SettingWarning text={DNS_LEAK} />;
   if (phone) {
     return (
       <SettingsGroup>
-        <SettingsGroupRow label={CATCH_ALL} control={<OutboundSelector options={APP_OUTBOUNDS} selected="proxy" />} />
-        <SettingsGroupRow label={FAKE_IP.label} description={FAKE_IP.description} control={<Checkbox on />} />
+        <SettingsGroupRow label={CATCH_ALL} control={selector} />
+        <SettingsGroupRow label={FAKE_IP.label} description={FAKE_IP.description} control={<Checkbox on={fakeIp} />}>
+          {warning}
+        </SettingsGroupRow>
       </SettingsGroup>
     );
   }
@@ -72,15 +79,16 @@ function UngroupedSettings({ phone = false }) {
     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
       <div style={{ height: LIST_ROW, boxSizing: 'border-box', padding: '0 12px', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
         <span style={{ ...SET_LABEL, flex: 1, ...ONE_LINE }}>{CATCH_ALL}</span>
-        <OutboundSelector options={APP_OUTBOUNDS} selected="proxy" />
+        {selector}
       </div>
       <div style={{ minHeight: LIST_ROW, boxSizing: 'border-box', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <span style={{ ...SET_LABEL, ...ONE_LINE }}>{FAKE_IP.label}</span>
           <span style={SET_DESCRIPTION}>{FAKE_IP.description}</span>
         </div>
-        <Checkbox on />
+        <Checkbox on={fakeIp} />
       </div>
+      {warning && <div style={{ padding: '0 12px' }}>{warning}</div>}
     </div>
   );
 }
@@ -127,12 +135,12 @@ function PreviewAction({ state = 'calm' }) {
 // applies — then 8 under it «New group» (F1 secondary, 32 on the desktop, across the column on the phone),
 // which opens the New group drawer or sheet, 8 under that the order note, and 24 under it the preview
 // action. The phone draws the settings as a block of their own over the list (`top` false).
-function OrderedGroupsList({ groups = ROUTING_GROUPS, selected = 'mine', hover = null, phone = false, top = !phone }) {
+function OrderedGroupsList({ groups = ROUTING_GROUPS, selected = 'mine', hover = null, phone = false, top = !phone, catchAll, fakeIp }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
       {top && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 12, minWidth: 0 }}>
-          <UngroupedSettings />
+          <UngroupedSettings catchAll={catchAll} fakeIp={fakeIp} />
           <div style={{ height: 1, background: 'var(--border)', flexShrink: 0 }} />
         </div>
       )}
@@ -424,6 +432,7 @@ function NewGroup({ container = 'drawer', ...form }) {
 
 Object.assign(window, {
   ROUTING_GROUPS,
+  DIRECT_ROUTING,
   EMPTIED_GROUP,
   groupById,
   groupName,

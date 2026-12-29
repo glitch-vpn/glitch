@@ -240,7 +240,7 @@ Each card's rules are in `.rules.md` beside it. The Receive frames open K28's re
 | `cards/K8-ping-protocol.jsx` | K8, ping and protocol: the protocol's colour, the protocol line, the mark of a server that sends in the clear |
 | `cards/K9-mascot-status.jsx` | K9, the status under the mascot: the shell area's card, drawn with the servers' pieces and on the homes here |
 | `cards/K9-status-cause.jsx`, `data/connect-causes.js` | K9, why there is no VPN, under the state on every Home, and the words of every cause |
-| `screens/S-causes.jsx`, `flows/flow-S-steps-causes.js` | The causes on every Home, in the tray and in the shade, and deleting the provider in use; the flow file adds the rows of flows L, B, T and W too |
+| `screens/S-causes.jsx`, `flows/flow-S-steps-causes.js` | The causes on every Home, in the tray and in the shade, and deleting the provider in use; the flow file adds the rows of flows L, B, T and W too. Windows retries with the tunnel gone and Kill switch off (proposal SS69, SP42, WS13, WS14). |
 | `cards/K10-provider-choice.jsx` | K10, the provider choice: a provider's row and its one fact, Favourites, the head's actions, the list |
 | `cards/K11-server-choice.jsx` | K11, the server choice: a server's row and its actions, the subscription summary, the count head, the list |
 | `cards/K12-servers-table.jsx` | K12, the advanced servers table: a server line, the Auto line, the Automatic chip, a group's head, Favourites, the body |
@@ -309,7 +309,7 @@ Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM2
 | `cards/K20-about.jsx` | K20, About: the versions, Support, Receive from TV, the open-source licences |
 | `cards/K21-phone-routing.jsx` | K21, the phone's Routing screen: the link rows, the CONNECTION page, Advanced with its rule rows, bar and form |
 | `system/settings-pages.jsx` | The settings window and page every frame over Settings stands on — here and in the diagnostics flow — on the desktop and the phone, the frames' samples and the cuts their scrolled pages stand at |
-| `screens/N-desktop-settings.jsx`, `screens/N-phone-settings.jsx` | Settings on desktop and phone, including Disguise as app (NM60, NM86, NM87) and custom DNS records (NP58, NM93) |
+| `screens/N-desktop-settings.jsx`, `screens/N-phone-settings.jsx` | Settings on desktop and phone, including Disguise as app (NM60, NM86, NM87) and custom DNS records (NP58, NM93). With FakeIp off and Catch All direct, a DNS leak warning follows the description (NP63, NM106, proposal). |
 | `screens/N-chain-back.jsx` | NM98, NP62, TV211, Back from a chain before Done |
 | `screens/N-disguise.jsx` | NM99–NM105, the disguise question, the notification and Android VPN settings |
 | `screens/N-routing-files.jsx`, `flows/flow-N-steps-84-86.js` | NM88–NM92, NM94–NM97, NP53–NP57, NP59–NP61, exporting and importing groups |
