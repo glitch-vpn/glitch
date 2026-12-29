@@ -170,7 +170,7 @@ jobs:
       # The last line counts skipped rows behind a ~, and this job may skip none.
       - name: Test the app over the real engines
         if: needs.scope.outputs.code != 'false'
-        timeout-minutes: 3
+        timeout-minutes: 6
         shell: bash
         run: |
           LD_LIBRARY_PATH="$RUNNER_TEMP/core/ffi/linux" XRAY="$RUNNER_TEMP/xray/xray" AWG_SERVER="$RUNNER_TEMP/awg_server" \

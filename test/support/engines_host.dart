@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/l10n/failure_text.dart';
 import 'package:glitch/core/result.dart';
@@ -15,11 +16,14 @@ import 'package:glitch/data/app_folders.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_file_waits.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/sources/dns_editor_text.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/session_geo_lists.dart';
 import 'package:glitch/data/vpn/session_records.dart';
@@ -33,6 +37,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core_ffi.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import 'awg_forms.dart';
 import 'geo_dat_fixtures.dart' show truncatedGeoFile;
 import 'home_harness.dart' show inMemoryStore;
 import 'no_internet.dart';
@@ -48,17 +53,43 @@ void onEachEngine(
   Future<void> Function(Glitch glitch) body, {
   List<VpnEngine> engines = VpnEngine.values,
   String server = 'XRAY',
+  List<Override> overrides = const [],
+  Duration timeout = const Duration(seconds: 30),
 }) {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final engine in engines) {
     test(
       '$name, on ${engine.name}',
-      () async => body(await Glitch.start(engine)),
-      timeout: const Timeout(Duration(seconds: 30)),
+      () async => body(await Glitch.start(engine, overrides)),
+      timeout: Timeout(timeout),
       skip:
           Platform.environment[server] == null
               ? '$server names no server program'
               : null,
+    );
+  }
+}
+
+/// A WireGuard server answers whoever greeted it last with a pair of keys, so
+/// another that greets the server in use takes its answers away for some 15
+/// seconds.
+void onEachWireGuard(
+  String name,
+  Future<void> Function(Glitch glitch, String version, String Function(String))
+  body, {
+  List<Override> overrides = const [],
+}) {
+  for (final (version, engine, written) in [
+    ('3.1', VpnEngine.mihomo, (String conf) => conf),
+    ('WireGuard', VpnEngine.mihomo, awgForms['an awg:// link']!),
+    ('WireGuard', VpnEngine.xray, xrayWireGuard),
+  ]) {
+    onEachEngine(
+      '$name, through $version',
+      (glitch) => body(glitch, version, written),
+      engines: [engine],
+      server: 'AWG_SERVER',
+      overrides: overrides,
     );
   }
 }
@@ -76,7 +107,10 @@ final _anotherPort = 10000 + pid % 10000;
 class Glitch {
   Glitch._(this._engine, this._container, this._internet);
 
-  static Future<Glitch> start(VpnEngine engine) async {
+  static Future<Glitch> start(
+    VpnEngine engine,
+    List<Override> overrides,
+  ) async {
     HttpOverrides.global = NoInternet();
     addTearDown(() => HttpOverrides.global = null);
     await _files.create(recursive: true);
@@ -88,6 +122,7 @@ class Glitch {
     final container = makeContainer(
       inMemoryStore(),
       overrides: [
+        ...overrides,
         appFoldersProvider.overrideWithValue(folders),
         systemProxyProvider.overrideWithValue(null),
       ],
@@ -144,17 +179,60 @@ class Glitch {
   /// Adds a provider that names [links], and answers how many servers came.
   Future<int> addSubscription(List<String> links) async {
     final provider = await startExit(links.join('\n'));
-    final fetched = valueOf(await _home.addSubscription('${provider.url()}'));
+    return addSubscriptionAt('${provider.url()}');
+  }
+
+  /// Adds the provider at [url], and answers how many servers came.
+  Future<int> addSubscriptionAt(String url) async {
+    final fetched = valueOf(await _home.addSubscription(url));
     final added = (fetched as FirstFetchLanded).added;
     _provider = added.providerId;
     return added.serverCount;
   }
 
+  /// Saves [links] as servers the provider named, none of them pinged yet.
+  Future<void> fillSubscription(List<String> links) => _db.batch(
+    (batch) => batch.insertAll(_db.servers, [
+      for (final (place, link) in links.indexed)
+        ServersCompanion.insert(
+          providerId: _provider,
+          rawLink: link,
+          protocol: ServerProtocol.vless,
+          name: 'Made up $place',
+          host: Uri.parse(link).host,
+          port: Uri.parse(link).port,
+          addedAt: DateTime.now(),
+        ),
+    ]),
+  );
+
+  /// Presses Update on the provider, and answers whether its list came.
+  Future<bool> update() async {
+    final pressed = valueOf(await _home.refreshSubscription(_provider));
+    expect(pressed.skipped, isFalse);
+    return !pressed.fetchFailed;
+  }
+
+  /// Chooses «Through a server», the one added at [place], for downloads.
+  Future<void> downloadThroughAdded(int place) async {
+    final added = await _db.select(_db.servers).get();
+    final chosen = SelectedServer(added[place].id);
+    valueOf(await _settings.setUpdateServer(chosen));
+  }
+
+  /// Chooses «Through a server», the Auto of the provider, for downloads.
+  Future<void> downloadThroughAuto() async => valueOf(
+    await _settings.setUpdateServer(SelectedBalancer.ofProvider(_provider)),
+  );
+
   /// Pastes [config] into Add configuration, with every ping sent to [ping].
   Future<AddConfigOutcome> paste(String config, {required String ping}) async {
-    valueOf(await _settings.setProbeAddress('http://$ping'));
+    await pingAt(ping);
     return _home.addConfigs(config);
   }
+
+  Future<void> pingAt(String host) async =>
+      valueOf(await _settings.setProbeAddress('http://$host'));
 
   /// The ping each server shows, null where it did not answer.
   Future<List<int?>> pings() async {
@@ -262,6 +340,21 @@ class Glitch {
     final url = '${_lists.url()}';
     valueOf(await _rules.setUserGeoUrls(geoipUrl: null, geositeUrl: url));
   }
+
+  /// Has the ads come from [url], and downloads its file. Ends with the
+  /// download, and answers the digest of what came, null where it did not.
+  Future<String?> downloadAdsFrom(String url) async {
+    valueOf(await _rules.setUserGeoUrls(geoipUrl: null, geositeUrl: url));
+    await blockAds();
+    await _container.read(geoGroupFetcherProvider).refreshAwaited({url});
+    final source =
+        await (_db.select(_db.geoSources)
+          ..where((row) => row.url.equals(url))).getSingleOrNull();
+    return downloadOf(url).failure == null ? source?.upstreamSha256 : null;
+  }
+
+  GeoDownloadState downloadOf(String url) =>
+      _container.read(geoPipelineProvider).downloads.of(url);
 
   /// Has the address of the ads serve [file] from now on, and the app fetch it.
   Future<void> adsChangeTo(Uint8List file) async {

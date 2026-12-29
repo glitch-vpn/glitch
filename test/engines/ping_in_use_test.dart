@@ -6,35 +6,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
-import '../support/awg_forms.dart';
 import '../support/awg_server.dart';
 import '../support/engines_host.dart';
 import '../support/until.dart';
 import '../support/xray_server.dart';
-
-/// A WireGuard server answers whoever greeted it last with a pair of keys, so a
-/// ping that greets the server in use takes its answers away from the session
-/// for some 15 seconds.
-void _onEachWireGuard(
-  String name,
-  Future<void> Function(Glitch glitch, String version, String Function(String))
-  body,
-) {
-  for (final (version, engine, written) in [
-    ('3.1', VpnEngine.mihomo, (String conf) => conf),
-    ('WireGuard', VpnEngine.mihomo, awgForms['an awg:// link']!),
-    ('WireGuard', VpnEngine.xray, xrayWireGuard),
-  ]) {
-    onEachEngine(
-      '$name, through $version',
-      (glitch) => body(glitch, version, written),
-      engines: [engine],
-      server: 'AWG_SERVER',
-    );
-  }
-}
 
 /// Opens the page of [server] again and again until [running] ends, and once
 /// more after it.
@@ -63,7 +39,7 @@ Future<void> _opens(Glitch glitch, AwgServer server) async => expect(
 );
 
 void main() {
-  _onEachWireGuard('loses no page to a ping of the server in use', (
+  onEachWireGuard('loses no page to a ping of the server in use', (
     glitch,
     version,
     written,
@@ -85,7 +61,7 @@ void main() {
     ]);
   });
 
-  _onEachWireGuard('opens a page at once after a connect in the middle of a '
+  onEachWireGuard('opens a page at once after a connect in the middle of a '
       'ping of many', (glitch, version, written) async {
     final used = await AwgServer.start(version);
     final silent = await _SilentServers.start();
