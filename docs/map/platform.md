@@ -246,6 +246,11 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   `notification.*`, `tray.*`), kept in preferences for a start with no interface. The tile receives Switching from
   Home's shared status and offers Connect while the app finishes cancelling. Both states live only with the Flutter
   engine. Detaching it clears the channel and redraws from the tunnel's own phase.
+  Delete data asks Android to clear the publication in memory and in preferences, refresh the tile and shortcut
+  and cancel the shade's tagged notices and summary, leaving the VPN status alone. A failure here or deleting an
+  alias does not prevent removal of the sealed file and store. The database key plugin
+  lists only UUID aliases under this package's database prefix. Deletion takes that explicit list so even a late
+  call cannot remove a new store's key (`docs/map/data.md`, *The encrypted database*).
   With no saved server, an idle tile is unavailable and a live tunnel can still be stopped from the tile or shortcut.
   The direction is decided in `onClick`, on what the person
   saw, and a locked phone runs it in `unlockAndRun` through `requested`, so a disconnect with nothing to end does nothing

@@ -21,7 +21,10 @@ sealed class StoreFailure {
 }
 
 final class StoreKeyUnavailable extends StoreFailure {
-  const StoreKeyUnavailable();
+  const StoreKeyUnavailable({this.reset, this.windowsPassword = false});
+
+  final Future<bool> Function()? reset;
+  final bool windowsPassword;
 }
 
 final class StoreUnreadable extends StoreFailure {
@@ -104,9 +107,12 @@ StoreFailure _report(
   StoreFailure refused,
 ) {
   debugPrint('local store unavailable: ${_describe(error)}\n$stackTrace');
-  return error is DatabaseKeyUnavailable
-      ? const StoreKeyUnavailable()
-      : refused;
+  return switch (error) {
+    DatabaseKeyLost(:final reset, :final windowsPassword) =>
+      StoreKeyUnavailable(reset: reset, windowsPassword: windowsPassword),
+    DatabaseKeyUnavailable() => const StoreKeyUnavailable(),
+    _ => refused,
+  };
 }
 
 /// A store error stringifies with the statement that raised it and the values

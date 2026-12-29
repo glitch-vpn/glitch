@@ -11,7 +11,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
+import '../net/retry_holds.dart';
 import 'key_protection.dart';
+import 'store_lock.dart';
+
+/// A slow TV's first read can take more than ten seconds. A hung platform
+/// call must still release its lock, and a late seal must never publish.
+const databaseKeyReadTimeout = Duration(seconds: 60);
 
 class DatabaseKeyUnavailable implements Exception {
   const DatabaseKeyUnavailable([this.reason]);
@@ -24,6 +30,13 @@ class DatabaseKeyUnavailable implements Exception {
       reason == null
           ? 'DatabaseKeyUnavailable'
           : 'DatabaseKeyUnavailable($reason)';
+}
+
+class DatabaseKeyLost extends DatabaseKeyUnavailable {
+  const DatabaseKeyLost(super.reason, this.reset);
+
+  final Future<bool> Function() reset;
+  bool get windowsPassword => reason == windowsBadKeyState;
 }
 
 class DatabaseCipherMissing implements Exception {
@@ -72,18 +85,40 @@ class DatabaseKey {
 
   /// Makes the key only when no key and no [database] exist. Everything that
   /// goes wrong is a [DatabaseKeyUnavailable], and the next call tries again.
-  Future<String> obtain({required File database}) async {
+  Future<String> obtain({required File database}) {
+    var expired = false;
+    return _obtain(database, () => expired).timeout(
+      databaseKeyReadTimeout,
+      onTimeout: () {
+        expired = true;
+        throw const DatabaseKeyUnavailable('timeout');
+      },
+    );
+  }
+
+  Future<String> _obtain(File database, bool Function() expired) async {
     final directory = database.parent;
     final keyFile = File(p.join(directory.path, 'database_key', 'sealed'));
     try {
-      if (await _sealedKey(keyFile, directory) case final key?) return key;
+      if (await _sealedKey(keyFile, database) case final key?) return key;
 
       // Another engine may have written the key and made the database since the
       // first look. The key comes before the database.
       final databaseExists = await _exists(database);
-      if (await _sealedKey(keyFile, directory) case final key?) return key;
-      if (databaseExists) throw const DatabaseKeyUnavailable('missing');
-      return await _store(_generate(), database, keyFile);
+      if (await _sealedKey(keyFile, database) case final key?) return key;
+      if (databaseExists) throw await _lost(database, keyFile, null, 'missing');
+      final key = _generate();
+      final sealed = await _protection.seal(utf8.encode(key));
+      if (await _open(sealed) != key) {
+        throw const KeyProtectionFailure('read back');
+      }
+      // A database that appeared during sealing has its own key.
+      if (await _exists(database)) {
+        return await _sealedKey(keyFile, database) ??
+            (throw const DatabaseKeyUnavailable('missing'));
+      }
+      if (await _publish(sealed, keyFile, directory, expired)) return key;
+      return await _open(await keyFile.readAsBytes());
     } on DatabaseKeyUnavailable {
       rethrow;
     } on Object catch (error) {
@@ -91,26 +126,98 @@ class DatabaseKey {
     }
   }
 
-  Future<String?> _sealedKey(File keyFile, Directory directory) async {
-    final sealed = await _readUnlessAbsent(keyFile, within: directory);
-    return sealed == null ? null : await _open(sealed);
+  Future<String?> _sealedKey(File keyFile, File database) async {
+    final sealed = await _readUnlessAbsent(keyFile, within: database.parent);
+    if (sealed == null) return null;
+    try {
+      return await _open(sealed);
+    } catch (error) {
+      if (!rejectedSealedKey(error)) rethrow;
+      throw await _lost(database, keyFile, sealed, _reasonOf(error));
+    }
   }
 
-  /// Returns the key [keyFile] holds afterwards, which is another one when
-  /// another attempt wrote it first. Writes nothing once [database] is there.
-  Future<String> _store(String key, File database, File keyFile) async {
+  // A path can already belong to another store by the time the question
+  // is answered. Include uncheckpointed changes in the comparison.
+  Future<DatabaseKeyLost> _lost(
+    File database,
+    File keyFile,
+    Uint8List? sealed,
+    String reason,
+  ) async {
     final directory = database.parent;
-    final sealed = await _protection.seal(utf8.encode(key));
-    if (await _open(sealed) != key) {
-      throw const KeyProtectionFailure('read back');
+    final journal = File('${database.path}-journal');
+    final wal = File('${database.path}-wal');
+    Future<List<(int, DateTime)?>> identity() async => [
+      for (final file in [database, wal, journal])
+        if (await _exists(file))
+          (await file.length(), await file.lastModified())
+        else
+          null,
+    ];
+
+    final seen = await identity();
+    Future<bool> reset() async {
+      StoreLock? lock;
+      try {
+        lock = StoreLock(database, exclusive: true);
+        final current = await _readUnlessAbsent(keyFile, within: directory);
+        if (!listEquals(sealed, current) ||
+            !listEquals(seen, await identity())) {
+          return false;
+        }
+        if (current != null) {
+          try {
+            await _open(current).timeout(databaseKeyReadTimeout);
+            return false;
+          } catch (error) {
+            if (!rejectedSealedKey(error) || _reasonOf(error) != reason) {
+              return false;
+            }
+          }
+        }
+        if (_protection case final AndroidKeyProtection android) {
+          await android.forgetStore(databaseKeyReadTimeout);
+        }
+        await for (final entry in directory.list(followLinks: false)) {
+          if (entry is Directory &&
+              _partFolder.hasMatch(p.basename(entry.path))) {
+            await _remove(File(p.join(entry.path, 'sealed')), directory);
+            await entry.delete();
+          }
+        }
+        await _remove(
+          File(p.join(directory.path, RetryHolds.fileName)),
+          directory,
+        );
+        // Keep a locked store visible until the last delete. Once the key
+        // goes, even a restored Windows password cannot open a torn journal.
+        if (seen.first != null) await _remove(keyFile, directory);
+        for (final file in [wal, journal, File('${database.path}-shm')]) {
+          await _remove(file, directory);
+        }
+        if (seen.first == null) await _remove(keyFile, directory);
+        await _removeIfEmpty(keyFile.parent);
+        await _remove(database, directory);
+        return true;
+      } catch (_) {
+        return false;
+      } finally {
+        lock?.release();
+      }
     }
-    // Sealing takes time, and a database that came during it has its own key.
-    if (await _exists(database)) {
-      return await _sealedKey(keyFile, directory) ??
-          (throw const DatabaseKeyUnavailable('missing'));
+
+    return DatabaseKeyLost(reason, reset);
+  }
+
+  static final _partFolder = RegExp(r'^database_key\.part[a-zA-Z0-9]{6}$');
+
+  static Future<void> _remove(File file, Directory directory) async {
+    try {
+      await file.delete();
+    } on PathNotFoundException catch (error) {
+      if (!await _isAbsence(error, within: directory)) rethrow;
     }
-    if (await _publish(sealed, keyFile, directory)) return key;
-    return _open(await keyFile.readAsBytes());
   }
 
   /// False when [keyFile] is already there. The folder is renamed rather than
@@ -119,7 +226,9 @@ class DatabaseKey {
     Uint8List sealed,
     File keyFile,
     Directory directory,
+    bool Function() expired,
   ) async {
+    if (expired()) throw const DatabaseKeyUnavailable('timeout');
     final folder = keyFile.parent;
     final part = await directory.createTemp('database_key.part');
     try {
@@ -131,6 +240,7 @@ class DatabaseKey {
       }
       for (var attempt = 1; ; attempt++) {
         try {
+          if (expired()) throw const DatabaseKeyUnavailable('timeout');
           await part.rename(folder.path);
           return true;
         } on FileSystemException {

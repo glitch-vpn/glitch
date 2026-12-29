@@ -128,6 +128,17 @@ object QuickActions {
         if (takeConnectRequest()) dartChannel?.invokeMethod("connect", null)
     }
 
+    fun forgetStore(context: Context): Boolean {
+        val removed = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit()
+            .remove(PUBLICATION).commit()
+        publication = null
+        publicationRead = true
+        launchAsksToConnect = false
+        connectRequestedAt = null
+        refresh(context.applicationContext)
+        return removed
+    }
+
     fun publication(context: Context): QuickPublication? {
         if (!publicationRead) {
             val stored = context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
