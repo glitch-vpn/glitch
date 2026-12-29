@@ -23,8 +23,14 @@ abstract interface class KeyProtection {
 /// NTE_BAD_KEY_STATE can clear on sign-in.
 const windowsBadKeyState = 'CryptUnprotectData 2148073483';
 
+/// Windows answers ERROR_INVALID_PARAMETER for sealed bytes shorter than its
+/// header, an empty file among them, and ERROR_INVALID_DATA for other damage.
 bool rejectedSealedKey(Object error) => switch (error) {
-  KeyProtectionFailure(code: 'CryptUnprotectData 13' || windowsBadKeyState) =>
+  KeyProtectionFailure(
+    code: 'CryptUnprotectData 13' ||
+        'CryptUnprotectData 87' ||
+        windowsBadKeyState,
+  ) =>
     true,
   PlatformException(code: 'MissingSealingKey' || 'RejectedSealingKey') => true,
   _ => false,

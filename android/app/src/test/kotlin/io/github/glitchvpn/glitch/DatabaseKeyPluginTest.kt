@@ -12,6 +12,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import javax.crypto.AEADBadTagException
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import org.junit.Assert.assertArrayEquals
@@ -90,7 +91,9 @@ class DatabaseKeyPluginTest {
         val changed = sealed.copyOf().also { it[it.size - 1] = (it.last() + 1).toByte() }
 
         assertThrows(GeneralSecurityException::class.java) { seal.open(changed) }
-        assertThrows(IllegalArgumentException::class.java) { seal.open(sealed.copyOf(48)) }
+        for (size in listOf(0, 20, 48, 63, sealed.size - 1)) {
+            assertThrows(AEADBadTagException::class.java) { seal.open(sealed.copyOf(size)) }
+        }
     }
 
     @Test

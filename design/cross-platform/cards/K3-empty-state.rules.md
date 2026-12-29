@@ -9,7 +9,8 @@
   password reset hint. The old password belongs in Windows, never in Glitch. Try again (F1 primary)
   comes first and takes keyboard focus so Enter retries the original data. Start over (F1 secondary)
   sits to its right and opens F13.
-- With a damaged file (OS6) or a missing key on the phone (OM28), only Start over helps. Keep the
+- Damaged saved data or a damaged key keeps both buttons, Try again first, without the hint.
+- With a missing key (OM28), only Start over helps. Keep the
   headline, omit the hint and show Start over alone (F1 primary). It opens the same confirmation.
 - OM29, OS7. Cancel, Back, Esc or closing the window preserves the files. Cancel takes keyboard focus.
   Only Delete data clears the local store and starts first run. Nothing cancels a subscription with its provider.

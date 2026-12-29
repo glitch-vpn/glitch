@@ -115,7 +115,8 @@ class DatabaseKeySeal(private val keys: SealingKeys, private val verifyAbsence: 
     }
 
     fun open(sealed: ByteArray): ByteArray {
-        require(sealed.size > CONTENT_AT)
+        // Cut off before the authentication tag, the bytes hold no key.
+        if (sealed.size < CONTENT_AT + TAG_BITS / 8) throw AEADBadTagException()
         val name = sealed.decodeToString(0, NAME_BYTES)
         val key = keys.existing(name) ?: run {
             if (!verifyAbsence) throw MissingSealingKey()

@@ -21,14 +21,22 @@ sealed class StoreFailure {
 }
 
 final class StoreKeyUnavailable extends StoreFailure {
-  const StoreKeyUnavailable({this.reset, this.windowsPassword = false});
+  const StoreKeyUnavailable({
+    this.reset,
+    this.windowsPassword = false,
+    this.canReturn = false,
+  });
 
   final Future<bool> Function()? reset;
   final bool windowsPassword;
+  final bool canReturn;
 }
 
 final class StoreUnreadable extends StoreFailure {
-  const StoreUnreadable();
+  const StoreUnreadable({this.reset});
+
+  /// Only for a damaged store: any other one still has its servers.
+  final Future<bool> Function()? reset;
 }
 
 final class StoreUnwritable extends StoreFailure {
@@ -108,8 +116,13 @@ StoreFailure _report(
 ) {
   debugPrint('local store unavailable: ${_describe(error)}\n$stackTrace');
   return switch (error) {
-    DatabaseKeyLost(:final reset, :final windowsPassword) =>
-      StoreKeyUnavailable(reset: reset, windowsPassword: windowsPassword),
+    DatabaseKeyLost(:final reset, :final windowsPassword, :final canReturn) =>
+      StoreKeyUnavailable(
+        reset: reset,
+        windowsPassword: windowsPassword,
+        canReturn: canReturn,
+      ),
+    DatabaseDamaged(:final reset) => StoreUnreadable(reset: reset),
     DatabaseKeyUnavailable() => const StoreKeyUnavailable(),
     _ => refused,
   };
@@ -128,6 +141,7 @@ String _describe(Object error) => switch (error) {
     'SqliteException($extendedResultCode${_missingSchemaObject(message)})',
   DatabaseKeyUnavailable() ||
   DatabaseKeyRejected() ||
+  DatabaseDamaged() ||
   DatabaseStepFailed() => '$error',
   _ => '${error.runtimeType}',
 };

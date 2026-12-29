@@ -1378,12 +1378,18 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   sealing makes a keystore key of its own, named in the sealed bytes. No key replaces another engine's, and
   calls run side by side, so one that hangs holds up neither the timeout nor a Retry. No library: `flutter_secure_storage` deletes its Windows file on one failed read, in 4.2.2 of
   its Windows part too (read on 2026-12-23).
-- **Delete data needs the same closed store.** Installed connections share a SQLite lock on `glitch.db.lock`
+- **A damaged store offers Start over too.** `SQLITE_CORRUPT` or `SQLITE_NOTADB`, extended codes included, on an
+  open, a migration or a read becomes `DatabaseDamaged` (`_DamageWatch`, `app_database.dart`), a portable copy's as
+  well. Its reset closes the store, takes the exclusive lock and repeats what failed: any answer but the same code
+  deletes nothing. A busy store, a full disk, a refused write and every other code offer only Try again. Sealed
+  bytes cut short are refused as damaged ones are: ERROR_INVALID_PARAMETER on Windows, `RejectedSealingKey` on
+  Android. `test/data/db/damaged_store_test.dart` holds both.
+- **Delete data needs the same closed store.** Connections share a SQLite lock on `glitch.db.lock`
   from before the key read through close. Only a busy lock blocks opening. Delete data needs the exclusive lock
   to recheck the sealed bytes, the size and modification time of the database, journal and WAL and the refusal.
   Android cleanup is best effort (`platform.md`). Unfinished key publications and retry times go first, then
   the sealed file, SQLite side files and database. A lone sealed file goes last. Interruption leaves a closed
-  store that can be confirmed again or a fresh start. Every attempt reopens. Portable copies skip key and lock.
+  store that can be confirmed again or a fresh start. Every attempt reopens. Portable copies skip the key.
 - **`database_key/sealed` is published by renaming a finished folder, so it is never replaced.** The sealed bytes are
   opened again first, and no system renames a folder over one that is not empty: of two engines that start at once,
   one publishes and the other opens what is there. An empty folder, as a sync client leaves, is removed first. The key
