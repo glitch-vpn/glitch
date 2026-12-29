@@ -221,71 +221,136 @@ void main() {
     ('the providers', 'providers'),
   ]) {
     for (final live in [false, true]) {
-      testWidgets('with $name damaged ${live ? 'a running VPN' : 'Home'} '
-          'gives way to Try again and Start over', (tester) async {
-        final hold = KillSwitchHold(
-          phase:
-              live ? ConnectionPhase.connected : ConnectionPhase.disconnected,
-        )..killSwitch.held = const WindowsKillSwitchState();
-        var deleted = false;
-        var opens = 0;
-        await pumpHome(
-          tester,
-          mode: ShellMode.desktopSimple,
-          root: const FirstRunGate(child: Text('Home behind gate')),
-          overrides: [
-            ...hold.overrides,
-            appDatabaseProvider.overrideWith((ref) {
-              opens++;
-              final store = NativeDatabase.memory();
-              final database = AppDatabase(
-                deleted
-                    ? store
-                    : store.interceptWith(
-                      _DamagedTable(damaged, () async => deleted = true),
-                    ),
-              );
-              ref.onDispose(() => database.close().catchError((_) {}));
-              return database;
-            }),
-          ],
-        );
-        final words = t.storeFailure;
-        if (live && damaged != 'app_settings') {
-          expect(find.text(words.startOver), findsNothing);
+      testWidgets(
+        'with $name damaged '
+        '${live ? 'a running VPN keeps Home' : 'Try again and Start over stand'}',
+        (tester) async {
+          final hold = KillSwitchHold(
+            phase:
+                live ? ConnectionPhase.connected : ConnectionPhase.disconnected,
+          )..killSwitch.held = const WindowsKillSwitchState();
+          var deleted = false;
+          var opens = 0;
+          await pumpHome(
+            tester,
+            mode: ShellMode.desktopSimple,
+            root: FirstRunGate(
+              child: live ? const HomeShell(animate: false) : const SizedBox(),
+            ),
+            overrides: [
+              ...hold.overrides,
+              connectSeedProvider.overrideWithValue(11),
+              homeCollectingProvider.overrideWithValue(false),
+              appDatabaseProvider.overrideWith((ref) {
+                opens++;
+                final store = NativeDatabase.memory();
+                final database = AppDatabase(
+                  deleted
+                      ? store
+                      : store.interceptWith(
+                        _DamagedTable(damaged, () async => deleted = true),
+                      ),
+                );
+                ref.onDispose(() => database.close().catchError((_) {}));
+                return database;
+              }),
+            ],
+          );
+          final words = t.storeFailure;
+          if (live) {
+            expect(find.text(words.startOver), findsNothing);
+            if (damaged == 'app_settings') {
+              await tester.tap(find.byType(HomeConnect));
+              await pumpFrames(tester);
+              expect(hold.vpn.disconnects, 1);
+            }
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pump(const Duration(seconds: 1));
+            return;
+          }
+          expect(find.text(words.unavailableHere), findsOneWidget);
+          expect(find.text(words.windowsPassword), findsNothing);
+          expect(find.text(words.startOver), findsOneWidget);
+          expect(
+            Focus.of(tester.element(find.text(words.retry))).hasFocus,
+            isTrue,
+          );
+
+          await tester.tap(find.text(words.retry));
+          await pumpFrames(tester);
+          expect(opens, 2);
+          expect(
+            tester
+                .widgetList<GlitchButton>(find.byType(GlitchButton))
+                .where((button) => button.loading),
+            isEmpty,
+          );
+
+          await tester.tap(find.text(words.startOver));
+          await pumpFrames(tester);
+          await tester.tap(find.text(words.deleteData));
+          await pumpFrames(tester);
+          expect(deleted, isTrue);
+          expect(find.text(words.unavailableHere), findsNothing);
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump(const Duration(seconds: 1));
-          return;
-        }
-        expect(find.text(words.unavailableHere), findsOneWidget);
-        expect(find.text(words.windowsPassword), findsNothing);
-        expect(find.text(words.startOver), findsOneWidget);
-        expect(
-          Focus.of(tester.element(find.text(words.retry))).hasFocus,
-          isTrue,
-        );
-
-        await tester.tap(find.text(words.retry));
-        await pumpFrames(tester);
-        expect(opens, 2);
-        expect(
-          tester
-              .widgetList<GlitchButton>(find.byType(GlitchButton))
-              .where((button) => button.loading),
-          isEmpty,
-        );
-
-        await tester.tap(find.text(words.startOver));
-        await pumpFrames(tester);
-        await tester.tap(find.text(words.deleteData));
-        await pumpFrames(tester);
-        expect(deleted, isTrue);
-        expect(find.text(words.unavailableHere), findsNothing);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump(const Duration(seconds: 1));
-      }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
+        },
+        variant: const TargetPlatformVariant({TargetPlatform.windows}),
+      );
     }
   }
+
+  testWidgets('a page gone during the deletion still leaves an open store', (
+    tester,
+  ) async {
+    final answer = Completer<bool>();
+    var opens = 0;
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    await pumpHome(
+      tester,
+      root: ValueListenableBuilder(
+        valueListenable: shown,
+        builder:
+            (_, visible, _) =>
+                visible
+                    ? const FirstRunGate(child: SizedBox())
+                    : Consumer(
+                      builder: (_, ref, _) {
+                        ref.watch(preferencesProvider);
+                        return const SizedBox();
+                      },
+                    ),
+      ),
+      overrides: [
+        vpnServiceProvider.overrideWithValue(FakeVpnService()),
+        appDatabaseProvider.overrideWith((ref) {
+          final store = NativeDatabase.memory();
+          final database = AppDatabase(
+            opens++ == 0
+                ? store.interceptWith(
+                  _DamagedTable('app_settings', () => answer.future),
+                )
+                : store,
+          );
+          ref.onDispose(() => database.close().catchError((_) {}));
+          return database;
+        }),
+      ],
+    );
+    await tester.tap(find.text(t.storeFailure.startOver));
+    await pumpFrames(tester);
+    await tester.tap(find.text(t.storeFailure.deleteData));
+    await pumpFrames(tester);
+    shown.value = false;
+    await pumpFrames(tester);
+    expect(opens, 1);
+    answer.complete(true);
+    await pumpFrames(tester);
+    expect(opens, 2);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
 
   for (final mode in ShellMode.values) {
     testWidgets('${mode.name} opens a locked store only after confirmation', (

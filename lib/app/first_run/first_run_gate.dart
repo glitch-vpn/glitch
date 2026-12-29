@@ -48,7 +48,7 @@ Future<void> firstPageKnown(ProviderContainer container) async {
 }
 
 /// A store that cannot be opened takes precedence over both the first run and
-/// Home. One whose servers alone are damaged leaves a running session its Home.
+/// Home. A damaged one leaves a running session its Home, for Disconnect.
 class FirstRunGate extends ConsumerWidget {
   const FirstRunGate({required this.child, super.key});
 
@@ -61,11 +61,7 @@ class FirstRunGate extends ConsumerWidget {
     final done? => switch (ref.watch(
       configGroupsProvider.select((groups) => groups.error),
     )) {
-      final StoreUnreadable failure
-          when failure.reset != null &&
-              !ref.watch(
-                connectionPhaseProvider.select((phase) => phase.carriesSession),
-              ) =>
+      final StoreUnreadable failure when _replacesHome(ref, failure) =>
         _LockedStore(failure: failure, read: configGroupsProvider),
       _ => done ? child : const FirstRunStepper(),
     },
@@ -74,7 +70,7 @@ class FirstRunGate extends ConsumerWidget {
         .error) {
       final StoreFailure failure
           when failure is StoreKeyUnavailable ||
-              failure is StoreUnreadable && failure.reset != null =>
+              failure is StoreUnreadable && _replacesHome(ref, failure) =>
         _LockedStore(failure: failure, read: preferencesProvider),
       _ => child,
     },
@@ -84,6 +80,12 @@ class FirstRunGate extends ConsumerWidget {
       const _OpeningWindow(child: Center(child: GlitchLoader())),
     null => ColoredBox(color: context.tokens.colors.bg),
   };
+
+  static bool _replacesHome(WidgetRef ref, StoreUnreadable failure) =>
+      failure.reset != null &&
+      !ref.watch(
+        connectionPhaseProvider.select((phase) => phase.carriesSession),
+      );
 }
 
 class _OpeningWindow extends StatelessWidget {
@@ -137,6 +139,9 @@ class _LockedStoreState extends ConsumerState<_LockedStore> {
 
   Future<void> _act({required bool delete}) async {
     if (_action != null) return;
+    // The reset closes the store, so a new one is opened even when this page
+    // is gone by then.
+    final container = ProviderScope.containerOf(context, listen: false);
     final reset = delete ? _reset : null;
     var deleted = false;
     if (reset != null) {
@@ -155,24 +160,25 @@ class _LockedStoreState extends ConsumerState<_LockedStore> {
       if (!mounted || !confirmed) return;
       setState(() => _action = _Action.deleting);
       deleted = await reset();
-      if (!mounted) return;
       if (deleted) {
-        ref.invalidate(retryHoldsProvider);
-        ref.invalidate(firstRunImportLaunchProvider);
-      } else {
+        container.invalidate(retryHoldsProvider);
+        container.invalidate(firstRunImportLaunchProvider);
+      } else if (mounted) {
         GlitchToastMessenger.maybeOf(context)?.show(
           type: GlitchToastType.error,
           message: t.connectFailure.changeNotApplied,
         );
       }
     }
-    setState(() => _action = delete ? _Action.reopening : _Action.retrying);
-    ref.invalidate(appDatabaseProvider);
-    ref.read(startWithSystemSyncProvider);
+    if (mounted) {
+      setState(() => _action = delete ? _Action.reopening : _Action.retrying);
+    }
+    container.invalidate(appDatabaseProvider);
+    container.read(startWithSystemSyncProvider);
     if (deleted &&
-        (ref.read(connectionPhaseProvider).carriesSession ||
-            ref.read(windowsKillSwitchHoldsProvider))) {
-      unawaited(ref.read(settingsRepositoryProvider).markFirstRunDone());
+        (container.read(connectionPhaseProvider).carriesSession ||
+            container.read(windowsKillSwitchHoldsProvider))) {
+      unawaited(container.read(settingsRepositoryProvider).markFirstRunDone());
     }
   }
 

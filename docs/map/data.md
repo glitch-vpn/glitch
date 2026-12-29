@@ -1391,6 +1391,9 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   deletes nothing. A busy store, a full disk, a refused write and every other code offer only Try again. Sealed
   bytes cut short are refused as damaged ones are: ERROR_INVALID_PARAMETER on Windows, `RejectedSealingKey` on
   Android. `test/data/db/damaged_store_test.dart` holds both.
+  Damaged notices never close the store: the clean-up of old kinds at each open passes over `SQLITE_CORRUPT`.
+  Limit: when only `app_settings` is damaged, the servers can still be read, yet nothing opens without the settings
+  and Start over deletes the servers too. Nothing saves them first.
 - **A failed read does not repeat itself.** Riverpod's pause and resume while a provider rebuilds would make drift
   read again at once, for ever and without a frame. `reportingReadFailures` keeps the pause from drift after a
   failure; the next read comes from a table change or Riverpod's timed retry.

@@ -794,10 +794,16 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('PRAGMA foreign_keys = ON');
           // The stored notices of kinds outside [NoticeKind] go.
           if (details.versionNow >= 44) {
-            await customStatement(
-              'DELETE FROM notices WHERE kind IN '
-              "('subscriptionEnding', 'subscriptionEnded')",
-            );
+            try {
+              await customStatement(
+                'DELETE FROM notices WHERE kind IN '
+                "('subscriptionEnding', 'subscriptionEnded')",
+              );
+            } on SqliteException catch (error) {
+              // The rows can stay: damage among the notices must not close a
+              // store whose servers can be read.
+              if (error.resultCode != SqlError.SQLITE_CORRUPT) rethrow;
+            }
           }
         }),
   );
@@ -1273,8 +1279,11 @@ QueryExecutor openEncryptedDatabase({
           (readAgain) => databaseKey.resetDamaged(
             file,
             closeStore: () async {
-              await store.close();
-              lock?.release();
+              try {
+                await store.close();
+              } finally {
+                lock?.release();
+              }
             },
             stillDamaged:
                 (sealed) async => readAgain(

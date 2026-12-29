@@ -110,7 +110,6 @@ void main() {
       ('the header', null),
       ('the settings', 'app_settings'),
       ('the servers', 'servers'),
-      ('what an open changes', 'notices'),
     ]) {
       test('$copy with $damage damaged can start over', () async {
         final page = await makeStore(portable: portable, table: table);
@@ -135,6 +134,18 @@ void main() {
         await readSettingsAndServers(fresh);
       });
     }
+
+    test('$copy with the notices damaged opens with its servers', () async {
+      final page = await makeStore(portable: portable, table: 'notices');
+      overwrite((page - 1) * _pageBytes, _pageBytes);
+      final store = open(portable: portable);
+      addTearDown(store.close);
+      await readSettingsAndServers(store);
+      expect(
+        (await store.select(store.providers).getSingle()).name,
+        manualProviderDefaultName,
+      );
+    });
 
     test('$copy that reads again under the question is kept', () async {
       final page = await makeStore(portable: portable, table: 'servers');

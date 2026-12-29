@@ -2186,7 +2186,7 @@ closes without asking after it.
 `firstRunDoneProvider` is true. While loading it shows the page's `bg` or the desktop header and loader.
 A key error precedes Home (OM27–OM29, OS5–OS7). Try again reopens. A missing or refused key offers Start over.
 Damaged saved data, or sealed bytes that are there and refused, offers Try again first and Start over beside it.
-When only the servers are damaged, a running session keeps Home and its Disconnect.
+While a session runs, damaged data leaves Home in place for its Disconnect.
 For NTE_BAD_KEY_STATE Windows adds the password hint and focuses Try again beside Start over. The question
 focuses Cancel. Only Delete data resets. Both actions wait for the new read. A failed reset shows an error toast.
 A reset with a running session or a Windows Kill switch holding traffic goes straight to Home for its controls.
