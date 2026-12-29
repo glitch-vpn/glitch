@@ -621,6 +621,14 @@ break device counting when a provider moves domains.
   against a hostile host. One link is capped at `maximumLinkLength` and a payload read on a
   worker (`parseOnWorker`, the `autorouting` profile's included) has the `parseDeadline`, after which
   the worker is killed and the payload counts as unreadable; every read of a link is linear in its length (`trimLikeGo` included).
+- One answer gives at most 20,000 servers (`maximumAnsweredServers`) and one profile of a provider 50,000 rules
+  (`maximumProfileRules`), counted on the worker, since every start reads them all again. An answer of more, like a body
+  over the 8 MB, is `AnswerTooLarge`: the servers from before stay, it is recorded as a try, in the background too, the first
+  fetch does not ask again, and the app waits a day (`RetryHolds`, with no status) unless the person presses. It is told in the
+  words of an address that is not reached. One the worker could not finish, out of time or not started, is a failure that may
+  pass. Lists that may be cut short add servers only up to the same number and still take none away. A profile of
+  more reads as a malformed one, and the group stands. Of each resolver list the first 16 entries count, none longer than
+  512 characters, as in a file; the rest is left out and counted.
 - Plain-http subscriptions stay in the automatic refresh. A `routing` header on one can be injected on
   the path; the insecure mark warns about it, and the risk is accepted, bar the `direct` `ip` entries that name a whole
   address family on their own or together with space nobody routes to, which are left out on any transport; what else a
@@ -893,7 +901,7 @@ break device counting when a provider moves domains.
   or an address that did not answer, at most twice (a timeout once, since each spends its own long budget),
   waiting the response's `Retry-After` when it is at most five seconds and two seconds when it names
   none; a longer `Retry-After` is not waited out. A `404`, any other `4xx` and a device with no network are
-  said at once. What the last try came to is `FetchFailure` on `RefreshOutcome`.
+  said at once, and so is an answer too large. What the last try came to is `FetchFailure` on `RefreshOutcome`.
 - A subscription's refresh interval is the user's (`subscriptions.refresh_interval_hours`,
   `RefreshInterval`; null is Auto), else the provider's `profile-update-interval`, else twelve hours.
   They apply to a subscription that holds servers; one that holds none has its own schedule, below. The stop of
@@ -1005,7 +1013,7 @@ break device counting when a provider moves domains.
   saved one (`applyFailure`), so what the provider said last is what every place reads.
 - Without servers the record lives with the process. `RefreshScheduler.start` tries again at once. Until that try answers,
   `noServers` is null and `fetchingSubscriptionsProvider` holds the id. Under a `Retry-After` that still stands
-  nothing is asked, and the reason is made from the status it came with.
+  nothing is asked, and the reason is made from the status it came with. So it is in the day after an answer too large.
 - A subscription with no servers is asked with no validators, and the validators of an answer with none are not
   stored: a `304` would say that a list stands where there is none. One that comes all the same reads as `empty`.
   Its headers give no reason or message. It records a try and leaves the plan, the last success and any

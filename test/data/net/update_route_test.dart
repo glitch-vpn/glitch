@@ -1354,7 +1354,7 @@ void main() {
 
         final response = await transport.getForUser(provider.url);
 
-        expect(response.status, isA<TransportFailed>());
+        expect(response.status, isA<AnswerTooLarge>());
         expect(provider.routes.offered, 1);
       });
     });

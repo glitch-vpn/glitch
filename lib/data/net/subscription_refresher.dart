@@ -93,6 +93,7 @@ class SubscriptionRefresher {
     required DateTime Function() nowUtc,
     GeoGroupFetcher? geoFetcher,
     bool recordsNoAnswer = true,
+    int maximumServers = maximumAnsweredServers,
     Future<bool> Function() isOffline = _neverOffline,
     int? Function() trafficSpell = _oneSpell,
     bool Function() isKnownToPass = _alwaysPasses,
@@ -100,6 +101,7 @@ class SubscriptionRefresher {
        _trafficSpell = trafficSpell,
        _isKnownToPass = isKnownToPass,
        _recordsNoAnswer = recordsNoAnswer,
+       _maximumServers = maximumServers,
        _geoFetcher = geoFetcher,
        _transport = transport,
        _subscriptions = subscriptions,
@@ -122,6 +124,8 @@ class SubscriptionRefresher {
   /// transient failure. The background run leaves the row alone then: a device
   /// with no network at that moment says nothing about the subscription.
   final bool _recordsNoAnswer;
+
+  final int _maximumServers;
 
   /// Whether the system says that the device has no network at all.
   final Future<bool> Function() _isOffline;
@@ -155,7 +159,7 @@ class SubscriptionRefresher {
   /// geo files it brings along wait for the network the user allows for those.
   /// [scheduledTries] is how many tries in a row the schedule will have made
   /// with this one, which sets when a subscription with no servers is next tried.
-  /// [held] is the `Retry-After` still standing from an earlier answer: an answer
+  /// [held] is the hold still standing from an earlier answer: an answer
   /// replaces it, and a try that got none leaves it.
   ///
   /// With [letThrough] this one download goes past the kill switch, to the new
@@ -233,16 +237,18 @@ class SubscriptionRefresher {
           if (pending != null) fetched(pending!),
         }..removeAll(asked);
         final direct = !destination && !fromFallback && !empty && !isLetThrough;
-        final response = await _transport.get(
+        final (response, read) = await _interpret(
+          await _transport.get(
+            origin,
+            owner: owner,
+            within: timeLeft() ~/ (1 + remaining.length),
+            etag: direct ? row.etag : null,
+            lastModified: direct ? row.lastModified : null,
+            hwid: hwid,
+            letThrough: letThrough,
+          ),
           origin,
-          owner: owner,
-          within: timeLeft() ~/ (1 + remaining.length),
-          etag: direct ? row.etag : null,
-          lastModified: direct ? row.lastModified : null,
-          hwid: hwid,
-          letThrough: letThrough,
         );
-        final read = await _interpret(response, origin);
         final source = NamingSource(
           origin,
           everyHopOnUsersNetwork: response.everyHopOnUsersNetwork,
@@ -511,6 +517,7 @@ class SubscriptionRefresher {
       servers,
       isConnected: _active.carries,
       mayBeCut: response.mayBeCut,
+      maximumServers: _maximumServers,
     );
     if (written is Err || secondList == null) return written;
     return _configs.refreshServers(
@@ -519,6 +526,7 @@ class SubscriptionRefresher {
       isConnected: _active.carries,
       mayBeCut: secondList.mayBeCut,
       askedBefore: servers,
+      maximumServers: _maximumServers,
     );
   }
 
@@ -547,8 +555,7 @@ class SubscriptionRefresher {
     Future<FetchResponse> Function() ask,
     Uri origin,
   ) async {
-    final response = await ask();
-    final read = await _interpret(response, origin);
+    final (response, read) = await _interpret(await ask(), origin);
     final servers = read.parsed?.servers ?? const [];
     return read.outcome is ApplyBody && servers.isNotEmpty
         ? (servers: servers, mayBeCut: response.mayBeCut)
@@ -562,6 +569,10 @@ class SubscriptionRefresher {
     DateTime now,
   ) => switch ((response.status, outcome)) {
     (TransportFailed(), _) => held,
+    (AnswerTooLarge(), _) => (
+      until: now.add(rejectedRetryInterval),
+      status: null,
+    ),
     (StatusCode(:final value), Transient(:final retryAfter?)) => (
       until: now.add(retryAfter),
       status: value,
@@ -723,7 +734,7 @@ class SubscriptionRefresher {
                     ? SubscriptionState.paymentRequired
                     : SubscriptionState.transient,
             // Rules a let-through answer left are still owed.
-            dueAgain: owesRules,
+            dueAgain: owesRules && response.status is! AnswerTooLarge,
             countsAsFetch: countsAsFetch,
             statusCode: _statusOf(response),
             responseText: read.refusalText,
@@ -772,7 +783,7 @@ class SubscriptionRefresher {
 
   int? _statusOf(FetchResponse response) => switch (response.status) {
     StatusCode(:final value) => value,
-    TransportFailed() || InsecureRedirect() => null,
+    TransportFailed() || InsecureRedirect() || AnswerTooLarge() => null,
   };
 
   Future<Result<RoutingLinkRefusal?, RepositoryFailure>> _applySuccess(
@@ -1109,35 +1120,43 @@ class SubscriptionRefresher {
   /// walk it line by line, and the scheduler sweeps at launch and on every
   /// resume — so parsing here would stall the interface with no user action
   /// behind it.
-  Future<_Read> _interpret(FetchResponse response, Uri origin) async {
+  ///
+  /// Whatever the worker could not finish — a body the parsers choke on, an
+  /// isolate that would not spawn, its time running out — comes back as a
+  /// response whose body did not come whole. Letting it throw would leave this
+  /// refresh's only handler, for store failures, to miss it and abandon the rest
+  /// of the sweep. More servers than an answer gives are [AnswerTooLarge], as a
+  /// body over the byte cap is.
+  Future<(FetchResponse, _Read)> _interpret(
+    FetchResponse response,
+    Uri origin,
+  ) async {
     final header = parseMetadataHeaders(response.headers);
     final status = response.status;
     if (status is StatusCode && (status.value == 200 || status.value == 402)) {
-      final answer = await parseBytesOnWorker(
+      final reading = await parseBytesOnWorker(
         response.body,
         _bodyReaderFor(
           response.headers,
           now: _nowUtc(),
           paymentRequired: status.value == 402,
           asked: response.asked,
+          maximumServers: _maximumServers,
         ),
         allowMalformed: true,
+        tooLarge: _tooLarge,
       );
-      if (answer == null) {
-        // Whatever the worker could not finish — a body the parsers choke on, an
-        // isolate that would not spawn — reads as a response that did not
-        // arrive. Letting it throw would leave this refresh's only handler, for
-        // store failures, to miss it and abandon the rest of the sweep.
-        return (
-          outcome: outcomeFor(
-            status: const TransportFailed(TransportFailure.unreachable),
-            body: ResponseBody.empty,
-            retryAfter: response.retryAfter,
+      if (reading == null) {
+        return _interpret(
+          response.unreadAs(
+            const TransportFailed(TransportFailure.unreachable),
           ),
-          document: null,
-          refusalText: null,
-          metadata: mergeMetadata(header, SubscriptionMetadata.empty),
+          origin,
         );
+      }
+      final answer = reading.document;
+      if (answer == null) {
+        return _interpret(response.unreadAs(const AnswerTooLarge()), origin);
       }
       final parsed = answer.body;
       final metadata = mergeMetadata(header, parsed.metadata);
@@ -1155,7 +1174,7 @@ class SubscriptionRefresher {
                 ),
         retryAfter: response.retryAfter,
       );
-      return (
+      final read = (
         outcome: switch (outcome) {
           // The servers may have been in the part that did not come.
           ClearServers(:final paymentRequired) when response.mayBeCut =>
@@ -1172,9 +1191,10 @@ class SubscriptionRefresher {
                 )
                 : metadata,
       );
+      return (response, read);
     }
     final refusal = await _refusal(response);
-    return (
+    final read = (
       outcome: outcomeFor(
         status: status,
         body:
@@ -1187,6 +1207,7 @@ class SubscriptionRefresher {
       refusalText: refusal,
       metadata: mergeMetadata(header, SubscriptionMetadata.empty),
     );
+    return (response, read);
   }
 
   Future<String?> _refusal(FetchResponse response) async {
@@ -1207,25 +1228,38 @@ Future<bool> _neverOffline() async => false;
 String? Function(String) _refusalReaderFor(List<Uri> asked) =>
     (text) => refusalWords(text, asked: asked);
 
-/// Reads a body that came with [headers]. Top-level, so the function sent to the
-/// worker holds the headers alone and not the refresher.
-SubscriptionDocument Function(String) _bodyReaderFor(
+/// What the worker read, with no document where the body holds more than an
+/// answer may.
+typedef _Reading = ({SubscriptionDocument? document});
+
+const _Reading _tooLarge = (document: null);
+
+/// Reads a body that came with [headers] and lists at most [maximumServers].
+/// Top-level, so the function sent to the worker holds the headers alone and not
+/// the refresher.
+_Reading Function(String) _bodyReaderFor(
   Map<String, String> headers, {
   required DateTime now,
   required bool paymentRequired,
   required List<Uri> asked,
+  required int maximumServers,
 }) => (text) {
   final read = parseSubscriptionBody(
     text,
     headers: parseMetadataHeaders(headers),
     now: now,
   );
-  return SubscriptionDocument(
-    text,
-    read,
-    signed: _signed(headers, read.metadata),
-    paymentRequired: paymentRequired,
-    asked: asked,
+  // Links to nowhere count too, since a real server may follow them.
+  final listed = read.servers.length + read.placeholders.length;
+  if (listed > maximumServers) return _tooLarge;
+  return (
+    document: SubscriptionDocument(
+      text,
+      read,
+      signed: _signed(headers, read.metadata),
+      paymentRequired: paymentRequired,
+      asked: asked,
+    ),
   );
 };
 
@@ -1308,14 +1342,20 @@ class _Answer {
   /// Only a new list can supersede an accepted answer. Of two failures,
   /// prefer an actual response and respect a request to wait. A backup's
   /// ordinary refusal cannot turn a transient failure into a rejection, and
-  /// where it leads says nothing of the link itself. A link that leads to plain
-  /// `http` keeps that reason whatever a backup without servers answers.
+  /// where it leads or how much it holds says nothing of the link itself. A link
+  /// that leads to plain `http` keeps that reason whatever a backup without
+  /// servers answers, and one whose answer is too large is not asked again
+  /// sooner for what another address without servers says.
   _Answer or(_Answer next) {
     if (next.read.hasServers) return next;
     final outcome = read.outcome;
     if (outcome.accepted) return this;
     if (next.response.status is InsecureRedirect) return this;
     if (response.status is InsecureRedirect && next.fromFallback) return this;
+    if (response.status is AnswerTooLarge) return this;
+    if (next.response.status is AnswerTooLarge && next.fromFallback) {
+      return this;
+    }
     if (response.status is TransportFailed) return next;
     if (outcome is Transient && outcome.retryAfter != null) return this;
     return switch (next.read.outcome) {

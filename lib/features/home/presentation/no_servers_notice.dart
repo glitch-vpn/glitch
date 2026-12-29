@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart' show SelectionArea;
+import 'package:flutter/material.dart' show DateUtils, SelectionArea;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -40,11 +40,13 @@ class EmptySubscriptionStatus {
     required this.subscription,
     required this.fetching,
     required this.held,
+    required this.today,
     required SaidOfNoServers? said,
   }) : _said = said;
 
   final SubscriptionWithProvider subscription;
   final bool fetching;
+  final DateTime today;
 
   /// What the kill switch leaves to do. It goes before a reason of the
   /// subscription's, but for that of a download the person let through; null
@@ -88,15 +90,22 @@ class EmptySubscriptionStatus {
   /// When it was last tried and is tried next, or that it is being tried.
   String? triedText(Translations t) {
     if (fetching) return t.subscription.updating;
-    final last = subscription.lastTryAt?.toLocal();
+    final last = subscription.lastTryAt;
     if (last == null) return null;
     final next = held == null ? _said?.nextTryAt : null;
     return next == null
-        ? t.subscription.triedAt(time: formatTime(last))
+        ? t.subscription.triedAt(time: _tryTime(last))
         : t.subscription.triedAtNext(
-          time: formatTime(last),
-          next: formatTime(next.toLocal()),
+          time: _tryTime(last),
+          next: _tryTime(next),
         );
+  }
+
+  String _tryTime(DateTime moment) {
+    final local = inDeviceZone(moment);
+    return DateUtils.isSameDay(local, today)
+        ? formatTime(local)
+        : '${formatTime(local)} ${formatDayAndMonth(local)}';
   }
 }
 
@@ -139,17 +148,34 @@ EmptySubscriptionStatus? watchEmptySubscription(WidgetRef ref, int providerId) {
   if (subscription == null) return null;
   final holds = ref.watch(windowsDownloadsHeldProvider);
   final offered = ref.watch(letThroughOfferedProvider);
+  final noServers = subscription.noServers;
+  final t = ref.context.t;
+  final (today, said) = watchDated(
+    ref,
+    [
+      subscription.lastTryAt,
+      noServers?.expiresAt,
+      noServers?.refillAt,
+      noServers?.nextTryAt,
+    ],
+    (now) => (
+      DateUtils.dateOnly(now.toLocal()),
+      noServers == null ? null : _saidOf(t, noServers, subscription, now),
+    ),
+  );
   return EmptySubscriptionStatus(
     subscription: subscription,
+    today: today,
+    said: said,
     fetching: ref.watch(
       fetchingSubscriptionsProvider.select(
         (fetching) => fetching.contains(providerId),
       ),
     ),
     held:
-        holds && !(subscription.noServers?.letThrough ?? false)
+        holds && !(noServers?.letThrough ?? false)
             ? heldDownload(
-              ref.context.t,
+              t,
               origin: letThroughOriginOf(
                 Uri(
                   scheme: subscription.subscriptionScheme,
@@ -160,17 +186,9 @@ EmptySubscriptionStatus? watchEmptySubscription(WidgetRef ref, int providerId) {
               held: true,
               offered: offered,
               holds: holds,
-              again: ref.context.t.serverSelection.update,
+              again: t.serverSelection.update,
             )
             : null,
-    said: switch (subscription.noServers) {
-      null => null,
-      final noServers => watchDated(ref, [
-        noServers.expiresAt,
-        noServers.refillAt,
-        noServers.nextTryAt,
-      ], (now) => _saidOf(ref.context.t, noServers, subscription, now)),
-    },
   );
 }
 

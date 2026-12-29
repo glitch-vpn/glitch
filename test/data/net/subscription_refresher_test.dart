@@ -3,8 +3,10 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -64,6 +66,16 @@ final _bodyRoutingBase64 = routingProfile(
   '{"name": "body-rules", "proxy": ["body.example.com"]}',
 );
 
+String _servers(int count) =>
+    [for (var i = 0; i < count; i++) 'socks://h$i.example:1'].join('\n');
+
+/// Holds what cannot be sent to another isolate.
+class _HeadersNoWorkerTakes extends MapView<String, String> {
+  _HeadersNoWorkerTakes() : super({});
+
+  final port = ReceivePort()..close();
+}
+
 void main() {
   var now = DateTime.utc(2026, 8, 8, 12);
 
@@ -95,6 +107,8 @@ void main() {
     FakeSubscriptionTransport fakeTransport, {
     RuleRepository? fakeRules,
     int? Function()? trafficSpell,
+    int maximumServers = maximumAnsweredServers,
+    bool recordsNoAnswer = true,
   }) {
     transport = fakeTransport;
     return SubscriptionRefresher(
@@ -106,11 +120,20 @@ void main() {
       rules: fakeRules ?? rules,
       nowUtc: () => now,
       trafficSpell: trafficSpell ?? () => 0,
+      maximumServers: maximumServers,
+      recordsNoAnswer: recordsNoAnswer,
     );
   }
 
-  SubscriptionRefresher refresherWith(List<FetchResponse> responses) =>
-      refresherOver(FakeSubscriptionTransport(responses));
+  SubscriptionRefresher refresherWith(
+    List<FetchResponse> responses, {
+    int maximumServers = maximumAnsweredServers,
+    bool recordsNoAnswer = true,
+  }) => refresherOver(
+    FakeSubscriptionTransport(responses),
+    maximumServers: maximumServers,
+    recordsNoAnswer: recordsNoAnswer,
+  );
 
   Future<List<SavedServer>> serversOf(int providerId) =>
       (db.select(db.servers)
@@ -176,6 +199,7 @@ void main() {
   SubscriptionRefresher overHttp({
     UpdateRoutes? routes,
     Duration totalTimeout = const Duration(minutes: 5),
+    int maximumServers = maximumAnsweredServers,
   }) {
     final client = HttpSubscriptionTransport(
       version: 'test',
@@ -191,6 +215,7 @@ void main() {
       active: active,
       rules: rules,
       nowUtc: () => now,
+      maximumServers: maximumServers,
     );
   }
 
@@ -1027,6 +1052,127 @@ Endpoint = awg.example.invalid:51820
       final hosts = stored.map((s) => s.host).toSet();
       expect(hosts, contains('host0.example.com'));
       expect(hosts, contains('host499.example.com'));
+    });
+
+    test('of as many servers as an answer may hold is taken whole', () async {
+      final id = await create();
+
+      final result = await refresherWith([
+        fetchResponse(200, body: _servers(3)),
+      ], maximumServers: 3).refresh(id);
+
+      expect(valueOf(result).failure, isNull);
+      expect(await serversOf(id), hasLength(3));
+    });
+
+    for (final (what, answer) in [
+      ('of one server more', fetchResponse(200, body: _servers(4))),
+      (
+        'of so many links to nowhere and a server',
+        fetchResponse(
+          200,
+          body: '${'vless://uuid@0.0.0.0:1#Note\n' * 4}$oneServerLink',
+        ),
+      ),
+      ('over the byte cap', FetchResponse.failed(const AnswerTooLarge())),
+      (
+        'over the byte cap once it is text',
+        FetchResponse(
+          status: const StatusCode(200),
+          everyHopOnUsersNetwork: false,
+          anyHopHttps: true,
+          body: Uint8List(maximumPayloadBytes ~/ 2)
+            ..fillRange(0, maximumPayloadBytes ~/ 2, 0xff),
+        ),
+      ),
+    ]) {
+      test(
+        '$what is too large: the servers stay, and it waits a day',
+        () async {
+          final id = await create();
+          await configs.addConfigs(oneServerLink, providerId: id);
+
+          final outcome = valueOf(
+            await refresherWith(
+              [answer],
+              maximumServers: 3,
+              recordsNoAnswer: false,
+            ).refresh(id),
+          );
+
+          expect(outcome.failure!.kind, FetchFailureKind.tooLarge);
+          expect(outcome.noServers!.reason, NoServersReason.unreachable);
+          expect(outcome.held!.until, now.add(rejectedRetryInterval));
+          final row = (await subscriptions.read(id))!;
+          expect(row.state, SubscriptionState.transient);
+          expect(row.lastFetchAt!.toUtc(), now);
+          expect((await serversOf(id)).map((s) => s.host), ['one.example.com']);
+        },
+      );
+    }
+
+    test(
+      'that the worker does not finish may pass, and waits no day',
+      () async {
+        final id = await create();
+        final broken = fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: _HeadersNoWorkerTakes(),
+        );
+
+        final outcome = valueOf(await refresherWith([broken]).refresh(id));
+
+        expect(outcome.failure!.kind, FetchFailureKind.other);
+        expect(outcome.held, isNull);
+      },
+    );
+
+    test('too large keeps its wait whatever a backup without servers answers, '
+        'and gives none to an address that did not answer', () async {
+      final id = await create();
+      await subscriptions.applySuccess(
+        id,
+        at: now,
+        fallbackUrl: 'https://backup.example.com/sub',
+      );
+      final tooLarge = FetchResponse.failed(const AnswerTooLarge());
+      Future<RefreshOutcome> after(List<FetchResponse> answers) async =>
+          valueOf(await refresherWith(answers).refresh(id));
+
+      expect((await after([tooLarge, fetchResponse(503)])).held, isNotNull);
+      final unreachable = FetchResponse.failed(
+        const TransportFailed(TransportFailure.dns),
+      );
+      expect((await after([unreachable, tooLarge])).held, isNull);
+      expect(
+        (await after([tooLarge, fetchResponse(200, body: oneServerLink)])).held,
+        isNull,
+      );
+    });
+
+    test('lists that may be cut add servers up to what one answer holds, and '
+        'take none away', () async {
+      var update = 0;
+      var asked = 0;
+      final port = await unframedHost(
+        () =>
+            asked++ == 0
+                ? [
+                  for (var i = 0; i < 2; i++) 'socks://u${update}h$i.example:1',
+                ].join('\n')
+                : '',
+      );
+      final id = await create('http://127.0.0.1:$port/sub');
+      final held = <String>{};
+      for (; update < 4; update++) {
+        asked = 0;
+        await overHttp(maximumServers: 5).refresh(id);
+        final links = {for (final s in await serversOf(id)) s.rawLink};
+        expect(links, containsAll(held));
+        held.addAll(links);
+      }
+      expect(held, hasLength(5));
     });
   });
 
@@ -1920,6 +2066,34 @@ Endpoint = awg.example.invalid:51820
         reason: 'the profile fetch identifies nothing',
       );
     });
+
+    test(
+      'a profile of too many rules is refused, and the stored rules stay',
+      () async {
+        final id = await create();
+        await seed(id);
+
+        final result = await refresherWith([
+          fetchResponse(200, body: oneServerLink, headers: _autorouting),
+          fetchResponse(
+            200,
+            body: jsonEncode({
+              'proxy': [for (var i = 0; i <= maximumProfileRules; i++) 'r$i.b'],
+            }),
+          ),
+        ]).refresh(id);
+
+        expect(
+          valueOf(result).routingRefused,
+          isA<RoutingLinkProfileRefused>().having(
+            (refused) => refused.failure,
+            'failure',
+            isA<RoutingProfileMalformed>(),
+          ),
+        );
+        expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+      },
+    );
 
     test('a 200 keeps the autorouting address it named', () async {
       final id = await create();

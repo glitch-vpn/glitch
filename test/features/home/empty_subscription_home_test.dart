@@ -337,6 +337,41 @@ void main() {
     }
   }
 
+  testWidgets('the date moves from the next try to the last at midnight', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 8, 12, 23, 59);
+    await pumpEmptySubscriptionHome(
+      tester,
+      store: NoServersStore(
+        emptySubscription(
+          NoServers(
+            NoServersReason.unreachable,
+            failure: const FetchFailure(FetchFailureKind.tooLarge),
+            nextTryAt: DateTime(2026, 8, 13, 13, 4).toUtc(),
+          ),
+        ),
+      ),
+      clock: () => now,
+    );
+    expect(
+      find.text(
+        _t.subscription.triedAtNext(time: '13:04', next: '13:04 13.08'),
+      ),
+      findsOneWidget,
+    );
+
+    now = DateTime(2026, 8, 13);
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pump();
+    expect(
+      find.text(
+        _t.subscription.triedAtNext(time: '13:04 12.08', next: '13:04'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a refill and an end that come while Home is open are not still '
       'to come', (tester) async {
     var now = DateTime(2026, 8, 12, 13, 5);

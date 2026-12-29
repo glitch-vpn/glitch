@@ -54,7 +54,24 @@ void main() {
     expect(stored, contains('"2"'));
   });
 
-  test('a clock set back does not stretch a hold past a day', () async {
+  test(
+    'a small clock correction preserves a full day across restarts',
+    () async {
+      final earlier = now.subtract(const Duration(minutes: 1));
+      final until = now.add(const Duration(days: 1));
+      for (final status in [null, 429]) {
+        final fullDay = (until: until, status: status);
+        await opened().replace(1, fullDay, now: now);
+        final holds = opened();
+        expect(await holds.standing(1, now: earlier), fullDay);
+        await holds.replace(2, hold, now: earlier);
+        expect(await opened().standing(1, now: now), fullDay);
+        expect(await holds.standing(1, now: until), isNull);
+      }
+    },
+  );
+
+  test('a large clock correction clears a hold', () async {
     final holds = opened();
     await holds.replace(1, hold, now: now);
 

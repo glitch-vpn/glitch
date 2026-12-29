@@ -159,6 +159,26 @@ void main() {
       expect(routes.asked, 0);
     });
 
+    test('tells an answer that is too large', () async {
+      answer = (request) => request.response.write('a list that is too long');
+      final url = at('provider.test');
+      final client = HttpSubscriptionTransport(
+        version: 'test',
+        maximumBodyBytes: 4,
+        openFetchPass: passes.openPass,
+      );
+      addTearDown(client.close);
+
+      final response = await client.getForUser(
+        url,
+        letThrough: given = leaveFor([url]),
+      );
+      given.cancel();
+
+      expect(response.status, isA<AnswerTooLarge>());
+      expect(given.end, isNull);
+    });
+
     test('asks its address once, over a pass and no other route', () async {
       final url = at('provider.test');
 

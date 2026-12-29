@@ -312,6 +312,51 @@ void main() {
       expect(content.droppedEntryCount, 4);
     });
 
+    test('holds so many rules in all its lists together', () {
+      Result<RuleGroupContent, RoutingProfileFailure> read(int proxied) =>
+          readProviderProfile(
+            jsonEncode({
+              'reject': ['ads.example'],
+              'proxy': [for (var i = 0; i < proxied; i++) 'r$i.example'],
+            }),
+          );
+
+      expect(
+        valueOf(read(maximumProfileRules - 1)).rules,
+        hasLength(maximumProfileRules),
+      );
+      expect(
+        failureOf(read(maximumProfileRules)),
+        isA<RoutingProfileMalformed>(),
+      );
+    });
+
+    test('gives as many resolvers a list as a file, and counts the rest', () {
+      final servers = [
+        for (var i = 0; i <= maximumProfileResolvers; i++) 'https://$i.example',
+      ];
+      final content = valueOf(
+        readProviderProfile(
+          jsonEncode({
+            'dns': {
+              'servers': servers,
+              'directServers': [
+                'https://${'a' * maximumProfileEntry}.example',
+                '9.9.9.9',
+              ],
+            },
+          }),
+        ),
+      );
+
+      expect(
+        jsonDecode(content.dnsServers!),
+        servers.take(maximumProfileResolvers),
+      );
+      expect(jsonDecode(content.dnsDirectServers!), ['9.9.9.9']);
+      expect(content.droppedEntryCount, 2);
+    });
+
     test('counts a rule that is not text, in either shape', () {
       expect(
         valueOf(

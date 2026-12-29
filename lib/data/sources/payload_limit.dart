@@ -12,6 +12,11 @@ import 'dart:typed_data';
 /// a real list.
 const maximumPayloadBytes = 8 * 1024 * 1024;
 
+/// The most servers one answer of a subscription gives, and the most that
+/// answers which may be cut short add up to. A number chosen here: every start
+/// reads each of them again.
+const maximumAnsweredServers = 20000;
+
 /// Bounds the total output of compressed keys and multi-server profiles.
 class ImportExpansionBudget {
   var _remaining = maximumPayloadBytes;
@@ -52,18 +57,21 @@ Future<R?> parseOnWorker<R>(
   return _parseOnWorker(input, parse, false, deadline);
 }
 
+/// As [parseOnWorker], with [tooLarge] for an input over the limit.
 Future<R?> parseBytesOnWorker<R>(
   Uint8List input,
   R Function(String) parse, {
   bool allowMalformed = false,
   Duration deadline = parseDeadline,
+  R? tooLarge,
 }) async {
-  if (input.length > maximumPayloadBytes) return null;
+  if (input.length > maximumPayloadBytes) return tooLarge;
   return _parseOnWorker(
     TransferableTypedData.fromList([input]),
     parse,
     allowMalformed,
     deadline,
+    tooLarge: tooLarge,
   );
 }
 
@@ -71,14 +79,15 @@ Future<R?> _parseOnWorker<R>(
   Object input,
   R Function(String) parse,
   bool allowMalformed,
-  Duration deadline,
-) async {
+  Duration deadline, {
+  R? tooLarge,
+}) async {
   final replies = ReceivePort();
   Isolate? worker;
   try {
     worker = await Isolate.spawn(
       _read<R>,
-      (input, parse, allowMalformed, replies.sendPort),
+      (input, parse, allowMalformed, tooLarge, replies.sendPort),
       onError: replies.sendPort,
       onExit: replies.sendPort,
     );
@@ -94,8 +103,8 @@ Future<R?> _parseOnWorker<R>(
   }
 }
 
-void _read<R>((Object, R Function(String), bool, SendPort) job) {
-  final (input, parse, allowMalformed, replies) = job;
+void _read<R>((Object, R Function(String), bool, R?, SendPort) job) {
+  final (input, parse, allowMalformed, tooLarge, replies) = job;
   final text = switch (input) {
     TransferableTypedData() => utf8.decode(
       input.materialize().asUint8List(),
@@ -105,7 +114,7 @@ void _read<R>((Object, R Function(String), bool, SendPort) job) {
   };
   final result =
       (input is String || allowMalformed) && exceedsPayloadLimit(text)
-          ? null
+          ? tooLarge
           : parse(text);
   Isolate.exit(replies, [result]);
 }

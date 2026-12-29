@@ -443,7 +443,10 @@ class RefreshScheduler {
       _subscriptions.noteNoServers(
         row.providerId,
         noServersIn(
-          status: StatusCode(held.status),
+          status: switch (held.status) {
+            final status? => StatusCode(status),
+            null => const AnswerTooLarge(),
+          },
           offline: false,
           headers: const {},
           metadata: SubscriptionMetadata.empty,

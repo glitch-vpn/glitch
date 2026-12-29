@@ -9,12 +9,12 @@ import 'package:path/path.dart' as p;
 
 import 'response_policy.dart';
 
-/// What a `Retry-After` asked for: no try of the app's own before [until].
-/// [status] is the answer it came with.
-typedef RetryHold = ({DateTime until, int status});
+/// No try of the app's own before [until]: what a `Retry-After` asked for, with
+/// the [status] it came with, or null after an answer that was too large.
+typedef RetryHold = ({DateTime until, int? status});
 
-/// The `Retry-After` each provider last asked for, kept across restarts in a
-/// file of the app's own folder. It names a provider by its id and holds no
+/// The hold on each provider, kept across restarts in a file of the app's own
+/// folder. It names a provider by its id and holds no
 /// address. A folder that cannot be read or written leaves the holds in memory.
 ///
 /// The file is a few entries, read once and written when a provider asks to
@@ -24,15 +24,14 @@ class RetryHolds {
     : _directory = directory;
 
   static const fileName = 'retry_after.json';
+  static const _clockTolerance = Duration(minutes: 5);
 
   final Future<Directory> Function()? _directory;
   File? _file;
 
   late final Future<Map<int, RetryHold>> _holds = _load();
 
-  /// The hold on [providerId] at [now], or null once it is over. One further
-  /// off than a provider may ask for comes of a clock that was set back, and
-  /// holds nothing.
+  /// The hold on [providerId] at [now], ignoring a large clock setback.
   Future<RetryHold?> standing(int providerId, {required DateTime now}) async {
     final hold = (await _holds)[providerId];
     return hold != null && _stands(hold, now) ? hold : null;
@@ -67,9 +66,12 @@ class RetryHolds {
     }
   }
 
-  static bool _stands(RetryHold hold, DateTime now) =>
-      hold.until.isAfter(now) &&
-      !hold.until.isAfter(now.add(maximumRetryAfter));
+  static bool _stands(RetryHold hold, DateTime now) {
+    final limit =
+        hold.status == null ? rejectedRetryInterval : maximumRetryAfter;
+    return hold.until.isAfter(now) &&
+        hold.until.difference(now) <= limit + _clockTolerance;
+  }
 
   Future<Map<int, RetryHold>> _load() async {
     final holds = <int, RetryHold>{};
@@ -83,7 +85,7 @@ class RetryHolds {
       for (final MapEntry(key: id, value: hold) in stored.entries) {
         if ((int.tryParse(id), hold) case (
           final int providerId,
-          {'until': final int until, 'status': final int status},
+          {'until': final int until, 'status': final int? status},
         )) {
           holds[providerId] = (
             until: DateTime.fromMillisecondsSinceEpoch(until, isUtc: true),

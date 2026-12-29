@@ -46,7 +46,7 @@ extension FetchFailureText on FetchFailure {
       FetchFailureKind.rejected => labels.rejected(status: code),
       FetchFailureKind.insecureRedirect =>
         t.subscription.noServers.insecureRedirect,
-      FetchFailureKind.other => labels.other,
+      FetchFailureKind.tooLarge || FetchFailureKind.other => labels.other,
     };
   }
 }

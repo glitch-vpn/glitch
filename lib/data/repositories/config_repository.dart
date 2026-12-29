@@ -16,6 +16,7 @@ import '../sources/config_blob.dart';
 import '../sources/link_parser.dart';
 import '../sources/parse_failure.dart';
 import '../sources/parsed_server.dart';
+import '../sources/payload_limit.dart';
 import '../sources/refresh_identity.dart';
 import 'carried_servers.dart';
 import 'repository_failure.dart';
@@ -393,14 +394,16 @@ class ConfigRepository {
   /// testable without a live connection.
   ///
   /// A list that [mayBeCut] adds and changes servers and removes none, but for a
-  /// link an earlier cut shortened. With [askedBefore], what the page listed a
-  /// moment earlier, a server missing from both goes.
+  /// link an earlier cut shortened. It adds while the subscription holds fewer
+  /// than [maximumServers]. With [askedBefore], what the page listed a moment
+  /// earlier, a server missing from both goes.
   Future<Result<void, RepositoryFailure>> refreshServers(
     int providerId,
     List<ParsedServer> servers, {
     required bool Function(SavedServer) isConnected,
     bool mayBeCut = false,
     List<ParsedServer>? askedBefore,
+    int maximumServers = maximumAnsweredServers,
   }) => announcingMoves(
     () => _db.transaction<Result<void, RepositoryFailure>>(
       () => _replaceServers(
@@ -409,6 +412,7 @@ class ConfigRepository {
         isConnected,
         mayBeCut: mayBeCut,
         askedBefore: askedBefore,
+        maximumServers: maximumServers,
       ),
     ),
   );
@@ -553,6 +557,7 @@ class ConfigRepository {
     bool Function(SavedServer) isConnected, {
     bool mayBeCut = false,
     List<ParsedServer>? askedBefore,
+    required int maximumServers,
   }) async {
     final provider = await _findProvider(providerId);
     if (provider == null) return Err(ProviderMissing(providerId));
@@ -644,6 +649,10 @@ class ConfigRepository {
         if (known.add(server.rawLink))
           _newServer(providerId, server, ++nextIndex, addedAt),
     ];
+    if (mayBeCut) {
+      final room = maximumServers - (existing.length - deletions.length);
+      inserts.length = room.clamp(0, inserts.length);
+    }
     if (updates.isNotEmpty || deletions.isNotEmpty || inserts.isNotEmpty) {
       for (final portion in updates.entries.slices(_configWritePage)) {
         await _db.writeConfigRows(
