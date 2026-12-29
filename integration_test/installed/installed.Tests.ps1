@@ -27,18 +27,28 @@ BeforeAll {
   # What Windows tells the app of a press on its icon: kTrayCallback of windows_tray.cpp, with the icon's number.
   function Send-ToTray([int]$Press) { [Tray.Native]::PostMessage($window, 0x8052, 0x00100010, 0x10000 -bor $Press) | Should -BeTrue }
   # Clicks an item of the menu that a right click on the icon opens. A screen reader's press needs the app's window in front.
+  # A click while the menu is still coming, or with something over it, misses: the menu stays, and is clicked again.
   function Select-InTray([string]$Item) {
     Send-ToTray 0x7B
     $isMenu = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ClassNameProperty, '#32768')
     $isItem = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, $Item)
-    Wait-Until {
-      $menu = [Windows.Automation.AutomationElement]::RootElement.FindFirst('Children', $isMenu)
-      $script:pressed = if ($menu) { $menu.FindFirst('Descendants', $isItem) }
-      $pressed
-    } 5 | Should -BeTrue -Because "the menu has '$Item'"
-    $place = $pressed.Current.BoundingRectangle
-    [Tray.Native]::SetCursorPos($place.X + $place.Width / 2, $place.Y + $place.Height / 2) | Should -BeTrue
-    foreach ($button in 2, 4) { [Tray.Native]::mouse_event($button, 0, 0, 0, [UIntPtr]::Zero) }
+    function Find-Menu { [Windows.Automation.AutomationElement]::RootElement.FindFirst('Children', $isMenu) }
+    foreach ($attempt in 1..3) {
+      $script:place = $null
+      Wait-Until {
+        $menu = Find-Menu
+        $pressed = if ($menu) { $menu.FindFirst('Descendants', $isItem) }
+        $last = $place
+        $script:place = if ($pressed) { $pressed.Current.BoundingRectangle }
+        $place -and $place -eq $last
+      } 5 | Should -BeTrue -Because "the menu has '$Item' and stands still"
+      $x, $y = ($place.X + $place.Width / 2), ($place.Y + $place.Height / 2)
+      [Tray.Native]::SetCursorPos($x, $y) | Should -BeTrue
+      foreach ($button in 2, 4) { [Tray.Native]::mouse_event($button, 0, 0, 0, [UIntPtr]::Zero) }
+      if (Wait-Until { -not (Find-Menu) } 1) { return }
+    }
+    $over = [Windows.Automation.AutomationElement]::FromPoint([Windows.Point]::new($x, $y)).Current
+    throw "The menu stays after three clicks on '$Item'. Under the cursor: '$($over.Name)' ($($over.ClassName))."
   }
 
   # What seed.dart does once it is told, with Kill switch on.
