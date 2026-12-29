@@ -1272,6 +1272,7 @@ QueryExecutor openEncryptedDatabase({
 
 DatabaseSetup _portableDatabaseSetup() => (database) {
   requireCipher(database);
+  database.execute('PRAGMA secure_delete = ON');
   _waitForTheOtherConnection(database);
 };
 

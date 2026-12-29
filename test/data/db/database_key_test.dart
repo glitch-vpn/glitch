@@ -425,6 +425,11 @@ void main() {
       );
       try {
         await created.select(created.providers).getSingle();
+        expect(
+          (await created.customSelect('PRAGMA secure_delete').getSingle())
+              .read<int>('secure_delete'),
+          1,
+        );
       } finally {
         await created.close();
       }
@@ -453,6 +458,11 @@ void main() {
         ),
       );
       try {
+        expect(
+          (await reopened.customSelect('PRAGMA secure_delete').getSingle())
+              .read<int>('secure_delete'),
+          1,
+        );
         expect(
           (await reopened.select(reopened.providers).getSingle()).name,
           manualProviderDefaultName,
