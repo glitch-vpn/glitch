@@ -185,6 +185,9 @@ class MainActivity : FlutterActivity() {
         notices.activityStarted(intent, savedInstanceState)
         holdUpright()
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(false)
+        }
         val content = findViewById<ViewGroup>(android.R.id.content)
         val flutterView = content.getChildAt(0) ?: return
         val params = flutterView.layoutParams
