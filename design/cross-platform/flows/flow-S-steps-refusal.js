@@ -8,7 +8,7 @@ XP.flows.S.steps.push(
 const refusalRow = (name, w, h, r, frames) => ({
   name, size: `${w} × ${h}`, w: `${w}px`, h: `${h}px`, r: `${r}px`,
   note: 'K11, #1348. The provider refused the update. The servers from the last successful update remain available.',
-  frames: frames.map(([id, label]) => ({ id, label, status: 'proposal #1348' })),
+  frames: frames.map(([id, label]) => ({ id, label, status: 'approved 2026-12-28 #1348' })),
 });
 
 XP.flows.S.rows.push(

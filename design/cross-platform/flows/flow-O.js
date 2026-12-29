@@ -104,11 +104,11 @@ function savedDataRow(desktop) {
   return {
     name: desktop ? 'Saved data · Windows' : 'Saved data · phone',
     size: desktop ? '744 × 730' : '390 × 844', w: desktop ? '744px' : '390px', h: desktop ? '730px' : '844px', r: desktop ? '16px' : '0px',
-    note: 'Proposal #61, lost-key. The first two frames are different causes. No number of retries leads from one to the other.',
+    note: '#1384, lost-key. The first two frames are different causes. No number of retries leads from one to the other.',
     frames: [
-      { id: desktop ? 'OS5' : 'OM27', label: 'No answer from the system. Try again reopens the same data', status: 'proposal #61' },
-      { id: desktop ? 'OS6' : 'OM28', label: desktop ? 'Try again has focus. Signing in again may restore access' : 'Saved data cannot be opened here. Start over asks first', status: 'proposal #61' },
-      { id: desktop ? 'OS7' : 'OM29', label: 'Only Delete data clears this device. Cancel leaves the original files untouched', status: 'proposal #61' },
+      { id: desktop ? 'OS5' : 'OM27', label: 'No answer from the system. Try again reopens the same data', status: 'approved 2026-12-29 #1384' },
+      { id: desktop ? 'OS6' : 'OM28', label: desktop ? 'Try again has focus. Signing in again may restore access' : 'Saved data cannot be opened here. Start over asks first', status: 'approved 2026-12-29 #1384' },
+      { id: desktop ? 'OS7' : 'OM29', label: 'Only Delete data clears this device. Cancel leaves the original files untouched', status: 'approved 2026-12-29 #1384' },
     ],
   };
 }

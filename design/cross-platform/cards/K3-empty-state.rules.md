@@ -1,7 +1,6 @@
 # K3 · Empty state — rules under the card
-Status: proposal #61
 
-## Opening saved data (proposal #61, lost-key)
+## Opening saved data (approved 2026-12-29, #1384)
 - At launch, K3 takes the place of Home until the app can read its data. The lock is 32 in muted-fg,
   16 above the heading. On a phone the single action fills the column. The window controls stay available.
 - No answer from the system (OM27, OS5). Try again opens the same data. A timeout, an unknown error

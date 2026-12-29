@@ -1,5 +1,4 @@
 # K16 · Routing — rules under the card
-Status: proposal #1368
 
 ## The model and the layout
 
@@ -286,7 +285,7 @@ there yet. It comes in a second, in half a minute, or not at all.
   plate with «Choose a server». Under them, while there are fewer than three servers, an F1 link «Add server»
   (add), and a line of body-s muted «Traffic goes through each server in order and exits at the last». The footer
   is an F1 secondary «Done» at the full width, inactive until two servers are chosen. The lines are drafts.
-- Proposal #1292 (NM98, NP62, TV211). Only Done puts the chain in the rule. If stepping back to the rule
+- Approved 2026-12-28, #1292 (NM98, NP62, TV211). Only Done puts the chain in the rule. If stepping back to the rule
   would lose a changed chain, Back and the arrow open F13 over the editor. Cancel, Back or Esc keeps every
   hop. Discard returns to the unchanged rule. Closing the entire panel asks nothing. A single server is
   already chosen on press. Keeping an unfinished chain after Discard would contradict the form.
