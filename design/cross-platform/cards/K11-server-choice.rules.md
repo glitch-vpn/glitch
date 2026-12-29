@@ -47,12 +47,16 @@ Status: proposal #1348
   The indicator is the same as in K10. My own servers and Favourites have no subscription to refresh.
 
 ## Refused update with servers (proposal #1348)
-- SM103, SM104 and SS68. Directly below the refusal in danger-fg, with gap 8, show the provider's
-  reply on K3's raised plate. The refusal names the provider already. No repeated heading, no link,
-  no tap target. Without text the line stands alone. Account, Support, Update and Ping all stay below.
-- TB58 and TV212. The same words on surface below the open provider's head. The shelf folds on TV
-  to keep Update and the list within reach. Let the reply scroll away with the head when space runs out.
-  Show all 300 characters even when an address wraps. Keep the list and the last successful update.
+- SM103, SM104 and SS68. The provider's reply wraps on K3's raised plate 8 below the refusal in
+  danger-fg. Account, Support, Update and Ping all stay below. The phone's Home and the TV's Details
+  also show the reply in a card. Without a reply the refusal stands alone.
+- TB58 and LS36. A separate card on Home would push the servers out of view. The provider's words
+  use the space left on the last line of the warning. The chevron stays at the end even when no
+  words fit. Press the warning to open the full reply in a drawer.
+- TV212. The same preview ends in an ellipsis when cut. The warning takes no focus and stays
+  visible as the shelf folds. Open Details to read the whole reply.
+- K12 quotes the reply under the expanded group. Both desktops show the full text on hover.
+  Previews and tooltips show link labels without markup.
 - A trip to Notifications hides the reason for a refusal. Showing a provider's reply for a network
   failure would attribute the wrong cause. A restored network leaves the retry schedule alone.
 

@@ -124,7 +124,7 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // under the window header, whose app buttons it blocks.
 const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 32;
 
-function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance, mode = 'vpn', killSwitch = false, empty = false, page, balancing, flag, waiting, cause, folded = false, scrolled = null, toTop, dialog }) {
+function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, treeCountries, facts = <SubscriptionFacts />, allowance, mode = 'vpn', killSwitch = false, empty = false, page, balancing, flag, waiting, cause, folded = false, scrolled = null, toTop, dialog }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
   if (empty) {
     return (
@@ -158,7 +158,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
             <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 'var(--spacing-md)' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
                 <Field type="search" state={search ? 'focused' : 'default'} value={search ? (search === 'none' ? NO_RESULTS_QUERY : ALL_RESULTS_QUERY) : undefined} placeholder="Search all servers" style={{ width: TREE_WIDTH }} />
-                <ProviderTree tiles={tiles} hover={tileHover} open={search ? null : provider} selected={provider} folded={folded} inView={scrolled ? scrolled[0].name : undefined} />
+                <ProviderTree tiles={tiles} countries={treeCountries} hover={tileHover} open={search ? null : provider} selected={provider} folded={folded} inView={scrolled ? scrolled[0].name : undefined} />
               </div>
               <div style={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
                 {toTop}
