@@ -3,10 +3,13 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
+
+import 'platform_channels.dart';
 
 /// A log or a route list handed to the share sheet.
 const textPlainMimeType = 'text/plain';
@@ -33,6 +36,26 @@ typedef ShareSheet = Future<ShareResult> Function(ShareParams params);
 
 Future<ShareResult> systemShareSheet(ShareParams params) =>
     SharePlus.instance.share(params);
+
+/// Only app-generated exports have this prefix. A routing profile keeps the
+/// name its owner chose.
+Future<String> exportFileName(String name) async {
+  const prefix = 'glitch-';
+  if (defaultTargetPlatform != TargetPlatform.android ||
+      !name.startsWith(prefix)) {
+    return name;
+  }
+  try {
+    if (await launcherChannel.invokeMethod<bool>('isDisguised') == false) {
+      return name;
+    }
+  } on MissingPluginException {
+    // No launcher channel to confirm the installed name is in use.
+  } on PlatformException {
+    // An unreadable identity must not reveal the installed name.
+  }
+  return name.substring(prefix.length);
+}
 
 /// A share folder under the app's own cache, never the system's shared temp,
 /// which another program may own.
@@ -86,12 +109,13 @@ Future<bool> shareCachedFile({
   );
   final folder = await _shareDirectory(cacheDirectory, folderName);
   await folder.create(recursive: true);
-  final file = File(p.join(folder.path, name));
+  final fileName = await exportFileName(name);
+  final file = File(p.join(folder.path, fileName));
   await file.writeAsBytes(bytes, flush: true);
   final result = await (shareSheet ?? systemShareSheet)(
     ShareParams(
       // Windows offers no app for a share without a title.
-      title: name,
+      title: fileName,
       files: [XFile(file.path, mimeType: mimeType)],
     ),
   );

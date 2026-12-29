@@ -21,6 +21,7 @@ import 'package:glitch/core/ui/glitch_select.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/update_route_resetter.dart';
@@ -187,6 +188,7 @@ void main() {
     HomeStyle? homeStyle,
     ConnectLookChoice? connectLook,
     bool mimic = false,
+    ConnectionMode? runningMode,
     ConnectionMode connectionMode = ConnectionMode.vpn,
     ProxySettings proxy = const ProxySettings(),
     FakeHotspotService? hotspot,
@@ -251,6 +253,10 @@ void main() {
           connectionMode: connectionMode,
           proxy: proxy,
         ),
+        if (runningMode != null) ...[
+          connectionPhaseProvider.overrideWithValue(ConnectionPhase.connected),
+          runningSessionModeProvider.overrideWithValue(runningMode),
+        ],
         if (windowsKillSwitch != null)
           windowsKillSwitchProvider.overrideWith(
             () => FakeWindowsKillSwitch(windowsKillSwitch),
@@ -461,16 +467,19 @@ void main() {
       // The phone's page without a sheet, where NM52 alone does not show what a
       // pick or a press does to it. NM54: a finger on List. NM55: Power Comet
       // picked. NM56: Light Rose picked, the page repainted where it stands.
-      // NM59: the page at its end. NM60: the question over it.
+      // NM99–NM102: the disguise row and its question for each session.
       // Design golden: NM54 goldens/settings_home_style_mobile
       // Design golden: NM55 goldens/settings_connect_button_mobile
       // Design golden: NM56 goldens/settings_theme_mobile
       // Design golden: NM57 goldens/settings_scale_mobile
-      // Design golden: NM59 goldens/settings_interface_end_mobile
-      // Design golden: NM60 goldens/settings_mimic_confirm_mobile
+      // Design golden: NM99 goldens/settings_interface_end_mobile
+      // Design golden: NM100 goldens/settings_mimic_confirm_mobile
+      // Design golden: NM101 goldens/settings_mimic_vpn_mobile
+      // Design golden: NM102 goldens/settings_mimic_proxy_mobile
       if (shell.value == ShellMode.mobile) {
         Future<void> openInterface(
           WidgetTester tester, {
+          ConnectionMode? runningMode,
           ThemeVariant? theme,
           ConnectLookChoice? connectLook,
         }) async {
@@ -479,6 +488,7 @@ void main() {
             shell.value,
             theme ?? variant.value,
             connectLook: connectLook,
+            runningMode: runningMode,
             mimic: true,
             inShell: true,
           );
@@ -547,14 +557,16 @@ void main() {
           await expectPage(tester, 'scale');
         });
 
-        for (final (name, tile) in [
-          ('interface_end', null),
-          ('mimic_confirm', _labels.settings.mimic.weather),
+        for (final (name, tile, runningMode) in [
+          ('interface_end', null, null),
+          ('mimic_confirm', _labels.settings.mimic.weather, null),
+          ('mimic_vpn', _labels.settings.mimic.weather, ConnectionMode.vpn),
+          ('mimic_proxy', _labels.settings.mimic.weather, ConnectionMode.proxy),
         ]) {
           testWidgets('settings $name ${shell.key} ${variant.key}', (
             tester,
           ) async {
-            await openInterface(tester);
+            await openInterface(tester, runningMode: runningMode);
             await scrollToEnd(tester);
             if (tile != null) await tap(tester, tile);
             await expectPage(tester, name);

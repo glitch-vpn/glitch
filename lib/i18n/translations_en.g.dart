@@ -2862,8 +2862,8 @@ class Translations$settings$mimic$en {
 	/// en: 'Disguise as app'
 	String get title => 'Disguise as app';
 
-	/// en: 'Changes the app's name and icon'
-	String get description => 'Changes the app\'s name and icon';
+	/// en: 'Home screen name and icon'
+	String get description => 'Home screen name and icon';
 
 	/// en: 'Fast Weather'
 	String get weather => 'Fast Weather';
@@ -4402,6 +4402,9 @@ class Translations$settings$mimic$confirm$en {
 
 	/// en: 'The app closes.'
 	String get offBody => 'The app closes.';
+
+	/// en: '$status Android still shows Glitch in notifications and the app list.'
+	String disclosure({required Object status}) => '${status} Android still shows ${_root.appName} in notifications and the app list.';
 }
 
 // Path: settings.about.licences
@@ -5266,7 +5269,7 @@ extension on Translations {
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Not in this build',
 			'settings.mimic.title' => 'Disguise as app',
-			'settings.mimic.description' => 'Changes the app\'s name and icon',
+			'settings.mimic.description' => 'Home screen name and icon',
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => _root.appName,
@@ -5275,6 +5278,7 @@ extension on Translations {
 			'settings.mimic.confirm.action' => 'Switch',
 			'settings.mimic.confirm.proxyBody' => 'The app closes. The proxy stays on.',
 			'settings.mimic.confirm.offBody' => 'The app closes.',
+			'settings.mimic.confirm.disclosure' => ({required Object status}) => '${status} Android still shows ${_root.appName} in notifications and the app list.',
 			'settings.updates.title' => 'Download updates',
 			'settings.updates.description' => 'Subscriptions and geo files',
 			'settings.updates.direct' => 'Direct',

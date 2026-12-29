@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/utils/platform_channels.dart';
@@ -12,6 +13,8 @@ import 'package:glitch/core/utils/share_cache.dart';
 import 'package:glitch/features/diagnostics/application/report_files.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
+
+import '../../support/launcher_identity.dart';
 
 Future<Directory> _unusedCacheDirectory() =>
     throw StateError('Unexpected share');
@@ -108,6 +111,58 @@ void main() {
       },
     );
 
+    test('without a disguise the shared report keeps the app name', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      answerLauncherIdentity(disguised: false);
+      const name = 'glitch-diagnostics-report.json';
+      await files().share(name, bytes);
+      expect(p.basename(sharedPaths.single), name);
+    });
+
+    test('a missing launcher channel leaves the name off the report', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await files().share('glitch-diagnostics-report.json', bytes);
+      expect(p.basename(sharedPaths.single), 'diagnostics-report.json');
+    });
+
+    test(
+      'a disguise hides the app name in the picker, title and attachment',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        answerLauncherIdentity(disguised: true);
+        String? suggested;
+        answer((call) async {
+          suggested = (call.arguments as Map)['name'] as String;
+          return true;
+        });
+        final reports = SystemReportFiles(
+          savesThroughSystemDocuments: true,
+          cacheDirectory: () async => cache,
+        );
+        await reports.save('glitch-diagnostics-report.json', bytes);
+        await files().share('glitch-diagnostics-report.json', bytes);
+        ShareParams? sent;
+        await shareCachedFile(
+          folderName: recordsShareFolder,
+          name: 'glitch-routes-date.txt',
+          bytes: bytes,
+          mimeType: textPlainMimeType,
+          cacheDirectory: () async => cache,
+          shareSheet: (params) async {
+            sent = params;
+            return const ShareResult('', ShareResultStatus.success);
+          },
+        );
+        expect(suggested, 'diagnostics-report.json');
+        expect(p.basename(sharedPaths.single), suggested);
+        expect(sent!.title, 'routes-date.txt');
+        expect(p.basename(sent!.files!.single.path), sent!.title);
+      },
+    );
+
     test(
       'writes the report into the diagnostics folder and shares its path',
       () async {
@@ -133,6 +188,7 @@ void main() {
     test(
       'shareCachedFile writes a text file and hands its path over',
       () async {
+        answerLauncherIdentity(disguised: false);
         ShareParams? seen;
         final handed = await shareCachedFile(
           folderName: recordsShareFolder,

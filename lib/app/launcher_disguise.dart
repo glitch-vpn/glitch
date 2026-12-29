@@ -6,26 +6,24 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../core/launcher_identity.dart';
+import '../core/utils/platform_channels.dart';
 
 /// Android's persisted launcher identity; widgets receive these actions as callbacks.
 class LauncherDisguise {
   const LauncherDisguise();
-
-  // The channel and identity values also live in Android's LauncherDisguise.kt.
-  static const _channel = MethodChannel('io.github.glitchvpn/launcher');
 
   bool get supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   Future<LauncherIdentity> read() async {
     if (!supported) return LauncherIdentity.glitch;
-    return _identity(await _channel.invokeMethod<String>('getIdentity'));
+    return _identity(await launcherChannel.invokeMethod<String>('getIdentity'));
   }
 
   Future<LauncherIdentity> select(LauncherIdentity identity) async {
     if (!supported) return LauncherIdentity.glitch;
     return _identity(
-      await _channel.invokeMethod<String>('setIdentity', identity.name),
+      await launcherChannel.invokeMethod<String>('setIdentity', identity.name),
     );
   }
 

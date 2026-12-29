@@ -826,7 +826,7 @@
     },
     "mimic": {
       "title": "伪装成其他应用",
-      "description": "更改应用名称和图标",
+      "description": "主屏幕上的名称和图标",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
       "glitch": "@:appName",
@@ -835,7 +835,8 @@
         "body": "应用将关闭，VPN 保持开启。",
         "action": "切换",
         "proxyBody": "应用将关闭，代理保持开启。",
-        "offBody": "应用将关闭。"
+        "offBody": "应用将关闭。",
+        "disclosure": "${status}Android 仍会在通知和应用列表中显示 @:appName。"
       }
     },
     "updates": {

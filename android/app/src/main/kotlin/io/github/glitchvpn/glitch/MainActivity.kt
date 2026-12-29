@@ -69,6 +69,18 @@ class MainActivity : FlutterActivity() {
     private var selfUpdate: AutoCloseable? = null
     private var quickActions: AutoCloseable? = null
 
+    // Flutter sends the MaterialApp title to Recents after the activity opens.
+    @Suppress("DEPRECATION")
+    override fun setTaskDescription(taskDescription: ActivityManager.TaskDescription) {
+        val description = try {
+            val launcher = LauncherDisguise(this)
+            if (launcher.isDisguised()) ActivityManager.TaskDescription(launcher.label()) else taskDescription
+        } catch (_: RuntimeException) {
+            ActivityManager.TaskDescription("")
+        }
+        super.setTaskDescription(description)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         LauncherDisguise(this).register(flutterEngine)

@@ -627,6 +627,7 @@ areas:
       - lib/core/ui/text_row_extent.dart
       - test/core/ui/text_row_extent_test.dart
       - lib/core/utils/share_cache.dart
+      - test/support/launcher_identity.dart
       - test/golden/connection_info_golden_test.dart
       - test/golden/goldens/connection_strip_*
       - test/golden/goldens/connection_card_*
@@ -939,6 +940,7 @@ areas:
     paths:
       - lib/features/diagnostics/**
       - lib/core/utils/share_cache.dart
+      - test/support/launcher_identity.dart
       - lib/core/ui/time_left.dart
       - test/features/diagnostics/**
       - test/support/diagnostics_step_host.dart

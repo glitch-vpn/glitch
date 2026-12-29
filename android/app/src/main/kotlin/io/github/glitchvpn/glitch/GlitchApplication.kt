@@ -7,13 +7,12 @@ package io.github.glitchvpn.glitch
 import android.app.Application
 
 /**
- * Draws the tile and the shortcut as each process starts. A process that died could announce no phase,
- * so what it left in the shade and the launcher may still say on, and Android does not tell a tile it
- * restarts after a crash to listen.
+ * Applies the launcher identity before a headless start can post. Redraws the tile and shortcut
+ * because a crashed process can leave them showing a connection that has ended.
  */
 class GlitchApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        QuickActions.refresh(this)
+        LauncherDisguise(this).refresh()
     }
 }

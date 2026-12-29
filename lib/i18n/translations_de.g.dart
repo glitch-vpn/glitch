@@ -1640,7 +1640,7 @@ class _Translations$settings$mimic$de extends Translations$settings$mimic$en {
 
 	// Translations
 	@override String get title => 'Als App tarnen';
-	@override String get description => 'Ändert Namen und Symbol der App';
+	@override String get description => 'Name und Symbol auf dem Startbildschirm';
 	@override String get weather => 'Fast Weather';
 	@override String get camera => 'Easy Cam';
 	@override String get glitch => _root.appName;
@@ -2568,6 +2568,7 @@ class _Translations$settings$mimic$confirm$de extends Translations$settings$mimi
 	@override String get action => 'Wechseln';
 	@override String get proxyBody => 'Die App wird geschlossen. Der Proxy bleibt aktiv.';
 	@override String get offBody => 'Die App wird geschlossen.';
+	@override String disclosure({required Object status}) => '${status} Android zeigt ${_root.appName} weiterhin in Benachrichtigungen und in der App-Liste an.';
 }
 
 // Path: settings.about.licences
@@ -3339,7 +3340,7 @@ extension on TranslationsDe {
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Nicht in diesem Build',
 			'settings.mimic.title' => 'Als App tarnen',
-			'settings.mimic.description' => 'Ändert Namen und Symbol der App',
+			'settings.mimic.description' => 'Name und Symbol auf dem Startbildschirm',
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => _root.appName,
@@ -3348,6 +3349,7 @@ extension on TranslationsDe {
 			'settings.mimic.confirm.action' => 'Wechseln',
 			'settings.mimic.confirm.proxyBody' => 'Die App wird geschlossen. Der Proxy bleibt aktiv.',
 			'settings.mimic.confirm.offBody' => 'Die App wird geschlossen.',
+			'settings.mimic.confirm.disclosure' => ({required Object status}) => '${status} Android zeigt ${_root.appName} weiterhin in Benachrichtigungen und in der App-Liste an.',
 			'settings.updates.title' => 'Updates herunterladen',
 			'settings.updates.description' => 'Abos und Geo-Dateien',
 			'settings.updates.direct' => 'Direkt',

@@ -60,6 +60,8 @@ void main() {
   );
 
   final labels = t.settings.mimic;
+  String warning(String status) =>
+      '$status Android still shows Glitch in notifications and the app list.';
 
   testWidgets('the line and the three tiles stand on the row, in use ringed', (
     tester,
@@ -71,7 +73,7 @@ void main() {
       select: (identity) async => identity,
     );
 
-    expect(find.text(labels.description), findsOneWidget);
+    expect(find.text('Home screen name and icon'), findsOneWidget);
     expectSelectableButton(tester, labels.glitch, selected: false);
     expectSelectableButton(tester, labels.weather, selected: true);
     expectSelectableButton(tester, labels.camera, selected: false);
@@ -219,7 +221,7 @@ void main() {
       find.text(labels.confirm.title(identity: 'Fast Weather')),
       findsOneWidget,
     );
-    expect(find.text(labels.confirm.body), findsOneWidget);
+    expect(find.text(warning(labels.confirm.body)), findsOneWidget);
     expect(changes, 0);
 
     await tester.tap(find.text(t.common.cancel));
@@ -238,7 +240,7 @@ void main() {
     await tester.tap(find.text(labels.weather));
     await tester.pumpAndSettle();
 
-    expect(find.text(labels.confirm.proxyBody), findsOneWidget);
+    expect(find.text(warning(labels.confirm.proxyBody)), findsOneWidget);
     expect(find.text(labels.confirm.body), findsNothing);
   });
 
@@ -260,7 +262,7 @@ void main() {
       await tester.tap(find.text(labels.weather));
       await tester.pumpAndSettle();
 
-      expect(find.text(body), findsOneWidget);
+      expect(find.text(warning(body)), findsOneWidget);
     });
   }
 
@@ -276,16 +278,34 @@ void main() {
     );
     await tester.tap(find.text(labels.weather));
     await tester.pumpAndSettle();
-    expect(find.text(labels.confirm.offBody), findsOneWidget);
+    expect(find.text(warning(labels.confirm.offBody)), findsOneWidget);
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(SettingsMimic)),
     );
     container.read(phase.notifier).state = ConnectionPhase.connected;
     await tester.pumpAndSettle();
-    expect(find.text(labels.confirm.body), findsOneWidget);
+    expect(find.text(warning(labels.confirm.body)), findsOneWidget);
 
     container.read(phase.notifier).state = ConnectionPhase.disconnected;
+    await tester.pumpAndSettle();
+    expect(find.text(warning(labels.confirm.offBody)), findsOneWidget);
+  });
+
+  testWidgets('only another disguise warns about the installed name', (
+    tester,
+  ) async {
+    await pumpControl(
+      tester,
+      read: () async => LauncherIdentity.camera,
+      select: (identity) async => identity,
+    );
+    await tester.tap(find.text(labels.weather));
+    await tester.pumpAndSettle();
+    expect(find.text(warning(labels.confirm.offBody)), findsOneWidget);
+    await tester.tap(find.text(t.common.cancel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(labels.glitch));
     await tester.pumpAndSettle();
     expect(find.text(labels.confirm.offBody), findsOneWidget);
   });

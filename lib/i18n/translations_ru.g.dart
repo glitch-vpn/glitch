@@ -1698,7 +1698,7 @@ class _Translations$settings$mimic$ru extends Translations$settings$mimic$en {
 
 	// Translations
 	@override String get title => 'Маскировка под приложение';
-	@override String get description => 'Меняет название и значок приложения';
+	@override String get description => 'Название и значок на главном экране';
 	@override String get weather => 'Fast Weather';
 	@override String get camera => 'Easy Cam';
 	@override String get glitch => _root.appName;
@@ -2634,6 +2634,7 @@ class _Translations$settings$mimic$confirm$ru extends Translations$settings$mimi
 	@override String get action => 'Переключить';
 	@override String get proxyBody => 'Приложение закроется. Прокси продолжит работать.';
 	@override String get offBody => 'Приложение закроется.';
+	@override String disclosure({required Object status}) => '${status} Android по-прежнему показывает ${_root.appName} в уведомлениях и списке приложений.';
 }
 
 // Path: settings.about.licences
@@ -3407,7 +3408,7 @@ extension on TranslationsRu {
 			'settings.engine.auto' => 'АВТО',
 			'settings.engine.unavailable' => 'Нет в этой сборке',
 			'settings.mimic.title' => 'Маскировка под приложение',
-			'settings.mimic.description' => 'Меняет название и значок приложения',
+			'settings.mimic.description' => 'Название и значок на главном экране',
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => _root.appName,
@@ -3416,6 +3417,7 @@ extension on TranslationsRu {
 			'settings.mimic.confirm.action' => 'Переключить',
 			'settings.mimic.confirm.proxyBody' => 'Приложение закроется. Прокси продолжит работать.',
 			'settings.mimic.confirm.offBody' => 'Приложение закроется.',
+			'settings.mimic.confirm.disclosure' => ({required Object status}) => '${status} Android по-прежнему показывает ${_root.appName} в уведомлениях и списке приложений.',
 			'settings.updates.title' => 'Загрузка обновлений',
 			'settings.updates.description' => 'Подписки и geo-файлы',
 			'settings.updates.direct' => 'Напрямую',

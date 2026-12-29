@@ -46,7 +46,11 @@ class SystemReportFiles implements ReportFiles {
     if (_savesThroughSystemDocuments ?? Platform.isAndroid) {
       final written = await documentsChannel.invokeMethod<bool>(
         'createDocument',
-        {'name': name, 'mimeType': _jsonMimeType, 'bytes': bytes},
+        {
+          'name': await exportFileName(name),
+          'mimeType': _jsonMimeType,
+          'bytes': bytes,
+        },
       );
       return written ?? false;
     }
