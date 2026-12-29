@@ -1013,12 +1013,12 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **TV176** `design/cross-platform/screens/O-tv-first-run.jsx:31` — O First run and permissions · The first subscription is in · Android TV · A subscription arrived during the first run (TV154), its band goes back to Add servers. D-pad: focus on Add (OK — the subscription loads); ← «Add servers»; Back or «Add servers» — «Stop adding?», then TV128; built test/golden/goldens/first_run_tv176_dark.png
 - **TV177** `design/cross-platform/screens/O-tv-first-run.jsx:39` — O First run and permissions · The first subscription is in · Android TV · Done on «Subscription added» (TV84): Home, Spellbox VPN's list open, Auto across all providers in force. D-pad: focus on Connect (OK — the VPN disclosure TV129, then the connection); → the shelf on Spellbox VPN, → + adds a second subscription; Back — the Exit dialog (TV7), never the first run; built test/golden/goldens/first_run_tv177_dark.png
 - **TV178** `design/cross-platform/screens/O-tv-first-run.jsx:55` — O First run and permissions · The first subscription is in · Android TV · Add on a server of the user's own (TV152): Home at once, the toast takes no focus and leaves by itself. D-pad: as TV177; built test/golden/goldens/first_run_tv178_dark.png
-- **OM27** `design/cross-platform/screens/O-saved-data.jsx:30` — O First run and permissions · Saved data · phone · No answer from the system. Try again reopens the same data; proposal #61
-- **OM28** `design/cross-platform/screens/O-saved-data.jsx:31` — O First run and permissions · Saved data · phone · Saved data cannot be opened here. Start over asks first; proposal #61
-- **OM29** `design/cross-platform/screens/O-saved-data.jsx:32` — O First run and permissions · Saved data · phone · Only Delete data clears this device. Cancel leaves the original files untouched; proposal #61
-- **OS5** `design/cross-platform/screens/O-saved-data.jsx:33` — O First run and permissions · Saved data · Windows · No answer from the system. Try again reopens the same data; proposal #61
-- **OS6** `design/cross-platform/screens/O-saved-data.jsx:34` — O First run and permissions · Saved data · Windows · The data cannot be opened here. A password reset may be reversible; proposal #61
-- **OS7** `design/cross-platform/screens/O-saved-data.jsx:35` — O First run and permissions · Saved data · Windows · Only Delete data clears this device. Cancel leaves the original files untouched; proposal #61
+- **OM27** `design/cross-platform/screens/O-saved-data.jsx:32` — O First run and permissions · Saved data · phone · No answer from the system. Try again reopens the same data; proposal #61
+- **OM28** `design/cross-platform/screens/O-saved-data.jsx:33` — O First run and permissions · Saved data · phone · Saved data cannot be opened here. Start over asks first; proposal #61
+- **OM29** `design/cross-platform/screens/O-saved-data.jsx:34` — O First run and permissions · Saved data · phone · Only Delete data clears this device. Cancel leaves the original files untouched; proposal #61
+- **OS5** `design/cross-platform/screens/O-saved-data.jsx:35` — O First run and permissions · Saved data · Windows · No answer from the system. Try again reopens the same data; proposal #61
+- **OS6** `design/cross-platform/screens/O-saved-data.jsx:36` — O First run and permissions · Saved data · Windows · Try again has focus. Signing in again may restore access; proposal #61
+- **OS7** `design/cross-platform/screens/O-saved-data.jsx:37` — O First run and permissions · Saved data · Windows · Only Delete data clears this device. Cancel leaves the original files untouched; proposal #61
 - **OM26** `design/cross-platform/screens/S-no-servers.jsx:144` — O First run and permissions · First run · phone, a subscription with no servers · First run, the subscription is in with no servers — why in its row, and Update; Next goes on, and Home says the same; built test/golden/goldens/no_servers_home_om26_dark.png
 - **OS4** `design/cross-platform/screens/S-no-servers.jsx:145` — O First run and permissions · First run · desktop, a subscription with no servers · First run on the desktop, the same; built test/golden/goldens/no_servers_home_os4_dark.png
 - **TV194** `design/cross-platform/screens/S-no-servers.jsx:143` — O First run and permissions · First run · Android TV, a subscription with no servers · First run: the row says why, with Delete and Update. D-pad: focus on Update (OK — fetches again; servers in, on to TV84); ← Delete; ↓ Other ways; ↑ Skip, to Home (TV191); another sent from the phone — TV176; Back leaves Glitch, and the next launch opens here; built test/golden/goldens/first_run_tv194_dark.png
@@ -2348,7 +2348,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/screens/O-saved-data.jsx`
 
-- `SavedDataScreen` :9 — used by OM27, OM28, OM29, OS5, OS6, OS7
+- `SavedDataScreen` :10 — used by OM27, OM28, OM29, OS5, OS6, OS7
 
 ### `design/cross-platform/screens/R-own-traffic.jsx`
 

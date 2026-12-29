@@ -332,7 +332,7 @@ draw the settings cards from the TV's and the tablet's files.
 | `system/small-phone.jsx` | A small phone at a large text size: `SmallPhone`, a stage of 320 × 480 with Android's bars and its keyboard round any phone frame, and `LargeText`, which grows a frame's text as the system's text size does |
 | `cards/K1-window-header.jsx` | K1, the window and the header: the logo and its art, the window controls, the bell, win-header, the iOS status bar, the phone's header and a pushed screen's header |
 | `cards/K2-rail.jsx` | K2, the rail with the hotspot's item, the quick theme toggler, the phone's bottom navigation |
-| `screens/O-saved-data.jsx`, `flows/flow-O.js` | OM27–OM29, OS5–OS7, opening saved data before Home |
+| `screens/O-saved-data.jsx`, `flows/flow-O.js` | OM27–OM29, OS5–OS7, opening saved data before Home. OS6 (proposal #61) focuses Try again beside Start over when Windows cannot open the key. A damaged file shows only Start over, without the password hint. |
 | `cards/K3-empty-state.jsx`, `data/no-servers-reasons.js` | K3, the empty state, No servers; the same place while a subscription is in and has none, and the reasons it names |
 | `cards/K4-status-bar.jsx` | K4, bottom-status-bar: the traffic bar, the status row and its details, the subscriptions' bar, the advanced footer, the connection mode's chip and line |
 | `cards/K5-advanced-table.jsx` | K5, the servers table's measures and columns, its toolbar and head, the connection details |
