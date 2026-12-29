@@ -112,3 +112,48 @@ abstract class _$LinkLost extends $Notifier<bool> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// The Windows session is being restored with the kill switch off.
+
+@ProviderFor(tunnelGone)
+final tunnelGoneProvider = TunnelGoneProvider._();
+
+/// The Windows session is being restored with the kill switch off.
+
+final class TunnelGoneProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// The Windows session is being restored with the kill switch off.
+  TunnelGoneProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tunnelGoneProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tunnelGoneHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return tunnelGone(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$tunnelGoneHash() => r'cecd8ec7a6de5fdf00f0dc829101182dbed45406';

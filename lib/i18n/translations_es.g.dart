@@ -1025,6 +1025,7 @@ class _Translations$connectionInfo$state$es extends Translations$connectionInfo$
 	// Translations
 	@override String get connected => 'Conectado';
 	@override String get connecting => 'Conectando';
+	@override String get tunnelGone => 'VPN desactivada, conectando';
 	@override String get reconnecting => 'Reconectando';
 	@override String get disconnecting => 'Desconectando';
 	@override String get disconnected => 'Desconectado';
@@ -2820,6 +2821,7 @@ extension on TranslationsEs {
 			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Balanceando en ${n} servidor', other: 'Balanceando entre ${n} servidores', ), 
 			'connectionInfo.state.connected' => 'Conectado',
 			'connectionInfo.state.connecting' => 'Conectando',
+			'connectionInfo.state.tunnelGone' => 'VPN desactivada, conectando',
 			'connectionInfo.state.reconnecting' => 'Reconectando',
 			'connectionInfo.state.disconnecting' => 'Desconectando',
 			'connectionInfo.state.disconnected' => 'Desconectado',
@@ -3267,9 +3269,9 @@ extension on TranslationsEs {
 			'settings.routing.entryKind.site' => 'Sitio',
 			'settings.routing.entryKind.app' => 'App',
 			'settings.routing.entryKind.country' => 'País',
-			'settings.routing.entryKind.ip' => 'Dirección IP',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryKind.ip' => 'Dirección IP',
 			'settings.routing.entryStatus.ipOnly' => 'Solo IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Anula la regla de ${provider}',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',

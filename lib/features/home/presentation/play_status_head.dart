@@ -145,6 +145,7 @@ class PlayStatusHead extends ConsumerWidget {
     final hasTrafficRoom = ref.watch(statusModeProvider) == ConnectionMode.vpn;
     final words = ProxyStatusWords(
       status: statusLine.status,
+      tunnelGone: statusLine.tunnelGone,
       statusColor:
           phase == ConnectionPhase.error ? colors.dangerFg : colors.mutedFg,
       modeWord: statusLine.modeWord,

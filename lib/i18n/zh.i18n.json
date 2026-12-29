@@ -79,6 +79,7 @@
     "state": {
       "connected": "已连接",
       "connecting": "正在连接",
+      "tunnelGone": "VPN 已断开，正在连接",
       "reconnecting": "正在重新连接",
       "disconnecting": "正在断开",
       "disconnected": "未连接",

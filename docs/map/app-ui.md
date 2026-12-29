@@ -1379,7 +1379,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   change every second and are not announced.
 - **Reconnecting** is derived, not reported: `linkLostProvider` is true while the session is connected and `VpnStats.linkUp` reads
   false, whether or not it was ever up (B-0615, B-0642); null, before the core's first conclusive probe, reads Connected. Stats that arrived before the session was connected do not count.
-  It is also true while a session lost with the Windows service waits to be connected again (`docs/map/vpn.md`, *Reattach, and what the core owns*); the phase is then connecting.
+  It is also true while Windows restores a session (`docs/map/vpn.md`, *Reattach, and what the core owns*).
+  With the kill switch off, Home and the tray then say «VPN is off, connecting» (`tunnelGoneProvider`).
 - **The bar.** `GlitchShell.play` puts the button beside the pill on every tab (`PlayBar`, 12 apart, centred together against the widest pill, so
   the button stays where it is while the open tab changes the pill's width), and over
   the bar's right end, 16 above the pill, where `PlayBar.fits` says the row does not fit between the 16 sides. The fit is measured

@@ -48,6 +48,7 @@ class ConnectionStatus extends StatelessWidget {
     this.still = false,
     this.isError = false,
     this.reconnecting = false,
+    this.tunnelGone = false,
     this.location,
     this.session,
     this.killSwitchHolds = false,
@@ -98,6 +99,7 @@ class ConnectionStatus extends StatelessWidget {
   /// The link is lost under the session: the timer is `muted-fg` and the
   /// traffic line is empty, since nothing passes.
   final bool reconnecting;
+  final bool tunnelGone;
   final String? location;
   final bool killSwitchHolds;
 
@@ -229,6 +231,7 @@ class ConnectionStatus extends StatelessWidget {
     final metrics = tokens.metrics;
     ProxyStatusWords words({int? maxLines}) => ProxyStatusWords(
       status: status,
+      tunnelGone: tunnelGone,
       statusColor: isError ? colors.dangerFg : colors.mutedFg,
       modeWord: modeWord,
       address: address,
@@ -471,6 +474,7 @@ class ProxyStatusWords extends StatelessWidget {
   const ProxyStatusWords({
     required this.status,
     required this.statusColor,
+    this.tunnelGone = false,
     this.modeWord,
     this.address,
     this.onAddress,
@@ -481,6 +485,7 @@ class ProxyStatusWords extends StatelessWidget {
 
   final String? status;
   final Color statusColor;
+  final bool tunnelGone;
   final String? modeWord;
   final String? address;
 
@@ -508,6 +513,7 @@ class ProxyStatusWords extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
+    if (tunnelGone) return TunnelGoneStatus(status!);
     Widget yielding(Widget word) =>
         maxLines == null ? word : Flexible(child: word);
     final words = [
@@ -594,6 +600,39 @@ class ProxyAddressLink extends StatelessWidget {
         maxHeight: grown(linkHeight),
         child: link,
       ),
+    );
+  }
+}
+
+class TunnelGoneStatus extends StatelessWidget {
+  const TunnelGoneStatus(this.text, {this.advanced = false, super.key});
+
+  static const _warningSize = 16.0;
+
+  final String text;
+  final bool advanced;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final style = advanced ? tokens.typography.title : tokens.typography.bodyS;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: tokens.metrics.spacingXs,
+      children: [
+        GlyphSlot(
+          icon: tokens.icons.warning,
+          size: _warningSize,
+          color: tokens.colors.warningMark,
+        ),
+        Flexible(
+          child: Text(
+            text,
+            textAlign: advanced ? TextAlign.start : TextAlign.center,
+            style: style.copyWith(color: tokens.colors.warningFg),
+          ),
+        ),
+      ],
     );
   }
 }

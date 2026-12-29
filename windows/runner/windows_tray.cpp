@@ -332,6 +332,14 @@ void WindowsTray::HandleCall(
     action_disconnects_ = disconnects != args->end() &&
                           disconnects->second == EncodableValue(true);
     result->Success(EncodableValue(UpdateIcon()));
+  } else if (method == "dismissTunnelNotice") {
+    if (tunnel_notice_) {
+      auto data = TrayData(window_);
+      data.uFlags = NIF_INFO;
+      Shell_NotifyIconW(NIM_MODIFY, &data);
+      tunnel_notice_ = false;
+    }
+    result->Success();
   } else if (method == "showNotice" && args) {
     auto data = TrayData(window_);
     data.uFlags = NIF_INFO;
@@ -342,6 +350,7 @@ void WindowsTray::HandleCall(
     const bool shown = Shell_NotifyIconW(NIM_MODIFY, &data) != FALSE;
     // A refused notice leaves the one still up with its own press.
     if (shown) {
+      tunnel_notice_ = args->count(EncodableValue("tunnelGone")) != 0;
       const auto connects = args->find(EncodableValue("connects"));
       notice_connects_ = connects != args->end() &&
                          connects->second == EncodableValue(true);

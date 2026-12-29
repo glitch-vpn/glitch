@@ -1013,6 +1013,7 @@ class _Translations$connectionInfo$state$zh extends Translations$connectionInfo$
 	// Translations
 	@override String get connected => '已连接';
 	@override String get connecting => '正在连接';
+	@override String get tunnelGone => 'VPN 已断开，正在连接';
 	@override String get reconnecting => '正在重新连接';
 	@override String get disconnecting => '正在断开';
 	@override String get disconnected => '未连接';
@@ -2797,6 +2798,7 @@ extension on TranslationsZh {
 			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '正在 ${n} 个服务器之间均衡', ), 
 			'connectionInfo.state.connected' => '已连接',
 			'connectionInfo.state.connecting' => '正在连接',
+			'connectionInfo.state.tunnelGone' => 'VPN 已断开，正在连接',
 			'connectionInfo.state.reconnecting' => '正在重新连接',
 			'connectionInfo.state.disconnecting' => '正在断开',
 			'connectionInfo.state.disconnected' => '未连接',
@@ -3244,9 +3246,9 @@ extension on TranslationsZh {
 			'settings.routing.entryKind.site' => '网站',
 			'settings.routing.entryKind.app' => '应用',
 			'settings.routing.entryKind.country' => '国家/地区',
-			'settings.routing.entryKind.ip' => 'IP 地址',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryKind.ip' => 'IP 地址',
 			'settings.routing.entryStatus.ipOnly' => '仅 IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '覆盖 ${provider} 的规则',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',

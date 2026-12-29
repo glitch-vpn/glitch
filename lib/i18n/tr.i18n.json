@@ -79,6 +79,7 @@
     "state": {
       "connected": "Bağlandı",
       "connecting": "Bağlanıyor",
+      "tunnelGone": "VPN kapalı, bağlanıyor",
       "reconnecting": "Yeniden bağlanıyor",
       "disconnecting": "Bağlantı kesiliyor",
       "disconnected": "Bağlı değil",

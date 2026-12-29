@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
@@ -9,6 +10,8 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/connect_look.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/vpn/service_resume.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fake_vpn_service.dart';
@@ -58,6 +61,35 @@ void main() {
     await tester.tap(find.byType(ConnectButton));
     await tester.pump();
     expect(service.disconnects, 1);
+  }
+
+  for (final mode in [ShellMode.desktopSimple, ShellMode.desktopAdvanced]) {
+    for (final blocked in [false, true]) {
+      testWidgets(
+        '$mode while Windows restores the VPN, kill switch $blocked',
+        (tester) async {
+          await pumpHomeOver(
+            tester,
+            phase: ConnectionPhase.connecting,
+            root: const HomeShell(animate: false),
+            mode: mode,
+            extraOverrides: [
+              serviceResumeProvider.overrideWithBuild(
+                (ref, _) => ServiceResumeState.waiting,
+              ),
+              windowsKillSwitchProvider.overrideWithBuild(
+                (ref, _) => WindowsKillSwitchState(on: blocked, reported: true),
+              ),
+            ],
+          );
+          expect(
+            find.text(blocked ? 'Reconnecting' : 'VPN is off, connecting'),
+            findsOneWidget,
+          );
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.windows),
+      );
+    }
   }
 
   for (final shell

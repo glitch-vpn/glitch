@@ -92,6 +92,13 @@ class _TrayVpn extends FakeVpnService {
   }
 }
 
+class _TrayServiceResume extends ServiceResume {
+  @override
+  ServiceResumeState build() => ServiceResumeState.none;
+
+  void report(ServiceResumeState resume) => state = resume;
+}
+
 final _phaseProvider = NotifierProvider<_TrayPhase, ConnectionPhase>(
   _TrayPhase.new,
 );
@@ -597,6 +604,7 @@ void main() {
       ConnectSteps steps = const {},
       List<ServerGroup>? groups,
       FakeDeviceNetwork? network,
+      ServiceResume? resume,
     }) async {
       messenger.setMockMethodCallHandler(windowsTrayChannel, (call) async {
         trayCalls.add(call.method);
@@ -622,10 +630,11 @@ void main() {
           connectStepsProvider.overrideWithValue(steps),
           vpnServiceProvider.overrideWithValue(service ?? vpn),
           vpnInitializationProvider.overrideWith((_) async => const Ok(null)),
+          if (resume != null) serviceResumeProvider.overrideWith(() => resume),
           trayConnectionProvider.overrideWith(
             (ref) => (
               phase: ref.watch(connectionPhaseProvider),
-              reconnecting: false,
+              reconnecting: ref.watch(linkLostProvider),
               server: null,
               poolSize: null,
               hasServers: hasServers,
@@ -1028,6 +1037,54 @@ void main() {
       await quitting;
       expect(trayCalls.where((method) => method == 'finishQuit'), hasLength(1));
       expect(windowCalls, isEmpty);
+    });
+
+    test('the tray says the VPN is off until it comes back', () async {
+      final container = await start(service: vpn, appOnScreen: () => false);
+      await container.read(activeConnectionProvider).started([1]);
+      vpn.emit(VpnStatus.connected);
+      vpn.reportBlock(on: true);
+      await pumpEventQueue();
+      vpn.emit(VpnStatus.error, reason: 'service stopped');
+      await pumpEventQueue();
+      expect(trayUpdates.last['status'], 'Reconnecting');
+      expect(trayNotices, isEmpty);
+      vpn.reportBlock(on: false);
+      await pumpEventQueue();
+      const status = 'VPN is off, connecting';
+      expect(trayUpdates.last['status'], status);
+      expect(trayUpdates.last['tooltip'], contains(status));
+      expect(trayUpdates.last['actionDisconnects'], isTrue);
+      expect(trayNotices.single['body'], status);
+      expect(trayNotices.single['tunnelGone'], isTrue);
+      vpn.emit(VpnStatus.connected);
+      await pumpEventQueue();
+      expect(
+        trayCalls.where((call) => call == 'dismissTunnelNotice'),
+        hasLength(1),
+      );
+    });
+
+    test('the tray shows no second notice after recovery times out', () async {
+      final resume = _TrayServiceResume();
+      await start(service: vpn, appOnScreen: () => false, resume: resume);
+      vpn.emit(VpnStatus.connected);
+      vpn.reportBlock(on: false);
+      await pumpEventQueue();
+      resume.report(ServiceResumeState.waiting);
+      vpn.emit(VpnStatus.error, reason: 'service stopped');
+      await pumpEventQueue();
+      const status = 'VPN is off, connecting';
+      expect(trayNotices.single['body'], status);
+
+      resume.report(ServiceResumeState.notBack);
+      await pumpEventQueue();
+      expect(trayCalls, contains('dismissTunnelNotice'));
+      vpn.emit(VpnStatus.connecting);
+      await pumpEventQueue();
+
+      expect(trayUpdates.last['status'], status);
+      expect(trayNotices, hasLength(1));
     });
 
     for (final (leaving, action) in [

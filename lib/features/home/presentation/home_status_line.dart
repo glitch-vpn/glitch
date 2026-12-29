@@ -13,16 +13,23 @@ import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
 
 /// K9's status words, which every Home says alike.
-ProxyStatusLine watchHomeStatusLine(WidgetRef ref, Translations translations) =>
-    proxyStatusLine(
-      translations: translations,
-      phase: ref.watch(statusPhaseProvider),
-      mode: ref.watch(statusModeProvider),
-      port: ref.watch(runningProxyProvider)?.port,
-      collecting: ref.watch(homeCollectingProvider),
-      reconnecting: ref.watch(linkLostProvider),
-      waitingForNetwork: ref.watch(connectCauseProvider) is NoNetwork,
+ProxyStatusLine watchHomeStatusLine(WidgetRef ref, Translations translations) {
+  if (ref.watch(tunnelGoneProvider)) {
+    return ProxyStatusLine(
+      status: translations.connectionInfo.state.tunnelGone,
+      tunnelGone: true,
     );
+  }
+  return proxyStatusLine(
+    translations: translations,
+    phase: ref.watch(statusPhaseProvider),
+    mode: ref.watch(statusModeProvider),
+    port: ref.watch(runningProxyProvider)?.port,
+    collecting: ref.watch(homeCollectingProvider),
+    reconnecting: ref.watch(linkLostProvider),
+    waitingForNetwork: ref.watch(connectCauseProvider) is NoNetwork,
+  );
+}
 
 /// Whether Home says that the kill switch holds traffic (K15), in whichever
 /// style. It says nothing before the core's first status.

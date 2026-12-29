@@ -1870,6 +1870,9 @@ class Translations$connectionInfo$state$en {
 	/// en: 'Connecting'
 	String get connecting => 'Connecting';
 
+	/// en: 'VPN is off, connecting'
+	String get tunnelGone => 'VPN is off, connecting';
+
 	/// en: 'Reconnecting'
 	String get reconnecting => 'Reconnecting';
 
@@ -4751,6 +4754,7 @@ extension on Translations {
 			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Balancing across ${n} server', other: 'Balancing across ${n} servers', ), 
 			'connectionInfo.state.connected' => 'Connected',
 			'connectionInfo.state.connecting' => 'Connecting',
+			'connectionInfo.state.tunnelGone' => 'VPN is off, connecting',
 			'connectionInfo.state.reconnecting' => 'Reconnecting',
 			'connectionInfo.state.disconnecting' => 'Disconnecting',
 			'connectionInfo.state.disconnected' => 'Disconnected',
@@ -5198,9 +5202,9 @@ extension on Translations {
 			'settings.routing.entryKind.site' => 'Site',
 			'settings.routing.entryKind.app' => 'App',
 			'settings.routing.entryKind.country' => 'Country',
-			'settings.routing.entryKind.ip' => 'IP address',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryKind.ip' => 'IP address',
 			'settings.routing.entryStatus.ipOnly' => 'IP only',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Overrides ${provider} rule',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
