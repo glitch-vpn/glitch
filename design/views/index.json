@@ -2660,6 +2660,13 @@
         "light": "test/golden/goldens/settings_mimic_proxy_mobile_light.png"
       }
     },
+    "NM106": {
+      "status": "built test/golden/goldens/routing_advanced_fake_ip_warning_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/routing_advanced_fake_ip_warning_mobile_dark.png",
+        "light": "test/golden/goldens/routing_advanced_fake_ip_warning_mobile_light.png"
+      }
+    },
     "NM12": {
       "status": "built test/golden/goldens/routing_advanced_delete_mobile_dark.png",
       "images": {
@@ -3288,6 +3295,13 @@
       "images": {
         "dark": "test/golden/goldens/routing_advanced_dns_advanced_dark.png",
         "light": "test/golden/goldens/routing_advanced_dns_advanced_light.png"
+      }
+    },
+    "NP63": {
+      "status": "built test/golden/goldens/routing_advanced_fake_ip_warning_advanced_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/routing_advanced_fake_ip_warning_advanced_dark.png",
+        "light": "test/golden/goldens/routing_advanced_fake_ip_warning_advanced_light.png"
       }
     },
     "NP7": {

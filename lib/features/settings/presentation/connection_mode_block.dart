@@ -10,7 +10,6 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_settings_group.dart';
-import '../../../core/ui/glyph_slot.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
@@ -18,6 +17,7 @@ import '../application/android_proxy_block.dart';
 import '../application/connection_mode_focus.dart';
 import 'hotspot_switch_row.dart';
 import 'proxy_panel.dart';
+import 'setting_warning.dart';
 
 /// K15's connection-mode block: the mode, and in a proxy mode the row that
 /// opens its panel. On the desktop the Wi-Fi hotspot's switch is the block's
@@ -125,10 +125,10 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
     final labels = context.t.proxy;
     if (context.shellMode.isDesktopScope) {
       if (widget.windowsKillSwitchOn) {
-        return _ModeWarning(text: labels.warning.killSwitch);
+        return SettingWarning(text: labels.warning.killSwitch);
       }
     } else if (ref.watch(androidProxyBlockProvider)) {
-      return _ModeWarning(text: labels.warning.blockWithoutVpn);
+      return SettingWarning(text: labels.warning.blockWithoutVpn);
     }
     if (advanced) return null;
     final tokens = context.tokens;
@@ -168,38 +168,6 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
     final report = repositoryFailureReporter(context);
     report(
       await ref.read(settingsRepositoryProvider).setConnectionMode(choice),
-    );
-  }
-}
-
-/// A warning beside a setting: the mark, then the words.
-class _ModeWarning extends StatelessWidget {
-  const _ModeWarning({required this.text});
-
-  final String text;
-
-  static const markSize = 12.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Row(
-      children: [
-        GlyphSlot(
-          icon: tokens.icons.warning,
-          size: markSize,
-          color: tokens.colors.warningMark,
-        ),
-        SizedBox(width: tokens.metrics.spacing2xs),
-        Flexible(
-          child: Text(
-            text,
-            style: tokens.typography.bodyS.copyWith(
-              color: tokens.colors.warningFg,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

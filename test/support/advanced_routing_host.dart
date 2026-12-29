@@ -647,6 +647,7 @@ List<Override> advancedRoutingOverrides({
   List<ProviderWithServers>? providers,
   EngineMode engineMode = EngineMode.auto,
   CatchAll catchAll = CatchAll.proxyAll,
+  bool fakeIp = true,
 
   /// A download of the default group's geoip file.
   GeoTransfer? geoipDownload,
@@ -683,7 +684,7 @@ List<Override> advancedRoutingOverrides({
         hwid: sampleHwid,
         disableIpv6: false,
         disableUdp: false,
-        fakeIp: true,
+        fakeIp: fakeIp,
         standardDns: StandardDns.automatic,
         updateRoute: UpdateRouteChoice.directly,
         backgroundWifiOnly: false,

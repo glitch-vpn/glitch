@@ -606,7 +606,8 @@
       "orderNote": "采用第一个适用的分组",
       "fakeIp": {
         "title": "启用 FakeIp",
-        "description": "在路由检查器中显示域名"
+        "description": "在路由检查器中显示域名",
+        "dnsLeak": "DNS 泄漏：网络运营商将看到所选应用访问的网站"
       },
       "dns": {
         "title": "DNS",

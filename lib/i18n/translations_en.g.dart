@@ -3914,6 +3914,9 @@ class Translations$settings$routing$fakeIp$en {
 
 	/// en: 'Shows domains in Routing Inspector'
 	String get description => 'Shows domains in Routing Inspector';
+
+	/// en: 'DNS leak: your internet provider will see the sites of the chosen apps'
+	String get dnsLeak => 'DNS leak: your internet provider will see the sites of the chosen apps';
 }
 
 // Path: settings.routing.dns
@@ -5151,6 +5154,7 @@ extension on Translations {
 			'settings.routing.orderNote' => 'The first group that applies wins',
 			'settings.routing.fakeIp.title' => 'Enable FakeIp',
 			'settings.routing.fakeIp.description' => 'Shows domains in Routing Inspector',
+			'settings.routing.fakeIp.dnsLeak' => 'DNS leak: your internet provider will see the sites of the chosen apps',
 			'settings.routing.dns.title' => 'DNS',
 			'settings.routing.dns.servers' => 'DNS through VPN',
 			'settings.routing.dns.directServers' => 'DNS bypassing VPN',
@@ -5219,9 +5223,9 @@ extension on Translations {
 			'settings.routing.route.choose' => 'Choose',
 			'settings.routing.route.addServer' => 'Add server',
 			'settings.routing.route.inChain' => 'Already in the chain',
-			'settings.routing.route.exitNote' => 'Traffic goes through each server in order and exits at the last',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.route.exitNote' => 'Traffic goes through each server in order and exits at the last',
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
 			'settings.routing.route.missing.server' => 'Server not found, traffic blocked',
 			'settings.routing.route.missing.chain' => 'Chain server not found, traffic blocked',

@@ -2255,6 +2255,7 @@ class _Translations$settings$routing$fakeIp$tr extends Translations$settings$rou
 	// Translations
 	@override String get title => 'FakeIp\'yi etkinleştir';
 	@override String get description => 'Alan adlarını Yönlendirme inceleyicisi\'nde gösterir';
+	@override String get dnsLeak => 'DNS sızıntısı: İnternet sağlayıcınız seçili uygulamaların eriştiği siteleri görecek';
 }
 
 // Path: settings.routing.dns
@@ -3185,6 +3186,7 @@ extension on TranslationsTr {
 			'settings.routing.orderNote' => 'Uygulanabilen ilk grup geçerlidir',
 			'settings.routing.fakeIp.title' => 'FakeIp\'yi etkinleştir',
 			'settings.routing.fakeIp.description' => 'Alan adlarını Yönlendirme inceleyicisi\'nde gösterir',
+			'settings.routing.fakeIp.dnsLeak' => 'DNS sızıntısı: İnternet sağlayıcınız seçili uygulamaların eriştiği siteleri görecek',
 			'settings.routing.dns.title' => 'DNS',
 			'settings.routing.dns.servers' => 'VPN üzerinden DNS',
 			'settings.routing.dns.directServers' => 'VPN\'i atlayan DNS',
@@ -3253,9 +3255,9 @@ extension on TranslationsTr {
 			'settings.routing.route.choose' => 'Seç',
 			'settings.routing.route.addServer' => 'Sunucu ekle',
 			'settings.routing.route.inChain' => 'Zaten zincirde',
-			'settings.routing.route.exitNote' => 'Trafik sunucuların içinden sırayla geçer ve sonuncudan çıkar',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.route.exitNote' => 'Trafik sunucuların içinden sırayla geçer ve sonuncudan çıkar',
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Otomatik',
 			'settings.routing.route.missing.server' => 'Sunucu bulunamadı, trafik engellendi',
 			'settings.routing.route.missing.chain' => 'Zincirdeki sunucu bulunamadı, trafik engellendi',

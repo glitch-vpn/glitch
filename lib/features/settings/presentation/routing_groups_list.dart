@@ -5,11 +5,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_checkbox.dart';
+import '../../../core/ui/glitch_focus_group.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_tap_target.dart';
@@ -18,6 +19,8 @@ import '../../../core/ui/glyph_slot.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../data/vpn/routing_plan.dart' show UnknownServers;
+import '../../../data/vpn/routing_rules_service.dart' show RuleSupportState;
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
 import '../application/rule_support.dart';
@@ -25,7 +28,7 @@ import '../application/selected_routing_group.dart';
 import '../application/server_group_choices.dart';
 import 'applies_to.dart';
 import 'group_out_of_force.dart';
-import '../../../core/ui/glitch_focus_group.dart';
+import 'setting_warning.dart';
 
 /// K16's settings that belong to no group: Catch All and FakeIp. They sit at the
 /// top of the groups column, as rows of the column's own padding.
@@ -34,12 +37,39 @@ class UngroupedSettings extends ConsumerWidget {
 
   final AppPreferences preferences;
 
+  bool _warnAboutDns(WidgetRef ref) {
+    if (preferences.fakeIp || preferences.catchAll != CatchAll.directAll) {
+      return false;
+    }
+    final reach = ref.watch(currentReachProvider);
+    if (reach == null && preferences.selection != null) return false;
+    // A user can choose apps before choosing their first server.
+    const beforeSelection = GroupReach(
+      scope: UnknownServers(),
+      everyProviderAuto: false,
+      engine: null,
+    );
+    final plan = ref.watch(reachPlanProvider(reach ?? beforeSelection));
+    if (plan == null) return false;
+    final support = ref.watch(ruleSupportProvider).states;
+    bool carries(RuleOutcome outcome) =>
+        plan.rules[outcome]?.any(
+          (entry) =>
+              (entry.rule.kind == RuleKind.app ||
+                  entry.rule.kind == RuleKind.process) &&
+              support[entry.rule.id] == RuleSupportState.supported,
+        ) ??
+        false;
+    return carries(RuleOutcome.proxy) || carries(RuleOutcome.route);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final labels = context.t.settings.routing;
     final outcomes = labels.ruleOutcome;
+    final warning = _warnAboutDns(ref) ? labels.fakeIp.dnsLeak : null;
 
     Future<void> setCatchAll(CatchAll value) async {
       final report = repositoryFailureReporter(context);
@@ -57,7 +87,6 @@ class UngroupedSettings extends ConsumerWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingXs,
       children: [
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: tokens.metrics.listRow),
@@ -98,11 +127,15 @@ class UngroupedSettings extends ConsumerWidget {
             ),
           ),
         ),
+        SizedBox(height: tokens.metrics.spacingXs),
         GlitchTapTarget(
           focus: GlitchSurfaceFocus.inside,
           radius: tokens.metrics.roundControl,
           semanticLabel: labels.fakeIp.title,
-          semanticHint: labels.fakeIp.description,
+          semanticHint: [
+            labels.fakeIp.description,
+            if (warning != null) warning,
+          ].join('\n'),
           checked: preferences.fakeIp,
           onTap: setFakeIp,
           child: Padding(
@@ -137,6 +170,20 @@ class UngroupedSettings extends ConsumerWidget {
             ),
           ),
         ),
+        if (warning != null)
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                tokens.metrics.spacingSm,
+                context.shellMode.isDesktopScope
+                    ? 0
+                    : tokens.metrics.spacing2xs,
+                tokens.metrics.spacingSm,
+                context.shellMode.isDesktopScope ? 0 : tokens.metrics.spacingSm,
+              ),
+              child: SettingWarning(text: warning),
+            ),
+          ),
       ],
     );
   }

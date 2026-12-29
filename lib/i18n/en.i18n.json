@@ -614,7 +614,8 @@
       "orderNote": "The first group that applies wins",
       "fakeIp": {
         "title": "Enable FakeIp",
-        "description": "Shows domains in Routing Inspector"
+        "description": "Shows domains in Routing Inspector",
+        "dnsLeak": "DNS leak: your internet provider will see the sites of the chosen apps"
       },
       "dns": {
         "title": "DNS",

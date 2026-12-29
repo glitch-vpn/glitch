@@ -2254,6 +2254,7 @@ class _Translations$settings$routing$fakeIp$zh extends Translations$settings$rou
 	// Translations
 	@override String get title => '启用 FakeIp';
 	@override String get description => '在路由检查器中显示域名';
+	@override String get dnsLeak => 'DNS 泄漏：网络运营商将看到所选应用访问的网站';
 }
 
 // Path: settings.routing.dns
@@ -3183,6 +3184,7 @@ extension on TranslationsZh {
 			'settings.routing.orderNote' => '采用第一个适用的分组',
 			'settings.routing.fakeIp.title' => '启用 FakeIp',
 			'settings.routing.fakeIp.description' => '在路由检查器中显示域名',
+			'settings.routing.fakeIp.dnsLeak' => 'DNS 泄漏：网络运营商将看到所选应用访问的网站',
 			'settings.routing.dns.title' => 'DNS',
 			'settings.routing.dns.servers' => '通过 VPN 的 DNS',
 			'settings.routing.dns.directServers' => '绕过 VPN 的 DNS',
@@ -3251,9 +3253,9 @@ extension on TranslationsZh {
 			'settings.routing.route.choose' => '选择',
 			'settings.routing.route.addServer' => '添加服务器',
 			'settings.routing.route.inChain' => '已在代理链中',
-			'settings.routing.route.exitNote' => '流量按顺序经过各服务器，从最后一个流出',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.route.exitNote' => '流量按顺序经过各服务器，从最后一个流出',
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} 自动',
 			'settings.routing.route.missing.server' => '未找到服务器，流量已拦截',
 			'settings.routing.route.missing.chain' => '未找到代理链中的服务器，流量已拦截',
