@@ -2409,34 +2409,40 @@ AllowedIPs = 0.0.0.0/0
       });
     }
 
-    test(
-      'refuses a direct-all connect whose own rule cannot be checked',
-      () async {
-        final result = await connectWith(
-          null,
-          catchAll: CatchAll.directAll,
-          ownRules: [userProxy],
-        );
+    for (final (source, own, supplied) in [
+      ('personal', [userProxy], <RuleGroupWithRules>[]),
+      ('provider', <RuleGroupWithRules>[], [providerOnList]),
+    ]) {
+      test(
+        'refuses a direct-all connect when the $source app list cannot be checked',
+        () async {
+          final result = await connectWith(
+            null,
+            catchAll: CatchAll.directAll,
+            ownRules: own,
+            providerRules: supplied,
+          );
 
-        expect(failureOf(result), isA<TunnelSetupFailed>());
-        verifyNever(
-          () => core.connect(
-            engine: any(named: 'engine'),
-            config: any(named: 'config'),
-            notification: any(named: 'notification'),
-            balancerStrategy: any(named: 'balancerStrategy'),
-            routing: any(named: 'routing'),
-            dns: any(named: 'dns'),
-            domainStrategy: any(named: 'domainStrategy'),
-            splitTunnelingType: any(named: 'splitTunnelingType'),
-            splitTunnelingApps: any(named: 'splitTunnelingApps'),
-            geoAssetsDir: any(named: 'geoAssetsDir'),
-            probeUrl: any(named: 'probeUrl'),
-            allowElevation: any(named: 'allowElevation'),
-          ),
-        );
-      },
-    );
+          expect(failureOf(result), isA<TunnelSetupFailed>());
+          verifyNever(
+            () => core.connect(
+              engine: any(named: 'engine'),
+              config: any(named: 'config'),
+              notification: any(named: 'notification'),
+              balancerStrategy: any(named: 'balancerStrategy'),
+              routing: any(named: 'routing'),
+              dns: any(named: 'dns'),
+              domainStrategy: any(named: 'domainStrategy'),
+              splitTunnelingType: any(named: 'splitTunnelingType'),
+              splitTunnelingApps: any(named: 'splitTunnelingApps'),
+              geoAssetsDir: any(named: 'geoAssetsDir'),
+              probeUrl: any(named: 'probeUrl'),
+              allowElevation: any(named: 'allowElevation'),
+            ),
+          );
+        },
+      );
+    }
 
     for (final (catchAll, installed, type, apps) in [
       (CatchAll.proxyAll, null, SplitTunnelingType.blacklist, ['com.bank']),
