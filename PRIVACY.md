@@ -1,6 +1,6 @@
 # Glitch privacy policy
 
-Updated 28 December 2026 · Windows and Android
+Updated 29 December 2026 · Windows and Android
 
 Glitch is a VPN client. It connects to servers you add, from a provider's subscription or from your own configuration.
 The app sends the Glitch maintainers no usage analytics, telemetry or crash reports. Your VPN provider operates the
@@ -76,6 +76,7 @@ one download.
 | Connecting to or pinging a server whose link hides the site name (ECH) and names a DNS server for the key | That DNS server, outside the VPN, on the same network as the connection to the server. It receives the name the key belongs to. The key is kept for that session or ping only, for up to ten minutes | Use a server whose link carries the key or does not use ECH |
 | Before Auto connects with only part of your list, unless ten servers (all on a shorter list) answered in the last six hours. After you disconnect with the link down, Auto checks on each such start until a server answers. Also when Auto has a network but the connection stops responding for ten seconds | Glitch pings servers in your selection that your chosen engine can use. While reconnecting, it checks servers outside the current pool and waits five minutes before trying again. While the Windows Kill switch blocks traffic, the VPN service contacts only servers with settings known to be safe and looks up their names using your device's DNS | Choose a single server to skip these checks |
 | Ping, and checks of the connection while connected | The ping address, reached through the server: `https://www.google.com/generate_204` by default | Change **Ping address** in Settings → Connection, with Advanced settings on. Android TV does not have this setting |
+| Connecting to or pinging an AmneziaWG 3 server whose S4 setting is above zero | One empty UDP datagram inside the tunnel to a reserved address that belongs to nobody, `192.0.2.1` port 9, or `2001:db8::1` port 9 where the tunnel has no IPv4 address, sent once for each new tunnel device. The server may pass it on | None: it is sent automatically |
 | On Windows with the VPN service not running: a ping, or a check while the Kill switch's filters are installed | An empty connection attempt to a reserved address that belongs to nobody, `192.0.2.1` or `2001:db8::1`, to learn whether the Kill switch blocks the internet | None: this check is automatic |
 | Connecting, changing server or reconnecting | Cloudflare, or ipify if Cloudflare does not answer, through the server. They see and return the server's exit IP address; Cloudflare also returns its country | None: this check is automatic |
 | App update check, at most once a day, or when you press **Check now**. On Windows, if the automatic check fails outside the VPN, Glitch tries once more when the VPN connects | GitHub Releases. The request carries no identifier | Turn off **App updates** in Settings → Notifications to stop the automatic check |

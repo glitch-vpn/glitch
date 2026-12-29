@@ -160,7 +160,9 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   when the device's DNS gives no address, and 2606:4700:4700::1111 where the session's WireGuard tunnel carries
   IPv6 only) where a session names none, a request outside the VPN to the DNS server a link names for its
   ECH key, giving the name the key belongs to, the core's probes (liveness, a balancer's health check, ping) to the user's
-  ping address, by default Google's generate_204, the routing profile at an address a subscription
+  ping address, by default Google's generate_204, one empty UDP datagram inside the tunnel to 192.0.2.1:9
+  ([2001:db8::1]:9 where the tunnel has no IPv4 address), once for each newly made device of an AmneziaWG 3 server
+  with S4 above zero, the routing profile at an address a subscription
   named in its own answer (`autorouting`, held to that subscription's transport), geo databases from
   addresses the user can change, or that an enabled provider's routing profile (held to the same
   origin rules as `autorouting`) or a routing link the user imported named, by default v2fly's latest releases on
