@@ -2,13 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/database_key.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
-import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../../support/console.dart';
 import '../../support/results.dart';
@@ -23,6 +26,23 @@ class _NoisyError implements Exception {
   String toString() =>
       "SqliteException(26): file is not a database, opening $_path "
       "with PRAGMA key = '$_keyFragment'";
+}
+
+/// Counts the reads and fails them while [fails] is set.
+class _FailingReads extends QueryInterceptor {
+  var fails = true;
+  var reads = 0;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) {
+    reads++;
+    if (fails && reads < 1000) throw StateError('made up');
+    return super.runSelect(executor, statement, args);
+  }
 }
 
 void main() {
@@ -249,5 +269,28 @@ void main() {
       expect(storeFailureOf(const _NoisyError()), isA<StoreUnreadable>());
       expect(storeFailureOf(ArgumentError('bad')), isA<StoreUnreadable>());
     });
+  });
+
+  test('a provider over a failed read does not repeat it at once', () async {
+    final reads = _FailingReads();
+    final store = AppDatabase(NativeDatabase.memory().interceptWith(reads));
+    final items = StreamProvider(
+      (ref) => store.select(store.notices).watch().reportingReadFailures(),
+    );
+    final count = Provider((ref) => ref.watch(items).value?.length);
+    final container = ProviderContainer(retry: (_, _) => null);
+    addTearDown(() async {
+      container.dispose();
+      await store.close();
+    });
+    container.listen(count, (_, _) {});
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(reads.reads, 1);
+    expect(container.read(items).error, isA<StoreUnreadable>());
+
+    reads.fails = false;
+    store.markTablesUpdated({store.notices});
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(container.read(count), 0);
   });
 }
