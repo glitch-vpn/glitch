@@ -372,6 +372,48 @@ void main() {
       );
     });
 
+    test('counts broad direct patterns and keeps specific matches', () {
+      final content = valueOf(
+        readProviderProfile(
+          jsonEncode({
+            'direct': [
+              'keyword:',
+              'keyword:a',
+              'keyword:.',
+              'regexp:.',
+              r'regexp:^.+$',
+              r'regexp:\A.+\z',
+              r'regexp:\p{L}',
+              r'regexp:\.',
+              'regexp:[a-z]',
+              'regexp:[A-Z]',
+              r'regexp:^[^A-Z]+$',
+              r'regexp:\p{L}|}',
+              r'regexp:\p{L}|\#',
+              r'regexp:\A+',
+              r'regexp:\.ru$',
+              r'regexp:.*\.(ru|su|xn--p1ai)$',
+              r'regexp:^[\w\-]+\.bank\.example$',
+              'keyword:bank',
+              'keyword:yandex',
+            ],
+            'proxy': ['keyword:a'],
+            'reject': ['regexp:.'],
+          }),
+        ),
+      );
+      expect(_specs(content), [
+        (RuleKind.regexp, '.', RuleOutcome.reject),
+        (RuleKind.regexp, r'\.ru$', RuleOutcome.direct),
+        (RuleKind.regexp, r'.*\.(ru|su|xn--p1ai)$', RuleOutcome.direct),
+        (RuleKind.regexp, r'^[\w\-]+\.bank\.example$', RuleOutcome.direct),
+        (RuleKind.keyword, 'bank', RuleOutcome.direct),
+        (RuleKind.keyword, 'yandex', RuleOutcome.direct),
+        (RuleKind.keyword, 'a', RuleOutcome.proxy),
+      ]);
+      expect(content.droppedEntryCount, 14);
+    });
+
     test('leaves out a direct covering the whole address space', () {
       final content = valueOf(
         readProviderProfile(

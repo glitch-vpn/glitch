@@ -115,9 +115,10 @@ parseRoutingFile(String json) {
 /// counting the others in [RuleGroupContent.droppedEntryCount]: an entry the
 /// parser cannot type, a matcher the core refuses, an `app` sent to `reject`, an
 /// IPv4 address written as IPv6, a `direct` that covers a whole address family
-/// (by one block or by several) and a negated `geoip` in `direct`; a geo address,
-/// resolver or domain strategy of the wrong type counts too. A profile left with
-/// nothing to apply is refused as [RoutingProfileEmpty].
+/// (by one block or by several), a broad site pattern or a negated `geoip` in
+/// `direct`. A geo address, resolver or domain strategy of the wrong type
+/// counts too. A profile left with nothing to apply is refused as
+/// [RoutingProfileEmpty].
 ///
 /// Whole-profile faults stay refusals: text that is not JSON, a document that is
 /// not an object, a rule list that is not a list, more than
@@ -192,12 +193,59 @@ Result<RuleGroupContent, RoutingProfileFailure> _parse(
   };
 }
 
+/// Whether [rule] fits names that have nothing in common. `direct` is for the
+/// sites a provider names, and one like that would take the rest out of the
+/// tunnel with them.
+bool _matchesUnrelatedSites(RuleSpec rule) {
+  const sites = ['vux.dev', 'plim.org', 'norf.net', 'zab.co.uk'];
+  return switch (rule.kind) {
+    RuleKind.keyword =>
+      rule.value.length < 2 ||
+          sites.every((site) => site.contains(rule.value.toLowerCase())),
+    // xray minds the case of a letter, mihomo does not.
+    RuleKind.regexp => [true, false].any((caseSensitive) {
+      final pattern = _sitePattern(rule.value, caseSensitive: caseSensitive);
+      return pattern == null || sites.every(pattern.hasMatch);
+    }),
+    _ => false,
+  };
+}
+
+/// [value] as the engines read it, or null where Dart cannot. Both accept
+/// absolute anchors and Unicode categories. Dart needs line anchors on these
+/// single-line names and Unicode mode for categories.
+RegExp? _sitePattern(String value, {required bool caseSensitive}) {
+  final pattern = value.replaceAllMapped(
+    _regexpEscape,
+    (match) => switch (match[0]) {
+      r'\A' => '^',
+      r'\z' => r'$',
+      _ => match[0]!,
+    },
+  );
+  RegExp? read({required bool unicode}) {
+    try {
+      return RegExp(pattern, unicode: unicode, caseSensitive: caseSensitive);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  final namesCategory = _regexpEscape
+      .allMatches(value)
+      .any((match) => match[0] == r'\p' || match[0] == r'\P');
+  // Some punctuation may only be escaped outside Dart's Unicode mode.
+  return read(unicode: true) ?? (namesCategory ? null : read(unicode: false));
+}
+
+final _regexpEscape = RegExp(r'\\.');
+
 /// The rules of a provider's profile the app applies, counting each it leaves
-/// out. A provider's profile may not take the whole network out of the tunnel,
-/// since a response altered on the way would otherwise send everything direct:
+/// out. A provider's profile may not take the whole network out of the tunnel:
 /// a `direct` block of prefix length zero, `direct` blocks that together cover a
-/// family, and a negated `geoip` (everything but a country) in `direct` all
-/// go. An IPv4 address written as IPv6 goes whatever its outcome.
+/// family, a negated `geoip` (everything but a country) and a site matcher that
+/// fits unrelated names all go. An IPv4 address written as IPv6 goes whatever
+/// its outcome.
 List<RuleSpec> _applicable(List<RuleSpec> rules, _ProviderTally tally) {
   bool directIp(RuleSpec rule) =>
       rule.kind == RuleKind.ip && rule.outcome == RuleOutcome.direct;
@@ -207,6 +255,7 @@ List<RuleSpec> _applicable(List<RuleSpec> rules, _ProviderTally tally) {
     final direct = rule.outcome == RuleOutcome.direct;
     final refused =
         ruleFault(rule.kind, rule.value, rule.outcome) != null ||
+        (direct && _matchesUnrelatedSites(rule)) ||
         (rule.kind == RuleKind.ip &&
             (isIpv4MappedAddress(rule.value) ||
                 (direct && coversWholeAddressSpace(rule.value)))) ||
