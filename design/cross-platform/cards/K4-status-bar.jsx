@@ -57,7 +57,7 @@ function DesktopStatusRow({ opened, connected, held = false, allowance = DESKTOP
         {connected && <span style={{ ...T.code, color: held ? 'var(--muted-fg)' : 'var(--accent-green-fg)' }}>{duration}</span>}
         <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{allowance.name}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
-          <TrafficBar width={100} fill={allowance.fill} color={allowance.barColor} />
+          {allowance.fill && <TrafficBar width={100} fill={allowance.fill} color={allowance.barColor} />}
           <span style={{ ...T.bodyS, color: allowance.trafficColor }}>{allowance.traffic}</span>
           {geoFiles ? <GeoFilesNote state={geoFiles} refresh style={{ marginLeft: 16 }} /> : <span style={{ ...T.bodyS, color: allowance.noteColor }}>{allowance.note}</span>}
         </div>
