@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/glitch_content_warning.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
@@ -427,7 +426,7 @@ class _Pane extends ConsumerWidget {
                     case final warning?)
                   Padding(
                     padding: EdgeInsets.only(top: metrics.spacingSm),
-                    child: GlitchContentWarning(text: warning),
+                    child: warning,
                   ),
                 SizedBox(height: metrics.spacingMd),
                 Row(

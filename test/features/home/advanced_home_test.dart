@@ -43,6 +43,29 @@ Finder get _copyButton => findIconButton(_labels.accessibility.copy);
 void main() {
   setUpAll(loadAppFonts);
 
+  testWidgets('a saved group quotes the refusal beside its servers', (
+    tester,
+  ) async {
+    final store = await storeWithGroups(remoteNames: ['Alpha']);
+    final providerId = store.groups.last.provider.id;
+    const words = 'Renew **plan**\nat [our site](https://pay.example/plan)';
+    await pumpAdvancedHome(
+      tester,
+      db: store.db,
+      groups: store.groups,
+      subscriptions: {
+        providerId: subscriptionWithProvider(
+          providerId: providerId,
+          state: SubscriptionState.rejected,
+          refusalText: words,
+        ),
+      },
+    );
+    expect(find.text(_labels.subscription.updateRejected), findsWidgets);
+    expect(find.text('Renew plan at our site'), findsOneWidget);
+    expect(find.byTooltip('Renew plan\nat our site'), findsOneWidget);
+  });
+
   testWidgets('Connect waits for a standing server change to show its loader', (
     tester,
   ) async {

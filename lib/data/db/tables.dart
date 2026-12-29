@@ -489,7 +489,7 @@ class Subscriptions extends Table {
 )
 class Notices extends Table {
   /// The longest response text an update refusal keeps, in characters.
-  static const refusedTextLimit = 200;
+  static const refusedTextLimit = Subscriptions.announceLimit;
 
   /// Announcements kept for each provider; the oldest go as a newer one arrives.
   static const announcementsPerProvider = 20;

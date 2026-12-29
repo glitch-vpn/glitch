@@ -9,7 +9,6 @@ import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
-import '../../../../core/ui/glitch_content_warning.dart';
 import '../../../../core/ui/glitch_loader.dart';
 import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_segmented.dart';
@@ -487,7 +486,7 @@ class _Updates extends ConsumerWidget {
               onHome: false,
             )
             case final warning?)
-          GlitchContentWarning(text: warning),
+          warning,
       ],
     );
   }

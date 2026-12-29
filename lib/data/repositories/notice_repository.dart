@@ -251,7 +251,6 @@ class NoticeRepository {
 
   /// The latest answer belongs to the same notice until [clearUpdateRefused],
   /// also where that was dismissed. Returns whether this one made a new notice.
-  /// [responseText] is what `refusalWords` let through.
   Future<bool> recordUpdateRefused(
     int providerId, {
     required int statusCode,
@@ -358,14 +357,17 @@ class NoticeRepository {
     )).write(NoticesCompanion(withdrawnAt: Value(at)));
   }
 
+  Expression<bool> standingRefusal(Expression<int> providerId) {
+    final notices = _db.notices;
+    return notices.kind.equals(NoticeKind.updateRefused.name) &
+        notices.providerId.equalsExp(providerId) &
+        notices.dedupeKey.equals(_refusedKey) &
+        notices.withdrawnAt.isNull();
+  }
+
   Future<int> _writeStandingRefusal(int providerId, NoticesCompanion changes) =>
-      (_db.update(_db.notices)..where(
-        (n) =>
-            n.kind.equals(NoticeKind.updateRefused.name) &
-            n.providerId.equals(providerId) &
-            n.dedupeKey.equals(_refusedKey) &
-            n.withdrawnAt.isNull(),
-      )).write(changes);
+      (_db.update(_db.notices)
+        ..where((_) => standingRefusal(Variable(providerId)))).write(changes);
 
   /// Insert or ignore: the unique index holds one standing notice per key, so
   /// a second writer adding the same notice adds nothing.

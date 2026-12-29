@@ -18,7 +18,6 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/theme/theme_variant.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/glitch_content_warning.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../data/data_providers.dart';
@@ -1113,7 +1112,7 @@ watchShelf(
 
 /// The warning a Home that lists servers draws under the head of [group], which
 /// a page with no servers leaves to its own words.
-String? updateWarning(BuildContext context, WidgetRef ref, ServerGroup? group) {
+Widget? updateWarning(BuildContext context, WidgetRef ref, ServerGroup? group) {
   final id = group?.provider?.id;
   if (group == null || id == null || isEmptySubscription(group)) return null;
   return watchUpdateWarning(context, ref, id, onHome: true);
@@ -1159,8 +1158,7 @@ class ProviderTopBlock extends ConsumerWidget {
           pickOpen: pickOpen,
           actions: actions,
         ),
-        if (updateWarning(context, ref, group) case final warning?)
-          GlitchContentWarning(text: warning),
+        if (updateWarning(context, ref, group) case final warning?) warning,
         if (group != null && group.servers.isNotEmpty)
           OpenTileSearchField(
             key: ValueKey(model.openId),

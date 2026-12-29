@@ -456,7 +456,13 @@ app's own `newVersion`.
   and `unpushed` decides them as not pushed, so an old text does not push when the switch comes back on.
 - A definitive refusal of an update (a 4xx but 402, 408 and 429; a 402 is the subscription's state, not a notice) is `recordUpdateRefused`:
   the status code, the reason where one is known (`refusalReason`: a device limit, spent traffic, a past end)
-  and the same plain message the provider page can quote, cut to `Notices.refusedTextLimit`.
+  and the provider's plain message, cut to the same 300 characters as on an empty subscription.
+  The page takes `NoServers.providerText` from the current answer, including an `announce` header
+  ahead of the body, whether or not servers remain. With saved servers the answer has to match
+  the stored revision. After a restart or a background refresh `SubscriptionRepository.watchAll`
+  falls back to the standing notice's body even when dismissed. The words belong on the page only
+  while the update is rejected or ended and the reason still matches. The notice and push use
+  the body alone.
   The body decides even under an HTML content type. Markup contributes no message. A JSON object contributes
   only a string in `message`, `detail` or `error`. Each refusal replaces only the code, the reason and the text of the standing notice,
   preserving its arrival, read, dismissal and push times. A success (`applySuccess`, `touchFetched`) clears the run, so a later failure is new. A

@@ -477,6 +477,31 @@ void main() {
       expect(find.text(_t.subscription.updateFailed), findsNothing);
     });
 
+    testWidgets('the D-pad reaches the full refusal in Details', (
+      tester,
+    ) async {
+      final words = 'Renew at https://pay.example/plan ${'x' * 260}';
+      final rows = NoServersStore(
+        subscriptionWithProvider(
+          providerId: 2,
+          state: SubscriptionState.rejected,
+          refusalText: words,
+        ),
+      );
+      await pumpTvProviders(tester, rows: rows);
+      await _openDetails(tester);
+      await pressKeys(tester, [_down, _down]);
+      await settleTv(tester);
+      final message = find.text(words);
+      expect(message, findsOneWidget);
+      final frame = find.ancestor(
+        of: message,
+        matching: find.byType(TvFocusFrame),
+      );
+      expect(tester.widget<TvFocusFrame>(frame).node.hasPrimaryFocus, isTrue);
+      expectFocusOnScreen();
+    });
+
     testWidgets('Details of a subscription with no servers says that its link '
         'leads to plain http', (tester) async {
       final rows = NoServersStore(

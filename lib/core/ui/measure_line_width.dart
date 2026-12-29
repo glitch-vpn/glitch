@@ -24,6 +24,24 @@ double measureLineWidth(BuildContext context, String text, TextStyle style) {
   return _lineWidths.widthOf(line);
 }
 
+/// The end of the last line when [text] wraps within [width].
+double measureLastLineWidth(
+  BuildContext context,
+  String text,
+  TextStyle style,
+  double width,
+) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: _paintedStyle(context, style)),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+  )..layout(maxWidth: width);
+  final last = painter.computeLineMetrics().last.width;
+  painter.dispose();
+  return last.ceilToDouble();
+}
+
 typedef _Line =
     ({
       String text,

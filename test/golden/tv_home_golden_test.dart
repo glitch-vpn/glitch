@@ -428,6 +428,41 @@ void main() {
   // Design golden: TV63 goldens/tv_home_tv63
   _frames('tv63', 'a subscription details', openDetails);
 
+  _frames('refused', 'the provider’s words on Home', (tester, variant) async {
+    await pumpHomeOver(
+      tester,
+      variant: variant,
+      subscriptions: {
+        2: subscriptionWithProvider(
+          providerId: 2,
+          state: SubscriptionState.rejected,
+          refusalText: 'Renew at https://pay.example/plan',
+        ),
+      },
+    );
+  });
+
+  _frames('refusal', 'the provider’s words in Details', (
+    tester,
+    variant,
+  ) async {
+    CountingRefresh.reset();
+    await pumpTvProviders(
+      tester,
+      variant: variant,
+      rows: NoServersStore(
+        subscriptionWithProvider(
+          providerId: 2,
+          state: SubscriptionState.rejected,
+          refusalText: 'Renew at https://pay.example/plan',
+        ),
+      ),
+    );
+    await openGlitchDetails(tester);
+    await pressKeys(tester, [_down, _down]);
+    await settleTv(tester);
+  });
+
   // TV64: ↓ past Interval to the DNS, the column moved up to hold it whole.
   // Design golden: TV64 goldens/tv_home_tv64
   _frames('tv64', 'the DNS as a reading stop', (tester, variant) async {

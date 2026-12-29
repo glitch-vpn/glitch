@@ -1763,6 +1763,14 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   own slot's form and the subscription's status line in place of the figures when the subscription did not answer well.
   With earlier servers still selectable, K4, K10 and K11 show a stated device limit ahead of the refresh state.
   K11 keeps the provider's Account and Support buttons.
+  K11, the phone's Home and the television's Details show the provider's refusal in
+  `ProviderWordsCard` (see `data.md`, `recordUpdateRefused`). On the tablet, simple desktop and
+  television the words take the space left on the warning's last line. On the tablet and simple
+  desktop a chevron stays visible even when no words fit. Pressing the warning opens the whole
+  answer in a drawer.
+  The television marks a cut answer with an ellipsis and keeps the warning in view while the shelf
+  folds. K12 quotes the refusal under the expanded group. Both desktop views show the full text
+  on hover. The previews and tooltips show the provider's link labels without markup.
   A document without a subscription gives the same explanation here as in the add stepper.
   A refusal that reports spent traffic says so even when the earlier plan had traffic left.
   One clock tells the minute to every place that says a time: `currentMomentProvider` (`lib/core/time/clock.dart`)

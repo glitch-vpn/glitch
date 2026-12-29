@@ -8,12 +8,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/play_button.dart';
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/home/presentation/provider_servers.dart';
+import 'package:glitch/features/home/presentation/provider_words_card.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/focus_ring.dart';
+import '../support/fixtures.dart';
 import '../support/golden_frames.dart';
 import '../support/play_home_harness.dart';
 import '../support/pump_screen.dart';
@@ -88,6 +91,39 @@ void main() {
   _frames('lm1', 'not connected', (tester, variant) async {
     await pumpPlayHome(tester, variant: variant);
   });
+
+  // Advanced uses the servers table. The tablet shares Home with Play.
+  for (final mode in [
+    for (final shell in goldenShells.entries.where(
+      (shell) => shell.value != ShellMode.desktopAdvanced,
+    ))
+      shell.value,
+    ShellMode.tablet,
+  ]) {
+    _frames('refused_${mode.name}', 'the provider’s refusal', (
+      tester,
+      variant,
+    ) async {
+      await pumpPlayHome(
+        tester,
+        mode: mode,
+        variant: variant,
+        subscriptions: {
+          2: subscriptionWithProvider(
+            providerId: 2,
+            state: SubscriptionState.rejected,
+            refusalText: 'Renew at https://pay.example/plan',
+          ),
+        },
+      );
+      expect(
+        mode == ShellMode.mobile
+            ? find.byType(RefusalCard)
+            : find.text('Renew at https://pay.example/plan'),
+        findsOneWidget,
+      );
+    });
+  }
 
   // Design golden: LM2 goldens/play_home_lm2
   _frames('lm2', 'connecting', (tester, variant) async {

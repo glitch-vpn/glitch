@@ -29,6 +29,7 @@ import 'package:glitch/core/ui/glitch_content_warning.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glyph_slot.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
+import 'package:glitch/core/ui/notice_text.dart';
 import 'package:glitch/core/ui/play_button.dart';
 import 'package:glitch/core/ui/selectable_button_semantics.dart';
 import 'package:glitch/core/ui/server_row_actions.dart';
@@ -48,6 +49,7 @@ import 'package:glitch/features/home/presentation/play_home_desktop.dart';
 import 'package:glitch/features/home/presentation/play_status_head.dart';
 import 'package:glitch/features/home/presentation/pool_pane_head.dart';
 import 'package:glitch/features/home/presentation/provider_servers.dart';
+import 'package:glitch/features/home/presentation/provider_words_card.dart';
 import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch/features/home/presentation/tablet/tablet_country_column.dart';
 import 'package:glitch/features/notifications/application/notices.dart';
@@ -1179,20 +1181,58 @@ void main() {
         });
       }
 
-      testWidgets('is for a refused one on ${mode.name}', (tester) async {
+      testWidgets('shows a refusal on ${mode.name}', (tester) async {
+        final words = 'Renew at https://pay.example/plan ${'x' * 260}';
         await pumpOver(
           tester,
           mode: mode,
-          meteredSubscription(
-            2,
-            'Example VPN',
-            5,
+          subscriptionWithProvider(
+            providerId: 2,
             state: SubscriptionState.rejected,
+            refusalText: words,
           ),
         );
         expect(warning, findsOneWidget);
+        if (mode == ShellMode.mobile) {
+          expect(find.byType(ProviderWordsCard), findsOneWidget);
+          return;
+        }
+        expect(find.byType(ProviderWordsCard), findsNothing);
+        final quote = find.descendant(of: warning, matching: find.text(words));
+        expect(tester.widget<Text>(quote).overflow, TextOverflow.ellipsis);
+        if (mode != ShellMode.desktopSimple) return;
+
+        final mouse = await hoverOver(tester, warning, settle: false);
+        await tester.pump(const Duration(seconds: 1));
+        await pumpFrames(tester);
+        expect(find.text(words, findRichText: true), findsNWidgets(2));
+        await mouse.moveTo(Offset.zero);
+        final focus = Focus.of(tester.element(quote));
+        for (var step = 0; step < 30 && !focus.hasPrimaryFocus; step++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+        }
+        expect(focus.hasPrimaryFocus, isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await pumpFrames(tester);
+        expect(tester.widget<NoticeText>(find.byType(NoticeText)).text, words);
       });
     }
+
+    testWidgets('a temporary failure replaces the previous refusal', (
+      tester,
+    ) async {
+      await pumpOver(
+        tester,
+        subscriptionWithProvider(
+          providerId: 2,
+          state: SubscriptionState.transient,
+          refusalText: 'Subscription expired',
+        ),
+      );
+      expect(warning, findsOneWidget);
+      expect(find.byType(ProviderWordsCard), findsNothing);
+    });
 
     testWidgets('leaves no internet to Home under an open sheet too', (
       tester,

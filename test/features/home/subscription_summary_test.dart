@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/notice_text.dart';
 import 'package:glitch/core/ui/traffic_bar.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/no_servers.dart';
@@ -55,6 +56,7 @@ void main() {
           tester,
           subscriptionWithProvider(
             state: state,
+            refusalText: 'Subscription expired',
             noServers: const NoServers(
               NoServersReason.deviceLimit,
               keepsServers: true,
@@ -65,6 +67,7 @@ void main() {
           find.text(_labels.subscription.noServers.deviceLimit),
           findsOneWidget,
         );
+        expect(find.byType(NoticeText), findsNothing);
       }
     });
 
@@ -179,10 +182,17 @@ void main() {
     ) async {
       await pumpSummary(
         tester,
-        subscriptionWithProvider(state: SubscriptionState.rejected),
+        subscriptionWithProvider(
+          state: SubscriptionState.rejected,
+          refusalText: 'Renew at https://pay.example/plan',
+        ),
       );
 
       expect(find.text(_labels.subscription.updateRejected), findsOneWidget);
+      expect(
+        tester.widget<NoticeText>(find.byType(NoticeText)).text,
+        'Renew at https://pay.example/plan',
+      );
     });
 
     testWidgets('counts the servers of the provider', (tester) async {

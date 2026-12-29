@@ -26,7 +26,6 @@ import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_container_route.dart';
-import '../../../../core/ui/glitch_content_warning.dart';
 import '../../../../core/ui/glitch_dialog.dart';
 import '../provider_servers.dart' show updateWarning;
 import '../../../../core/ui/keyboard_focus.dart';
@@ -1526,7 +1525,7 @@ class _Pane extends ConsumerWidget {
         ),
         SizedBox(height: tokens.metrics.spacingSm),
         if (updateWarning(context, ref, group) case final warning?) ...[
-          GlitchContentWarning(text: warning),
+          warning,
           SizedBox(height: tokens.metrics.spacingSm),
         ],
         if (model.hasAuto ||

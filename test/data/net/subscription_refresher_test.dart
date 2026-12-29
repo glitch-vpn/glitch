@@ -3643,6 +3643,29 @@ Endpoint = awg.example.invalid:51820
       );
     }
 
+    for (final body in ['', 'Body only in the notice']) {
+      test(
+        'a refusal with announce and body "$body" over saved servers',
+        () async {
+          final id = await create();
+          const words = 'Renew the plan';
+          final update = refresherWith([
+            fetchResponse(200, body: servers),
+            fetchResponse(403, body: body, headers: const {'announce': words}),
+            fetchResponse(403),
+          ]);
+          valueOf(await update.refresh(id));
+          final refused = valueOf(await update.refresh(id));
+          expect(refused.noServers!.providerText, words);
+          expect((await projected()).refusalText, words);
+          final notices = await NoticeRepository(db).watchVisible().first;
+          expect(notices.single.text, body.isEmpty ? null : body);
+          valueOf(await update.refresh(id));
+          expect((await projected()).refusalText, isNull);
+        },
+      );
+    }
+
     for (final code in [200, 403, 404, 410]) {
       test('a $code device limit over servers survives a restart', () async {
         final id = await create();
