@@ -30,8 +30,9 @@ can read all of this and change the response.
 **Share HWID with providers** is on by default. Glitch generates a random value, stores it, and sends it in the `x-hwid`
 header of subscription requests so providers can count devices. The value does not come from your hardware.
 
-All subscriptions in the installation share the value. It also goes to a subscription's fallback address and to every
-host the request is redirected to. Recipients who compare their records could link requests from the same installation.
+All subscriptions in the installation share the value. It also goes to the fallback address, any new subscription
+address the provider sends and every host the request is redirected to. Recipients who compare their records could
+link requests from the same installation.
 It is not sent with routing profiles, geo files or update checks.
 
 To stop sending it, turn on **Advanced settings** in Settings, then turn off **Share HWID with providers** under
