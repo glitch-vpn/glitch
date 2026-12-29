@@ -181,6 +181,8 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   server, of which an XHTTP or a TUIC one may have two and a WireGuard or AmneziaWG one as many as it has peers, and the lookup of their names by the device's DNS; a choice of several is pinged first, eight at a time and 48 for one download at most. With
   «Directly» a pressed Update tries that subscription's own servers so, eight of them, before the question. A server that would
   show the network whom a download is from, or whose link holds a setting not known to be harmless, such as a DNS server to ask, carries none (`docs/map/data.md`, *Downloads through a server past the Windows kill switch*).
+  Glitch can ping a list when you add a subscription or server, an edited server at its new host or port,
+  and several servers when choosing one for a download.
   Before connecting to an Auto that leaves servers out, Glitch pings the choice's servers if fewer than
   ten answered in the last six hours (on a shorter list, if any did not answer). After a Disconnect
   with the link down it checks on each such start until a server answers.
@@ -194,10 +196,9 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   know whether they block. Unless turned off in Settings, the app reads the latest release's
   `release.json` from the public repository's GitHub releases by its download address with no identifier
   at most once a day (B-0149). On Windows, if that check failed outside the tunnel, the app tries once
-  more when the tunnel connects. A diagnostics run the user starts for a
-  provider's support reaches that provider's servers and, through them only, check addresses the user
-  can see and change; none of it leaves the device until the user saves or shares the report
-  (`docs/map/vpn.md`, *Diagnostics for a provider's support*).
+  more when the tunnel connects. A diagnostics run the user starts reaches up to 50 servers from one
+  list they choose and, through them only, check addresses they can see and change. The report stays
+  on the device until the user saves, shares or sends it (`docs/map/vpn.md`, *Diagnostics for a provider's support*).
   When checking a VPN server's certificate on a ping or connection, Windows itself may fetch a missing
   issuer certificate from the address in the server's certificate, a root certificate such as Google's,
   or Microsoft's list of trusted roots. The recipient sees the source IP address, and over plain HTTP

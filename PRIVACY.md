@@ -20,10 +20,11 @@ not encrypted, such as plain HTTP. Traffic your routing rules send directly bypa
 mode, only apps that use the proxy send traffic through the server. In System proxy mode, other programs and other
 accounts on the computer can use the proxy without a login.
 
-When you add or refresh a subscription, Glitch requests its URL, which can contain a private access token. The recipient
-sees the IP address the request comes from, the client version and system (`Glitch/<version> (android)` or `(windows)`),
-the installation ID if it is on, and the cache validators from its last response. Over plain HTTP, others on the network
-can read all of this and change the response.
+When you add or refresh a subscription, Glitch requests its URL, which can contain a private access token. Each recipient
+sees the source IP address, the app version and operating system, and your installation ID if sharing is on.
+To check whether a saved server list has changed, Glitch may send the stored `ETag` and `Last-Modified` values
+to the saved subscription URL. It omits them when following redirects or trying a backup or proposed new address.
+Over plain HTTP, others on the network can read the request and change the response.
 
 ## Device identification
 
@@ -75,13 +76,16 @@ one download.
 | Checking your VPN server's certificate during a ping or connection on Windows | Windows may fetch a missing issuer certificate from the address in the server's certificate, a root certificate such as Google's, or Microsoft's list of trusted roots. Over plain HTTP, others on your network can read the request | Windows controls these downloads |
 | Connecting to or pinging a server whose link hides the site name (ECH) and names a DNS server for the key | That DNS server, outside the VPN, on the same network as the connection to the server. It receives the name the key belongs to. The key is kept for that session or ping only, for up to ten minutes | Use a server whose link carries the key or does not use ECH |
 | Before Auto connects with only part of your list, unless ten servers (all on a shorter list) answered in the last six hours. After you disconnect with the link down, Auto checks on each such start until a server answers. Also when Auto has a network but the connection stops responding for ten seconds | Glitch pings servers in your selection that your chosen engine can use. While reconnecting, it checks servers outside the current pool and waits five minutes before trying again. While the Windows Kill switch blocks traffic, the VPN service contacts only servers with settings known to be safe and looks up their names using your device's DNS | Choose a single server to skip these checks |
+| Adding a subscription or server | Glitch can ping the whole list, so several servers can see your IP address before you connect | These pings are automatic |
+| Changing a server's host or port | Glitch can ping the server at its new address | This ping is automatic |
+| Choosing a server automatically for a download | Glitch can ping several servers to find one that answers | Select a single server under **Download updates** to skip these pings |
 | Ping, and checks of the connection while connected | The ping address, reached through the server: `https://www.google.com/generate_204` by default | Change **Ping address** in Settings → Connection, with Advanced settings on. Android TV does not have this setting |
 | Connecting to or pinging an AmneziaWG 3 server whose S4 setting is above zero | One empty UDP datagram inside the tunnel to a reserved address that belongs to nobody, `192.0.2.1` port 9, or `2001:db8::1` port 9 where the tunnel has no IPv4 address, sent once for each new tunnel device. The server may pass it on | None: it is sent automatically |
 | On Windows with the VPN service not running: a ping, or a check while the Kill switch's filters are installed | An empty connection attempt to a reserved address that belongs to nobody, `192.0.2.1` or `2001:db8::1`, to learn whether the Kill switch blocks the internet | None: this check is automatic |
 | Connecting, changing server or reconnecting | Cloudflare, or ipify if Cloudflare does not answer, through the server. They see and return the server's exit IP address; Cloudflare also returns its country | None: this check is automatic |
 | App update check, at most once a day, or when you press **Check now**. On Windows, if the automatic check fails outside the VPN, Glitch tries once more when the VPN connects | GitHub Releases. The request carries no identifier | Turn off **App updates** in Settings → Notifications to stop the automatic check |
 | Downloading an update in the Android version from GitHub | GitHub Releases | Starts only when you press **Update** |
-| Diagnostics | The servers of the provider you pick and, through them, the check addresses: by default pages of Google, Cloudflare, Microsoft and Apple, and ipify | Starts only when you run it. Review or change **Check addresses** first |
+| Diagnostics | Glitch tests up to 50 servers from the list you choose. It requests the check addresses through those servers. By default these sites are Google, Cloudflare, Microsoft, Apple and ipify | Starts only when you run it. Review or change **Check addresses** first |
 
 Support, account and other links open in your browser when you press them.
 
@@ -123,10 +127,13 @@ Logging is off each time the app starts. If you turn it on, the app keeps the la
 Inspector records only when you start it and shows destinations and routing decisions. A recording lasts up to five
 minutes, and hiding the window or disconnecting does not end it early.
 
-Diagnostics keep a separate log of the test. A report includes app, engine and OS versions, the provider's name, server
-names, hosts, ports, protocols, check addresses, timings, exit IP addresses and redacted logs. It can identify your
-provider and servers. Logs, recordings and reports leave the device only when you copy, save, share or send them. A
-shared file also stays in the app's cache, at the latest until the app next starts.
+Diagnostics keep a separate log. The report includes the app version and any available OS and engine versions.
+It names your provider and servers, lists hosts, ports and protocols, and can include timings, exit IP addresses
+and redacted logs. For each check address it lists only the scheme, host and port.
+
+Logs, recordings and reports leave the device only when you copy, save, share or send them. Glitch tries to delete
+cached copies of shared files at startup and before you share another file of the same kind. A file held open by
+another program can remain until a later cleanup.
 
 **Send to TV** and **Receive from TV** connect two of your devices over the local network. The connection is encrypted
 and opened with a code. The devices exchange their names and the configuration, report, logs or routes you choose to send.
