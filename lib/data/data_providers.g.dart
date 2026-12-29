@@ -621,7 +621,7 @@ final class ConfigRepositoryProvider
   }
 }
 
-String _$configRepositoryHash() => r'86d565e26369798b469a46f5f01cf9173ebb2503';
+String _$configRepositoryHash() => r'776307e0f61e5e79c53fa22f4021f8daf3f1884a';
 
 @ProviderFor(settingsRepository)
 final settingsRepositoryProvider = SettingsRepositoryProvider._();

@@ -14,15 +14,13 @@ import 'android_device.dart';
 /// is not on the screen, and a Wi-Fi that goes. The first check sets the app up
 /// for the others.
 ///
-/// The last two need the PIN of the phone's screen lock in GLITCH_PHONE_PIN.
+/// Lock and restart checks need the phone's PIN in GLITCH_PHONE_PIN.
 void main() {
   final pin = Platform.environment['GLITCH_PHONE_PIN'] ?? '';
   final locked = pin.isEmpty ? 'GLITCH_PHONE_PIN is not set' : null;
-  late final AndroidDevice phone;
-
-  setUpAll(() async {
-    phone = await AndroidDevice.attached(television: false);
-    await phone.install();
+  Future<AndroidDevice> prepare({required bool largeAuto}) async {
+    final phone = await AndroidDevice.attached(television: false);
+    await phone.install(largeAuto: largeAuto);
     await phone.followSubscriptionLink();
     await phone.press(t.addConfig.submit);
     await phone.press(t.addConfig.done);
@@ -41,91 +39,123 @@ void main() {
     await phone.press(t.navigation.home);
     await phone.allowAutostart();
     await phone.putTileInShade();
-  });
-
-  setUp(() async {
-    if (await phone.vpnNumber() != 'no VPN') return;
-    await phone.pressTile();
-    expect(await phone.siteOpens(), phone.server.page);
-  });
-
-  test(
-    'the VPN stays on when the app is swept out of the recent ones',
-    () async {
-      final before = await phone.vpnNumber();
-      await phone.sweepOutOfRecents();
-      await Future<void>.delayed(const Duration(seconds: 15));
-      expect(await phone.siteOpens(), phone.server.page);
-      expect(await phone.vpnNumber(), before);
-    },
-  );
-
-  test(
-    'a page opens again by itself once Wi-Fi is back after 16 seconds',
-    () async {
-      await phone.shell('svc wifi disable');
-      await Future<void>.delayed(const Duration(seconds: 16));
-      expect(await phone.siteOpens(within: Duration.zero), isNull);
-      await phone.shell('svc wifi enable');
-      // The phone takes up to a minute to join it.
-      await phone.waitFor(
-        'cmd wifi status',
-        'Wifi is connected',
-        within: const Duration(minutes: 2),
-      );
-      expect(await phone.siteOpens(), phone.server.page);
-    },
-  );
-
-  for (final wait in ['0', '0.2', '0.6']) {
-    test('opened $wait s after a press on its tile, the app connects and '
-        'disconnects', () async {
-      await phone.pressTile();
-      await phone.vpnIsGone();
-      await phone.endInBackground();
-      await phone.pressTile();
-      await phone.shell('sleep $wait');
-      await phone.open();
-      await phone.see(t.connectionInfo.state.connected);
-      expect(await phone.siteOpens(), phone.server.page);
-      await phone.press(t.accessibility.disconnect);
-      await phone.vpnIsGone();
-    });
+    return phone;
   }
 
-  test('the VPN comes back after each of five crashes with its tile in the '
-      'shade', () async {
-    for (var crash = 1; crash <= 5; crash++) {
-      // A crash within a minute of a return would end it: a stop forgets that.
-      await phone.pressTile();
-      await phone.vpnIsGone();
-      await phone.stop();
+  group('Auto with one working server in a long list', () {
+    late AndroidDevice phone;
+    setUpAll(() async {
+      phone = await prepare(largeAuto: true);
+    });
+    test('a tile start without a window opens a page', () async {
+      await phone.endInBackground();
       await phone.pressTile();
       expect(await phone.siteOpens(), phone.server.page);
-      await phone.shell('cmd statusbar expand-settings; sleep 1');
-      await phone.crash();
-      expect(await phone.siteOpens(), phone.server.page, reason: '#$crash');
-      await phone.shell('cmd statusbar collapse');
-    }
+      await phone.pressTile();
+      await phone.vpnIsGone();
+    });
+    test('locking the phone during Connect still opens a page', () async {
+      await phone.open();
+      await phone.press(t.accessibility.connect);
+      await phone.key('SLEEP');
+      try {
+        expect(await phone.siteOpens(), phone.server.page);
+      } finally {
+        await phone.wake(pin);
+      }
+    }, skip: locked);
   });
 
-  test(
-    'a page opens at once after five minutes of sleep',
-    () async {
-      final before = await phone.vpnNumber();
-      await phone.sleep(const Duration(minutes: 5));
-      await phone.wake(pin);
-      final page = await phone.siteOpens(within: const Duration(seconds: 10));
-      expect(page, phone.server.page);
-      expect(await phone.vpnNumber(), before);
-    },
-    skip: locked,
-    timeout: const Timeout(Duration(minutes: 8)),
-  );
+  group('A single server', () {
+    late final AndroidDevice phone;
+    setUpAll(() async {
+      phone = await prepare(largeAuto: false);
+    });
 
-  test('the VPN is back by itself after a restart', () async {
-    await phone.restart(pin);
-    final page = await phone.siteOpens(within: const Duration(minutes: 2));
-    expect(page, phone.server.page);
-  }, skip: locked);
+    setUp(() async {
+      if (await phone.vpnNumber() != 'no VPN') return;
+      await phone.pressTile();
+      expect(await phone.siteOpens(), phone.server.page);
+    });
+
+    test(
+      'the VPN stays on when the app is swept out of the recent ones',
+      () async {
+        final before = await phone.vpnNumber();
+        await phone.sweepOutOfRecents();
+        await Future<void>.delayed(const Duration(seconds: 15));
+        expect(await phone.siteOpens(), phone.server.page);
+        expect(await phone.vpnNumber(), before);
+      },
+    );
+
+    test(
+      'a page opens again by itself once Wi-Fi is back after 16 seconds',
+      () async {
+        await phone.shell('svc wifi disable');
+        await Future<void>.delayed(const Duration(seconds: 16));
+        expect(await phone.siteOpens(within: Duration.zero), isNull);
+        await phone.shell('svc wifi enable');
+        // The phone takes up to a minute to join it.
+        await phone.waitFor(
+          'cmd wifi status',
+          'Wifi is connected',
+          within: const Duration(minutes: 2),
+        );
+        expect(await phone.siteOpens(), phone.server.page);
+      },
+    );
+
+    for (final wait in ['0', '0.2', '0.6']) {
+      test('opened $wait s after a press on its tile, the app connects and '
+          'disconnects', () async {
+        await phone.pressTile();
+        await phone.vpnIsGone();
+        await phone.endInBackground();
+        await phone.pressTile();
+        await phone.shell('sleep $wait');
+        await phone.open();
+        await phone.see(t.connectionInfo.state.connected);
+        expect(await phone.siteOpens(), phone.server.page);
+        await phone.press(t.accessibility.disconnect);
+        await phone.vpnIsGone();
+      });
+    }
+
+    test('the VPN comes back after each of five crashes with its tile in the '
+        'shade', () async {
+      for (var crash = 1; crash <= 5; crash++) {
+        // A crash within a minute of a return would end it: a stop forgets that.
+        await phone.pressTile();
+        await phone.vpnIsGone();
+        await phone.stop();
+        await phone.pressTile();
+        expect(await phone.siteOpens(), phone.server.page);
+        await phone.shell('cmd statusbar expand-settings; sleep 1');
+        await phone.crash();
+        expect(await phone.siteOpens(), phone.server.page, reason: '#$crash');
+        await phone.shell('cmd statusbar collapse');
+      }
+    });
+
+    test(
+      'a page opens at once after five minutes of sleep',
+      () async {
+        final before = await phone.vpnNumber();
+        await phone.sleep(const Duration(minutes: 5));
+        await phone.wake(pin);
+        final page = await phone.siteOpens(within: const Duration(seconds: 10));
+        expect(page, phone.server.page);
+        expect(await phone.vpnNumber(), before);
+      },
+      skip: locked,
+      timeout: const Timeout(Duration(minutes: 8)),
+    );
+
+    test('the VPN is back by itself after a restart', () async {
+      await phone.restart(pin);
+      final page = await phone.siteOpens(within: const Duration(minutes: 2));
+      expect(page, phone.server.page);
+    }, skip: locked);
+  });
 }

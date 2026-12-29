@@ -49,6 +49,29 @@ List<SavedServer> serversByPing(List<SavedServer> servers) {
   return [for (final (_, server) in ranked) server];
 }
 
+const autoPingAge = Duration(hours: 6);
+
+/// Keeps the caller's order. Without a clock the pool and its previews
+/// count from the newest answer in the list.
+List<SavedServer> recentlyAnswered(
+  Iterable<SavedServer> servers, {
+  DateTime? now,
+  Duration age = autoPingAge,
+}) {
+  final answers = [
+    for (final server in servers)
+      if (server.alive == true && server.lastPingAt != null) server,
+  ];
+  if (answers.isEmpty) return answers;
+  final latest =
+      now ??
+      answers
+          .map((server) => server.lastPingAt!)
+          .reduce((a, b) => a.isAfter(b) ? a : b);
+  final since = latest.subtract(age);
+  return answers..removeWhere((server) => server.lastPingAt!.isBefore(since));
+}
+
 final _queryWhitespace = RegExp(r'\s+');
 
 /// The words of a server search, lower case. Split once for a keystroke: a

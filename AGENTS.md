@@ -179,6 +179,14 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   server, of which an XHTTP or a TUIC one may have two and a WireGuard or AmneziaWG one as many as it has peers, and the lookup of their names by the device's DNS; a choice of several is pinged first, eight at a time and 48 for one download at most. With
   «Directly» a pressed Update tries that subscription's own servers so, eight of them, before the question. A server that would
   show the network whom a download is from, or whose link holds a setting not known to be harmless, such as a DNS server to ask, carries none (`docs/map/data.md`, *Downloads through a server past the Windows kill switch*).
+  Before connecting to an Auto that leaves servers out, Glitch pings the choice's servers if fewer than
+  ten answered in the last six hours (on a shorter list, if any did not answer). After a Disconnect
+  with the link down it checks on each such start until a server answers.
+  When an Auto session has a network but its link stays down for ten seconds, the app also pings
+  servers of that choice outside the session, waiting five minutes between attempts. Both checks
+  skip servers that no available engine can use or that a pinned engine cannot use.
+  While the Windows kill switch holds, the service pings only servers whose links have only settings
+  known to be harmless, looking up their names through the device's DNS.
   On Windows, while the VPN service is not running, a connection attempt to an address that belongs to nobody
   (`192.0.2.1`, `2001:db8::1`), by the app where the Kill switch's filters are installed and by the core's ping, to
   know whether they block. Unless turned off in Settings, the app reads the latest release's

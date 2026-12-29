@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show PingResult, VpnEngine, VpnSessionMark;
 import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
@@ -62,8 +63,10 @@ import '../../../data/server_display_name.dart';
 import '../../settings/application/routing_reconnect.dart'
     show GeoFilesReconnect;
 import 'let_through_offer.dart';
+import 'link_lost.dart';
 
 part 'home_notifier.g.dart';
+part 'silent_pool.dart';
 
 /// True from launch until the core has said what it is doing: `initialize()`
 /// replays a live session's status once it has registered the status port, and
@@ -684,6 +687,7 @@ class HomeController extends _$HomeController {
     required bool consentGranted,
     bool forChange = false,
     bool keepsRules = false,
+    bool whileSilent = false,
     Future<void> Function()? before,
   }) {
     final active = ref.read(activeConnectionProvider);
@@ -720,6 +724,7 @@ class HomeController extends _$HomeController {
         disclosed: consentGranted,
         forChange: forChange,
         keepsRules: keepsRules,
+        whileSilent: whileSilent,
       );
       if (result case Err(:final failure) when failure.keepsRunningSession) {
         if (_wasInterrupted(cancelsAtStart)) return const Ok(null);
@@ -782,12 +787,15 @@ class HomeController extends _$HomeController {
   ///
   /// With [keepsRules], for a change nobody asked for, it is not made where the
   /// new session would go without a geo rule that is in force now
-  /// ([RulesWouldBeLost]).
+  /// ([RulesWouldBeLost]). With [whileSilent], a returning link or a lost
+  /// network cancels the replacement, and every running group must stay.
   Future<Result<void, ConnectFailure>?> reconnectForChange({
     bool keepsRules = false,
+    bool whileSilent = false,
   }) async {
     await selectionRestored;
     if (!ref.mounted ||
+        whileSilent && !ref.read(linkLostProvider) ||
         _starts.pending ||
         _stopping != null ||
         _resume.ongoing ||
@@ -800,6 +808,7 @@ class HomeController extends _$HomeController {
       consentGranted: false,
       forChange: true,
       keepsRules: keepsRules,
+      whileSilent: whileSilent,
     );
   }
 
@@ -1787,6 +1796,8 @@ class HomeController extends _$HomeController {
         _beginStop(run);
       case final _EveryProviderRequest run:
         _beginStop(run);
+      case final _ServersRequest run when run.onAnswer != null:
+        _beginStop(run);
       case _ServersRequest() || null:
         break;
     }
@@ -1843,6 +1854,7 @@ class HomeController extends _$HomeController {
         request.servers,
         session: session,
         automatic: request.automatic,
+        onAnswer: request.onAnswer,
         onLeftOut: (serverIds) {
           request.leftOut = serverIds;
           state = state.copyWith(
@@ -1985,6 +1997,7 @@ class HomeController extends _$HomeController {
     required _GroupPingSession session,
     required bool automatic,
     void Function(Iterable<ServerPing> pings)? onArrived,
+    void Function()? onAnswer,
     void Function(Set<int> serverIds)? onLeftOut,
   }) async {
     final vpn = ref.read(vpnServiceProvider);
@@ -1996,7 +2009,7 @@ class HomeController extends _$HomeController {
     }
     final pinned = engineFor(preferences.engineMode);
     final engines =
-        pinned == null
+        pinned == null || onAnswer != null
             ? await vpn.enginesCarrying([
               for (final server in requested) server.rawLink,
             ], preferences.engineMode)
@@ -2006,7 +2019,13 @@ class HomeController extends _$HomeController {
         automatic && !ref.read(windowsTrafficPastTunnelAllowedProvider)) {
       return const Ok(null);
     }
-    var servers = requested;
+    var servers =
+        onAnswer != null
+            ? [
+              for (final server in requested)
+                if (engines.containsKey(server.rawLink)) server,
+            ]
+            : requested;
     final isPastTunnelAllowed = ref.read(
       windowsTrafficPastTunnelAllowedProvider,
     );
@@ -2014,11 +2033,11 @@ class HomeController extends _$HomeController {
         defaultTargetPlatform == TargetPlatform.windows &&
             ref.read(windowsKillSwitchProvider).on) {
       final harmless = [
-        for (final server in requested)
+        for (final server in servers)
           if (holdsOnlyHarmlessSettings(server.rawLink)) server,
       ];
       if (isPastTunnelAllowed) {
-        session.asksOthers = harmless.length < requested.length;
+        session.asksOthers = harmless.length < servers.length;
       } else {
         servers = harmless;
       }
@@ -2039,12 +2058,13 @@ class HomeController extends _$HomeController {
     final arriving = _ArrivingPings(
       servers: servers,
       window: pingShowWindow,
+      onAnswer: onAnswer,
       save: ref.read(configRepositoryProvider).savePings,
       mounted: () => ref.mounted,
       cancelGrace: pingCancelGrace,
       done: session.done,
       onArrived: (pings) {
-        unstored.add(pings);
+        if (onAnswer == null) unstored.add(pings);
         onArrived?.call(pings);
       },
       onWritten: (serverIds, {required stored}) {
@@ -2077,13 +2097,13 @@ class HomeController extends _$HomeController {
             links,
             engine: pinned,
             probeUrl: probeUrl,
-            checkCut: !automatic,
+            checkCut: !automatic && onAnswer == null,
           )
           : vpn.measurePingsOnEngines(
             // What no engine carries fails on either.
             [for (final link in links) (link, engines[link] ?? anyEngine)],
             probeUrl: probeUrl,
-            checkCut: !automatic,
+            checkCut: !automatic && onAnswer == null,
           ),
     );
   }
@@ -2247,6 +2267,7 @@ class HomeController extends _$HomeController {
     required bool replaces,
   }) async {
     final starts = _starts;
+    _stopAutoPing();
     final cancelsAtStart = starts.begin(replaces: replaces);
     try {
       final result = await start(cancelsAtStart);
@@ -2285,6 +2306,7 @@ class HomeController extends _$HomeController {
     ConnectFailure? vpnRefusal,
     bool forChange = false,
     bool keepsRules = false,
+    bool whileSilent = false,
   }) async {
     _requestedChoice = selection;
     final active = ref.read(activeConnectionProvider);
@@ -2305,6 +2327,8 @@ class HomeController extends _$HomeController {
                 proxyRefusal: proxyRefusal,
                 vpnRefusal: vpnRefusal,
                 keepsRules: keepsRules,
+                asksFirst: !forChange,
+                whileSilent: whileSilent,
               );
       if (_wasInterrupted(cancelsAtStart)) return const Ok(null);
       switch (result) {
@@ -2317,6 +2341,7 @@ class HomeController extends _$HomeController {
             when forChange &&
                 _sessionIsUp &&
                 active.proxy != null &&
+                !whileSilent &&
                 (failure.keepsRunningSession || failure.cause != null):
           await _endFailedStart(active, cancelsAtStart, replaces: replaces);
           if (failure.cause == null) return const Err(TunnelSetupFailed());
@@ -2374,6 +2399,58 @@ class HomeController extends _$HomeController {
     active.ended();
   }
 
+  bool _leftSilent = false;
+
+  void _stopAutoPing() {
+    if (_openRun case final _ServersRequest run when run.onAnswer != null) {
+      _beginStop(run);
+    }
+  }
+
+  Future<bool> othersAnswer(Ref attempt) async {
+    final active = ref.read(activeConnectionProvider);
+    final choice = active.selection;
+    final handed = active.handedOver?.toSet();
+    if (choice == null || handed == null || _openRun != null) return false;
+    try {
+      final groups = await ref.read(configRepositoryProvider).loadProviders();
+      if (!attempt.mounted || !ref.mounted || _openRun != null) return false;
+      if (choice != state.selection || !active.confirmed) return false;
+      final others = [
+        for (final group in storedServersOf(choice, groups))
+          for (final server in group.servers)
+            if (!handed.contains(server.id)) server,
+      ]..shuffle();
+      if (others.isEmpty) return false;
+      final remove = attempt.onDispose(_stopAutoPing);
+      const limit = Duration(seconds: 30);
+      return await _firstAnswers(others, limit).whenComplete(remove);
+    } on StoreFailure {
+      return false;
+    }
+  }
+
+  Future<bool> _firstAnswers(List<SavedServer> servers, Duration within) async {
+    final request = _ServersRequest()..servers.addAll(servers);
+    var answers = 0;
+    final shortWait = Timer(const Duration(seconds: 2), () {
+      if (answers > 0) _beginStop(request);
+    });
+    final limit = Timer(within, () => _beginStop(request));
+    request.onAnswer = () {
+      if (++answers >= autoPoolSize || !shortWait.isActive) _beginStop(request);
+    };
+    try {
+      return await _queueRun(request) is Ok && answers > 0;
+    } on Object {
+      // A ping failure must never end the session being replaced.
+      return false;
+    } finally {
+      shortWait.cancel();
+      limit.cancel();
+    }
+  }
+
   /// [cancelsAtStart] is read before the caller's first wait, so a disconnect
   /// or a takeover anywhere in the preparation starts nothing.
   Future<Result<void, ConnectFailure>> _connect(
@@ -2387,6 +2464,10 @@ class HomeController extends _$HomeController {
     required ConnectFailure? proxyRefusal,
     required ConnectFailure? vpnRefusal,
     bool keepsRules = false,
+    bool asksFirst = false,
+    bool whileSilent = false,
+    bool answeredAfterLoss = false,
+    bool asked = false,
     _GeoFilesAttempt? forGeoFiles,
   }) async {
     bool stillCurrent() => !_wasInterrupted(cancelsAtStart);
@@ -2408,6 +2489,10 @@ class HomeController extends _$HomeController {
         proxyRefusal: proxyRefusal,
         vpnRefusal: vpnRefusal,
         keepsRules: keepsRules,
+        asksFirst: asksFirst,
+        whileSilent: whileSilent,
+        answeredAfterLoss: answeredAfterLoss,
+        asked: asked,
       );
     }
 
@@ -2481,6 +2566,8 @@ class HomeController extends _$HomeController {
       mode: preferences.engineMode,
       verdicts: verdicts,
       fingerprint: fingerprint,
+      afterLoss: whileSilent || answeredAfterLoss,
+      asked: asked,
     );
     // A record made after the disconnect would refuse deletes with no session
     // and forget that the user disconnected.
@@ -2498,6 +2585,33 @@ class HomeController extends _$HomeController {
           ),
         ),
       );
+    }
+    if (asksFirst && selection is! SelectedServer) {
+      final ask = serversToAsk(
+        built,
+        pool,
+        ref.read(clockProvider)(),
+        afterLoss: _leftSilent,
+        pinned: engineFor(preferences.engineMode),
+        available: available,
+        verdicts: verdicts,
+        fingerprint: fingerprint,
+      );
+      final open = _openRun;
+      if (ask.isNotEmpty && open != null) {
+        await _stopRun(open);
+        return rebuild();
+      }
+      asksFirst = false;
+      if (ask.isNotEmpty) {
+        if (await _firstAnswers(ask, const Duration(seconds: 6)) &&
+            stillCurrent()) {
+          asked = true;
+          answeredAfterLoss = _leftSilent;
+          _leftSilent = false;
+        }
+        return rebuild();
+      }
     }
     active.preparing(pool.serverIds);
 
@@ -2560,6 +2674,12 @@ class HomeController extends _$HomeController {
     );
 
     final running = active.routing;
+    if (whileSilent && running != null) {
+      final before = groupsInForce(groups: ruleGroups, scope: running.scope);
+      if (!before.every(geo.included.contains)) {
+        return const Err(RulesWouldBeLost());
+      }
+    }
     // Without another change, mended files are all there is to reconnect for, and
     // each has to be mended: one that is bad every time costs no reconnect.
     final onlyMends = digest(running?.engine, carried) == running?.digest;
@@ -2570,7 +2690,7 @@ class HomeController extends _$HomeController {
     );
     if (keepsRules || forGeoFiles != null) {
       if (rules == null) return const Err(RulesWouldBeLost());
-      if (rules.movesFile || onlyMends) {
+      if (rules.movesFile || onlyMends && !whileSilent) {
         inPlaceOf ??=
             preferences.sessionProxy == null
                 ? await active.recordedSessionMark()
@@ -2654,7 +2774,12 @@ class HomeController extends _$HomeController {
               // over another isolate's session (BUSY), but only after the
               // record: it would forget the disconnect or replace that
               // session's.
-              if (!stands || (!replaces && _sessionIsUp)) {
+              final recovered =
+                  whileSilent &&
+                  (ref.read(deviceOfflineProvider) ||
+                      ref.read(reportedStatsProvider)?.linkUp == true ||
+                      !active.confirmed);
+              if (!stands || (!replaces && _sessionIsUp) || recovered) {
                 active.preparationEnded();
                 return false;
               }
@@ -2975,6 +3100,7 @@ class HomeController extends _$HomeController {
   }
 
   Future<void> disconnect() {
+    _leftSilent |= ref.read(linkLostProvider);
     _standingFailure.clear();
     ref.read(activeConnectionProvider).disconnectAsked();
     return _endSessionAs((active) => active.stoppedByUser());
@@ -3016,6 +3142,7 @@ class HomeController extends _$HomeController {
     // The start call returns once the core accepts it, so a start the core is
     // still making shows only in the status.
     final stopAsked = starts.stop(reported: vpn.status.status);
+    _stopAutoPing();
     final active = ref.read(activeConnectionProvider);
     try {
       await vpn.disconnect();
@@ -3215,6 +3342,7 @@ class _ArrivingPings {
     save,
     required bool Function() mounted,
     required Duration cancelGrace,
+    this.onAnswer,
     Completer<void>? done,
     void Function(Iterable<ServerPing> pings)? onArrived,
     void Function(Set<int> serverIds, {required bool stored})? onWritten,
@@ -3235,6 +3363,7 @@ class _ArrivingPings {
   _save;
   final bool Function() _mounted;
   final Duration _cancelGrace;
+  final void Function()? onAnswer;
   final void Function(Iterable<ServerPing> pings)? _onArrived;
   final void Function(Set<int> serverIds, {required bool stored})? _onWritten;
 
@@ -3337,6 +3466,7 @@ class _ArrivingPings {
       ),
     );
     _windowTimer ??= Timer(_window, _show);
+    if (result.alive) onAnswer?.call();
   }
 
   void _fail(Object error, StackTrace _) {
@@ -3370,6 +3500,10 @@ class _ArrivingPings {
     final serverIds = {for (final ping in written) ping.serverId};
     var stored = false;
     try {
+      if (onAnswer != null && !written.any((ping) => ping.alive)) {
+        _onWritten?.call(serverIds, stored: false);
+        return;
+      }
       switch (await _save(written)) {
         case Ok():
           stored = true;
@@ -3387,8 +3521,6 @@ class _ArrivingPings {
   }
 }
 
-/// A run of pings that a press asked for, and what every press that joined it
-/// waits on.
 sealed class _PingRequest {
   /// The answer to every press that asked for this run.
   final result = Completer<Result<void, RepositoryFailure>>();
@@ -3399,9 +3531,8 @@ sealed class _PingRequest {
   /// The links being read now, which a stop ends.
   _GroupPingSession? session;
 
-  /// Whether the app began it with no press. The Windows kill switch ends such a
-  /// run once the VPN is gone, and leaves one the person asked for. Only a run
-  /// they asked for looks for servers whose connections the network cuts.
+  /// A background check that must stop when the Windows kill switch holds.
+  /// Auto can still ask the service to check links with harmless settings.
   var automatic = false;
 
   /// A stop has been asked for, so no further group of the run starts.
@@ -3416,8 +3547,9 @@ final class _GroupRequest extends _PingRequest {
 
 final class _EveryProviderRequest extends _PingRequest {}
 
-/// «Check ping» presses that wait for the open run, answered by one run.
 final class _ServersRequest extends _PingRequest {
+  /// Auto counts replies before the next display batch to end its wait.
+  void Function()? onAnswer;
   final servers = <SavedServer>[];
 
   /// Those of [servers] the kill switch lets nobody ping now.

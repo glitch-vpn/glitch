@@ -216,6 +216,7 @@ CarriedServers carriedServers(Ref ref) => ref.watch(activeConnectionProvider);
 ConfigRepository configRepository(Ref ref) => ConfigRepository(
   ref.watch(appDatabaseProvider),
   ref.watch(carriedServersProvider),
+  clock: ref.watch(clockProvider),
 );
 
 @Riverpod(keepAlive: true)

@@ -111,7 +111,7 @@ class AndroidDevice {
 
   /// A new install, with Android's consents given and the subscription of a
   /// server beside this test ready to be added.
-  Future<void> install() async {
+  Future<void> install({bool largeAuto = false}) async {
     expect(await _vpns(), '0', reason: 'a VPN is on: turn it off first');
     final power = await shell('dumpsys power | grep mWakefulness=');
     if (power.contains('Asleep')) addTearDown(() => key('SLEEP'));
@@ -125,7 +125,7 @@ class AndroidDevice {
       'pm grant $app android.permission.POST_NOTIFICATIONS; '
       'appops set $app ACTIVATE_VPN allow',
     );
-    await _startServer();
+    await _startServer(largeAuto);
   }
 
   /// MIUI asks on the screen about every install over adb.
@@ -145,7 +145,7 @@ class AndroidDevice {
     return said;
   }
 
-  Future<void> _startServer() async {
+  Future<void> _startServer(bool largeAuto) async {
     final addresses = await shell('ip -4 addr show wlan0');
     final network =
         RegExp(r'inet (\d+\.\d+\.\d+\.)').firstMatch(addresses)![1]!;
@@ -161,7 +161,18 @@ class AndroidDevice {
     addTearDown(server.close);
     final provider = await FakeProviderServer.start(
       port: 0,
-      liveLinks: [server.link],
+      liveLinks: [
+        if (largeAuto)
+          for (var index = 0; index < 50; index++)
+            Uri.parse(server.link)
+                .replace(
+                  userInfo:
+                      '11111111-2222-3333-4444-${index.toString().padLeft(12, '0')}',
+                  fragment: 'Refused $index',
+                )
+                .toString(),
+        server.link,
+      ],
     );
     addTearDown(provider.close);
     await _adb(['reverse', 'tcp:$_providerPort', 'tcp:${provider.port}']);

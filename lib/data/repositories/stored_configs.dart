@@ -130,10 +130,8 @@ Future<Map<String, LinkParseResult>> _parseStoredLinks(List<String> links) =>
 
 /// The rows a pool or route calculation needs, compared by the fields it reads.
 ///
-/// A pool larger than [poolCap] also compares last ping, because the cap ranks
-/// by it. A smaller one compares only whether that ping failed, which is all
-/// the engine of an Auto reads, so other ping saves leave a screen that watches
-/// this value as it is.
+/// Engine choice reads failures and answer times. Only a pool larger than
+/// [poolCap] also compares delays, because the cap ranks by them.
 final class StoredPoolSources {
   const StoredPoolSources(
     this.groups, {
@@ -196,6 +194,7 @@ final class StoredPoolSources {
             (routeNames && server.name != nextServer.name) ||
             ((!favourites || server.favourite) &&
                 (pingFailed(server) != pingFailed(nextServer) ||
+                    server.lastPingAt != nextServer.lastPingAt ||
                     (ranksByPing &&
                         server.lastPingMs != nextServer.lastPingMs)))) {
           return false;
@@ -207,8 +206,6 @@ final class StoredPoolSources {
 
   @override
   int get hashCode {
-    // A pool the cap leaves whole ignores ping, so two readings of it share a
-    // hash however the pings moved.
     if (!_capRanksByPing) {
       return Object.hash(groups.length, favourites, routeNames, poolCap);
     }
