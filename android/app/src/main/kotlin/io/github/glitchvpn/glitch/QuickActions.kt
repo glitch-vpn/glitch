@@ -43,7 +43,7 @@ object QuickActions {
     const val EXTRA_CONNECT = "connect"
 
     // Also EXTRA_SHOW_HOME in packages/hand_disconnect's ConnectFailureNotice.kt.
-    private const val EXTRA_SHOW_HOME = "show_home"
+    const val EXTRA_SHOW_HOME = "show_home"
 
     private const val SHORTCUT_ID = "quick_action"
     private const val PREFERENCES = "quick_actions"

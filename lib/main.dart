@@ -35,6 +35,8 @@ import 'features/licences/data/component_licences.dart';
 import 'i18n/translations.g.dart';
 
 Future<void> main([List<String> arguments = const []]) async {
+  // The start at sign-in, after an update and elevated: Windows' alone.
+  if (!Platform.isWindows) arguments = const [];
   WidgetsFlutterBinding.ensureInitialized();
   // Before any fetch: this platform's TLS does not ask Windows for a root.
   if (Platform.isWindows) await addCommonRoots();
@@ -106,6 +108,7 @@ Future<void> main([List<String> arguments = const []]) async {
 /// (windows/runner/hotspot_switch.cpp, which names it).
 @pragma('vm:entry-point')
 Future<void> stopHotspotForUninstall() async {
+  if (!Platform.isWindows) return;
   WidgetsFlutterBinding.ensureInitialized();
   var stopped = false;
   try {

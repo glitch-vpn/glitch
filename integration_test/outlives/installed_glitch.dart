@@ -111,11 +111,13 @@ class InstalledGlitch {
   }
 
   /// Follows the provider's link in another app, a browser say.
+  Future<void> followLink() => runInAndroid(
+    'am start -W -a android.intent.action.VIEW '
+    "-d 'glitch://add/${_provider.baseUri}/sub/live' $installedApp",
+  );
+
   Future<void> addSubscriptionFromLink() async {
-    await runInAndroid(
-      'am start -W -a android.intent.action.VIEW '
-      "-d 'glitch://add/${_provider.baseUri}/sub/live' $installedApp",
-    );
+    await followLink();
     await press(t.addConfig.submit);
     await press(t.addConfig.done);
   }

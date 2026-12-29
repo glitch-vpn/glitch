@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/foundation.dart';
@@ -113,6 +114,26 @@ void main() {
     expect(startsInWindowsTray(['--glitch-admin-elevated']), isFalse);
     expect(startsInWindowsTray(['--after-update']), isFalse);
     expect(startsInWindowsTray(['--tray', 'glitch://example']), isFalse);
+  });
+
+  // Read, not run: main takes Windows from Platform, which no test can set.
+  test('a start heeds its arguments on Windows alone', () {
+    final lines = File(
+      'lib/main.dart',
+    ).readAsLinesSync().where((line) => line.contains('arguments'));
+    expect(lines.first, contains('Future<void> main('));
+    expect(
+      lines.elementAt(1).trim(),
+      'if (!Platform.isWindows) arguments = const [];',
+    );
+  });
+
+  test('the uninstaller\'s entry point does nothing outside Windows', () {
+    final lines = File('lib/main.dart').readAsLinesSync();
+    final start = lines.indexWhere(
+      (line) => line.contains(' stopHotspotForUninstall('),
+    );
+    expect(lines[start + 1].trim(), 'if (!Platform.isWindows) return;');
   });
 
   test('the elevated argument continues the connect that asked for it', () {

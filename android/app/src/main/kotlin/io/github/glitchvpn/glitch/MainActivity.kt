@@ -52,7 +52,7 @@ import kotlin.concurrent.thread
  * takes the keyboard's first Back before the keyboard does while that keyboard is up for the
  * app. Dart saying it is handled, stopping the watch, and leaving the app all end that wait. Hands over the
  * notice a tap on the shade opened, and lends the background refresh its engine while it is attached.
- * Holds a phone upright.
+ * Holds a phone upright. Of the intent it was opened with it keeps what the app answers ([answeredIntent]).
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
@@ -175,6 +175,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        intent = answeredIntent(intent)
         links.activityStarted(
             launch = linkOf(intent),
             launchFlags = intent.flags,
@@ -223,7 +224,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        links.waiting?.let { outState.putString(WAITING_LINK, it) }
+        linkToSave(links.waiting)?.let { outState.putString(WAITING_LINK, it) }
         notices.saveWaiting(outState)
     }
 
@@ -609,11 +610,12 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        linkOf(intent)?.let(links::pressed)
-        notices.opened(intent)
-        QuickActions.launched(intent)
+        val answered = answeredIntent(intent)
+        super.onNewIntent(answered)
+        setIntent(answered)
+        linkOf(answered)?.let(links::pressed)
+        notices.opened(answered)
+        QuickActions.launched(answered)
     }
 
     private fun linkOf(intent: Intent?): String? =
