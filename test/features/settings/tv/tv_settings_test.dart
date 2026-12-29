@@ -171,6 +171,19 @@ void main() {
     expect(focusedSpot(), _section('about'), reason: 'the last one holds');
   });
 
+  testWidgets('Test versions stands under App updates and is stored', (
+    tester,
+  ) async {
+    await pumpTvSettings(tester);
+    await _toSection(tester, 'notifications');
+    await openTvNoticeSettings(tester);
+    expect(find.text(_notices.settings.notifications.testVersions), findsOne);
+
+    await pressKeys(tester, [_down, _select]);
+
+    expect((await _stored(tester)).testVersions, isTrue);
+  });
+
   testWidgets(
     'Announcements opens the providers in place with the D-pad on All '
     'providers, and Back returns to its row',
@@ -178,7 +191,7 @@ void main() {
       await pumpTvSettings(tester);
       await _toSection(tester, 'notifications');
       await openTvNoticeSettings(tester);
-      await pressKeys(tester, [_down, _select]);
+      await pressKeys(tester, [_down, _down, _select]);
 
       expect(focusedSpot(), _notices.serverSelection.auto.allProviders);
       expect(find.text('Example VPN'), findsOneWidget);

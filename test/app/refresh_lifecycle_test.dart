@@ -154,7 +154,7 @@ void main() {
                   notices: ref.watch(noticeRepositoryProvider),
                   clock: () => DateTime(2026, 12, 4),
                   throughTunnel: () => ref.read(connectedTunnelProvider),
-                  fetch: () async {
+                  fetch: (_) async {
                     fetches++;
                     throw StateError('unreachable');
                   },

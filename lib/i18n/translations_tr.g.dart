@@ -1700,6 +1700,7 @@ class _Translations$settings$notifications$tr extends Translations$settings$noti
 	// Translations
 	@override String announcementsOn({required Object on, required Object total}) => '${on} / ${total} açık';
 	@override String get off => 'Kapalı';
+	@override String get testVersions => 'Test sürümleri';
 	@override String get systemSection => 'Sistem bildirimleri';
 	@override String get sound => 'Sesli';
 	@override String get silent => 'Sessiz';
@@ -3398,6 +3399,7 @@ extension on TranslationsTr {
 			'settings.killSwitch.notKept' => 'Kill switch kapalı. Açık tutulmadı.',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} / ${total} açık',
 			'settings.notifications.off' => 'Kapalı',
+			'settings.notifications.testVersions' => 'Test sürümleri',
 			'settings.notifications.systemSection' => 'Sistem bildirimleri',
 			'settings.notifications.sound' => 'Sesli',
 			'settings.notifications.silent' => 'Sessiz',

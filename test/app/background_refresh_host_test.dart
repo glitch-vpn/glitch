@@ -50,7 +50,7 @@ void main() {
             settings: ref.watch(settingsRepositoryProvider),
             notices: ref.watch(noticeRepositoryProvider),
             clock: DateTime.now,
-            fetch: () async {
+            fetch: (_) async {
               reads++;
               return answer;
             },

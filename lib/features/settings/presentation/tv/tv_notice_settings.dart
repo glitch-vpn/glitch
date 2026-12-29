@@ -16,6 +16,7 @@ import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/repositories/repository_failure.dart';
 import '../../../../data/repositories/settings_repository.dart';
+import '../../../../data/updates/app_update_checker.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/announcement_switches.dart';
 import '../notifications_section.dart';
@@ -45,6 +46,10 @@ class TvNoticeSettings extends ConsumerWidget {
     final clearBelow = TvLayout.lazyClearBelow * metrics.scale;
     final preferences = ref.watch(preferencesProvider).value;
     final appUpdates = preferences?.appUpdateChecks ?? true;
+    final testVersions = offersTestVersions(
+      chosen: preferences?.testVersions,
+      running: ref.watch(appVersionProvider),
+    );
     final summary = ref.watch(announcementsSummaryProvider);
 
     Future<void> write(
@@ -70,6 +75,16 @@ class TvNoticeSettings extends ConsumerWidget {
             onSelect:
                 () => write(
                   (repository) => repository.setAppUpdateChecks(!appUpdates),
+                ),
+          ),
+          TvSettingsRow(
+            icon: icons.download,
+            label: t.settings.notifications.testVersions,
+            control: GlitchRowToggle(value: testVersions),
+            clearBelow: clearBelow,
+            onSelect:
+                () => write(
+                  (repository) => repository.setTestVersions(!testVersions),
                 ),
           ),
           if (summary.total > 0)

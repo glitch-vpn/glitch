@@ -41,12 +41,12 @@ void main() {
           // network.
           appUpdateCheckerProvider.overrideWith(
             (ref) => AppUpdateChecker(
-              runningVersion: '0.0.0-test',
+              runningVersion: '0.0.0',
               installedFromPlay: () async => false,
               settings: ref.watch(settingsRepositoryProvider),
               notices: ref.watch(noticeRepositoryProvider),
               clock: DateTime.now,
-              fetch: () async {
+              fetch: (_) async {
                 releaseReads++;
                 return releaseAnswer;
               },

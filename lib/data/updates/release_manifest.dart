@@ -72,7 +72,14 @@ Uri? releaseAssetUri(String version, String file) {
   );
 }
 
-/// What `release.json` says of the latest release: its version, whether it
+/// The address of the description of the release [version], which has passed
+/// [isReleaseVersion].
+Uri releaseManifestUri(String version) => Uri.https(
+  releaseRepositoryHost,
+  '$releaseRepositoryPath/releases/download/v$version/release.json',
+);
+
+/// What `release.json` says of a release: its version, whether it
 /// fixes a security issue, whether Google Play offers it to everyone, the
 /// notes in each locale, and the release APKs by ABI.
 class ReleaseManifest {

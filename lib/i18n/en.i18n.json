@@ -935,6 +935,7 @@
     "notifications": {
       "announcementsOn": "$on of $total on",
       "off": "Off",
+      "testVersions": "Test versions",
       "systemSection": "System notifications",
       "sound": "Sound",
       "silent": "Silent"

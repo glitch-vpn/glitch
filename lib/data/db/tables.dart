@@ -384,6 +384,10 @@ class AppSettings extends Table {
   BoolColumn get appUpdateChecks =>
       boolean().withDefault(const Constant(true))();
 
+  /// Settings › Notifications › Test versions: whether the check offers
+  /// pre-releases. Null follows the version that runs.
+  BoolColumn get testVersions => boolean().nullable()();
+
   /// Read by nothing: the stored choice of the «Subscription ending» switch.
   BoolColumn get endingNotices => boolean().withDefault(const Constant(true))();
 

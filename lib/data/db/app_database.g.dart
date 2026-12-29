@@ -2221,6 +2221,20 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _testVersionsMeta = const VerificationMeta(
+    'testVersions',
+  );
+  @override
+  late final GeneratedColumn<bool> testVersions = GeneratedColumn<bool>(
+    'test_versions',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("test_versions" IN (0, 1))',
+    ),
+  );
   static const VerificationMeta _endingNoticesMeta = const VerificationMeta(
     'endingNotices',
   );
@@ -2357,6 +2371,7 @@ class $AppSettingsTable extends AppSettings
     notificationRationaleShownCount,
     notificationRationaleDeclined,
     appUpdateChecks,
+    testVersions,
     endingNotices,
     announcementsEnabled,
     lastAppUpdateCheckAt,
@@ -2733,6 +2748,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('test_versions')) {
+      context.handle(
+        _testVersionsMeta,
+        testVersions.isAcceptableOrUnknown(
+          data['test_versions']!,
+          _testVersionsMeta,
+        ),
+      );
+    }
     if (data.containsKey('ending_notices')) {
       context.handle(
         _endingNoticesMeta,
@@ -3049,6 +3073,10 @@ class $AppSettingsTable extends AppSettings
             DriftSqlType.bool,
             data['${effectivePrefix}app_update_checks'],
           )!,
+      testVersions: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}test_versions'],
+      ),
       endingNotices:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
@@ -3278,6 +3306,10 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// and its notice, one switch for both.
   final bool appUpdateChecks;
 
+  /// Settings › Notifications › Test versions: whether the check offers
+  /// pre-releases. Null follows the version that runs.
+  final bool? testVersions;
+
   /// Read by nothing: the stored choice of the «Subscription ending» switch.
   final bool endingNotices;
 
@@ -3352,6 +3384,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.notificationRationaleShownCount,
     required this.notificationRationaleDeclined,
     required this.appUpdateChecks,
+    this.testVersions,
     required this.endingNotices,
     required this.announcementsEnabled,
     this.lastAppUpdateCheckAt,
@@ -3515,6 +3548,9 @@ class Settings extends DataClass implements Insertable<Settings> {
       notificationRationaleDeclined,
     );
     map['app_update_checks'] = Variable<bool>(appUpdateChecks);
+    if (!nullToAbsent || testVersions != null) {
+      map['test_versions'] = Variable<bool>(testVersions);
+    }
     map['ending_notices'] = Variable<bool>(endingNotices);
     map['announcements_enabled'] = Variable<bool>(announcementsEnabled);
     if (!nullToAbsent || lastAppUpdateCheckAt != null) {
@@ -3651,6 +3687,10 @@ class Settings extends DataClass implements Insertable<Settings> {
       notificationRationaleShownCount: Value(notificationRationaleShownCount),
       notificationRationaleDeclined: Value(notificationRationaleDeclined),
       appUpdateChecks: Value(appUpdateChecks),
+      testVersions:
+          testVersions == null && nullToAbsent
+              ? const Value.absent()
+              : Value(testVersions),
       endingNotices: Value(endingNotices),
       announcementsEnabled: Value(announcementsEnabled),
       lastAppUpdateCheckAt:
@@ -3773,6 +3813,7 @@ class Settings extends DataClass implements Insertable<Settings> {
         json['notificationRationaleDeclined'],
       ),
       appUpdateChecks: serializer.fromJson<bool>(json['appUpdateChecks']),
+      testVersions: serializer.fromJson<bool?>(json['testVersions']),
       endingNotices: serializer.fromJson<bool>(json['endingNotices']),
       announcementsEnabled: serializer.fromJson<bool>(
         json['announcementsEnabled'],
@@ -3882,6 +3923,7 @@ class Settings extends DataClass implements Insertable<Settings> {
         notificationRationaleDeclined,
       ),
       'appUpdateChecks': serializer.toJson<bool>(appUpdateChecks),
+      'testVersions': serializer.toJson<bool?>(testVersions),
       'endingNotices': serializer.toJson<bool>(endingNotices),
       'announcementsEnabled': serializer.toJson<bool>(announcementsEnabled),
       'lastAppUpdateCheckAt': serializer.toJson<DateTime?>(
@@ -3949,6 +3991,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     int? notificationRationaleShownCount,
     bool? notificationRationaleDeclined,
     bool? appUpdateChecks,
+    Value<bool?> testVersions = const Value.absent(),
     bool? endingNotices,
     bool? announcementsEnabled,
     Value<DateTime?> lastAppUpdateCheckAt = const Value.absent(),
@@ -4048,6 +4091,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     notificationRationaleDeclined:
         notificationRationaleDeclined ?? this.notificationRationaleDeclined,
     appUpdateChecks: appUpdateChecks ?? this.appUpdateChecks,
+    testVersions: testVersions.present ? testVersions.value : this.testVersions,
     endingNotices: endingNotices ?? this.endingNotices,
     announcementsEnabled: announcementsEnabled ?? this.announcementsEnabled,
     lastAppUpdateCheckAt:
@@ -4226,6 +4270,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.appUpdateChecks.present
               ? data.appUpdateChecks.value
               : this.appUpdateChecks,
+      testVersions:
+          data.testVersions.present
+              ? data.testVersions.value
+              : this.testVersions,
       endingNotices:
           data.endingNotices.present
               ? data.endingNotices.value
@@ -4315,6 +4363,7 @@ class Settings extends DataClass implements Insertable<Settings> {
             'notificationRationaleDeclined: $notificationRationaleDeclined, ',
           )
           ..write('appUpdateChecks: $appUpdateChecks, ')
+          ..write('testVersions: $testVersions, ')
           ..write('endingNotices: $endingNotices, ')
           ..write('announcementsEnabled: $announcementsEnabled, ')
           ..write('lastAppUpdateCheckAt: $lastAppUpdateCheckAt, ')
@@ -4380,6 +4429,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     notificationRationaleShownCount,
     notificationRationaleDeclined,
     appUpdateChecks,
+    testVersions,
     endingNotices,
     announcementsEnabled,
     lastAppUpdateCheckAt,
@@ -4447,6 +4497,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.notificationRationaleDeclined ==
               this.notificationRationaleDeclined &&
           other.appUpdateChecks == this.appUpdateChecks &&
+          other.testVersions == this.testVersions &&
           other.endingNotices == this.endingNotices &&
           other.announcementsEnabled == this.announcementsEnabled &&
           other.lastAppUpdateCheckAt == this.lastAppUpdateCheckAt &&
@@ -4509,6 +4560,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<int> notificationRationaleShownCount;
   final Value<bool> notificationRationaleDeclined;
   final Value<bool> appUpdateChecks;
+  final Value<bool?> testVersions;
   final Value<bool> endingNotices;
   final Value<bool> announcementsEnabled;
   final Value<DateTime?> lastAppUpdateCheckAt;
@@ -4569,6 +4621,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.notificationRationaleShownCount = const Value.absent(),
     this.notificationRationaleDeclined = const Value.absent(),
     this.appUpdateChecks = const Value.absent(),
+    this.testVersions = const Value.absent(),
     this.endingNotices = const Value.absent(),
     this.announcementsEnabled = const Value.absent(),
     this.lastAppUpdateCheckAt = const Value.absent(),
@@ -4630,6 +4683,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.notificationRationaleShownCount = const Value.absent(),
     this.notificationRationaleDeclined = const Value.absent(),
     this.appUpdateChecks = const Value.absent(),
+    this.testVersions = const Value.absent(),
     this.endingNotices = const Value.absent(),
     this.announcementsEnabled = const Value.absent(),
     this.lastAppUpdateCheckAt = const Value.absent(),
@@ -4691,6 +4745,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<int>? notificationRationaleShownCount,
     Expression<bool>? notificationRationaleDeclined,
     Expression<bool>? appUpdateChecks,
+    Expression<bool>? testVersions,
     Expression<bool>? endingNotices,
     Expression<bool>? announcementsEnabled,
     Expression<DateTime>? lastAppUpdateCheckAt,
@@ -4767,6 +4822,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (notificationRationaleDeclined != null)
         'notification_rationale_declined': notificationRationaleDeclined,
       if (appUpdateChecks != null) 'app_update_checks': appUpdateChecks,
+      if (testVersions != null) 'test_versions': testVersions,
       if (endingNotices != null) 'ending_notices': endingNotices,
       if (announcementsEnabled != null)
         'announcements_enabled': announcementsEnabled,
@@ -4833,6 +4889,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<int>? notificationRationaleShownCount,
     Value<bool>? notificationRationaleDeclined,
     Value<bool>? appUpdateChecks,
+    Value<bool?>? testVersions,
     Value<bool>? endingNotices,
     Value<bool>? announcementsEnabled,
     Value<DateTime?>? lastAppUpdateCheckAt,
@@ -4905,6 +4962,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       notificationRationaleDeclined:
           notificationRationaleDeclined ?? this.notificationRationaleDeclined,
       appUpdateChecks: appUpdateChecks ?? this.appUpdateChecks,
+      testVersions: testVersions ?? this.testVersions,
       endingNotices: endingNotices ?? this.endingNotices,
       announcementsEnabled: announcementsEnabled ?? this.announcementsEnabled,
       lastAppUpdateCheckAt: lastAppUpdateCheckAt ?? this.lastAppUpdateCheckAt,
@@ -5119,6 +5177,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     if (appUpdateChecks.present) {
       map['app_update_checks'] = Variable<bool>(appUpdateChecks.value);
     }
+    if (testVersions.present) {
+      map['test_versions'] = Variable<bool>(testVersions.value);
+    }
     if (endingNotices.present) {
       map['ending_notices'] = Variable<bool>(endingNotices.value);
     }
@@ -5206,6 +5267,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
             'notificationRationaleDeclined: $notificationRationaleDeclined, ',
           )
           ..write('appUpdateChecks: $appUpdateChecks, ')
+          ..write('testVersions: $testVersions, ')
           ..write('endingNotices: $endingNotices, ')
           ..write('announcementsEnabled: $announcementsEnabled, ')
           ..write('lastAppUpdateCheckAt: $lastAppUpdateCheckAt, ')
@@ -14256,6 +14318,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<int> notificationRationaleShownCount,
       Value<bool> notificationRationaleDeclined,
       Value<bool> appUpdateChecks,
+      Value<bool?> testVersions,
       Value<bool> endingNotices,
       Value<bool> announcementsEnabled,
       Value<DateTime?> lastAppUpdateCheckAt,
@@ -14318,6 +14381,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<int> notificationRationaleShownCount,
       Value<bool> notificationRationaleDeclined,
       Value<bool> appUpdateChecks,
+      Value<bool?> testVersions,
       Value<bool> endingNotices,
       Value<bool> announcementsEnabled,
       Value<DateTime?> lastAppUpdateCheckAt,
@@ -14682,6 +14746,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get appUpdateChecks => $composableBuilder(
     column: $table.appUpdateChecks,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get testVersions => $composableBuilder(
+    column: $table.testVersions,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15081,6 +15150,11 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get testVersions => $composableBuilder(
+    column: $table.testVersions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get endingNotices => $composableBuilder(
     column: $table.endingNotices,
     builder: (column) => ColumnOrderings(column),
@@ -15466,6 +15540,11 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get testVersions => $composableBuilder(
+    column: $table.testVersions,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get endingNotices => $composableBuilder(
     column: $table.endingNotices,
     builder: (column) => column,
@@ -15702,6 +15781,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> notificationRationaleDeclined =
                     const Value.absent(),
                 Value<bool> appUpdateChecks = const Value.absent(),
+                Value<bool?> testVersions = const Value.absent(),
                 Value<bool> endingNotices = const Value.absent(),
                 Value<bool> announcementsEnabled = const Value.absent(),
                 Value<DateTime?> lastAppUpdateCheckAt = const Value.absent(),
@@ -15763,6 +15843,7 @@ class $$AppSettingsTableTableManager
                     notificationRationaleShownCount,
                 notificationRationaleDeclined: notificationRationaleDeclined,
                 appUpdateChecks: appUpdateChecks,
+                testVersions: testVersions,
                 endingNotices: endingNotices,
                 announcementsEnabled: announcementsEnabled,
                 lastAppUpdateCheckAt: lastAppUpdateCheckAt,
@@ -15827,6 +15908,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> notificationRationaleDeclined =
                     const Value.absent(),
                 Value<bool> appUpdateChecks = const Value.absent(),
+                Value<bool?> testVersions = const Value.absent(),
                 Value<bool> endingNotices = const Value.absent(),
                 Value<bool> announcementsEnabled = const Value.absent(),
                 Value<DateTime?> lastAppUpdateCheckAt = const Value.absent(),
@@ -15888,6 +15970,7 @@ class $$AppSettingsTableTableManager
                     notificationRationaleShownCount,
                 notificationRationaleDeclined: notificationRationaleDeclined,
                 appUpdateChecks: appUpdateChecks,
+                testVersions: testVersions,
                 endingNotices: endingNotices,
                 announcementsEnabled: announcementsEnabled,
                 lastAppUpdateCheckAt: lastAppUpdateCheckAt,

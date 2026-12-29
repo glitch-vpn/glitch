@@ -2004,6 +2004,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   while Start automatically needs that permission. For the phone's warning under the switch see GM8 above.
 - Settings › Notifications (K46: UM9, UM14, US9, US10, TV131, TV132) is `NotificationsBlock`: App updates, a
   stored switch (`appUpdateChecks`, on by default, which also governs B-0149's daily check),
+  Test versions, a switch beside it (`offersTestVersions`, on by default in a pre-release),
   and Announcements, a row valued «13 of 15 on» (Off while All providers is) that opens `AnnouncementSwitches` in a
   sheet, a drawer or, on the television, a level (`TvAnnouncementsLevel`). All providers is the stored
   `announcementsEnabled`: off, the notice repository hides and never pushes every announcement and the rows stand at

@@ -195,7 +195,10 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   (`192.0.2.1`, `2001:db8::1`), by the app where the Kill switch's filters are installed and by the core's ping, to
   know whether they block. Unless turned off in Settings, the app reads the latest release's
   `release.json` from the public repository's GitHub releases by its download address with no identifier
-  at most once a day (B-0149). On Windows, if that check failed outside the tunnel, the app tries once
+  at most once a day (B-0149). With «Test versions» on, as it is by default in a pre-release, it reads instead the
+  feed of those releases, `releases.atom`, and the `release.json` of the newest published version above the running
+  one, trying the next version down while one is still a draft. On Windows, if that check failed outside the
+  tunnel, the app tries once
   more when the tunnel connects. A diagnostics run the user starts reaches up to 50 servers from one
   list they choose and, through them only, check addresses they can see and change. The report stays
   on the device until the user saves, shares or sends it (`docs/map/vpn.md`, *Diagnostics for a provider's support*).

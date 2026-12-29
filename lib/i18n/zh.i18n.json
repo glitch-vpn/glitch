@@ -920,6 +920,7 @@
     "notifications": {
       "announcementsOn": "已开启 $on / $total",
       "off": "关闭",
+      "testVersions": "测试版本",
       "systemSection": "系统通知",
       "sound": "有声音",
       "silent": "静音"
