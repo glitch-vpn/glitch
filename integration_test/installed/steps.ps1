@@ -63,7 +63,7 @@ function Read-SystemProxy {
 # Whatever the app's service left in Windows' firewall: by its name, or by the provider the core puts it under.
 function Measure-Filters {
   netsh wfp show state file="$records\filters.xml" | Should -Not -BeNullOrEmpty
-  @(Select-String "$records\filters.xml" -Pattern Glitch, 6c1c7b00-0179-4a6e).Count
+  @(Select-String "$records\filters.xml" -Pattern '<name>.*Glitch', 6c1c7b00-0179-4a6e).Count
 }
 # Every packet of the PC, while client.cs keeps asking the internet for something unless $Quiet. What was open already is written down.
 function Start-Capture([string]$Name, [switch]$Quiet) {
