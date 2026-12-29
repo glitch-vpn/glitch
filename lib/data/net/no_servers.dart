@@ -20,10 +20,11 @@ enum NoServersReason {
   /// The device has no network at all.
   offline,
 
-  /// The device has a network and the address did not answer on it: no name, a
-  /// refused, broken or timed-out connection, a failed handshake. So is told an
-  /// answer the app does not take, too large or one it could not finish reading.
+  /// The device has a network but the app could not reach the address or
+  /// finish reading its reply.
   unreachable,
+
+  tooLarge,
 
   /// The provider's server answered a `5xx`, a `408` or a `429`.
   providerDown,
@@ -133,6 +134,7 @@ class NoServers {
   /// [reason] where it is one that is kept and told beside the servers from
   /// before.
   RefusalReason? get refusalReason => switch (reason) {
+    NoServersReason.tooLarge => RefusalReason.tooLarge,
     NoServersReason.deviceLimit => RefusalReason.deviceLimit,
     NoServersReason.trafficUsed => RefusalReason.trafficUsed,
     NoServersReason.ended => RefusalReason.ended,
@@ -267,6 +269,7 @@ NoServers noServersIn({
 
   final traffic = metadata.userinfo;
   NoServersReason reasonWhen({required bool isSpent}) => switch (code) {
+    null when status is AnswerTooLarge => NoServersReason.tooLarge,
     null when status is InsecureRedirect => NoServersReason.insecureRedirect,
     null => offline ? NoServersReason.offline : NoServersReason.unreachable,
     >= 500 || 408 || 429 => NoServersReason.providerDown,

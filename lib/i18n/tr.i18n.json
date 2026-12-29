@@ -321,6 +321,7 @@
       "trafficUsed": "Trafik bitti",
       "resets": "Sıfırlanma $date",
       "noSubscription": "Bu bağlantıda abonelik yok",
+      "tooLarge": "Abonelik çok büyük",
       "insecureRedirect": "Bağlantı güvensiz http'ye yönlendiriyor",
       "unsupportedFormat": "Sunucu biçimi desteklenmiyor",
       "killSwitch": "Kill switch indirmeyi engelliyor",

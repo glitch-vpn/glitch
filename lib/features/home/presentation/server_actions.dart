@@ -376,7 +376,9 @@ Widget? watchUpdateWarning(
   switch (subscription.state) {
     case SubscriptionState.ok || SubscriptionState.paymentRequired:
       return null;
-    case SubscriptionState.transient when ref.watch(deviceOfflineProvider):
+    case SubscriptionState.transient
+        when subscription.noServers?.refusalReason != RefusalReason.tooLarge &&
+            ref.watch(deviceOfflineProvider):
       return onHome
           ? null
           : GlitchContentWarning(text: context.t.common.noInternet);
@@ -503,9 +505,16 @@ ToastContent _updateReport(
   Map<int, SubscriptionWithProvider>? subscriptions,
 ) {
   final translations = context.t;
+  final oversized = [
+    for (final MapEntry(:key, :value) in report.entries)
+      if (value.refusalReason == RefusalReason.tooLarge) key,
+  ];
   final failed = {
     for (final MapEntry(:key, :value) in report.entries)
-      if (value.fetchFailed && !value.offline) key: value,
+      if (value.fetchFailed &&
+          !value.offline &&
+          value.refusalReason != RefusalReason.tooLarge)
+        key: value,
   };
   final offline = report.values.any((answer) => answer.offline);
   final refused = report.values.expand((answer) => answer.refused);
@@ -519,6 +528,7 @@ ToastContent _updateReport(
               .toSet()
               .singleOrNull;
   final dismissed =
+      oversized.isEmpty &&
       failed.length == 1 &&
       failed.values.single.definitive &&
       refused.isEmpty &&
@@ -538,9 +548,12 @@ ToastContent _updateReport(
           ? null
           : translations.addConfig.rejected(count: refused.length);
   final routing = profile?.localized(translations);
+  final tooLarge =
+      oversized.isEmpty ? null : translations.subscription.noServers.tooLarge;
   final summary =
       [
         if (offline) translations.common.noInternet,
+        tooLarge,
         failure,
         rejected,
         routing,
@@ -555,19 +568,27 @@ ToastContent _updateReport(
     for (final MapEntry(:key, :value) in report.entries)
       if (value.isNotEmpty) key,
   ];
+  final oversizedNames = namesOf(oversized, summary);
   final names = namesOf(failed.keys, [
+    if (oversizedNames.isNotEmpty) oversizedNames,
     ...summary,
     if (unreadable.isNotEmpty && failed.isNotEmpty) '',
   ]);
-  final unread = namesOf(unreadable, [...summary, if (names.isNotEmpty) names]);
+  final unread = namesOf(unreadable, [
+    ...summary,
+    if (oversizedNames.isNotEmpty) oversizedNames,
+    if (names.isNotEmpty) names,
+  ]);
   return ToastContent(
     type:
-        offline || failed.isNotEmpty
+        offline || failed.isNotEmpty || oversized.isNotEmpty
             ? GlitchToastType.error
             : GlitchToastType.warning,
     title: dismissed && names.isNotEmpty ? names : null,
     message: [
       if (offline) translations.common.noInternet,
+      if (oversizedNames.isNotEmpty) oversizedNames,
+      if (tooLarge != null) tooLarge,
       if (names.isNotEmpty) names,
       if (failure != null) failure,
       if (unread.isNotEmpty && unread != names) unread,

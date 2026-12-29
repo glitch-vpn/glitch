@@ -24,6 +24,7 @@ void main() {
   test('each reason has the step that works from it', () {
     final steps = {
       NoServersReason.offline: isA<FetchAgain>(),
+      NoServersReason.tooLarge: isA<FetchAgain>(),
       NoServersReason.unreachable: isA<FetchAgain>(),
       NoServersReason.providerDown: isA<FetchAgain>(),
       NoServersReason.deviceLimit: opens(ProviderPage.account, _account),

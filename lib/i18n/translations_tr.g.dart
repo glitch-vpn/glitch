@@ -1225,6 +1225,7 @@ class _Translations$subscription$noServers$tr extends Translations$subscription$
 	@override String get trafficUsed => 'Trafik bitti';
 	@override String resets({required Object date}) => 'Sıfırlanma ${date}';
 	@override String get noSubscription => 'Bu bağlantıda abonelik yok';
+	@override String get tooLarge => 'Abonelik çok büyük';
 	@override String get insecureRedirect => 'Bağlantı güvensiz http\'ye yönlendiriyor';
 	@override String get unsupportedFormat => 'Sunucu biçimi desteklenmiyor';
 	@override String get killSwitch => 'Kill switch indirmeyi engelliyor';
@@ -2976,6 +2977,7 @@ extension on TranslationsTr {
 			'subscription.noServers.trafficUsed' => 'Trafik bitti',
 			'subscription.noServers.resets' => ({required Object date}) => 'Sıfırlanma ${date}',
 			'subscription.noServers.noSubscription' => 'Bu bağlantıda abonelik yok',
+			'subscription.noServers.tooLarge' => 'Abonelik çok büyük',
 			'subscription.noServers.insecureRedirect' => 'Bağlantı güvensiz http\'ye yönlendiriyor',
 			'subscription.noServers.unsupportedFormat' => 'Sunucu biçimi desteklenmiyor',
 			'subscription.noServers.killSwitch' => 'Kill switch indirmeyi engelliyor',
@@ -3245,9 +3247,9 @@ extension on TranslationsTr {
 			'settings.routing.entryKind.app' => 'Uygulama',
 			'settings.routing.entryKind.country' => 'Ülke',
 			'settings.routing.entryKind.ip' => 'IP adresi',
-			'settings.routing.entryStatus.ipOnly' => 'Yalnızca IP',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryStatus.ipOnly' => 'Yalnızca IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '${provider} kuralını geçersiz kılar',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android\'de desteklenmiyor',

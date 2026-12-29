@@ -346,7 +346,7 @@ void main() {
       store: NoServersStore(
         emptySubscription(
           NoServers(
-            NoServersReason.unreachable,
+            NoServersReason.tooLarge,
             failure: const FetchFailure(FetchFailureKind.tooLarge),
             nextTryAt: DateTime(2026, 8, 13, 13, 4).toUtc(),
           ),
@@ -354,6 +354,7 @@ void main() {
       ),
       clock: () => now,
     );
+    expect(find.text('Subscription is too large'), findsOneWidget);
     expect(
       find.text(
         _t.subscription.triedAtNext(time: '13:04', next: '13:04 13.08'),

@@ -1225,6 +1225,7 @@ class _Translations$subscription$noServers$zh extends Translations$subscription$
 	@override String get trafficUsed => '流量已用完';
 	@override String resets({required Object date}) => '${date} 重置';
 	@override String get noSubscription => '此链接下没有订阅';
+	@override String get tooLarge => '订阅过大';
 	@override String get insecureRedirect => '链接指向不安全的 http';
 	@override String get unsupportedFormat => '不支持的服务器格式';
 	@override String get killSwitch => '断网保护阻止了下载';
@@ -2974,6 +2975,7 @@ extension on TranslationsZh {
 			'subscription.noServers.trafficUsed' => '流量已用完',
 			'subscription.noServers.resets' => ({required Object date}) => '${date} 重置',
 			'subscription.noServers.noSubscription' => '此链接下没有订阅',
+			'subscription.noServers.tooLarge' => '订阅过大',
 			'subscription.noServers.insecureRedirect' => '链接指向不安全的 http',
 			'subscription.noServers.unsupportedFormat' => '不支持的服务器格式',
 			'subscription.noServers.killSwitch' => '断网保护阻止了下载',
@@ -3243,9 +3245,9 @@ extension on TranslationsZh {
 			'settings.routing.entryKind.app' => '应用',
 			'settings.routing.entryKind.country' => '国家/地区',
 			'settings.routing.entryKind.ip' => 'IP 地址',
-			'settings.routing.entryStatus.ipOnly' => '仅 IP',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryStatus.ipOnly' => '仅 IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '覆盖 ${provider} 的规则',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android 不支持',

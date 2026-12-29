@@ -41,6 +41,7 @@ String? supportAddressFor(
   return switch (reason) {
     NoServersReason.offline ||
     NoServersReason.unreachable ||
+    NoServersReason.tooLarge ||
     NoServersReason.providerDown ||
     NoServersReason.noSubscription => null,
     NoServersReason.deviceLimit ||
@@ -68,6 +69,7 @@ NoServersStep noServersStepFor(
   final pages = switch (reason) {
     NoServersReason.offline ||
     NoServersReason.unreachable ||
+    NoServersReason.tooLarge ||
     NoServersReason.providerDown => const <(ProviderPage, String?)>[],
     NoServersReason.refused ||
     NoServersReason.insecureRedirect ||

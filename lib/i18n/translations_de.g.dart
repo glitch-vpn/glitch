@@ -1240,6 +1240,7 @@ class _Translations$subscription$noServers$de extends Translations$subscription$
 	@override String get trafficUsed => 'Traffic aufgebraucht';
 	@override String resets({required Object date}) => 'Reset am ${date}';
 	@override String get noSubscription => 'Unter diesem Link gibt es kein Abo';
+	@override String get tooLarge => 'Abonnement zu groß';
 	@override String get insecureRedirect => 'Link führt zu unsicherem http';
 	@override String get unsupportedFormat => 'Falsches Serverformat';
 	@override String get killSwitch => 'Kill Switch blockiert Download';
@@ -2997,6 +2998,7 @@ extension on TranslationsDe {
 			'subscription.noServers.trafficUsed' => 'Traffic aufgebraucht',
 			'subscription.noServers.resets' => ({required Object date}) => 'Reset am ${date}',
 			'subscription.noServers.noSubscription' => 'Unter diesem Link gibt es kein Abo',
+			'subscription.noServers.tooLarge' => 'Abonnement zu groß',
 			'subscription.noServers.insecureRedirect' => 'Link führt zu unsicherem http',
 			'subscription.noServers.unsupportedFormat' => 'Falsches Serverformat',
 			'subscription.noServers.killSwitch' => 'Kill Switch blockiert Download',
@@ -3266,9 +3268,9 @@ extension on TranslationsDe {
 			'settings.routing.entryKind.app' => 'App',
 			'settings.routing.entryKind.country' => 'Land',
 			'settings.routing.entryKind.ip' => 'IP-Adresse',
-			'settings.routing.entryStatus.ipOnly' => 'Nur IP',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryStatus.ipOnly' => 'Nur IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Überschreibt die Regel von ${provider}',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Auf Android nicht unterstützt',

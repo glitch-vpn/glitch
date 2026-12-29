@@ -46,7 +46,8 @@ extension FetchFailureText on FetchFailure {
       FetchFailureKind.rejected => labels.rejected(status: code),
       FetchFailureKind.insecureRedirect =>
         t.subscription.noServers.insecureRedirect,
-      FetchFailureKind.tooLarge || FetchFailureKind.other => labels.other,
+      FetchFailureKind.tooLarge => t.subscription.noServers.tooLarge,
+      FetchFailureKind.other => labels.other,
     };
   }
 }
@@ -173,6 +174,7 @@ extension RoutingLinkRefusalText on RoutingLinkRefusal {
       RoutingRuleUnclassified(:final entry) => t.routingRules.entryInvalid(
         value: entry,
       ),
+      RoutingProfileTooLarge() => t.subscription.noServers.tooLarge,
       RoutingProfileMalformed() ||
       RoutingProfileEmpty() => t.routingLink.refused.profile,
     },

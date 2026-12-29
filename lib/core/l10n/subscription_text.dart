@@ -58,8 +58,8 @@ extension SubscriptionStateText on SubscriptionWithProvider {
       noServers?.isRefilledAt(now) ?? hasRefilled(refillAt, now);
 
   /// A specific answer explains why a list still stands where the refresh
-  /// state alone would say only that the update was refused. A link that leads
-  /// to plain `http` is told with no list too: trying again cannot help it.
+  /// state alone would say only that the update was refused. An oversized
+  /// answer and an insecure redirect explain an empty list too.
   NoServersWords? answerWords(
     Translations$subscription$en labels,
     DateTime now,
@@ -67,10 +67,15 @@ extension SubscriptionStateText on SubscriptionWithProvider {
     final answer = noServers;
     if (answer == null ||
         !answer.keepsServers &&
-            answer.reason != NoServersReason.insecureRedirect) {
+            answer.reason != NoServersReason.insecureRedirect &&
+            answer.reason != NoServersReason.tooLarge) {
       return null;
     }
     return switch (answer.reason) {
+      NoServersReason.tooLarge => (
+        title: labels.noServers.tooLarge,
+        detail: null,
+      ),
       NoServersReason.deviceLimit => (
         title: labels.noServers.deviceLimit,
         detail: null,

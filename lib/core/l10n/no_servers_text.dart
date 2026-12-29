@@ -28,6 +28,7 @@ NoServersWords noServersWords(
   final failure = noServers.failure;
   return switch (noServers.reasonAt(now)) {
     NoServersReason.offline => (title: t.common.noInternet, detail: null),
+    NoServersReason.tooLarge => (title: words.tooLarge, detail: null),
     NoServersReason.unreachable => (
       title: words.unreachable,
       detail: _joined([
@@ -114,6 +115,7 @@ String? _unreachableHost(Translations t, String? host, FetchFailure? failure) =>
 String refusedUpdateText(Translations t, RefusalReason? reason) {
   final words = t.subscription.noServers;
   return switch (reason) {
+    RefusalReason.tooLarge => words.tooLarge,
     RefusalReason.deviceLimit => words.deviceLimit,
     RefusalReason.trafficUsed => words.trafficUsed,
     RefusalReason.ended => words.expired,

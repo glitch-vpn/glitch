@@ -2227,6 +2227,9 @@ class Translations$subscription$noServers$en {
 	/// en: 'No subscription at this link'
 	String get noSubscription => 'No subscription at this link';
 
+	/// en: 'Subscription is too large'
+	String get tooLarge => 'Subscription is too large';
+
 	/// en: 'Link leads to insecure http'
 	String get insecureRedirect => 'Link leads to insecure http';
 
@@ -4926,6 +4929,7 @@ extension on Translations {
 			'subscription.noServers.trafficUsed' => 'Traffic used up',
 			'subscription.noServers.resets' => ({required Object date}) => 'Resets ${date}',
 			'subscription.noServers.noSubscription' => 'No subscription at this link',
+			'subscription.noServers.tooLarge' => 'Subscription is too large',
 			'subscription.noServers.insecureRedirect' => 'Link leads to insecure http',
 			'subscription.noServers.unsupportedFormat' => 'Unsupported server format',
 			'subscription.noServers.killSwitch' => 'Download blocked by Kill switch',
@@ -5195,9 +5199,9 @@ extension on Translations {
 			'settings.routing.entryKind.app' => 'App',
 			'settings.routing.entryKind.country' => 'Country',
 			'settings.routing.entryKind.ip' => 'IP address',
-			'settings.routing.entryStatus.ipOnly' => 'IP only',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryStatus.ipOnly' => 'IP only',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Overrides ${provider} rule',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Not supported on Android',
