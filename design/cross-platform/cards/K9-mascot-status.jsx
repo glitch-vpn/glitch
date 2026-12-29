@@ -68,7 +68,19 @@ function StatusWords({ state, mode = 'vpn', word = STATUS_WORD[state], linkState
   );
 }
 
-function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', mode = 'vpn', linkState, killSwitch = false, cause, word }) {
+// Windows only. The retry continues while traffic can leave outside the tunnel.
+const TUNNEL_GONE = 'VPN is off, connecting';
+
+function TunnelGoneStatus({ advanced = false }) {
+  return (
+    <span role="status" style={{ ...(advanced ? T.title : T.bodyS), display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%', color: 'var(--warning-fg)' }}>
+      <Icon name="warning" size={16} color="var(--warning-mark)" />
+      <span style={{ textWrap: 'balance' }}>{TUNNEL_GONE}</span>
+    </span>
+  );
+}
+
+function ConnectionStatus({ tunnelGone = false, layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', mode = 'vpn', linkState, killSwitch = false, cause, word }) {
   const why = causeOf(cause);
   const connected = state === 'connected' || state === 'switching';
   const mobile = layout === 'mobile';
@@ -77,12 +89,14 @@ function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location
   const holds = killSwitch && (state === 'disconnected' || state === 'error');
   const nameLine = holds && !named ? { display: 'flex', alignItems: 'center', justifyContent: 'center' } : undefined;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', flexShrink: 0, ...(why && mobile ? { boxSizing: 'border-box', maxWidth: '100%', minHeight: 76, padding: '0 var(--spacing-md)' } : null) }}>
-      <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <StatusWords state={state} mode={mode} linkState={linkState} word={word || causeWord(state, cause)} />
-        {mobile && (connected || (reconnecting && !why)) && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
-        {why && holds && <span style={{ marginLeft: 8, display: 'flex' }}><KillSwitchNote /></span>}
-      </span>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', flexShrink: 0, ...(tunnelGone ? { maxWidth: '100%' } : null), ...(why && mobile ? { boxSizing: 'border-box', maxWidth: '100%', minHeight: 76, padding: '0 var(--spacing-md)' } : null) }}>
+      {tunnelGone ? <TunnelGoneStatus /> : (
+        <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <StatusWords state={state} mode={mode} linkState={linkState} word={word || causeWord(state, cause)} />
+          {mobile && (connected || (reconnecting && !why)) && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
+          {why && holds && <span style={{ marginLeft: 8, display: 'flex' }}><KillSwitchNote /></span>}
+        </span>
+      )}
       {why && <CentredCause cause={why} />}
       {!why && <span style={{ ...T.headline, minHeight: 28, color: 'var(--fg)', ...nameLine }}>{named ? location : holds ? <KillSwitchNote /> : null}</span>}
       {!why && !mobile && holds && named && (
@@ -251,6 +265,8 @@ XP.specs.K9 = () => (
 );
 
 Object.assign(window, {
+  TUNNEL_GONE,
+  TunnelGoneStatus,
   ConnectionStatus,
   StatusWords,
   PROXY_NOT_RUNNING,

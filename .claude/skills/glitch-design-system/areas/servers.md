@@ -248,6 +248,8 @@ Step rules:
     `muted-fg`. Connect takes connecting's look: a yellow dog, a gold frame, the loader in the visor (Reduce motion: four bars at full height);
     Power Comet is a closed yellow contour and the warning-mark sign. K9's word tells reconnecting from connecting. A press disconnects and
     stops the attempts, as Stop does in LM24. Why, and what was rejected: the K9 rules.
+    When Windows has lost the tunnel itself and Kill switch is off, Home warns while it retries (proposal SS69, SP42,
+    `shell.md`), as does the tray (WS13, WS14, `settings.md`).
 26. **Home, Power Comet in motion** (B-0620, SM39–SM44). Outside Reduce motion, while connecting and reconnecting, a comet runs along the track:
     a round head, a tail of 120° fading toward its end, the contour's thickness, `warning-mark`; the sign is yellow. A lap of 1600 ms, even,
     clockwise; each entry starts at 12 o'clock and the tail grows out of the head. On Connected the comet runs on to 12 o'clock and speeds up

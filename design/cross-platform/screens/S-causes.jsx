@@ -1,4 +1,4 @@
-// Area: servers | SM92–SM94, SM96, SM97, SM99, SM100–SM102, SS61, SS62, SS65, SS66, SP40, SP41, LM51–LM53, LS26, TB56, TV200, TV202, TV203, WS9–WS12 · Why there is
+// Area: servers | SM92–SM94, SM96, SM97, SM99, SM100–SM102, SS61, SS62, SS65, SS66, SS69, SP40–SP42, LM51–LM53, LS26, TB56, TV200, TV202, TV203, WS9–WS14 · Why there is
 // no VPN, on every Home, in the tray and in Android's shade (K9 «The cause under the state»), and deleting the provider the session stands on.
 
 const PHONE_CALM = { fill: '36%', barColor: 'var(--accent-green)', trafficColor: 'var(--muted-fg)', traffic: '7.2 GB / 20 GB', note: 'refill 12.08', noteColor: 'var(--muted-fg)' };
@@ -47,6 +47,11 @@ Object.assign(XP.screens, {
   SM100: () => <CausePhone state="error" cause={german('server')} mascot={176} status={{ word: GERMAN_CAUSES.server.state }} />,
   SM101: () => <CausePhone state="reconnecting" cause={german('offline')} status={{ word: GERMAN_CAUSES.offline.state }} />,
   SM102: () => <SmallPhone><CausePhone state="error" mascot={151.9} statusFirst cause={german('server')} status={{ word: GERMAN_CAUSES.server.state }} /></SmallPhone>,
+
+  SS69: () => <CauseWindow state="reconnecting" tunnelGone />,
+  SP42: () => <AdvancedServerHome state="reconnecting" tunnelGone inUse="StreamGuard VPN" />,
+  WS13: () => <TrayCorner state="connecting" lit above={<TrayTooltip state="tunnelGone" />} />,
+  WS14: () => <TrayCorner state="connecting" lit above={<TrayMenu state="tunnelGone" hover="Disconnect" />} />,
 
   SS61: () => <CauseWindow state="reconnecting" cause="offline" />,
   SS62: () => <CauseWindow state="error" cause="server" />,

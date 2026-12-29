@@ -137,7 +137,7 @@ const DETAILS_STATUS = {
 // `cause`: why there is no VPN (K9-status-cause.jsx), in the place of the values, which say nothing without a session.
 // The copy button is 24 beside a label of 16: it takes 4 from the gap above it and 4 from the gap to the value, so the
 // addresses' cells are as tall as the others.
-function AdvancedDetails({ state = 'disconnected', killSwitch = false, mode = 'vpn', switchingTo, session = CONNECTED_DETAILS, ipv6 = CONNECTED_DETAILS.ipv6, cause }) {
+function AdvancedDetails({ tunnelGone = false, state = 'disconnected', killSwitch = false, mode = 'vpn', switchingTo, session = CONNECTED_DETAILS, ipv6 = CONNECTED_DETAILS.ipv6, cause }) {
   const why = causeOf(cause);
   const connected = state === 'connected' || state === 'switching';
   const held = state === 'reconnecting';
@@ -156,10 +156,12 @@ function AdvancedDetails({ state = 'disconnected', killSwitch = false, mode = 'v
   return (
     <div style={{ width: ADVANCED_COLUMN, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', flexShrink: 0 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px var(--spacing-md)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', minWidth: 0 }}>
-          <span style={{ width: 8, height: 8, borderRadius: 999, background: status.dot, opacity: 0.8, flexShrink: 0 }} />
-          <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{mode !== 'vpn' && state === 'disconnected' ? PROXY_NOT_RUNNING[mode] : state === 'switching' ? `${status.word} ${switchingTo}` : state === 'connected' ? d.place : causeWord(state, cause) || status.word}</span>
-        </div>
+        {tunnelGone ? <TunnelGoneStatus advanced /> : (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', minWidth: 0 }}>
+            <span style={{ width: 8, height: 8, borderRadius: 999, background: status.dot, opacity: 0.8, flexShrink: 0 }} />
+            <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{mode !== 'vpn' && state === 'disconnected' ? PROXY_NOT_RUNNING[mode] : state === 'switching' ? `${status.word} ${switchingTo}` : state === 'connected' ? d.place : causeWord(state, cause) || status.word}</span>
+          </div>
+        )}
         {holds && <KillSwitchNote />}
       </div>
       {why ? (

@@ -100,9 +100,9 @@ const TABLE_RULES = [SAMPLE_RULES[0], { ...SAMPLE_RULES[1], state: 'hover' }, IN
 // Routing in Advanced: the groups column (Catch All and FakeIp over the ordered groups, `selected`
 // chosen), the selected group's head and rows, and 24 under them its Rules section. `menu` is the group's
 // ⋮, `profile` a provider's profile state.
-function AdvancedRoutingTab({ view = 'table', rows = TABLE_RULES, picked = 0, filters, selected = 'mine', menu = null, profile, geoFiles, scrolled = null }) {
+function AdvancedRoutingTab({ groups, catchAll, fakeIp, view = 'table', rows = TABLE_RULES, picked = 0, filters, selected = 'mine', menu = null, profile, geoFiles, scrolled = null }) {
   return (
-    <GroupsTab groups={<OrderedGroupsList selected={selected} />} scrolled={scrolled}>
+    <GroupsTab groups={<OrderedGroupsList groups={groups} selected={selected} catchAll={catchAll} fakeIp={fakeIp} />} scrolled={scrolled}>
       <AdvancedGroupHead group={groupById(selected)} menu={menu} profile={profile} geoFiles={geoFiles} />
       <div style={{ marginTop: 'var(--spacing-sm)' }}>
         <RulesCard view={view} rows={rows} selected={picked} filters={filters} />
