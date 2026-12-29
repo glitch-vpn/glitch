@@ -156,8 +156,10 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   and the new address an answer named or a permanent redirect to another host led to
   (`https` only, the same `x-hwid`), at each update until it gives servers or the provider withdraws it,
   name lookups by the system's
-  or the session's resolvers, and by 1.1.1.1 (on Android and Windows under mihomo 8.8.8.8 too, and 2606:4700:4700::1111
-  where the session's WireGuard tunnel carries IPv6 only) where a session names none, the core's probes (liveness, a balancer's health check, ping) to the user's
+  or the session's resolvers, and by 1.1.1.1 (8.8.8.8 too under mihomo on Android and Windows, or under Xray
+  when the device's DNS gives no address, and 2606:4700:4700::1111 where the session's WireGuard tunnel carries
+  IPv6 only) where a session names none, a request outside the VPN to the DNS server a link names for its
+  ECH key, giving the name the key belongs to, the core's probes (liveness, a balancer's health check, ping) to the user's
   ping address, by default Google's generate_204, the routing profile at an address a subscription
   named in its own answer (`autorouting`, held to that subscription's transport), geo databases from
   addresses the user can change, or that an enabled provider's routing profile (held to the same
