@@ -12,15 +12,23 @@ import '../../tool/fake_provider/vless_server.dart';
 import '../support/another_program.dart';
 
 /// The app under test, `flutter build apk --release -P outlives=true`: a release
-/// build of this tree with an id of its own. The job puts it at [_apk].
+/// build of this tree with an id of its own. The job puts it at [installedApk].
 const installedApp = 'io.github.glitchvpn.glitch.outlives';
-const _apk = '/data/local/tmp/outlives.apk';
+const installedApk = '/data/local/tmp/outlives.apk';
 const _tile = '$installedApp/io.github.glitchvpn.glitch.QuickTileService';
 const _shade = 'com.android.systemui';
 
 /// Android restarts a service a second after its process ended, or ten where
 /// another of its restarts was close.
 const _patience = Duration(seconds: 15);
+
+/// A few rounds of the slowest emulator's shade. A check that installs the app
+/// first still ends with its own words, inside its two minutes.
+const _shadePatience = Duration(seconds: 40);
+
+/// The log on a press of the tile: the app acts on it, or Android dropped it.
+final _heard = RegExp('ACTION_QUICK_START |ACTION_DISCONNECT received');
+const _dropped = 'click on non-listening state';
 
 /// What a person or Android does to an installed app, from another package, so
 /// that [body] goes on when the app's process has ended. The app has one server
@@ -71,8 +79,11 @@ class InstalledGlitch {
     if (!consent.contains('allow')) await _install();
     await stop();
     addTearDown(stop);
-    _began = (await runInAndroid("date '+%m-%d %H:%M:%S.%N'")).trim();
+    _began = await _now();
   }
+
+  Future<String> _now() async =>
+      (await runInAndroid("date '+%m-%d %H:%M:%S.%N'")).trim();
 
   /// Android then also forgets the app's last crash and the link that opened it.
   Future<void> stop() => runInAndroid('am force-stop $installedApp');
@@ -81,7 +92,7 @@ class InstalledGlitch {
   /// consents given. The VPN's is the last, and says that all of it is there.
   Future<void> _install() async {
     await runInAndroid('pm uninstall $installedApp');
-    expect(await runInAndroid('pm install $_apk'), contains('Success'));
+    expect(await runInAndroid('pm install $installedApk'), contains('Success'));
     await addSubscriptionFromLink();
     await press(t.common.next);
     await press(t.onboarding.mode.advanced);
@@ -146,15 +157,6 @@ class InstalledGlitch {
     await runInAndroid('input keyevent KEYCODE_HOME');
   }
 
-  /// The row is a switch, and stays on: the app then connects as it opens.
-  Future<void> turnOnStartAutomatically() async {
-    await open();
-    await openSettings(t.settings.tab.connection);
-    await tap(_row(t.settings.autostart.title));
-    await press(t.accessibility.back);
-    await press(t.navigation.home);
-  }
-
   /// The shade stays closed: Android holds on to a tile it has shown, and starts
   /// the app for it again a second after its process ended.
   Future<void> putTileInShade() async {
@@ -169,7 +171,21 @@ class InstalledGlitch {
     words,
   );
 
-  Future<void> pressTile() => runInAndroid('cmd statusbar click-tile $_tile');
+  /// Android drops a press while it starts the tile's service again, and says
+  /// so. Only then is it made again: a second press that is heard disconnects.
+  Future<void> pressTile() async {
+    for (var press = 1; press <= 3; press++) {
+      final log = "logcat -d -T '${await _now()}' -s GlitchVpnService";
+      await runInAndroid('cmd statusbar click-tile $_tile');
+      final said = await _until(
+        () => runInAndroid('$log TileLifecycleManager'),
+        (said) => said.contains(_heard) || said.contains(_dropped),
+      );
+      if (said.contains(_heard)) return;
+      if (!said.contains(_dropped)) break;
+    }
+    fail('The press on the tile was never heard');
+  }
 
   /// Leaves the app, and ends it as Android does for the memory.
   Future<void> endInBackground() => runInAndroid(
@@ -189,7 +205,7 @@ class InstalledGlitch {
     );
     final waited = Stopwatch()..start();
     do {
-      if (waited.elapsed > _patience) fail('Disconnect was never heard');
+      if (waited.elapsed > _shadePatience) fail('Disconnect was never heard');
       await runInAndroid('cmd statusbar expand-notifications');
       final folded = (await _views(button)).isEmpty;
       await (folded ? _unfoldNotification(title ?? t.appName) : tap(button));
@@ -197,7 +213,9 @@ class InstalledGlitch {
     } while ((await logged('action=.*ACTION_DISCONNECT ')).isEmpty);
   }
 
-  /// The button that unfolds a notification stands beside its title.
+  /// The button that unfolds a notification stands beside its title, and folds
+  /// it again once unfolded. The shade can be unreadable for a moment, so that
+  /// Disconnect was not found in a notification that already shows it.
   Future<void> _unfoldNotification(String title) async {
     final titles = await _views(
       AndroidSelector(textStartsWith: title, applicationPackage: _shade),
@@ -209,7 +227,9 @@ class InstalledGlitch {
     final heights = titles.map((title) => title.visibleCenter.y);
     num apart(AndroidNativeView button) =>
         heights.map((height) => (height - button.visibleCenter.y).abs()).min;
-    await _tapAt(minBy(buttons, apart)!.visibleCenter);
+    final nearest = minBy(buttons, apart)!;
+    if (nearest.contentDescription == 'Collapse') return;
+    await _tapAt(nearest.visibleCenter);
   }
 
   /// The app's notifications in the shade, once there are [settleAt].
@@ -220,34 +240,10 @@ class InstalledGlitch {
     (shown) => shown == settleAt,
   );
 
-  /// Android can ask about a crash, and keeps the process until it is answered.
-  Future<void> crash() => _endsProcess(
-    'settings put global hide_error_dialogs 1; am crash $installedApp',
-  );
-
-  /// Installs the same build again, as Android installs an update.
-  Future<void> update() => _endsProcess('pm install -r $_apk');
-
-  Future<void> _endsProcess(String command) async {
-    final said = await runInAndroid('''
-old=\$(pidof $installedApp)
-$command
-for i in \$(seq 100); do
-  [ -n "\$old" ] && [ "\$(pidof $installedApp)" = "\$old" ] || { echo ended; exit; }
-  sleep 0.1
-done''');
-    expect(said, contains('ended'), reason: 'the process ends');
-  }
-
   /// Android's networks that are a VPN, once there is none.
   Future<String> vpnNetworks() => _until(
     () => runInAndroid("dumpsys connectivity | grep 'VPN CONNECTED'"),
     (networks) => networks.isEmpty,
-  );
-
-  /// The restarts of the VPN's service that Android has put down.
-  Future<String> vpnRestarts() => logged(
-    'Scheduling restart of crashed service $installedApp/.*GlitchVpnService',
   );
 
   /// What Android's log holds of [words] since the check began.
