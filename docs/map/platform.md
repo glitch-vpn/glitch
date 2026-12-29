@@ -170,6 +170,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   The same channel's `osRelease` answers `Build.VERSION.RELEASE`: a diagnostics report's `os` is `Android <release>`,
   not `Platform.operatingSystemVersion`, which on Android is the kernel's string and names the firmware build
   (`lib/features/diagnostics/application/os_description.dart`).
+- On Android 13 and later `MainActivity` turns off screenshots for Recents on each creation,
+  including a launch under a disguise. The user's own screenshots still work.
 - Launcher identities are the three aliases under `${applicationId}.launcher.*`, targeting the enabled
   `MainActivity`; the activity keeps the deep-link filter and has no launcher filter. The native
   `LauncherDisguise` channel (`io.github.glitchvpn/launcher`) answers `getIdentity` and `setIdentity` with

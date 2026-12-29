@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +21,26 @@ void main() {
   tearDown(() {
     debugDefaultTargetPlatformOverride = null;
     messenger.setMockMethodCallHandler(channel, null);
+  });
+
+  test('every launch on Android 13 and later opts out of Recents snapshots', () {
+    final activity =
+        File(
+          'android/app/src/main/kotlin/io/github/glitchvpn/glitch/MainActivity.kt',
+        ).readAsStringSync();
+    final creation =
+        activity.split('override fun onCreate(').last.split('\n    }').first;
+    expect(
+      creation,
+      matches(
+        RegExp(
+          r'super\.onCreate\(savedInstanceState\)\s+'
+          r'if \(Build\.VERSION\.SDK_INT >= Build\.VERSION_CODES\.TIRAMISU\) \{\s+'
+          r'setRecentsScreenshotEnabled\(false\)',
+        ),
+      ),
+    );
+    expect(activity, isNot(contains('FLAG_SECURE')));
   });
 
   test('read asks Android for the persisted identity', () async {
