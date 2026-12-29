@@ -43,8 +43,8 @@ const _pageOfServer = '203.0.113.1';
 /// on with Connect on launch and Kill switch, or System proxy is chosen.
 ///
 /// Arguments: a [ConnectionMode]'s name, an [EngineMode]'s, the file that says
-/// how it went, and `open` for a VPN without Kill switch, `told`, or the address
-/// of one more subscription. Once the VPN is on, it uses and pings the server that
+/// how it went, and any of `open` for a VPN without Kill switch, `told`, and the
+/// address of one more subscription. Once the VPN is on, it uses and pings the server that
 /// comes in a file beside that one, since no other program presses Ping here; with
 /// `told` or that subscription it does what [_doAsTold] reads instead.
 Future<void> main(List<String> arguments) async {
@@ -130,6 +130,10 @@ Future<void> _do(
   final killSwitch = container.read(windowsKillSwitchProvider.notifier);
   switch (words) {
     case ['connect']:
+      _done(await home.connect());
+    case ['connect', final engine]:
+      final settings = container.read(settingsRepositoryProvider);
+      _done(await settings.setEngineMode(EngineMode.values.byName(engine)));
       _done(await home.connect());
     case ['connect', final engine, final link]:
       final settings = container.read(settingsRepositoryProvider);

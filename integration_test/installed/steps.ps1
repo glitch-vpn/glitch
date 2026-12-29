@@ -65,13 +65,13 @@ function Measure-Filters {
   netsh wfp show state file="$records\filters.xml" | Should -Not -BeNullOrEmpty
   @(Select-String "$records\filters.xml" -Pattern Glitch, 6c1c7b00-0179-4a6e).Count
 }
-# Every packet of the PC, while client.cs keeps asking the internet for something. What was open already is written down.
-function Start-Capture([string]$Name) {
+# Every packet of the PC, while client.cs keeps asking the internet for something unless $Quiet. What was open already is written down.
+function Start-Capture([string]$Name, [switch]$Quiet) {
   $script:adapters = ((Get-NetAdapter | Where-Object Status -EQ Up).MacAddress -replace '-') -join ','
   pktmon start --capture --comp nics --pkt-size 512 --file-name "$records\$Name.etl" | Out-Null
   Get-NetTCPConnection | ForEach-Object { "$($_.LocalPort) $($_.RemoteAddress) $($_.RemotePort)" } | Set-Content "$records\$Name-open-before.txt"
   Remove-Item "$records\stop" -ErrorAction Ignore; Clear-DnsClientCache
-  Start-Process "$built\client.exe" "`"$records\$Name.log`" `"$records\stop`""
+  if (-not $Quiet) { Start-Process "$built\client.exe" "`"$records\$Name.log`" `"$records\stop`"" }
 }
 function Stop-Capture([string]$Name) { New-Item "$records\stop"; pktmon stop; pktmon etl2pcap "$records\$Name.etl" --out "$records\$Name.pcapng" }
 # What left the PC past the VPN between two moments, but for $Direct, which seed.dart's rule sends directly. $LASTEXITCODE is 1 when anything did.

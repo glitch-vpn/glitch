@@ -256,7 +256,14 @@ keeps the capture and converts it even if the checks stop early.
 After those checks, a server given by a name connects on each engine with Kill switch on, where the adapter's
 only DNS server is a program on the PC and where the network's gives a
 false address first: the runner takes the addresses of `a.root-servers.net` and of `8.8.8.8`, and `named_server.dart`
-listens at both. The capture runs from before Kill switch goes on
+listens at both.
+
+Then, with Kill switch off, what was open before Connect is watched on each engine: `older_connections.py` keeps a TCP connection
+and a connected UDP socket to 1.1.1.1 and one connection to the local network. Within 4 seconds of Connected nothing more
+of the first two leaves by the adapter and each goes on through the VPN, the local one never breaks, and after Disconnect
+the UDP port reaches the internet again.
+
+On each engine with Kill switch on, the capture runs from before the switch goes on
 until after the uninstall, and `tool/qa/kill_switch/leaks.py` says what counts as a leak. `seed.dart` beside the
 checks is the copy a person already uses, with a rule that sends the runner's own way to GitHub directly: GitHub
 cancels a job whose runner is out of reach for over a minute, so a check keeps the VPN off for less than that.

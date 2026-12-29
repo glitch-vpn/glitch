@@ -364,6 +364,75 @@ Describe 'A server given by a name, with Kill switch on' {
   }
 }
 
+# Windows leaves an open connection on the adapter it was opened on. The far end is on the internet, where the other captures look
+# too: a packet to an address of the PC's own never reaches the adapter, and a route to a made-up one would win over the tunnel's.
+Describe 'What was open before Connect, with Kill switch off' {
+  BeforeAll {
+    $script:own = (Get-NetIPAddress -InterfaceIndex $ethernet -AddressFamily IPv4).IPAddress
+    function Disconnect-Open {
+      Tell-Glitch disconnect
+      Wait-Shown ' disconnected, open,' 10
+      Wait-Until { (Find-NetRoute -RemoteIPAddress 1.1.1.1 | Select-Object -First 1).InterfaceIndex -eq $ethernet } 5 | Should -BeTrue
+    }
+    function Measure-AskedOfServer { @(Select-String "$records\server.log" -Pattern '^Harbor 01 was asked for 1\.1\.1\.1:80$').Count }
+
+    Install-Glitch seed-setup
+    Start-Seed $glitch vpn xray 'open told' older
+    Wait-Until { (Open-Page) -eq $page } 15 | Should -BeTrue
+    Disconnect-Open
+  }
+
+  It 'goes on through the VPN on <_>, the local network is left alone, and nothing is in the way after Disconnect' -ForEach xray, mihomo {
+    $name = "older-$_"
+    $log = "$records\$name.txt"
+    $stop = "$records\$name.stop"
+    Start-Capture $name -Quiet
+    $opening = Get-Date
+    $program = Start-Process python "-u `"$PSScriptRoot\older_connections.py`" $own `"$stop`"" -PassThru -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError "$records\$name-errors.txt"
+    try {
+      foreach ($kept in 'tcp', 'udp', 'local') {
+        Wait-Until { Select-String $log -Pattern " $kept answered$" } 10 | Should -BeTrue -Because "$kept is answered before Connect"
+      }
+      $askedBefore = Measure-AskedOfServer
+      $connecting = Tell-Glitch "connect $_"
+      $settled = (Wait-Shown ' connected, open,' 20).AddSeconds(4)
+      Start-Sleep -Seconds 8
+      $asked = Measure-AskedOfServer
+      $disconnecting = Get-Date
+      Disconnect-Open
+      $disconnected = Get-Date
+      New-Item $stop
+      $program.WaitForExit(15000) | Should -BeTrue
+    } finally { if (-not $program.HasExited) { Stop-Process -InputObject $program } }
+    Stop-Capture $name
+    $said = Get-Content $log
+
+    # The capture sees both sockets before the VPN, and still sees what leaves after it.
+    $before = Read-Leaks $name $opening $connecting
+    $before | Should -Match 'LEAK 1\.1\.1\.1 tcp 80 '
+    $before | Should -Match 'LEAK 1\.1\.1\.1 udp 443 '
+    Read-Leaks $name $settled $disconnecting | Should -Not -Match 'LEAK 1\.1\.1\.1 (tcp 80|udp 443) '
+    Read-Leaks $name $disconnected (Get-Date) | Should -Match 'LEAK 1\.1\.1\.1 udp 443 '
+
+    foreach ($kept in 'tcp', 'udp') {
+      $first, $next = @($said -match " $kept opened from ") -replace '.* '
+      $first | Should -Be $own
+      @($next)[0] | Should -Not -BeNullOrEmpty -Because "$kept is opened again: $($said | Out-String)"
+      @($next)[0] | Should -Not -Be $own
+    }
+    $asked | Should -BeGreaterThan $askedBefore
+    $said -match ' local broke ' | Should -BeNullOrEmpty
+    $said | Where-Object { $_ -like '* local answered' -and $_ -gt ('{0:HH:mm:ss.fff}' -f $settled) } | Should -Not -BeNullOrEmpty
+    $said[-1] | Should -BeLike '* again answered'
+  }
+
+  AfterAll {
+    Stop-Process -Name glitch -Force -ErrorAction Ignore
+    Uninstall-Glitch
+    Remove-Item "$env:APPDATA\app.glitch.vpn", "$env:LOCALAPPDATA\app.glitch.vpn" -Recurse -Force
+  }
+}
+
 Describe 'The VPN on <_> with Kill switch on' -ForEach xray, mihomo {
   BeforeAll {
     $script:capture = "kill-switch-$_"
