@@ -86,12 +86,12 @@ void main() {
   outlives('The VPN comes back after a crash with one notification, and stays '
       'off after a second crash right then', (glitch) async {
     await glitch.connect();
-    await glitch.crash();
+    await _crash();
     expect(await glitch.siteOpens(), glitch.server.page);
     expect(await glitch.notifications(settleAt: 1), 1);
-    expect(await glitch.vpnRestarts(), isNotEmpty);
+    expect(await _vpnRestarts(glitch), isNotEmpty);
 
-    await glitch.crash();
+    await _crash();
     await glitch.waitFor(
       "logcat -d | grep -o 'a restart that did not last: stopping'",
       'stopping',
@@ -111,7 +111,7 @@ void main() {
       await glitch.stop();
       await _showTile(glitch);
       await glitch.connect();
-      await glitch.crash();
+      await _crash();
       expect(await glitch.siteOpens(), glitch.server.page, reason: '#$crash');
       final starts = await glitch.logged('Start proc .*glitch.outlives/');
       final last = starts.trim().split('\n').last;
@@ -126,10 +126,10 @@ void main() {
     await glitch.connect();
     await glitch.disconnectInNotification();
     expect(await glitch.siteCloses(), isNull);
-    await glitch.crash();
+    await _crash();
     await glitch.open();
     await glitch.see(t.home.status.notConnected);
-    expect(await glitch.vpnRestarts(), isEmpty);
+    expect(await _vpnRestarts(glitch), isEmpty);
     expect(await glitch.siteCloses(), isNull);
   });
 
@@ -179,9 +179,9 @@ void main() {
   outlives('An update over a connected app keeps its servers and the VPN', (
     glitch,
   ) async {
-    await glitch.turnOnStartAutomatically();
+    await _turnOnStartAutomatically(glitch);
     await glitch.connect();
-    await glitch.update();
+    await _update();
     expect(await glitch.siteOpens(), glitch.server.page);
     await glitch.open();
     await glitch.see(t.connectionInfo.state.connected);
@@ -197,7 +197,7 @@ void main() {
     );
     await glitch.tap(AndroidSelector(text: 'Always-on VPN'));
     expect(await glitch.siteOpens(), glitch.server.page);
-    await glitch.update();
+    await _update();
     expect(await glitch.siteOpens(), glitch.server.page);
   });
 }
@@ -217,6 +217,44 @@ Future<void> _showTile(InstalledGlitch glitch) async {
     'dumpsys activity services $installedApp',
     'QuickTileService',
   );
+}
+
+/// Android can ask about a crash, and keeps the process until it is answered.
+Future<void> _crash() => _endsProcess(
+  'settings put global hide_error_dialogs 1; am crash $installedApp',
+);
+
+/// Installs the same build again, as Android installs an update.
+Future<void> _update() => _endsProcess('pm install -r $installedApk');
+
+Future<void> _endsProcess(String command) async {
+  final said = await runInAndroid('''
+old=\$(pidof $installedApp)
+$command
+for i in \$(seq 100); do
+  [ -n "\$old" ] && [ "\$(pidof $installedApp)" = "\$old" ] || { echo ended; exit; }
+  sleep 0.1
+done''');
+  expect(said, contains('ended'), reason: 'the process ends');
+}
+
+/// The restarts of the VPN's service that Android has put down.
+Future<String> _vpnRestarts(InstalledGlitch glitch) => glitch.logged(
+  'Scheduling restart of crashed service $installedApp/.*GlitchVpnService',
+);
+
+/// The row is a switch, and stays on: the app then connects as it opens.
+Future<void> _turnOnStartAutomatically(InstalledGlitch glitch) async {
+  await glitch.open();
+  await glitch.openSettings(t.settings.tab.connection);
+  await glitch.tap(
+    AndroidSelector(
+      contentDescriptionStartsWith: t.settings.autostart.title,
+      applicationPackage: installedApp,
+    ),
+  );
+  await glitch.press(t.accessibility.back);
+  await glitch.press(t.navigation.home);
 }
 
 /// Android lists every app's, whichever it is asked for.
