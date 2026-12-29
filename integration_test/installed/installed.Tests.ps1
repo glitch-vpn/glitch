@@ -13,6 +13,11 @@ BeforeAll {
   New-NetIPAddress 2001:db8::2 -InterfaceIndex $ethernet -PrefixLength 64 -DefaultGateway 2001:db8::1 | Out-Null
   New-NetNeighbor 2001:db8::1 -InterfaceIndex $ethernet -LinkLayerAddress 12-34-56-78-9a-bc | Out-Null
 
+  # Windows raises an administrator without asking, whatever the PC had: no check can answer its window.
+  $script:policy = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+  $script:consent = (Get-ItemProperty $policy).ConsentPromptBehaviorAdmin
+  Set-ItemProperty $policy ConsentPromptBehaviorAdmin 0
+
   Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
   Add-Type -Namespace Tray -Name Native -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr place, IntPtr what);
@@ -58,6 +63,8 @@ BeforeAll {
   function Read-Shown { Get-Content "$seeded.seen" | Select-Object -Skip $told }
   function Disconnect-Glitch { Tell-Glitch disconnect; Wait-Shown ' disconnected, closed,' 10 }
 }
+
+AfterAll { Set-ItemProperty $policy ConsentPromptBehaviorAdmin $consent }
 
 # First, while the app has no data: with some the window mostly draws even where a second start breaks it.
 Describe 'The first start, pressed twice' {
@@ -492,7 +499,8 @@ Describe 'The VPN on <_> with Kill switch on' -ForEach xray, mihomo {
     Wait-Until { (Open-Page) -eq $page } 15 | Should -BeTrue
   }
 
-  # Windows asks for an administrator then, and GitHub's answers by itself. The person's own answer is theirs to see.
+  # The app needs an administrator then, whom the checks have Windows raise without asking. A person's own answer to
+  # that window is theirs to see.
   It 'comes back on Connect when its service is disabled in Windows, and not by a start of the app' -Skip:($_ -eq 'mihomo') {
     Stop-Glitch
     sc.exe config GlitchVpnCore start= disabled | Out-Null
