@@ -259,6 +259,7 @@ class _ConnectSection extends ConsumerWidget {
           collecting: collecting,
           still: collecting && ref.watch(reduceMotionProvider),
           status: statusLine.status,
+          tunnelGone: statusLine.tunnelGone,
           cause: cause,
           modeWord: statusLine.modeWord,
           address: statusLine.address,

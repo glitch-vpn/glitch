@@ -80,6 +80,7 @@
     "state": {
       "connected": "Conectado",
       "connecting": "Conectando",
+      "tunnelGone": "VPN desactivada, conectando",
       "reconnecting": "Reconectando",
       "disconnecting": "Desconectando",
       "disconnected": "Desconectado",

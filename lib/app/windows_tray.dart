@@ -93,6 +93,7 @@ TrayMenu trayMenu(
   ConnectSteps steps = const {},
   ConnectStep? serverStep,
   bool holdsTraffic = false,
+  bool tunnelGone = false,
   ConnectionMode mode = ConnectionMode.vpn,
   int? proxyPort,
 }) {
@@ -115,6 +116,12 @@ TrayMenu trayMenu(
           )
           : words.status.connected(server: server);
   final (icon, status, disconnects, enabled) = switch (phase) {
+    ConnectionPhase.connecting when tunnelGone => (
+      WindowsTrayIcon.connecting,
+      translations.connectionInfo.state.tunnelGone,
+      true,
+      true,
+    ),
     ConnectionPhase.connected when cause is NoNetwork => (
       WindowsTrayIcon.connecting,
       translations.home.status.waitingForNetwork,
@@ -348,6 +355,7 @@ class _WindowsTray {
     required String title,
     required String body,
     bool aboutConnection = true,
+    bool tunnelGone = false,
     bool connects = false,
   }) async {
     _noticeAboutConnection = aboutConnection;
@@ -355,6 +363,7 @@ class _WindowsTray {
           'title': title,
           'body': body,
           'connects': connects,
+          if (tunnelGone) 'tunnelGone': true,
         }) ??
         false;
   }
@@ -396,6 +405,31 @@ class _WindowsTray {
   Future<void> _noticeNeedsAdministrator() async {
     if (!_ref.mounted || _ref.read(appOnScreenProvider)()) return;
     await _showNotice(title: '', body: t.tray.signInNeedsAdministrator);
+  }
+
+  void _onTunnelGone(bool gone) {
+    _refresh();
+    if (gone) {
+      if (_ref.read(serviceResumeProvider) == ServiceResumeState.notBack ||
+          _ref.read(appOnScreenProvider)()) {
+        return;
+      }
+      unawaited(
+        _reportErrors(
+          () => _showNotice(
+            title: t.appName,
+            body: t.connectionInfo.state.tunnelGone,
+            tunnelGone: true,
+          ),
+        ),
+      );
+    } else {
+      unawaited(
+        _reportErrors(
+          () => windowsTrayChannel.invokeMethod<void>('dismissTunnelNotice'),
+        ),
+      );
+    }
   }
 
   /// A window out of sight shows nobody that a session ended unasked.
@@ -512,6 +546,9 @@ class _WindowsTray {
       await windowsTrayChannel.invokeMethod<void>('listenForWindowClose');
       _language = LocaleSettings.getLocaleStream().listen((_) => _refresh());
       _ref.listen(trayConnectionProvider, (_, _) => _refresh());
+      _ref.listen(tunnelGoneProvider, (previous, gone) {
+        if (gone || previous == true) _onTunnelGone(gone);
+      }, fireImmediately: true);
       _ref.listen(serverGroupsProvider(), weak: true, (_, _) {
         if (_ref.read(connectCauseProvider) case FailedConnect(
           step: ConnectStep.changeServer,
@@ -581,6 +618,7 @@ class _WindowsTray {
               ).step
               : null,
       holdsTraffic: holdsTraffic,
+      tunnelGone: _ref.read(tunnelGoneProvider),
       mode: _ref.read(statusModeProvider),
       proxyPort: _ref.read(runningProxyProvider)?.port,
     );

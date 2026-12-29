@@ -34,6 +34,7 @@ class WindowsTray {
   bool action_disconnects_ = false;
   // Set by the latest notice: a press on it connects instead of opening.
   bool notice_connects_ = false;
+  bool tunnel_notice_ = false;
   int icon_state_ = 0;
   std::wstring tooltip_;
   std::wstring kill_switch_holds_;

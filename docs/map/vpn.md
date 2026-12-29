@@ -190,15 +190,16 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
 - **A tunnel that is lost ends its session** (Windows). The core reads the routes its tunnel put on the adapter every
   2 s; two reads in a row that miss one (the adapter disabled, `route -f`, a route deleted) end the session with the
   status `error` and the reason `[<engine>] Tunnel lost: …`. The kill switch stays as it was. `ServiceResume` makes
-  one attempt to connect again at once, as after a lost service, with no administrator prompt, and Home says
-  Reconnecting; the core makes an adapter that Windows removed, disabled or gave another id anew on every start. The
-  loss is told only when it comes again within a minute of an attempt, so somebody who keeps disabling the adapter is
-  not fought; what an attempt itself fails on is told as that failure, and one that has nothing to start (a stored
+  one attempt to connect again at once, as after a lost service, with no administrator prompt. On every start the core
+  recreates an adapter that Windows removed, disabled or gave another id. The error is shown only when the loss
+  repeats within a minute of an attempt, so the app leaves a deliberately disabled adapter alone. An attempt that
+  fails shows its own failure. One that has nothing to start (a stored
   proxy mode, nothing chosen) tells the loss. A start under way when the tunnel goes, or
   a pick made during the attempt, goes first: the attempt follows, on the server picked last, only where that start
   ended with no session and no reason of its own. A start or an attempt with no
-  answer in 45 s reads Connecting, and the loss is told once it ends with nothing. Neither a lost tunnel nor a lost service is connected again after a Disconnect: however late
-  the loss is heard, it is not told and Home reads Not connected (`connectionPhase`). Nor is a session that another
+  answer in 45 s keeps its connecting status until it ends. If it ends without a session or a failure of its own,
+  the loss is shown. Neither a lost tunnel nor a lost service is connected
+  again after a Disconnect. However late the loss is heard, it is not told and Home reads Not connected (`connectionPhase`). Nor is a session that another
   copy of the app started, which is one with no record here (`ActiveConnection.sessionIsOwn`).
   The reason is `EngineRefusalKind.tunnelLost`
   only for a session known to have been up: for a start that has not connected, and for an interface that attached
@@ -209,11 +210,14 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   `ServiceResume` (`lib/data/vpn/service_resume.dart`) asks Home for a VPN-only start when the service is
   back. Home checks the stored mode after restoring the selection and uses that same mode to start the
   session. A proxy runs in the app, so the service coming back never starts one. While it waits,
-  `connectionPhase` reads connecting and `linkLostProvider` true, so Home says Reconnecting. Once a second it reads
+  `connectionPhase` reads connecting and `linkLostProvider` true. During either recovery Home and the tray say
+  «Reconnecting» with the kill switch on and «VPN is off, connecting» with it off. In the latter case a hidden
+  window raises the same words in a tray notice at once and withdraws it when that status goes away. Once a second it reads
   `WindowsServicePresence`; with the service running it makes one attempt at a time, the stored selection with
   `allowElevation: false`, so no administrator prompt. A service gone again (`ServiceNotRunning`) is waited for
   further; an attempt refused over a session that is up ends it in silence, and any other failure ends it and is told
-  once. After 45 seconds the phase is the error, told once, and it goes on asking every five seconds. Connect,
+  once. After 45 seconds the phase is the error, told once, and it goes on asking every five seconds. When the
+  service returns after that, Home and the tray update their status without another connecting notice. Connect,
   Disconnect, a reconnect, a quit, another VPN and a fallback to a selection nobody picked end it (`end()`); a pick
   does not, and is what the next attempt connects. `end()` also cancels an attempt still preparing: every connect
   takes the cancellation count before its first wait and checks it before `VpnService.connect`.

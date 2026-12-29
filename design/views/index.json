@@ -4284,6 +4284,13 @@
         "light": "test/golden/goldens/home_cause_sp41_light.png"
       }
     },
+    "SP42": {
+      "status": "built test/golden/goldens/link_lost_home_sp42_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_sp42_dark.png",
+        "light": "test/golden/goldens/link_lost_home_sp42_light.png"
+      }
+    },
     "SP5": {
       "status": "built test/golden/goldens/proxy_session_sp5_dark.png",
       "images": {
@@ -4618,6 +4625,13 @@
       "images": {
         "dark": "test/golden/goldens/no_servers_home_ss67_dark.png",
         "light": "test/golden/goldens/no_servers_home_ss67_light.png"
+      }
+    },
+    "SS69": {
+      "status": "built test/golden/goldens/link_lost_home_ss69_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/link_lost_home_ss69_dark.png",
+        "light": "test/golden/goldens/link_lost_home_ss69_light.png"
       }
     },
     "SS7": {

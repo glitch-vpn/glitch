@@ -83,6 +83,7 @@
     "state": {
       "connected": "Подключено",
       "connecting": "Подключение",
+      "tunnelGone": "VPN не работает, подключение",
       "reconnecting": "Переподключение",
       "disconnecting": "Отключение",
       "disconnected": "Отключено",

@@ -2,12 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/shell/glitch_shell.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectLookChoice;
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/vpn/service_resume.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 
 import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
@@ -85,6 +89,39 @@ void main() {
         });
       }
     }
+  }
+
+  // Design golden: SS69 goldens/link_lost_home_ss69
+  // Design golden: SP42 goldens/link_lost_home_sp42
+  for (final (frame, shell) in [('ss69', 'simple'), ('sp42', 'advanced')]) {
+    goldenFrames(
+      file: 'link_lost_home',
+      name: frame,
+      label: 'Home while Windows restores the VPN',
+      platform: TargetPlatform.windows,
+      variants: goldenVariants,
+      subject: GlitchShell,
+      pump: (tester, variant) async {
+        await pumpHomeOver(
+          tester,
+          variant: variant,
+          mode: goldenShells[shell]!,
+          selection: const SelectedServer(11),
+          phase: ConnectionPhase.connecting,
+          root: const HomeShell(animate: false),
+          extraOverrides: [
+            serviceResumeProvider.overrideWithBuild(
+              (ref, _) => ServiceResumeState.waiting,
+            ),
+            windowsKillSwitchProvider.overrideWithBuild(
+              (ref, _) => const WindowsKillSwitchState(reported: true),
+            ),
+          ],
+        );
+        // The connecting loader never stops.
+        await precacheVisibleImages(tester, settle: false);
+      },
+    );
   }
 
   // Design golden: TV121 goldens/link_lost_home_tv121

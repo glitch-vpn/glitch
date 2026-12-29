@@ -49,6 +49,7 @@ class AdvancedDetails extends StatelessWidget {
     required this.phase,
     required this.title,
     this.reconnecting = false,
+    this.tunnelGone = false,
     this.session,
     this.killSwitchHolds = false,
     this.cause,
@@ -72,6 +73,7 @@ class AdvancedDetails extends StatelessWidget {
   /// The link is lost under a running session (K9): the dot is yellow and the
   /// session's values, the last the session knew, are `muted-fg`.
   final bool reconnecting;
+  final bool tunnelGone;
   final SessionDetails? session;
   final bool killSwitchHolds;
 
@@ -147,7 +149,9 @@ class AdvancedDetails extends StatelessWidget {
     );
 
     final statusLine =
-        killSwitchHolds
+        tunnelGone
+            ? TunnelGoneStatus(title, advanced: true)
+            : killSwitchHolds
             ? Wrap(
               spacing: metrics.spacingMd,
               runSpacing: metrics.spacing2xs,

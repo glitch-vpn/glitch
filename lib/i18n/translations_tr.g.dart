@@ -1013,6 +1013,7 @@ class _Translations$connectionInfo$state$tr extends Translations$connectionInfo$
 	// Translations
 	@override String get connected => 'Bağlandı';
 	@override String get connecting => 'Bağlanıyor';
+	@override String get tunnelGone => 'VPN kapalı, bağlanıyor';
 	@override String get reconnecting => 'Yeniden bağlanıyor';
 	@override String get disconnecting => 'Bağlantı kesiliyor';
 	@override String get disconnected => 'Bağlı değil';
@@ -2799,6 +2800,7 @@ extension on TranslationsTr {
 			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu arasında dengeleniyor', ), 
 			'connectionInfo.state.connected' => 'Bağlandı',
 			'connectionInfo.state.connecting' => 'Bağlanıyor',
+			'connectionInfo.state.tunnelGone' => 'VPN kapalı, bağlanıyor',
 			'connectionInfo.state.reconnecting' => 'Yeniden bağlanıyor',
 			'connectionInfo.state.disconnecting' => 'Bağlantı kesiliyor',
 			'connectionInfo.state.disconnected' => 'Bağlı değil',
@@ -3246,9 +3248,9 @@ extension on TranslationsTr {
 			'settings.routing.entryKind.site' => 'Site',
 			'settings.routing.entryKind.app' => 'Uygulama',
 			'settings.routing.entryKind.country' => 'Ülke',
-			'settings.routing.entryKind.ip' => 'IP adresi',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryKind.ip' => 'IP adresi',
 			'settings.routing.entryStatus.ipOnly' => 'Yalnızca IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '${provider} kuralını geçersiz kılar',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',

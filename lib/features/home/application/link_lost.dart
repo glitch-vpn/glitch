@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/live_session.dart';
 import '../../../data/vpn/service_resume.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 
 part 'link_lost.g.dart';
 
@@ -38,4 +39,15 @@ class LinkLost extends _$LinkLost {
     });
     return false;
   }
+}
+
+/// The Windows session is being restored with the kill switch off.
+@riverpod
+bool tunnelGone(Ref ref) {
+  if (ref.watch(connectionPhaseProvider) != ConnectionPhase.connecting ||
+      ref.watch(serviceResumeProvider) == ServiceResumeState.none) {
+    return false;
+  }
+  final block = ref.watch(windowsKillSwitchProvider);
+  return block.known && !block.on;
 }

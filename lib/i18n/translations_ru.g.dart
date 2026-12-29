@@ -1065,6 +1065,7 @@ class _Translations$connectionInfo$state$ru extends Translations$connectionInfo$
 	// Translations
 	@override String get connected => 'Подключено';
 	@override String get connecting => 'Подключение';
+	@override String get tunnelGone => 'VPN не работает, подключение';
 	@override String get reconnecting => 'Переподключение';
 	@override String get disconnecting => 'Отключение';
 	@override String get disconnected => 'Отключено';
@@ -2888,6 +2889,7 @@ extension on TranslationsRu {
 			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Балансировка по ${n} серверам', one: 'Балансировка по ${n} серверу', few: 'Балансировка по ${n} серверам', many: 'Балансировка по ${n} серверам', other: 'Балансировка по ${n} серверам', ), 
 			'connectionInfo.state.connected' => 'Подключено',
 			'connectionInfo.state.connecting' => 'Подключение',
+			'connectionInfo.state.tunnelGone' => 'VPN не работает, подключение',
 			'connectionInfo.state.reconnecting' => 'Переподключение',
 			'connectionInfo.state.disconnecting' => 'Отключение',
 			'connectionInfo.state.disconnected' => 'Отключено',
@@ -3335,9 +3337,9 @@ extension on TranslationsRu {
 			'settings.routing.entryKind.site' => 'Сайт',
 			'settings.routing.entryKind.app' => 'Приложение',
 			'settings.routing.entryKind.country' => 'Страна',
-			'settings.routing.entryKind.ip' => 'IP-адрес',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryKind.ip' => 'IP-адрес',
 			'settings.routing.entryStatus.ipOnly' => 'Только IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Заменяет правило ${provider}',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} МБ',

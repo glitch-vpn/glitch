@@ -224,6 +224,7 @@ class ConnectedDetails extends ConsumerWidget {
         cause: cause,
         killSwitchHolds: watchHomeKillSwitchHolds(ref),
         title: statusLine.status ?? statusLine.modeWord!,
+        tunnelGone: statusLine.tunnelGone,
       );
     }
 

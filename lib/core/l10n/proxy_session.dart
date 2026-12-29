@@ -63,10 +63,15 @@ String proxySessionLine(
 /// proxy has no [status]: its [address] stands there once the port is known. A
 /// tunnel, and a proxy that is not running, are [status] alone.
 class ProxyStatusLine {
-  const ProxyStatusLine({this.status, this.modeWord, this.address})
-    : assert(status != null || modeWord != null, 'a status says something');
+  const ProxyStatusLine({
+    this.status,
+    this.modeWord,
+    this.address,
+    this.tunnelGone = false,
+  }) : assert(status != null || modeWord != null, 'a status says something');
 
   final String? status;
+  final bool tunnelGone;
   final String? modeWord;
   final String? address;
 }
