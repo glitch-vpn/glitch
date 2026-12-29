@@ -35,7 +35,8 @@ final class StoreKeyUnavailable extends StoreFailure {
 final class StoreUnreadable extends StoreFailure {
   const StoreUnreadable({this.reset});
 
-  /// Only for a damaged store: any other one still has its servers.
+  /// Deletes the store. Only for one SQLite calls damaged, whose servers may
+  /// still be readable; after any other failure they are expected back.
   final Future<bool> Function()? reset;
 }
 
