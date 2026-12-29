@@ -1286,9 +1286,9 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   `play` is true. `runDailyUpdateCheck(container)` in `app_update.dart` is the one call the Android background job makes; a version found there keeps its notes in the notice's `body` (`ReleaseManifest.storedNotes`), which `NoticeItem.releaseNotes` carries and `text` does not.
 - Schema 56 adds `app_settings.test_versions`, Settings › Notifications › Test versions. Null, as nobody chose, follows
   the version that runs (`offersTestVersions`): on in a pre-release, off in a full one. On, the check reads the
-  releases' feed (`releases.atom`, 512 KB) in place of the latest release, sorts its tags by version and takes the first
+  releases' feed (`releases.atom`, 512 KB) in place of the latest release, sorts its full releases and `-rc.` candidates by version, ten at most, and takes the first
   above the running one whose `release.json` is published. The feed names the tag of a draft too, whose
-  `release.json` answers 404 with no redirect: the next version down is tried. A feed with no usable tag, or a
+  `release.json` answers 404 with no redirect: the next version down is tried, as on a Play install when `play` is false. A feed with no usable tag, or a
   description of another version, is a failed check. The switch itself asks nothing: a test version's notice goes at
   the next check after it is off.
 - Schema 46 adds `app_settings.ending_notices`, which nothing reads, and `announcements_enabled` (default on: All

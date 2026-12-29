@@ -127,13 +127,15 @@ class SelfUpdateController extends ChangeNotifier {
 
     var manifest = _release;
     if (manifest.apks.isEmpty && _refreshManifest != null) {
-      final fetched = await _refreshManifest();
-      if (_disposed) return;
-      if (fetched == null) {
+      final ReleaseManifest? fetched;
+      try {
+        fetched = await _refreshManifest();
+      } on Object {
         _emit(_state.copyWith(step: SelfUpdateStep.network));
         return;
       }
-      if (fetched.version != _release.version) {
+      if (_disposed) return;
+      if (fetched == null || fetched.version != _release.version) {
         _emit(_state.copyWith(step: SelfUpdateStep.refused));
         return;
       }

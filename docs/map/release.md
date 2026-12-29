@@ -38,7 +38,7 @@ Cutting a release on a machine: the `release` skill.
   run number alone.
 - A candidate's page is a GitHub pre-release, and `releases/latest` leaves those out: the update check offers it
   only where Test versions is on, by default in a candidate (`docs/map/data.md`, *Schema 56*). A test tag's
-  pre-release, once published, is offered there too. With the switch off, until a first
+  build is offered to nobody: its throwaway key makes Android refuse it over another install. With the switch off, until a first
   final is published the address answers 404 with no redirect, and a candidate says it is up to date; a final
   takes that answer for a failed check.
 - A tag is built only from a commit the merge queue passed: `release.yml`'s first job asks for a successful

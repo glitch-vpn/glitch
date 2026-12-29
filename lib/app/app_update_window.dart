@@ -88,7 +88,7 @@ Future<bool> showAppUpdateWindow(
         final status = ref.read(reportedStatusProvider)?.status;
         return status != null && vpnWasOnForUpdate(status);
       },
-      refreshManifest: () => _describedRelease(release.version),
+      refreshManifest: () => fetchReleaseOf(release.version),
       initialState: SelfUpdateState(apkSizeMb: apk?.sizeMb),
     );
     try {
@@ -156,15 +156,6 @@ Future<bool> showAppUpdateWindow(
     );
   }
   return update;
-}
-
-Future<ReleaseManifest?> _describedRelease(String version) async {
-  try {
-    final body = await fetchReleaseAnswer(releaseManifestUri(version));
-    return body == null ? null : ReleaseManifest.tryParse(body);
-  } on Object {
-    return null;
-  }
 }
 
 /// Phone and tablet F13 dialog for the GitHub flavour's self-update
