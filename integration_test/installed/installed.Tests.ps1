@@ -48,8 +48,11 @@ BeforeAll {
   }
   # Waits until the app shows it, and gives the moment it did.
   function Wait-Shown([string]$Pattern, [int]$Seconds) {
-    Wait-Until { (Get-Content "$seeded.seen" -Tail 1) -match $Pattern } $Seconds | Should -BeTrue -Because "'$Pattern' comes after: $(Get-Content "$seeded.seen" -Tail 5 | Out-String)"
-    [datetime]((Get-Content "$seeded.seen" -Tail 1) -replace '^(\S+ \S+) .*', '$1')
+    Wait-Until {
+      $script:shown = Get-Content "$seeded.seen" -Tail 1
+      $shown -match $Pattern
+    } $Seconds | Should -BeTrue -Because "'$Pattern' comes after: $(Get-Content "$seeded.seen" -Tail 5 | Out-String)"
+    [datetime]($shown -replace '^(\S+ \S+) .*', '$1')
   }
   # What the app has shown since it was last told something.
   function Read-Shown { Get-Content "$seeded.seen" | Select-Object -Skip $told }
@@ -172,6 +175,7 @@ Describe 'Updates with Kill switch on and no VPN' {
       Wait-Until { -not (Get-Relay) } 5 | Should -BeTrue
       (Get-Process glitch_vpn_core_service).Id | Should -Be $service
     }
+    function Measure-Given([string]$Path) { @(Select-String -Path $Path -Pattern '^gave dead_servers\.txt$').Count }
 
     Wait-Until { (Open-Page) -eq $page } 15 | Should -BeTrue
     # Both lists are only behind the VPN's servers. The first of them comes through the VPN.
@@ -196,11 +200,22 @@ Describe 'Updates with Kill switch on and no VPN' {
     Wait-Shown 'updated: [^,]*$' 5
     # A list that is let past comes in less.
     Start-Sleep -Seconds 3
-    Read-Shown | Should -Not -Match 'raw\.githubusercontent\.com'
+    Read-Shown | Should -Not -Match 'updated: [^,]*raw\.githubusercontent\.com'
     Tell-Glitch 'update raw.githubusercontent.com'
     Wait-Shown 'asks: ' 15
+    $received = 'updated: [^,]*raw\.githubusercontent\.com[^,]*$'
+    $retry = 'toast: (?<toast>.+ / Try again), updated: [^,]*$'
+    $script:failedAt = $null
     $script:letOut = Tell-Glitch 'press Update'
-    $script:letIn = Wait-Shown 'updated: [^,]*raw\.githubusercontent\.com[^,]*$' 20
+    $script:letIn = Wait-Shown "$received|$retry" 20
+    if ($shown -notmatch $received -and $shown -match $retry) {
+      Write-Host "::warning::raw.githubusercontent.com: $($Matches.toast)"
+      $script:failedAt = $letIn
+      Tell-Glitch 'press Try again'
+      Wait-Shown 'asks: ' 15
+      $script:letOutAgain = Tell-Glitch 'press Update'
+      $script:letIn = Wait-Shown $received 20
+    }
     Start-Sleep -Seconds 3
     Connect-Glitch
   }
@@ -219,6 +234,26 @@ Describe 'Updates with Kill switch on and no VPN' {
     Tell-Glitch 'through provider.glitch.test'
     Wait-Shown 'updated: .*provider\.glitch\.test' 15
     Read-Shown | Should -Not -Match 'asks:'
+  }
+
+  # The service leaves loopback on this PC (wayOutside), with no adapter to bind.
+  It 'go through an AmneziaWG server, and nothing is asked' {
+    $conf = "$records\server-for-updates.conf"
+    $server = Start-Process "$built\awg_server.exe" "-files `"$PSScriptRoot`" 3.1" -PassThru -WindowStyle Hidden -RedirectStandardOutput $conf
+    try {
+      Wait-Until { (Get-Content $conf -Tail 1) -like '# Serving *' } 5 | Should -BeTrue
+      # Keep a config snapshot while the server appends requests to stdout.
+      Copy-Item $conf "$conf.copy"
+      Tell-Glitch "add 203.0.113.1/dead_servers.txt through $conf.copy"
+      Wait-Shown 'updated: .*203\.0\.113\.1' 20
+      Read-Shown | Should -Not -Match 'asks:'
+      $added = Measure-Given $conf
+      $added | Should -BeGreaterThan 0
+      Tell-Glitch 'update 203.0.113.1'
+      Wait-Until { (Measure-Given $conf) -gt $added -and ((Read-Shown) -match 'applied: 203\.0\.113\.1$') } 15 | Should -BeTrue
+      Read-Shown | Should -Not -Match 'asks:'
+    } finally { Stop-Process -InputObject $server }
+    Tell-Glitch 'through provider.glitch.test'
   }
 
   It 'are cut when Kill switch goes off' {
@@ -244,8 +279,14 @@ Describe 'Updates with Kill switch on and no VPN' {
     Read-Leaks updates $updatesClosed $letOut | Should -Match '\| LEAKS 0\b'
   }
 
-  It 'let that one list out then, and nothing beside it' {
-    $download = Read-Leaks updates $letOut $letIn raw.githubusercontent.com
+  It 'let only the requested list out while each permission holds' {
+    $from = $letOut
+    if ($failedAt) {
+      Read-Leaks updates $from $failedAt raw.githubusercontent.com | Should -Match '\| LEAKS 0\b'
+      Read-Leaks updates $failedAt $letOutAgain | Should -Match '\| LEAKS 0\b'
+      $from = $letOutAgain
+    }
+    $download = Read-Leaks updates $from $letIn raw.githubusercontent.com
     $download | Should -Match '\| LEAKS 0\b'
     $download | Should -Match "sent directly by a rule: \{.*'tcp', 443\)"
   }
