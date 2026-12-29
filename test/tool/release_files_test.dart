@@ -31,6 +31,7 @@ final _sums = {
   'Glitch-1.2.3-armeabi-v7a.apk': '01' * 32,
   'Glitch-1.2.3-arm64-v8a.apk': '02' * 32,
   'Glitch-1.2.3-x86_64.apk': '03' * 32,
+  'Glitch-1.2.3-universal.apk': '04' * 32,
 };
 
 final _sizes = {
@@ -208,6 +209,7 @@ void main() {
     final workflow = File('.github/workflows/release.yml').readAsStringSync();
     final installer = File('installer/inno/glitch_vpn.iss').readAsStringSync();
     expect(workflow, contains('dist/apk/Glitch-\${VERSION}-\${abi}.apk'));
+    expect(workflow, contains('dist/apk/Glitch-\${VERSION}-universal.apk'));
     expect(workflow, contains('dist/aab/Glitch-\${VERSION}.aab'));
     expect(workflow, contains('dist/Glitch-\${VERSION}.exe'));
     expect(workflow, contains('build/installers/inno/Glitch-setup.exe'));
