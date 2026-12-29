@@ -274,7 +274,13 @@
   },
   "storeFailure": {
     "title": "Gespeicherte Server konnten nicht geladen werden",
-    "keyUnavailable": "Der Schlüsselbund des Systems hat nicht geantwortet, daher blieb die verschlüsselte Datenbank gesperrt.",
+    "keyUnavailable": "Systemschlüsselbund reagiert nicht",
+    "unavailableHere": "Gespeicherte Daten auf diesem Gerät nicht verfügbar",
+    "startOver": "Neu anfangen",
+    "windowsPassword": "Falls das Windows-Passwort zurückgesetzt wurde, kann das alte Passwort den Zugriff wiederherstellen.",
+    "confirm": "Neu anfangen?",
+    "loss": "Alle Daten von @:appName auf diesem Gerät werden gelöscht, einschließlich Abos, Servern, Regeln und Einstellungen.",
+    "deleteData": "Daten löschen",
     "unreadable": "Die lokale Datenbank konnte nicht geöffnet werden.",
     "notSaved": "Die lokale Datenbank konnte nicht beschrieben werden, daher wurde diese Änderung nicht gespeichert.",
     "retry": "Erneut versuchen"

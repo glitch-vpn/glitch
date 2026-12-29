@@ -271,7 +271,13 @@
   },
   "storeFailure": {
     "title": "无法加载已保存的服务器",
-    "keyUnavailable": "系统密钥链没有响应，加密数据库仍处于锁定状态。",
+    "keyUnavailable": "系统密钥链无响应",
+    "unavailableHere": "无法在此设备上访问已保存的数据",
+    "startOver": "重新开始",
+    "windowsPassword": "如果 Windows 密码已被重置，改回原密码后或许可以恢复访问。",
+    "confirm": "要重新开始吗？",
+    "loss": "此设备上的所有 @:appName 数据都将被删除，包括订阅、服务器、规则和设置。",
+    "deleteData": "删除数据",
     "unreadable": "无法打开本地数据库。",
     "notSaved": "无法写入本地数据库，此更改未保存。",
     "retry": "重试"

@@ -6,11 +6,15 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/first_run/first_run_gate.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/time/clock.dart';
+import 'package:glitch/data/data_providers.dart' show preferencesProvider;
+import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -151,6 +155,45 @@ void main() {
     // The flags of TV177's countries decode off the frame.
     await preloadFlags(const ['nl', 'de', 'fi', 'gb']);
   });
+
+  // Design golden: OM27 goldens/first_run_om27
+  // Design golden: OM28 goldens/first_run_om28
+  // Design golden: OM29 goldens/first_run_om29
+  // Design golden: OS5 goldens/first_run_os5
+  // Design golden: OS6 goldens/first_run_os6
+  // Design golden: OS7 goldens/first_run_os7
+  for (final (name, mode, lost, confirm) in [
+    ('om27', ShellMode.mobile, false, false),
+    ('om28', ShellMode.mobile, true, false),
+    ('om29', ShellMode.mobile, true, true),
+    ('os5', ShellMode.desktopSimple, false, false),
+    ('os6', ShellMode.desktopSimple, true, false),
+    ('os7', ShellMode.desktopSimple, true, true),
+  ]) {
+    _frames(name, 'opening saved data', (tester, variant) async {
+      final failure = StoreKeyUnavailable(
+        reset: lost ? () async => true : null,
+        windowsPassword: lost && mode.isDesktopScope,
+      );
+      await pumpScreen(
+        tester,
+        underStatusBar(const FirstRunGate(child: SizedBox.shrink())),
+        mode: mode,
+        variant: variant,
+        overrides: [
+          preferencesProvider.overrideWith((ref) => Stream.error(failure)),
+        ],
+        // The failed read and the dialog both need frames.
+        tickersEnabled: true,
+        settle: false,
+      );
+      await pumpFrames(tester);
+      if (confirm) {
+        await tester.tap(find.text(_labels.storeFailure.startOver));
+        await pumpFrames(tester);
+      }
+    });
+  }
 
   // Design golden: OM1 goldens/first_run_om1
   _frames('om1', 'phone, Add servers', (tester, variant) async {

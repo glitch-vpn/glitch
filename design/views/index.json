@@ -3591,6 +3591,27 @@
         "light": "test/golden/goldens/no_servers_home_om26_light.png"
       }
     },
+    "OM27": {
+      "status": "built test/golden/goldens/first_run_om27_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/first_run_om27_dark.png",
+        "light": "test/golden/goldens/first_run_om27_light.png"
+      }
+    },
+    "OM28": {
+      "status": "built test/golden/goldens/first_run_om28_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/first_run_om28_dark.png",
+        "light": "test/golden/goldens/first_run_om28_light.png"
+      }
+    },
+    "OM29": {
+      "status": "built test/golden/goldens/first_run_om29_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/first_run_om29_dark.png",
+        "light": "test/golden/goldens/first_run_om29_light.png"
+      }
+    },
     "OM3": {
       "status": "built test/golden/goldens/first_run_om3_dark.png",
       "images": {
@@ -3645,6 +3666,27 @@
       "images": {
         "dark": "test/golden/goldens/no_servers_home_os4_dark.png",
         "light": "test/golden/goldens/no_servers_home_os4_light.png"
+      }
+    },
+    "OS5": {
+      "status": "built test/golden/goldens/first_run_os5_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/first_run_os5_dark.png",
+        "light": "test/golden/goldens/first_run_os5_light.png"
+      }
+    },
+    "OS6": {
+      "status": "built test/golden/goldens/first_run_os6_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/first_run_os6_dark.png",
+        "light": "test/golden/goldens/first_run_os6_light.png"
+      }
+    },
+    "OS7": {
+      "status": "built test/golden/goldens/first_run_os7_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/first_run_os7_dark.png",
+        "light": "test/golden/goldens/first_run_os7_light.png"
       }
     },
     "SM1": {

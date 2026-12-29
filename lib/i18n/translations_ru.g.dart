@@ -382,7 +382,13 @@ class _Translations$storeFailure$ru extends Translations$storeFailure$en {
 
 	// Translations
 	@override String get title => 'Не удалось загрузить сохранённые серверы';
-	@override String get keyUnavailable => 'Системное хранилище ключей не ответило, поэтому зашифрованная база данных осталась заблокированной.';
+	@override String get keyUnavailable => 'Хранилище ключей не отвечает';
+	@override String get unavailableHere => 'На этом устройстве нет доступа к сохранённым данным';
+	@override String get startOver => 'Начать заново';
+	@override String get windowsPassword => 'Если пароль Windows сбросили, попробуйте вернуть прежний.';
+	@override String get confirm => 'Начать заново?';
+	@override String get loss => 'С устройства удалятся все данные ${_root.appName}, включая подписки, серверы, правила и настройки.';
+	@override String get deleteData => 'Удалить';
 	@override String get unreadable => 'Не удалось открыть локальную базу данных.';
 	@override String get notSaved => 'Не удалось записать локальную базу данных, поэтому изменение не сохранено.';
 	@override String get retry => 'Повторить';
@@ -3030,7 +3036,13 @@ extension on TranslationsRu {
 			'configImport.malformedLink' => 'Не удалось разобрать ссылку',
 			'configImport.missingEndpoint' => 'В ссылке нет адреса сервера',
 			'storeFailure.title' => 'Не удалось загрузить сохранённые серверы',
-			'storeFailure.keyUnavailable' => 'Системное хранилище ключей не ответило, поэтому зашифрованная база данных осталась заблокированной.',
+			'storeFailure.keyUnavailable' => 'Хранилище ключей не отвечает',
+			'storeFailure.unavailableHere' => 'На этом устройстве нет доступа к сохранённым данным',
+			'storeFailure.startOver' => 'Начать заново',
+			'storeFailure.windowsPassword' => 'Если пароль Windows сбросили, попробуйте вернуть прежний.',
+			'storeFailure.confirm' => 'Начать заново?',
+			'storeFailure.loss' => 'С устройства удалятся все данные ${_root.appName}, включая подписки, серверы, правила и настройки.',
+			'storeFailure.deleteData' => 'Удалить',
 			'storeFailure.unreadable' => 'Не удалось открыть локальную базу данных.',
 			'storeFailure.notSaved' => 'Не удалось записать локальную базу данных, поэтому изменение не сохранено.',
 			'storeFailure.retry' => 'Повторить',
@@ -3331,14 +3343,14 @@ extension on TranslationsRu {
 			'settings.routing.route.addServer' => 'Добавить сервер',
 			'settings.routing.route.inChain' => 'Уже в цепочке',
 			'settings.routing.route.exitNote' => 'Трафик идёт через серверы по порядку и выходит через последний',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.route.group' => ({required Object provider}) => 'Авто: ${provider}',
 			'settings.routing.route.missing.server' => 'Сервер не найден, трафик заблокирован',
 			'settings.routing.route.missing.chain' => 'Сервер цепочки не найден, трафик заблокирован',
 			'settings.routing.entryKind.site' => 'Сайт',
 			'settings.routing.entryKind.app' => 'Приложение',
 			'settings.routing.entryKind.country' => 'Страна',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.entryKind.ip' => 'IP-адрес',
 			'settings.routing.entryStatus.ipOnly' => 'Только IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Заменяет правило ${provider}',

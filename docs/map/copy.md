@@ -43,8 +43,9 @@ in English instead of failing, so `test/i18n/translation_parity_test.dart` is wh
 What the app says is a fact, and the step from it is the button: «Address unreachable» with «Try again». A failure is a
 noun phrase. No advice, no «ask» or «try», no second line that repeats the first: one stands only where it carries another
 fact (a host, a date, a code). The app's own words come before new ones: look for a key that says it already (the person,
-2026-12-24). The person made two exceptions, where no button of the app does the step: «Connect or turn off Kill switch»
-over the button that leads to the switch, and «Restart the computer» where Windows does not start the service.
+2026-12-24). Where the app cannot do the step, the exceptions are «Connect or turn off Kill switch» over the button
+that leads to the switch, «Restart the computer» where Windows does not start the service, and the Windows password
+hint before deleting saved data (OS6). The hint offers a chance of recovery, never a promise.
 
 - `connectFailure.other` («VPN failed to start») is a start that failed. A failed change of server keeps
   `connectFailure.couldNotSwitch`.

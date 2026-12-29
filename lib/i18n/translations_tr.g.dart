@@ -374,7 +374,13 @@ class _Translations$storeFailure$tr extends Translations$storeFailure$en {
 
 	// Translations
 	@override String get title => 'Kayıtlı sunucular yüklenemedi';
-	@override String get keyUnavailable => 'Sistem anahtar zinciri yanıt vermedi, bu yüzden şifreli veritabanı kilitli kaldı.';
+	@override String get keyUnavailable => 'Sistem anahtar zinciri yanıt vermiyor';
+	@override String get unavailableHere => 'Bu cihazda kayıtlı verilere erişilemiyor';
+	@override String get startOver => 'Baştan başla';
+	@override String get windowsPassword => 'Windows parolası sıfırlandıysa eski parolaya dönmek erişimi geri sağlayabilir.';
+	@override String get confirm => 'Baştan başlansın mı?';
+	@override String get loss => 'Abonelikler, sunucular, kurallar ve ayarlar dahil bu cihazdaki tüm ${_root.appName} verileri silinecek.';
+	@override String get deleteData => 'Verileri sil';
 	@override String get unreadable => 'Yerel veritabanı açılamadı.';
 	@override String get notSaved => 'Yerel veritabanına yazılamadı, bu yüzden bu değişiklik kaydedilmedi.';
 	@override String get retry => 'Yeniden dene';
@@ -2941,7 +2947,13 @@ extension on TranslationsTr {
 			'configImport.malformedLink' => 'Bağlantı okunamadı',
 			'configImport.missingEndpoint' => 'Bağlantıda sunucu adresi yok',
 			'storeFailure.title' => 'Kayıtlı sunucular yüklenemedi',
-			'storeFailure.keyUnavailable' => 'Sistem anahtar zinciri yanıt vermedi, bu yüzden şifreli veritabanı kilitli kaldı.',
+			'storeFailure.keyUnavailable' => 'Sistem anahtar zinciri yanıt vermiyor',
+			'storeFailure.unavailableHere' => 'Bu cihazda kayıtlı verilere erişilemiyor',
+			'storeFailure.startOver' => 'Baştan başla',
+			'storeFailure.windowsPassword' => 'Windows parolası sıfırlandıysa eski parolaya dönmek erişimi geri sağlayabilir.',
+			'storeFailure.confirm' => 'Baştan başlansın mı?',
+			'storeFailure.loss' => 'Abonelikler, sunucular, kurallar ve ayarlar dahil bu cihazdaki tüm ${_root.appName} verileri silinecek.',
+			'storeFailure.deleteData' => 'Verileri sil',
 			'storeFailure.unreadable' => 'Yerel veritabanı açılamadı.',
 			'storeFailure.notSaved' => 'Yerel veritabanına yazılamadı, bu yüzden bu değişiklik kaydedilmedi.',
 			'storeFailure.retry' => 'Yeniden dene',
@@ -3242,14 +3254,14 @@ extension on TranslationsTr {
 			'settings.routing.route.addServer' => 'Sunucu ekle',
 			'settings.routing.route.inChain' => 'Zaten zincirde',
 			'settings.routing.route.exitNote' => 'Trafik sunucuların içinden sırayla geçer ve sonuncudan çıkar',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Otomatik',
 			'settings.routing.route.missing.server' => 'Sunucu bulunamadı, trafik engellendi',
 			'settings.routing.route.missing.chain' => 'Zincirdeki sunucu bulunamadı, trafik engellendi',
 			'settings.routing.entryKind.site' => 'Site',
 			'settings.routing.entryKind.app' => 'Uygulama',
 			'settings.routing.entryKind.country' => 'Ülke',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.entryKind.ip' => 'IP adresi',
 			'settings.routing.entryStatus.ipOnly' => 'Yalnızca IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '${provider} kuralını geçersiz kılar',

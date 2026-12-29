@@ -274,7 +274,13 @@
   },
   "storeFailure": {
     "title": "Saved servers could not be loaded",
-    "keyUnavailable": "The system keychain did not answer, so the encrypted database stayed locked.",
+    "keyUnavailable": "System keychain not responding",
+    "unavailableHere": "Saved data unavailable on this device",
+    "startOver": "Start over",
+    "windowsPassword": "If your Windows password was reset, changing it back may restore access.",
+    "confirm": "Start over?",
+    "loss": "All @:appName data on this device will be deleted, including subscriptions, servers, rules and settings.",
+    "deleteData": "Delete data",
     "unreadable": "The local database could not be opened.",
     "notSaved": "The local database could not be written, so this change was not saved.",
     "retry": "Try again"

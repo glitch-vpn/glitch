@@ -271,7 +271,13 @@
   },
   "storeFailure": {
     "title": "Kayıtlı sunucular yüklenemedi",
-    "keyUnavailable": "Sistem anahtar zinciri yanıt vermedi, bu yüzden şifreli veritabanı kilitli kaldı.",
+    "keyUnavailable": "Sistem anahtar zinciri yanıt vermiyor",
+    "unavailableHere": "Bu cihazda kayıtlı verilere erişilemiyor",
+    "startOver": "Baştan başla",
+    "windowsPassword": "Windows parolası sıfırlandıysa eski parolaya dönmek erişimi geri sağlayabilir.",
+    "confirm": "Baştan başlansın mı?",
+    "loss": "Abonelikler, sunucular, kurallar ve ayarlar dahil bu cihazdaki tüm @:appName verileri silinecek.",
+    "deleteData": "Verileri sil",
     "unreadable": "Yerel veritabanı açılamadı.",
     "notSaved": "Yerel veritabanına yazılamadı, bu yüzden bu değişiklik kaydedilmedi.",
     "retry": "Yeniden dene"
