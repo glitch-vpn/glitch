@@ -41,7 +41,7 @@ function ProviderSaid({ text = PROVIDER_SAID, support, words = 'From the provide
 // Delete on the TV, whose head has no ⋮; null for none.
 // words: the actions in another language than the pages'. The body keeps its line
 // while loading, so nothing moves.
-function WaitingState({ reason = NO_SERVERS.offline, layout = 'desktop', message, support, loading = false, focus = false, second = ['update', 'allow', 'again', 'setting'].includes(reason.action) ? null : NO_SERVERS_ACTION.update, words = {} }) {
+function WaitingState({ reason = NO_SERVERS.offline, layout = 'desktop', message, support, loading = false, focus = false, primaryFirst = false, second = ['update', 'allow', 'again', 'setting'].includes(reason.action) ? null : NO_SERVERS_ACTION.update, words = {} }) {
   const mobile = layout === 'mobile';
   const label = words[reason.action] || NO_SERVERS_ACTION[reason.action];
   const primary = label && <BtnPrimary label={label} block={mobile} state={loading ? 'loading' : focus ? 'focus' : 'calm'} style={mobile ? undefined : { minWidth: 120 }} />;
@@ -53,7 +53,7 @@ function WaitingState({ reason = NO_SERVERS.offline, layout = 'desktop', message
         {message && !loading ? <ProviderSaid text={message} support={support} /> : reason.body && <span style={{ ...T.body, textWrap: 'balance', visibility: loading ? 'hidden' : undefined }}>{reason.body}</span>}
       </div>
       {(primary || other) && <div style={{ display: 'flex', flexDirection: mobile ? 'column' : 'row', justifyContent: 'center', gap: 'var(--spacing-sm)', width: mobile ? '100%' : undefined }}>
-        {mobile ? <>{primary}{other}</> : <>{other}{primary}</>}
+        {mobile || primaryFirst ? <>{primary}{other}</> : <>{other}{primary}</>}
       </div>}
     </div>
   );
