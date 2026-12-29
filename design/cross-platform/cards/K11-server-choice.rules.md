@@ -1,5 +1,4 @@
 # K11 · Choosing a server — rules under the card
-Status: proposal #1348
 
 ## Container
 
@@ -46,7 +45,7 @@ Status: proposal #1348
 - Phone: pulling down a provider's servers updates that subscription alone, as with the summary's reset.
   The indicator is the same as in K10. My own servers and Favourites have no subscription to refresh.
 
-## Refused update with servers (proposal #1348)
+## Refused update with servers (approved 2026-12-28, #1348)
 - SM103, SM104 and SS68. The provider's reply wraps on K3's raised plate 8 below the refusal in
   danger-fg. Account, Support, Update and Ping all stay below. The phone's Home and the TV's Details
   also show the reply in a card. Without a reply the refusal stands alone.

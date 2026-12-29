@@ -11,7 +11,7 @@ const REDUCE_MOTION_STATES = ['not connected', 'connecting', 'connected', 'error
 const reduceMotionFrames = (prefix, first) => REDUCE_MOTION_STATES.map((state, i) => ({ id: prefix + (first + i), label: 'Power Comet and Reduce motion, Home, ' + state, status: 'approved 2026-11-30 B-0579' }));
 const stillMascotFrames = (prefix, first) => REDUCE_MOTION_STATES.map((state, i) => ({ id: prefix + (first + i), label: 'Reduce motion, Home, ' + state + ' — the mascot stands still', status: 'approved 2026-12-02 B-0618' }));
 const tunnelGoneFrame = (id) => ({
-  id, status: 'proposal',
+  id, status: 'approved 2026-12-29 B-0762',
   label: 'Windows, tunnel gone and Kill switch off. The loader keeps running. A muted status hides the risk to traffic and a red error invites a retry already in progress. The warning fits on one line even in Russian. If space runs short, wrap after the comma.',
 });
 // The four looks for a lost link under a running session (K9, step 25).

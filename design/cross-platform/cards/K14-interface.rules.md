@@ -1,5 +1,5 @@
 # K14 · Interface — rules under the card
-Status: proposal #1261
+Status: approved 2026-12-02 B-0628
 
 ## Segments
 
@@ -123,7 +123,7 @@ Status: proposal #1261
   language only closes the container. Closing with no choice keeps the language. On the phone — a swipe down, Back
   or the scrim. On the desktop — ×, Escape or the scrim.
 
-## Disguise on Android (proposal #61, NM99–NM105)
+## Disguise on Android (approved 2026-12-29, #1383, NM99–NM105)
 - Limit the row to the Home screen name and icon. Before switching to either disguise, keep the
   session-specific sentence below and add «Android still shows Glitch in notifications and the app list.»
   Back to Glitch needs no disclosure. Keep the ring on the current choice until Switch.
@@ -187,7 +187,7 @@ Status: proposal #1261
 - Tiles of a picker (K43's too) are 96, 12 apart, less where three in a line need it, down to 8: at 360 the row is 304, exactly three tiles and two
   gaps of 8. In a narrower row (320, or 390 at the scale 1.25) the third goes onto a second line. Rejected: narrower tiles at 360 — at 93
   «Fast Weather» (79.3 in label-s) loses its end, and the set would become a column; tiles stretched to the row (K43).
-- The built row (NM59) says «Changes the app's name and icon». For the proposed scope see Disguise on Android. A press on another tile opens the
+- The built row (NM59) says «Changes the app's name and icon». For its scope see Disguise on Android. A press on another tile opens the
   neutral F13 over the page (NM60), Cancel returns to the page with nothing changed. Where
   the app in use cannot be read, the error and Refresh stand in the line's place, as they stood in the value's, and no tile has the ring.
 - Interface scale alone stays a value row with a sheet: on the page the scale would rebuild the row under the finger

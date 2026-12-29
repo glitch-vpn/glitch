@@ -1,5 +1,4 @@
 # K19 · DNS — rules under the card
-Status: proposal #1232
 
 ## Standard
 

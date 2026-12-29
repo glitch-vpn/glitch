@@ -51,27 +51,27 @@ const geoWaitFrame = (id, state) => ({ id, label: GEO_WAIT_LABEL[state], status:
 // The HWID in Connection (K15, #1179).
 const hwidFrame = (id, label) => ({ id, label: 'HWID — ' + label, status: 'approved 2026-12-25 #1179' });
 function groupFrames(phone) {
-  const frame = (mobile, desktop, label, card = 1368) => ({ id: phone ? mobile : desktop, label, status: 'proposal #' + card });
+  const frame = (mobile, desktop, label) => ({ id: phone ? mobile : desktop, label });
   return [
-    frame('NM90', 'NP55', 'Export — four rules would stay out of the file', 1232),
-    frame('NM91', 'NP56', 'Export — only rules to named targets, no file', 1232),
-    frame('NM92', 'NP57', 'Export — empty group, no file', 1232),
-    phone ? { id: 'NM13', label: settingsLabels[24] + ' (proposal #1368)' } : { id: 'NP11', label: settingsLabels[24], status: 'proposal #1368' },
+    frame('NM90', 'NP55', 'Export — four rules would stay out of the file'),
+    frame('NM91', 'NP56', 'Export — only rules to named targets, no file'),
+    frame('NM92', 'NP57', 'Export — empty group, no file'),
+    phone ? { id: 'NM13', label: settingsLabels[24] } : { id: 'NP11', label: settingsLabels[24] },
     frame('NM97', 'NP61', 'Import from file — zero rules, one custom DNS record, ready to create'),
     frame('NM88', 'NP53', 'Import from file — name, scope, priority and settings before Create'),
-    ...(phone ? [{ id: 'NM96', label: 'Import from file — full addresses, including DNS that can bypass the VPN', status: 'proposal #1368' }] : []),
+    ...(phone ? [{ id: 'NM96', label: 'Import from file — full addresses, including DNS that can bypass the VPN' }] : []),
     frame('NM89', 'NP54', 'Import from file — off, the records and rules, Create still in reach'),
     frame('NM94', 'NP59', 'Import from file — some settings refused, name already taken'),
     frame('NM95', 'NP60', 'Import from file — unreadable profile, the previous choice stays'),
-    frame('NM93', 'NP58', 'Work — a custom record in the DNS panel of a group of your own', 1232),
+    frame('NM93', 'NP58', 'Work — a custom record in the DNS panel of a group of your own'),
   ];
 }
 
 const dnsLeakFrame = (id) => ({
-  id, status: 'proposal',
+  id, status: 'approved 2026-12-29 B-0760',
   label: 'Advanced Routing, Catch All direct and FakeIp off. Keep the description. A separate yellow warning with its own sign names the DNS leak. A muted line reads like help and a toast disappears while the setting still applies.',
 });
-const chainBack = (id) => ({ id, label: 'Back from Route to before Done — Cancel keeps both servers in the editor, Discard returns to the unchanged rule', status: 'proposal #1292' });
+const chainBack = (id) => ({ id, label: 'Back from Route to before Done — Cancel keeps both servers in the editor, Discard returns to the unchanged rule', status: 'approved 2026-12-28 #1292' });
 
 const settings = {
   id: 'N',
@@ -98,9 +98,9 @@ const settings = {
       pageFrame('NM57', 'pressing Interface scale — sheet F6 with no ×, four scales, 1 in effect; the page’s one sheet'),
       pageFrame('NM58', '1.25 picked — the sheet closed, the app under the system status bar at scale 1.25'),
       pageFrame('NM59', 'the page at its end: Disguise as app, its line and three tiles, Glitch in effect'),
-      { id: 'NM60', label: 'Disguise as app, no session — only the window closes (proposal #1261)' },
-      { id: 'NM87', label: 'Disguise as app, VPN connected — the VPN stays on', status: 'proposal #1261' },
-      { id: 'NM86', label: 'Disguise as app, proxy running — the proxy stays on', status: 'proposal #1261' },
+      { id: 'NM60', label: 'Disguise as app, no session — only the window closes' },
+      { id: 'NM87', label: 'Disguise as app, VPN connected — the VPN stays on' },
+      { id: 'NM86', label: 'Disguise as app, proxy running — the proxy stays on' },
       ...settingsFrames('NM', [[27, 44], [34, 52], [35, 53], [2, 14], [33, 51], [36, 56], [40, 60], [28, 45], [37, 57], [38, 58], [39, 59], [3, 15], [4, 16], [5, 17], [6, 18], [7, 19], [23, 40], [8, 21], [24, 41], [25, 42], [26, 43], [29, 46], [30, 50], [31, 47], [32, 49]]), chainBack('NM98'), ...settingsFrames('NM', [[9, 26], [10, 27], [41, 63], [42, 64], [43, 20], [11, 22], [12, 23]]), ...groupFrames(true), ...settingsFrames('NM', [[14, 28], [15, 29], [16, 30], [17, 31], [18, 32], [19, 33], [20, 34], [21, 35], [22, 36], [44, 65], [45, 67], [46, 66], [64, 68], [49, 71]]), proxyFrame('NM63', 'Proxy panel, the port in use'), leftOutFrame('NM65', 'password'), ...settingsFrames('NM', [[48, 70], [50, 72]]), killSwitchFrame('NM62', 'not connected: the row has no value, ↗ still opens Android’s VPN settings, after the VPN consent where it is missing (OM21)', 'approved 2026-12-22 #892'), communityFrame('NM61'), geoWaitFrame('NM70', 'coming'), geoWaitFrame('NM71', 'there'), geoWaitFrame('NM72', 'failed'), geoWaitFrame('NM73', 'comingAdvanced'), geoWaitFrame('NM74', 'failedAdvanced'), dnsLeakFrame('NM106'),
       hwidFrame('NM75', 'Advanced: the number under the switch, change and copy at the end of its line'),
       hwidFrame('NM76', 'changing it asks first'),
@@ -117,7 +117,7 @@ const settings = {
       hwidFrame('NM82', 'changing it: the answers one above the other, what the card says scrolls'),
     ] },
     { name: 'Android TV', size: '960 × 540', note: 'K32, K35; screens under Settings with a back button in the bar. Licences come from About (TV27).', w: '960px', h: '540px', r: '0px', frames: [
-      { ...chainBack('TV211'), label: 'Route to, proposed remote layout only. Back opens the question on Cancel. OK or Back keeps editing. Right, then OK discards. Standard TV Settings has no chain editor.' },
+      { ...chainBack('TV211'), label: 'Route to, the remote layout only. Back opens the question on Cancel. OK or Back keeps editing. Right, then OK discards. Standard TV Settings has no chain editor.' },
       { id: 'TV40', label: 'Open-source licences, a screen under Settings — D-pad: ↑↓ the rows (OK opens the text, TV41); ↑ from the first row — «Settings» in the bar; Back — About, the licences row' },
       { id: 'TV41', label: 'The Mihomo licence, a screen under the list — D-pad: on the text, ↑↓ scroll; ↑ at the start of the text — «Licences» in the bar; Back — the list on Mihomo' },
       { id: 'TV165', label: 'About, the Telegram group — its address written out after the versions, to read, with no focus (a TV has no browser to hand it to); the D-pad on Collect diagnostics, ↑↓ the rows as in TV27', status: 'approved 2026-12-09 B-0687' },
@@ -139,7 +139,7 @@ XP.flows.N = settings;
 // #61, disguise. The launcher and the two surfaces Android draws.
 settings.rows.push({
   name: 'Mobile · Disguise as app', size: '390 × 844', w: '390px', h: '844px', r: '0px',
-  note: 'Proposal #61, disguise. K14 narrows the claim to the Home screen. The system examples show which words the app supplies. Android controls the surrounding labels and layout.',
+  note: '#1383, disguise. K14 narrows the claim to the Home screen. The system examples show which words the app supplies. Android controls the surrounding labels and layout.',
   frames: [
     { id: 'NM99', label: 'The Home screen name and icon, Glitch selected' },
     { id: 'NM100', label: 'Fast Weather, no session. The warning comes before Switch' },
@@ -148,5 +148,5 @@ settings.rows.push({
     { id: 'NM103', label: 'Only the ongoing notification. Android names Glitch above the live state, traffic and Disconnect' },
     { id: 'NM104', label: 'The installed app in Android VPN settings is still Glitch. A press opens session details' },
     { id: 'NM105', label: 'Android session details. The session is called VPN' },
-  ].map((frame) => ({ ...frame, status: 'proposal #61' })),
+  ].map((frame) => ({ ...frame, status: 'approved 2026-12-29 #1383' })),
 });
