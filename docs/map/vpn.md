@@ -731,8 +731,10 @@ engines, or names the pinned engine when another engine could carry a link. A pi
 the core for its own verdict.
 
 The connect hands over the kept servers in that same order and records their ids in it:
-until an engine has measured its pool it sends everything through the first server, on mihomo for ten seconds after
-each connect and each change of the network. A list never measured keeps the store's order.
+after a connect and after each reset of the connections, a new connection waits for the engine's first answer about the
+pool, three seconds at most from the start of the checks on mihomo and one on xray. Past that mihomo sends it to the
+first server, and xray goes by the last round that found a server, to the first one where none has. A list never
+measured keeps the store's order.
 When the cap drops servers, it recomputes the provider list and fingerprint from the providers that
 remain. The connect, routing previews and Auto summaries share this calculation. A refreshed subscription informs the next connect, and the running
 session still uses the ids recorded at its own start.
@@ -744,8 +746,9 @@ so a choice that is unavailable now is shown as such rather than refused. `auto`
 
 ### The core's probes go to the user's ping address
 
-The core's liveness probe through the current exit, a balancer's health check (xray's observatory, mihomo's
-`url-test` group) and every ping (`measurePings`) request one address: the user's «Ping address»
+The core's liveness probe through the current exit, a balancer's health check (on xray the core's own rounds, once a
+minute and at once after a reset; mihomo's `url-test` group, every server of a pool at once) and every ping
+(`measurePings`) request one address: the user's «Ping address»
 (`AppPreferences.probeAddress`, Settings › Connection, Advanced), by default Google's
 `https://www.google.com/generate_204`, the first of the diagnostics' check addresses
 (`defaultProbeAddress`). `VpnService.connect` passes `probeUrl` on every connect, so the core's own
@@ -781,6 +784,12 @@ network one naming its transport (Wi-Fi, mobile data, Ethernet), also when a ser
 (core v0.2.44, plugin v0.2.48, B-0682); Android's network id and a reset deferred or cancelled are Debug, and no
 SSID, address or operator is named. The app adds nothing to either; Home says «Reconnecting» while the link reads
 down (`linkLostProvider`).
+
+On Windows the tunnel's own watch asks the session for the same reset, on both engines, when the default interface is
+another one, is back after there was none, or has lost the address its sockets leave from, an IPv6 one only once a
+server was dialed over IPv6. The first report, a new MTU, the daily change of temporary IPv6 addresses and a second
+address that comes and goes reset nothing. A move during a start or a change of the session resets the session that
+comes of it, once it ends; one reported as the tunnel closes resets none.
 
 ### IPv6 through an exit without it
 
@@ -848,6 +857,12 @@ recording: the notification carries the tunnel's state alone (the person, 2026-1
   A resolver on the local networks (`10.8.0.1`) in `directServers` is asked outside the tunnel on both engines. In
   `servers` xray asks it outside the tunnel too, so it answers in the network it stands in; mihomo in proxy-all asks it
   through the server, so it answers where it stands behind that server.
+- **On mihomo a datagram's name is asked by the server that carries it.** A TCP flow takes a site's name to the
+  server; for a datagram the core asks the session's general `servers` through that server, and a chosen server that
+  does not answer behind it leaves the name not found and the datagram unsent. A blocked name stays refused and one with
+  a `hosts` address keeps it. A resolver mihomo would ask past the server, as the device's, is not asked, and the
+  default one stands in only where no other is left. TCP, direct flows and flows to an address ask nothing; WireGuard
+  and AmneziaWG ask inside their own tunnel.
 - **A VPN server's own name is asked outside the tunnel.** xray asks the device's resolver. mihomo asks the session's
   `servers`, and those alone. With none set, on Android and Windows the core asks `1.1.1.1` and `8.8.8.8` together and the
   device's resolver too when neither has answered within a second; the first good answer wins (#965). A ping on Android outside a
@@ -925,8 +940,8 @@ They are not synonyms, and this is the commonest place to get it wrong.
   installed (`InstalledAppsSource.installedPackages`, over the plugin's `appsInstalled`, system apps
   included; `RoutingRulesService.packagesSentThroughTunnel` names them), and only in `direct-all`, when a rule sends an app
   through the tunnel. Where the call to the plugin itself fails, the connect is refused (`TunnelSetupFailed`) for
-  the user's own rules and a provider's alike. A query that fails inside the plugin (v0.2.61) comes back as an empty
-  list, the same as no app installed: no whitelist is sent, and the engine's `direct-all` decides for every app.
+  the user's own rules and a provider's alike. A check that Android cannot make for even one of the names fails the
+  whole call the same way.
   A proxy session has no VPN interface to apply these rules. The routing report marks them
   `requiresTunnel`, connect skips the installed-apps read, and the engine keeps the saved catch-all.
 - **`app` on Windows** resolves through `listInstalledApps()` to an exe basename and becomes a

@@ -222,8 +222,9 @@ List<SavedServer> serversToAsk(
   return [...serversByPing(recent), ...eligible];
 }
 
-/// An engine can send its first traffic through the first server. A capped
-/// pool opens with recent answers, then takes the best last pings.
+/// An engine whose first answer about the pool is late sends traffic through the
+/// first server. A capped pool opens with recent answers, then takes the best
+/// last pings.
 ConnectPool autoPoolOf(ConnectPool pool, {Duration age = autoPingAge}) {
   final capped = pool.servers.length > autoPoolSize;
   final pooledOf = {for (final pooled in pool.servers) pooled.saved.id: pooled};
