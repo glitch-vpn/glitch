@@ -163,12 +163,46 @@ void main() {
       expect(bytes(), before);
     });
 
-    test('$copy changed under the question is kept', () async {
-      await makeStore(portable: portable);
-      overwrite(0, 100);
+    test('$copy put back under the question is kept', () async {
+      final page = await makeStore(portable: portable, table: 'servers');
+      final backup = open(portable: portable);
+      await backup.customStatement("UPDATE providers SET name = 'Put back'");
+      await backup.close();
+      final whole = database.readAsBytesSync();
+      overwrite((page - 1) * _pageBytes, _pageBytes);
+      database.setLastModifiedSync(DateTime.utc(2020));
       final failure = await failureOf(open(portable: portable));
 
-      database.writeAsBytesSync([0x5a], mode: FileMode.append);
+      database.writeAsBytesSync(whole);
+      final before = bytes();
+      expect(await (failure as StoreUnreadable).reset!(), isFalse);
+      expect(bytes(), before);
+    });
+
+    test(
+      '$copy the app still writes to starts over at the first press',
+      () async {
+        final page = await makeStore(portable: portable, table: 'servers');
+        overwrite((page - 1) * _pageBytes, _pageBytes);
+        database.setLastModifiedSync(DateTime.utc(2020));
+        final store = open(portable: portable);
+        final failure = await failureOf(store);
+
+        await store.customStatement(
+          'UPDATE app_settings SET first_run_done = 1',
+        );
+        expect(await (failure as StoreUnreadable).reset!(), isTrue);
+        expect(database.existsSync(), isFalse);
+      },
+    );
+
+    test('$copy taken away under the question is not made anew', () async {
+      final page = await makeStore(portable: portable, table: 'servers');
+      overwrite((page - 1) * _pageBytes, _pageBytes);
+      final store = open(portable: portable);
+      final failure = await failureOf(store);
+      await store.close();
+      database.deleteSync();
       final before = bytes();
       expect(await (failure as StoreUnreadable).reset!(), isFalse);
       expect(bytes(), before);

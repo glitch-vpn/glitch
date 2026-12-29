@@ -187,10 +187,13 @@ class DatabaseKey {
     closeStore: closeStore,
   );
 
-  /// Deletes the store only while its files are those seen now and
+  /// Deletes the store only while its sealed bytes are those seen now and
   /// [stillRefused] confirms the refusal under the exclusive lock.
   // A path can already belong to another store by the time the question
-  // is answered. Include uncheckpointed changes in the comparison.
+  // is answered. Without a key nothing reads the files, so their sizes and
+  // times, uncheckpointed changes included, stand for them. A store with a
+  // [closeStore] was open and may have been written to by the app itself:
+  // there [stillRefused] reads the file.
   Future<Future<bool> Function()> _resetWhile(
     File database,
     Uint8List? sealed,
@@ -216,10 +219,11 @@ class DatabaseKey {
         await closeStore?.call();
         lock = StoreLock(database, exclusive: true);
         final current = await _readUnlessAbsent(keyFile, within: directory);
-        if (!listEquals(sealed, current) ||
-            !listEquals(seen, await identity())) {
-          return false;
-        }
+        final sameStore =
+            closeStore == null
+                ? listEquals(seen, await identity())
+                : await _exists(database);
+        if (!sameStore || !listEquals(sealed, current)) return false;
         if (!await stillRefused(current)) return false;
         if (_protection case final AndroidKeyProtection android) {
           await android.forgetStore(databaseKeyReadTimeout);
