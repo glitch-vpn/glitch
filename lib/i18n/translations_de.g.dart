@@ -2274,6 +2274,7 @@ class _Translations$settings$routing$fakeIp$de extends Translations$settings$rou
 	// Translations
 	@override String get title => 'FakeIp aktivieren';
 	@override String get description => 'Zeigt Domains im Routing-Inspektor';
+	@override String get dnsLeak => 'DNS-Leck: Der Internetanbieter sieht, welche Websites die gewählten Apps aufrufen';
 }
 
 // Path: settings.routing.dns
@@ -3206,6 +3207,7 @@ extension on TranslationsDe {
 			'settings.routing.orderNote' => 'Die erste zutreffende Gruppe gilt',
 			'settings.routing.fakeIp.title' => 'FakeIp aktivieren',
 			'settings.routing.fakeIp.description' => 'Zeigt Domains im Routing-Inspektor',
+			'settings.routing.fakeIp.dnsLeak' => 'DNS-Leck: Der Internetanbieter sieht, welche Websites die gewählten Apps aufrufen',
 			'settings.routing.dns.title' => 'DNS',
 			'settings.routing.dns.servers' => 'DNS über das VPN',
 			'settings.routing.dns.directServers' => 'DNS am VPN vorbei',
@@ -3274,9 +3276,9 @@ extension on TranslationsDe {
 			'settings.routing.route.choose' => 'Wählen',
 			'settings.routing.route.addServer' => 'Server hinzufügen',
 			'settings.routing.route.inChain' => 'Bereits in der Kette',
-			'settings.routing.route.exitNote' => 'Der Datenverkehr läuft der Reihe nach durch die Server und tritt am letzten aus',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.route.exitNote' => 'Der Datenverkehr läuft der Reihe nach durch die Server und tritt am letzten aus',
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
 			'settings.routing.route.missing.server' => 'Server nicht gefunden, Datenverkehr blockiert',
 			'settings.routing.route.missing.chain' => 'Server der Kette nicht gefunden, Datenverkehr blockiert',

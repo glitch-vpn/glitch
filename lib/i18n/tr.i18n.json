@@ -606,7 +606,8 @@
       "orderNote": "Uygulanabilen ilk grup geçerlidir",
       "fakeIp": {
         "title": "FakeIp'yi etkinleştir",
-        "description": "Alan adlarını Yönlendirme inceleyicisi'nde gösterir"
+        "description": "Alan adlarını Yönlendirme inceleyicisi'nde gösterir",
+        "dnsLeak": "DNS sızıntısı: İnternet sağlayıcınız seçili uygulamaların eriştiği siteleri görecek"
       },
       "dns": {
         "title": "DNS",

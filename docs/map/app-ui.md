@@ -1025,8 +1025,11 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   MM, named neutrally.
 - Advanced Routing is `advanced_routing.dart`: one ordered list of groups (drag the handle; on the phone a long
   press), each saying where it applies, with Catch All and FakeIp over it and the selected group's content beside
-  it (desktop: two columns that scroll apart) or under it (phone). `routing_settings_body.dart` is where the
-  depth is chosen. A group's content is rows, each with its value, then its Rules: «Applies to» (`applies_to.dart`: a provider's group shows its provider in a `LockedField` and opens nothing; a group of the user's own, the default one included, opens the choice of «All servers» or «Selected servers» with a checkbox per server group from `serverGroupChoicesProvider`, and a set left empty says «Applies to no servers» in the head), Split tunneling, Geo files (the older fetch date, `geoFilesSummary`) and DNS (the servers through the VPN; `group_dns_section.dart`, records in
+  it (desktop: two columns that scroll apart) or under it (phone). With FakeIp off and Catch All direct,
+  a DNS leak warning stands under the description when a supported app or process rule in force sends the
+  app through the VPN. The checkbox reads both lines. The rules come from the same plan as «See what applies
+  to a server», for the current servers or, before a choice, `UnknownServers`.
+  `routing_settings_body.dart` is where the depth is chosen. A group's content is rows, each with its value, then its Rules: «Applies to» (`applies_to.dart`: a provider's group shows its provider in a `LockedField` and opens nothing; a group of the user's own, the default one included, opens the choice of «All servers» or «Selected servers» with a checkbox per server group from `serverGroupChoicesProvider`, and a set left empty says «Applies to no servers» in the head), Split tunneling, Geo files (the older fetch date, `geoFilesSummary`) and DNS (the servers through the VPN; `group_dns_section.dart`, records in
   the default group only). Applies to, Geo files and DNS open in a sheet on the phone and a drawer on the desktop (`group_setting_panels.dart`), one panel at a time, the body following the group as `routingControllerProvider` holds it; a tap writes at once, and a field commits when it loses focus, which closing the panel does. Rules are a table whose «Add rule» and a row's pencil open the rule form
   (`rule_form_sheet.dart`) in the F12 drawer on the desktop and the F6 sheet on the phone, whose rows select after a long press, and the bar over
   selected rows offers no Block while an app's rule is among them; a rule the engine does not carry

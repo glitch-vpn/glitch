@@ -2335,6 +2335,7 @@ class _Translations$settings$routing$fakeIp$ru extends Translations$settings$rou
 	// Translations
 	@override String get title => 'Включить FakeIp';
 	@override String get description => 'Показывает домены в инспекторе маршрутов';
+	@override String get dnsLeak => 'Утечка DNS: интернет-провайдер увидит сайты выбранных программ';
 }
 
 // Path: settings.routing.dns
@@ -3274,6 +3275,7 @@ extension on TranslationsRu {
 			'settings.routing.orderNote' => 'Действует первая подходящая группа',
 			'settings.routing.fakeIp.title' => 'Включить FakeIp',
 			'settings.routing.fakeIp.description' => 'Показывает домены в инспекторе маршрутов',
+			'settings.routing.fakeIp.dnsLeak' => 'Утечка DNS: интернет-провайдер увидит сайты выбранных программ',
 			'settings.routing.dns.title' => 'DNS',
 			'settings.routing.dns.servers' => 'DNS через VPN',
 			'settings.routing.dns.directServers' => 'DNS в обход VPN',
@@ -3342,9 +3344,9 @@ extension on TranslationsRu {
 			'settings.routing.route.choose' => 'Выбрать',
 			'settings.routing.route.addServer' => 'Добавить сервер',
 			'settings.routing.route.inChain' => 'Уже в цепочке',
-			'settings.routing.route.exitNote' => 'Трафик идёт через серверы по порядку и выходит через последний',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.route.exitNote' => 'Трафик идёт через серверы по порядку и выходит через последний',
 			'settings.routing.route.group' => ({required Object provider}) => 'Авто: ${provider}',
 			'settings.routing.route.missing.server' => 'Сервер не найден, трафик заблокирован',
 			'settings.routing.route.missing.chain' => 'Сервер цепочки не найден, трафик заблокирован',

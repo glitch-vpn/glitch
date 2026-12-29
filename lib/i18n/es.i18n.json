@@ -614,7 +614,8 @@
       "orderNote": "Gana el primer grupo que se aplica",
       "fakeIp": {
         "title": "Activar FakeIp",
-        "description": "Muestra los dominios en el Inspector de rutas"
+        "description": "Muestra los dominios en el Inspector de rutas",
+        "dnsLeak": "Fuga de DNS: tu proveedor de internet verá los sitios que visitan las apps elegidas"
       },
       "dns": {
         "title": "DNS",

@@ -614,7 +614,8 @@
       "orderNote": "Die erste zutreffende Gruppe gilt",
       "fakeIp": {
         "title": "FakeIp aktivieren",
-        "description": "Zeigt Domains im Routing-Inspektor"
+        "description": "Zeigt Domains im Routing-Inspektor",
+        "dnsLeak": "DNS-Leck: Der Internetanbieter sieht, welche Websites die gewählten Apps aufrufen"
       },
       "dns": {
         "title": "DNS",

@@ -855,7 +855,10 @@ recording: the notification carries the tunnel's state alone (the person, 2026-1
   the control.
 - **fake-ip is the user's toggle, on by default.** Off, the Routing Inspector shows addresses rather
   than names, since fake-ip is what recovers the name. mihomo is already AsIs-equivalent
-  (`no-resolve` on every IP rule), so this bites xray alone. Off or on, a name's query travels with its
+  (`no-resolve` on every IP rule), so this bites xray alone. With fake-ip off and Catch All direct,
+  a rule can send a chosen app through the VPN while its lookup goes direct. Advanced Routing warns
+  under FakeIp when a supported app or process rule in force uses proxy or a named route
+  (`docs/map/app-ui.md`). With fake-ip on, a name's query travels with its
   flow: a proxied name is asked through the proxy, a direct one of the direct resolvers, and the
   resolvers the user set answer the apps' queries on both engines. A WireGuard or AmneziaWG outbound on
   mihomo resolves names inside its own tunnel.

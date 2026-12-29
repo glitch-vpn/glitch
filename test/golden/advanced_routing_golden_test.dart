@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
+import 'package:glitch/data/db/tables.dart' show CatchAll;
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart';
@@ -30,6 +31,8 @@ void main() {
     ThemeVariant variant, {
     Size? size,
     ServerSelection? selection,
+    CatchAll catchAll = CatchAll.proxyAll,
+    bool fakeIp = true,
     RoutingState? state,
     GeoTransfer? geoipDownload,
   }) async {
@@ -44,6 +47,8 @@ void main() {
         state: state,
         variant: variant,
         selection: selection,
+        catchAll: catchAll,
+        fakeIp: fakeIp,
         geoipDownload: geoipDownload,
       ),
       settle: false,
@@ -78,6 +83,24 @@ void main() {
           state: sampleRoutingState(withDns: true),
         );
         await expectPage(tester, 'routing_advanced_group_$suffix');
+      });
+
+      // Design golden: NM106 goldens/routing_advanced_fake_ip_warning_mobile
+      // Design golden: NP63 goldens/routing_advanced_fake_ip_warning_advanced
+      testWidgets('routing FakeIp warning ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          shell.value,
+          variant.value,
+          selection: const SelectedServer(101),
+          catchAll: CatchAll.directAll,
+          fakeIp: false,
+          state: sampleRoutingState(withDns: true),
+        );
+        expect(find.text(labels.fakeIp.dnsLeak), findsOneWidget);
+        await expectPage(tester, 'routing_advanced_fake_ip_warning_$suffix');
       });
 
       // Design golden: NP3 goldens/routing_advanced_provider_advanced
