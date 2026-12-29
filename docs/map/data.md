@@ -173,16 +173,15 @@ will not apply is left out and the rest applies: one the parser cannot type, a m
 `direct`, a block of prefix length zero (`0.0.0.0/0`, `1.2.3.4/0`, `::/0`: both engines read it as the whole family),
 blocks that together with the ranges that carry no public traffic cover a family (IPv4: the IANA special-purpose
 blocks, local networks, multicast and reserved space; IPv6: everything outside `2000::/3`), however they are split
-and with no size threshold, and a negated `geoip:!…`. A geo address it may not dial
+and with no size threshold, a negated `geoip:!…`, a one-character keyword and a keyword or regular expression
+matching every one of several unrelated sample hostnames. A geo address it may not dial
 (or that is not text, or blank) is left out alone: the rules that named it stay and read the default geo files, as the
 rules of a group naming no address do, so a tag may hold other records there, and one the default lacks is not caught
 at parse (the tag check has no inventory for a group naming no address). A profile whose only content is left-out
-entries is refused as one that carries nothing. The check reads the entries' text and measures only `ip` blocks: it
-cannot stop `regexp:.` or `keyword:.`, a wide tag of the default geo files (`geosite:geolocation-!cn`), a list of every
-country's `geoip` tag, a provider's own `geoip` file covering everything, or a cover that stops short of the public
-space; and a dropped `proxy` or `reject` exception can leave a broader `direct` matching more, which is the provider's to
-answer for. Over plain `http` nothing else guards against an altered profile: the user's consent to the subscription covers it. All of this holds for a
-`routing` header and an `autorouting` profile alike, in either shape. How many were left out is
+entries is refused as one that carries nothing. The site check samples each pattern separately, with
+and without regard to case, since mihomo ignores it, and leaves out one that Dart cannot read as the engines do. Only address
+blocks are measured together, and the check does not read the contents of geo files.
+This holds for a `routing` header and an `autorouting` profile alike, in either shape. How many were left out is
 `rule_groups.dropped_entry_count`, written with the group and zero on a withdrawal and on a group of the user's own, for the
 interface to show; `readProviderProfile` counts what the parser and the matcher check leave out on the worker that reads
 the profile, and `_dialableContent` adds the addresses, resolvers and strategy, so nothing is read again on the interface's
@@ -629,10 +628,8 @@ break device counting when a provider moves domains.
   pass. Lists that may be cut short add servers only up to the same number and still take none away. A profile of
   more reads as a malformed one, and the group stands. Of each resolver list the first 16 entries count, none longer than
   512 characters, as in a file; the rest is left out and counted.
-- Plain-http subscriptions stay in the automatic refresh. A `routing` header on one can be injected on
-  the path; the insecure mark warns about it, and the risk is accepted, bar the `direct` `ip` entries that name a whole
-  address family on their own or together with space nobody routes to, which are left out on any transport; what else a
-  profile can send direct is not checked, as the providers paragraph above says.
+- Plain-http subscriptions stay in the automatic refresh. The insecure mark covers the `routing` header too.
+  The checks on a provider's `direct` entries above apply on every transport.
 - An address a response names may reach the user's own network only when the subscription itself
   lives there. That covers every address a response names — the `autorouting` address, a profile's
   geo addresses, `fallback-url`, a profile's resolvers — and every redirect hop of a subscription
@@ -1340,8 +1337,8 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   stringifies with the key in it, and one on a write stringifies with the bound `raw_link`, a whole
   config, AmneziaWG private key included. The key lives only in `database_key/sealed`, sealed by the Android
   Keystore or DPAPI, which is what makes a stolen `glitch.db` inert; logging it undoes that.
-  A portable copy's database has no key (the person, 2026-12-15), so anyone with the drive can read it;
-  a password the user sets comes as a card of its own.
+  A portable copy's database has no key (the person, 2026-12-15), so anyone with the drive can read it.
+  Each open sets `PRAGMA secure_delete = ON` so SQLite overwrites deleted rows.
 - So the statement never leaves its closure — `setup:` turns the exception into
   `DatabaseKeyRejected` — and no raw store error is logged or shown: only a type name and sqlite's
   result code (`_describe` in `lib/data/repositories/store_failure.dart`), and, after the code, a

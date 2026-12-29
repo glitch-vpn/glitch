@@ -422,8 +422,9 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   proxy, as the core reads it. A remark that does not decode is used as written, and naming never
   throws. A server's hosts are its address and what else its link names it by
   (`serverTransportNames`): the transport's Host and authority, the TLS server name, the certificate
-  names to check, the name an ECH record is asked for, the hosts of an XHTTP download server and every
-  endpoint in a mieru config. Each is masked in every spelling (as written, in punycode, percent-encoded).
+  names to check, the name an ECH record is asked for, the hosts of an XHTTP download server, a TUIC
+  link's `ip`, a Shadowsocks plugin's `host` or `obfs-host` and every endpoint in a mieru, WireGuard or
+  AmneziaWG config. Each is masked in every spelling (as written, in punycode, percent-encoded).
   A transport hint with no address or name under a public suffix (`tcp`, `com`) masks nothing. The parts of a path or a gRPC service name are
   masked in a path or in xray's gRPC field alone, since as words they stand all over a log.
   A REALITY link's server name is left readable while it is a site the server borrows: a masked host is
@@ -887,8 +888,9 @@ They are not synonyms, and this is the commonest place to get it wrong.
   enters the tun and the engine's `direct-all` decides. `VpnService.connect` asks once which of the packages those rules name are
   installed (`InstalledAppsSource.installedPackages`, over the plugin's `appsInstalled`, system apps
   included; `RoutingRulesService.packagesSentThroughTunnel` names them), and only in `direct-all`, when a rule sends an app
-  through the tunnel (`RoutingRulesService.installedAppsNeed`). When that read fails, no whitelist is sent,
-  except that a connect with the user's own `app → proxy` rule is refused (`TunnelSetupFailed`).
+  through the tunnel. Where the call to the plugin itself fails, the connect is refused (`TunnelSetupFailed`) for
+  the user's own rules and a provider's alike. A query that fails inside the plugin (v0.2.61) comes back as an empty
+  list, the same as no app installed: no whitelist is sent, and the engine's `direct-all` decides for every app.
   A proxy session has no VPN interface to apply these rules. The routing report marks them
   `requiresTunnel`, connect skips the installed-apps read, and the engine keeps the saved catch-all.
 - **`app` on Windows** resolves through `listInstalledApps()` to an exe basename and becomes a
