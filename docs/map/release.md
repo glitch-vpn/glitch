@@ -240,13 +240,21 @@ A change to the `.iss` is checked by installing it, and `.github/workflows/insta
 `integration_test/installed/installed.Tests.ps1` (Pester) asks the shipped app from outside, through `curl`, the
 registry and a packet capture: an update and an uninstall that use Windows' own modules alone; on each engine an update over a connected copy, the service and the app killed, a route
 and the adapter of the tunnel taken away, a ping of the WireGuard server in use, an uninstall; then the system proxy
-given back. Before those, updates of subscriptions with Kill switch on and no VPN: through the subscription's own
-server, past the switch once its servers are dead and Update was answered, by themselves through a chosen server, and
-cut in the middle by Connect, by the switch and by the app's end. Their VPN servers stand on the runner itself, where
-Windows lets every program through and the capture sees nothing, so the checks read which process holds the
-connection; the lists are behind names of nobody, whose lookup the capture would show, and the one download let past
-is a file of the commit under test on `raw.githubusercontent.com`. After them, a server given by a name connects on each
-engine with Kill switch on, where the adapter's only DNS server is a program on the PC and where the network's gives a
+given back. Before those, subscriptions update with Kill switch on and no VPN. One update goes through the
+subscription's own server, another starts by itself through a chosen server, and a press brings a list through
+AmneziaWG. Connect, turning off the switch and ending the app each cut a download short. The VPN servers run
+on the runner itself, where the capture sees nothing. The checks read which process holds the connection and
+which files the AmneziaWG server gave. Only the VLESS servers answer for `provider.glitch.test` and `slow.glitch.test`.
+A lookup of either name on the network would show in the capture. The AmneziaWG download uses an IP address.
+
+Only a press on Update in the question lets a list past the switch. That list is a file of the commit under
+test on `raw.githubusercontent.com`. Only for that list, if the app offers Try again, the check logs the toast
+as a workflow warning, presses Try again once and answers the question again. The capture is checked between
+the two permissions too. The record holds the toast, the open downloads and their last answers. The workflow
+keeps the capture and converts it even if the checks stop early.
+
+After those checks, a server given by a name connects on each engine with Kill switch on, where the adapter's
+only DNS server is a program on the PC and where the network's gives a
 false address first: the runner takes the addresses of `a.root-servers.net` and of `8.8.8.8`, and `named_server.dart`
 listens at both. The capture runs from before Kill switch goes on
 until after the uninstall, and `tool/qa/kill_switch/leaks.py` says what counts as a leak. `seed.dart` beside the
@@ -294,7 +302,12 @@ The analysis job runs `flutter pub get`, `build_runner` and `slang`, then
 (`tool/design/probe_page.py`) and checks the agent roles, usage journal and CI scripts.
 
 `Engines` on Linux fetches the pinned core and an Xray by their checksums, builds the AmneziaWG server
-of `tool/awg_server` and runs `test/engines`, where a skipped test fails it.
+of `tool/awg_server` and runs `test/engines`, where a skipped test fails it. A large geo file and subscription updates
+share one WireGuard or AmneziaWG tunnel as the app's relay clock advances past the idle limit. With Auto chosen
+from 4,000 servers, the check measures time and the app and core's combined resident memory. It counts servers
+in each ping run, eight together, up to 48. Six silent runs can take 30 seconds on their own.
+`test/data/net/download_routes_test.dart` advances its own clock to check that Auto stops at 30 seconds
+even with servers left to ask. The separate limit before a question is eight servers.
 `Goldens` runs `test/golden` on Windows, where the images are drawn. It also runs the two database key
 suites that exercise DPAPI and Windows paths, and `windows/tests/run.ps1`, the runner's own tests in
 C++, which change no setting of the machine.

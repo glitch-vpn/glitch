@@ -152,13 +152,29 @@ jobs:
             & 'C:\Program Files\Glitch\glitch_vpn_core_service.exe' repair
           }
 
+      # Pester skips Stop-Capture after the first failure. Keep the ETL even if conversion fails.
+      - name: Finish an interrupted capture
+        if: always()
+        run: |
+          $records = 'build\installed\records'
+          $unfinished = Get-ChildItem "$records\*.etl" -ErrorAction Ignore | Where-Object {
+            !(Test-Path "$records\$($_.BaseName).pcapng")
+          }
+          if ($unfinished) {
+            New-Item "$records\stop" -Force | Out-Null
+            pktmon stop
+            foreach ($capture in $unfinished) {
+              pktmon etl2pcap $capture.FullName --out "$records\$($capture.BaseName).pcapng"
+              if ($LASTEXITCODE) { throw "Cannot convert $capture" }
+            }
+          }
+
       - name: Keep what Windows says of the service
         if: always()
         run: |
           New-Item build\installed\records -ItemType Directory -Force | Out-Null
           Get-WinEvent @{ LogName = 'System'; ProviderName = 'Service Control Manager' } -MaxEvents 60 |
             Where-Object Message -Match Glitch | Format-List TimeCreated, Message | Out-File build\installed\records\service.txt
-          Remove-Item build\installed\records\*.etl -ErrorAction Ignore
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

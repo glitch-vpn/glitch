@@ -15,6 +15,7 @@ import 'package:glitch/app/windows_tray_settings.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -106,7 +107,10 @@ Future<void> _doAsTold(ProviderContainer container, String record) async {
       told.deleteSync();
       // An update goes on while the next word comes.
       unawaited(
-        _do(container, words).catchError(
+        _do(container, words, (event) {
+          see(event);
+          last = '';
+        }).catchError(
           (Object error) => see('failed at ${words.join(' ')}: $error'),
         ),
       );
@@ -117,7 +121,11 @@ Future<void> _doAsTold(ProviderContainer container, String record) async {
   }
 }
 
-Future<void> _do(ProviderContainer container, List<String> words) async {
+Future<void> _do(
+  ProviderContainer container,
+  List<String> words,
+  void Function(String) see,
+) async {
   final home = container.read(homeControllerProvider.notifier);
   final killSwitch = container.read(windowsKillSwitchProvider.notifier);
   switch (words) {
@@ -144,6 +152,13 @@ Future<void> _do(ProviderContainer container, List<String> words) async {
       _applied(await killSwitch.turnOff());
     case ['add', final host]:
       _done(await home.addSubscription('http://$host'));
+    case ['add', final host, 'through', ...final path]:
+      await _downloadThrough(
+        container,
+        File(path.join(' ')).readAsStringSync(),
+      );
+      final added = _done(await home.addSubscription('http://$host'));
+      if (added is! FirstFetchLanded) throw StateError('$added');
     // As a computer that was off for two days finds it.
     case ['age', final host]:
       final database = container.read(appDatabaseProvider);
@@ -154,7 +169,16 @@ Future<void> _do(ProviderContainer container, List<String> words) async {
       )).write(SubscriptionsCompanion(lastFetchAt: then, lastSuccessAt: then));
     case ['update', final host]:
       final onHome = _find((widget) => widget is HomeShell)!;
-      await refreshProvider(onHome, _subscriptionAt(container, host));
+      await refreshProvider(
+        onHome,
+        _subscriptionAt(container, host),
+        onUpdated: () => see('applied: $host'),
+      );
+    case ['press', 'Try', 'again']:
+      final toast = _toast()!;
+      if (toast.actionLabel != 'Try again') throw StateError('No Try again');
+      toast.onAction!();
+      see('pressed Try again');
     case ['press', final label]:
       final dialog = _find((widget) => widget is GlitchDialog)!;
       final button = _find(
@@ -176,6 +200,29 @@ Future<void> _do(ProviderContainer container, List<String> words) async {
   }
 }
 
+/// With the switch on and no VPN, adding a server starts no ping. Wait for
+/// the choice the download reads, which arrives after the write.
+Future<void> _downloadThrough(ProviderContainer container, String conf) async {
+  final settings = container.read(settingsRepositoryProvider);
+  final configs = container.read(configRepositoryProvider);
+  _done(await settings.setEngineMode(EngineMode.auto));
+  final added = await container
+      .read(homeControllerProvider.notifier)
+      .addConfigs(conf);
+  if (added.added != 1) throw StateError('The server was not added');
+  final saved = [
+    for (final group in await configs.loadProviders()) ...group.servers,
+  ].singleWhere((server) => server.protocol == ServerProtocol.amneziaWg);
+  final choice = SelectedServer(saved.id);
+  _done(await settings.setUpdateServer(choice));
+  await _until(
+    () => container.read(preferencesProvider).value?.updateServer == choice,
+  );
+  if (!await container.read(chosenServerCarriesPastKillSwitchProvider.future)) {
+    throw StateError('AmneziaWG cannot carry the download');
+  }
+}
+
 int _subscriptionAt(ProviderContainer container, String host) =>
     container
         .read(subscriptionsProvider)
@@ -184,23 +231,42 @@ int _subscriptionAt(ProviderContainer container, String host) =>
         .singleWhere((subscription) => subscription.subscriptionHost == host)
         .providerId;
 
-/// The connection, whether Kill switch is on and kept, the hosts of the
-/// subscriptions updated within the last day, and the title of the question on
-/// the screen.
+GlitchToast? _toast() =>
+    _find((widget) => widget is GlitchToast)?.widget as GlitchToast?;
+
 String _shown(ProviderContainer container) {
   final yesterday = DateTime.now().subtract(const Duration(days: 1));
-  final updated = [
-    for (final subscription
-        in container.read(subscriptionsProvider).value?.values ??
-            const <SubscriptionWithProvider>[])
-      if (subscription.lastSuccessAt?.isAfter(yesterday) ?? false)
-        subscription.subscriptionHost,
-  ];
+  final scheduler = container.read(refreshSchedulerProvider);
+  final updated = <String>[];
+  final answers = <String>[];
+  for (final subscription
+      in container.read(subscriptionsProvider).value?.values ??
+          const <SubscriptionWithProvider>[]) {
+    final id = subscription.providerId;
+    final host = subscription.subscriptionHost;
+    if (subscription.lastSuccessAt?.isAfter(yesterday) ?? false) {
+      updated.add(host);
+    }
+    final answer = scheduler.lastAnswer(id);
+    answers.add(
+      [
+        host,
+        'open=${scheduler.trying.value.contains(id)}',
+        'last=${answer == null ? 'none' : answer.failure ?? 'ok'}',
+        if (answer?.noServers case final reason?) reason.reason.name,
+        if (answer?.wasCutOff ?? false) 'cut off',
+      ].join(' '),
+    );
+  }
+  final toast = _toast();
   final dialog = _find((widget) => widget is GlitchDialog)?.widget;
   final killSwitch = container.read(windowsKillSwitchProvider);
   return [
     container.read(connectionPhaseProvider).name,
     killSwitch.on && !killSwitch.awaitingKeepDecision ? 'closed' : 'open',
+    'answers: ${answers.join(' | ')}',
+    if (toast != null)
+      'toast: ${[toast.title, toast.message, toast.actionLabel].nonNulls.join(' / ').replaceAll(RegExp(r'[\r\n]+'), ' ')}',
     'updated: ${updated.join(' ')}',
     if (dialog is GlitchDialog) 'asks: ${dialog.title}',
   ].join(', ');
