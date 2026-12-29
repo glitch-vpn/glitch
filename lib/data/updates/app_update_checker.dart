@@ -46,18 +46,33 @@ final _feedEntryId = RegExp(
   r'<id>tag:github\.com,2008:Repository/\d+/v([^<\s]+)</id>',
 );
 
-/// The versions the release [feed] names, the newest first.
-List<String> releaseVersionsIn(String feed) => [
-  for (final entry in _feedEntryId.allMatches(feed))
-    if (isReleaseVersion(entry.group(1)!)) entry.group(1)!,
-]..sort(
-  (a, b) =>
-      isNewerVersion(a, b)
-          ? -1
-          : isNewerVersion(b, a)
-          ? 1
-          : 0,
-);
+final _candidate = RegExp(r'-rc\.\d+$');
+
+/// The most versions taken from the feed.
+const releaseFeedVersions = 10;
+
+/// The full releases and the release candidates the [feed] names, the newest
+/// first. A test tag's build (`-ci.<n>`) has another signature, so Android would
+/// refuse it over this one.
+List<String> releaseVersionsIn(String feed) {
+  final versions =
+      {for (final entry in _feedEntryId.allMatches(feed)) entry.group(1)!}
+          .where(
+            (version) =>
+                isReleaseVersion(version) &&
+                (!isPreReleaseVersion(version) || _candidate.hasMatch(version)),
+          )
+          .toList()
+        ..sort(
+          (a, b) =>
+              isNewerVersion(a, b)
+                  ? -1
+                  : isNewerVersion(b, a)
+                  ? 1
+                  : 0,
+        );
+  return versions.take(releaseFeedVersions).toList();
+}
 
 /// What a check came to.
 sealed class UpdateCheckResult {
@@ -250,37 +265,49 @@ class AppUpdateChecker {
     return null;
   }
 
-  /// The newest published release above the running one, or null. The feed also
-  /// names the tag of a release still in draft, which has no description yet:
-  /// the next version down stands in for it.
+  /// The newest release above the running one that this install can take, or
+  /// null. The next version down stands in for one still in draft, whose tag the
+  /// feed names too, and on a Play install for one Play does not offer.
   Future<ReleaseManifest?> _newestPublished() async {
     final feed = await _fetch(Uri.parse(releaseFeedUrl));
     final versions = releaseVersionsIn(feed ?? '');
     if (versions.isEmpty) throw const FormatException('no release in the feed');
     for (final version in versions) {
       if (!isNewerVersion(version, runningVersion)) break;
-      final body = await _fetch(releaseManifestUri(version));
-      if (body == null) continue;
-      final release = _described(body);
+      final release = await fetchReleaseOf(version, fetch: _fetch);
+      if (release == null) continue;
       if (release.version != version) {
         throw const FormatException('another version described');
       }
+      if (!release.play && await installedFromPlay()) continue;
       return release;
     }
     return null;
   }
+}
 
-  ReleaseManifest _described(String body) =>
-      ReleaseManifest.tryParse(body) ??
-      (throw const FormatException('not a release description'));
+ReleaseManifest _described(String body) =>
+    ReleaseManifest.tryParse(body) ??
+    (throw const FormatException('not a release description'));
+
+/// What the release [version] says of itself: null when it is not published, a
+/// draft or a withdrawn one, and throws when it cannot be read.
+Future<ReleaseManifest?> fetchReleaseOf(
+  String version, {
+  ReleaseFetcher fetch = fetchReleaseAnswer,
+}) async {
+  final body = await fetch(releaseManifestUri(version));
+  return body == null ? null : _described(body);
 }
 
 /// The answer of [address], without cookies or credentials, held to a short
 /// timeout and to the size of the feed or of a release's description.
 ///
-/// GitHub's «latest» leaves out drafts and pre-releases. A published release
-/// redirects to its asset, so a `404` with no redirect says that there is none,
-/// and one after a redirect that the release lacks the file.
+/// GitHub's «latest» leaves out drafts and pre-releases, and redirects to the
+/// tag of a full release: a `404` with no redirect says that none is out, and one
+/// after a redirect that the release lacks the file. A tag's own address redirects
+/// only to a file that is there, so its `404` with no redirect stands for a draft,
+/// a withdrawn release and a missing file alike.
 Future<String?> fetchReleaseAnswer(Uri address) async {
   final limit =
       address.path.endsWith('.atom') ? releaseFeedBytes : releaseManifestBytes;

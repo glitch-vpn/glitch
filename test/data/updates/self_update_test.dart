@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/self_update_flow.dart';
 import 'package:glitch/data/updates/app_update.dart';
+import 'package:glitch/data/updates/app_update_checker.dart';
 import 'package:glitch/data/updates/app_update_downloader.dart';
 import 'package:glitch/data/updates/release_manifest.dart';
 import 'package:glitch/data/updates/self_update_platform.dart';
@@ -185,6 +186,43 @@ void main() {
         expect(controller.state.step, SelfUpdateStep.install);
       },
     );
+
+    group('with no list of files at hand it reads the offered version', () {
+      Future<SelfUpdateStep> stepAfter(ReleaseFetcher fetch) async {
+        final controller = SelfUpdateController(
+          release: ReleaseManifest.fromStoredNotes(
+            version: '1.4.0-rc.2',
+            security: false,
+          ),
+          platform: _FakeSelfUpdatePlatform(),
+          isVpnConnected: () => false,
+          refreshManifest: () => fetchReleaseOf('1.4.0-rc.2', fetch: fetch),
+        );
+        addTearDown(controller.dispose);
+        await controller.start();
+        return controller.state.step;
+      }
+
+      test('a withdrawn release leads to its page, by its own address', () async {
+        final asked = <String>[];
+        final step = await stepAfter((address) async {
+          asked.add('$address');
+          return null;
+        });
+
+        expect(step, SelfUpdateStep.refused);
+        expect(asked, [
+          'https://github.com/glitch-vpn/glitch/releases/download/v1.4.0-rc.2/release.json',
+        ]);
+      });
+
+      test('one that cannot be reached can be tried again', () async {
+        expect(
+          await stepAfter((_) async => throw const HttpException('offline')),
+          SelfUpdateStep.network,
+        );
+      });
+    });
 
     test('moves to refused when Android refuses the APK', () async {
       final platform =

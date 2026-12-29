@@ -228,6 +228,41 @@ void main() {
       },
     );
 
+    test('a Play install passes over a candidate Play does not have', () async {
+      fromPlay = true;
+      publish(['1.1.0-rc.1', '1.0.1']);
+      pages!['${releaseManifestUri('1.1.0-rc.1')}'] =
+          () => _release(version: '1.1.0-rc.1', play: false);
+      await settings.setTestVersions(true);
+
+      final result = await checker(running: '1.0.0').checkNow();
+
+      expect((result as UpdateCheckFound).release.version, '1.0.1');
+      expect((await standing()).single.version, '1.0.1');
+    });
+
+    test(
+      'only full releases and candidates are read, ten at most, each once',
+      () {
+        expect(
+          releaseVersionsIn(
+            feed([
+              'v1.0.0-ci.9',
+              'v1.0.0-rc.1',
+              'v2.0.0-beta.1',
+              'v1.0.0',
+              'v1.0.0-rc.1',
+            ]),
+          ),
+          ['1.0.0', '1.0.0-rc.1'],
+        );
+        expect(
+          releaseVersionsIn(feed([for (var n = 1; n < 40; n++) 'v1.0.$n'])),
+          hasLength(10),
+        );
+      },
+    );
+
     test('tags that are no version and tags the notes quote are not read', () {
       const quoted =
           '&lt;id&gt;tag:github.com,2008:Repository/1/v9.0.0&lt;/id&gt; v8.0.0';
