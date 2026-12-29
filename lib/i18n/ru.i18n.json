@@ -975,6 +975,7 @@
     "notifications": {
       "announcementsOn": "$on из $total включено",
       "off": "Выкл",
+      "testVersions": "Тестовые версии",
       "systemSection": "Системные уведомления",
       "sound": "Со звуком",
       "silent": "Без звука"

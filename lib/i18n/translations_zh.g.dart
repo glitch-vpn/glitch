@@ -1699,6 +1699,7 @@ class _Translations$settings$notifications$zh extends Translations$settings$noti
 	// Translations
 	@override String announcementsOn({required Object on, required Object total}) => '已开启 ${on} / ${total}';
 	@override String get off => '关闭';
+	@override String get testVersions => '测试版本';
 	@override String get systemSection => '系统通知';
 	@override String get sound => '有声音';
 	@override String get silent => '静音';
@@ -3396,6 +3397,7 @@ extension on TranslationsZh {
 			'settings.killSwitch.notKept' => '断网保护已关闭，未保留。',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '已开启 ${on} / ${total}',
 			'settings.notifications.off' => '关闭',
+			'settings.notifications.testVersions' => '测试版本',
 			'settings.notifications.systemSection' => '系统通知',
 			'settings.notifications.sound' => '有声音',
 			'settings.notifications.silent' => '静音',

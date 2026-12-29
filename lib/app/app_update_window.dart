@@ -88,7 +88,7 @@ Future<bool> showAppUpdateWindow(
         final status = ref.read(reportedStatusProvider)?.status;
         return status != null && vpnWasOnForUpdate(status);
       },
-      refreshManifest: _fetchReleaseManifestSafe,
+      refreshManifest: () => _describedRelease(release.version),
       initialState: SelfUpdateState(apkSizeMb: apk?.sizeMb),
     );
     try {
@@ -158,9 +158,9 @@ Future<bool> showAppUpdateWindow(
   return update;
 }
 
-Future<ReleaseManifest?> _fetchReleaseManifestSafe() async {
+Future<ReleaseManifest?> _describedRelease(String version) async {
   try {
-    final body = await fetchReleaseManifest();
+    final body = await fetchReleaseAnswer(releaseManifestUri(version));
     return body == null ? null : ReleaseManifest.tryParse(body);
   } on Object {
     return null;

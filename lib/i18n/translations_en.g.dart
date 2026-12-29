@@ -3016,6 +3016,9 @@ class Translations$settings$notifications$en {
 	/// en: 'Off'
 	String get off => 'Off';
 
+	/// en: 'Test versions'
+	String get testVersions => 'Test versions';
+
 	/// en: 'System notifications'
 	String get systemSection => 'System notifications';
 
@@ -5366,6 +5369,7 @@ extension on Translations {
 			'settings.killSwitch.notKept' => 'Kill switch is off. It was not kept.',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} of ${total} on',
 			'settings.notifications.off' => 'Off',
+			'settings.notifications.testVersions' => 'Test versions',
 			'settings.notifications.systemSection' => 'System notifications',
 			'settings.notifications.sound' => 'Sound',
 			'settings.notifications.silent' => 'Silent',

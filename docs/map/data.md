@@ -1274,7 +1274,7 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   `tableColumnWidthsProvider(table)` streams them. A new table is a `StoredTable` value, a column and a schema step.
 - Schema 45 adds `app_settings.app_update_checks` (default on: Settings › Notifications › App updates, which decides both
   the daily check and its notice), `last_app_update_check_at` and `app_update_shown_version`. `AppUpdateChecker`
-  (`data/updates/`) reads `release.json` through `fetchReleaseManifest` (https, 10 s, 64 KB, no identifier).
+  (`data/updates/`) reads `release.json` through `fetchReleaseAnswer` (https, 10 s, 64 KB, no identifier).
   `checkDaily` runs at most once a day while the switch is on. It stores the time before the fetch,
   skips the check if the write fails and treats a future time as due. Overlapping calls share one fetch.
   On Windows a failed automatic check outside the tunnel gets one more try when the tunnel connects,
@@ -1284,6 +1284,13 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   A newer version is recorded through `NoticeRepository.recordNewVersion`, the running one clears it;
   an install from Google Play (`package_info_plus`' `installerStore`, `com.android.vending`) is told only when the file's
   `play` is true. `runDailyUpdateCheck(container)` in `app_update.dart` is the one call the Android background job makes; a version found there keeps its notes in the notice's `body` (`ReleaseManifest.storedNotes`), which `NoticeItem.releaseNotes` carries and `text` does not.
+- Schema 56 adds `app_settings.test_versions`, Settings › Notifications › Test versions. Null, as nobody chose, follows
+  the version that runs (`offersTestVersions`): on in a pre-release, off in a full one. On, the check reads the
+  releases' feed (`releases.atom`, 512 KB) in place of the latest release, sorts its tags by version and takes the first
+  above the running one whose `release.json` is published. The feed names the tag of a draft too, whose
+  `release.json` answers 404 with no redirect: the next version down is tried. A feed with no usable tag, or a
+  description of another version, is a failed check. The switch itself asks nothing: a test version's notice goes at
+  the next check after it is off.
 - Schema 46 adds `app_settings.ending_notices`, which nothing reads, and `announcements_enabled` (default on: All
   providers in the Announcements list). `app_settings` keeps `ending_notices`, `notices` keeps `ends_at` and
   `subscriptions` keeps `expires_at_seen_at` unread. Opening the database deletes the notices of the kinds

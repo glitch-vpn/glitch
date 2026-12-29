@@ -68,6 +68,7 @@ const UPDATE_PAIR = [
 // The switches: the app's notices; then the row of the providers' announcements, which opens their own list.
 const NOTICE_SWITCHES = [
   { id: 'updates', icon: 'download', label: 'App updates', on: true },
+  { id: 'test-versions', icon: 'download', label: 'Test versions', on: false },
 ];
 
 // The providers whose announcements the list switches, fifteen of them, two off; the row says how many are on.

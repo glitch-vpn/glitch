@@ -32,6 +32,7 @@ Status: approved 2026-12-04 B-0149
 ## The switch
 
 - There is the one: Settings › Notifications › App updates (K46: UM9, US9, TV131), on by default. It decides both the check and the notice: a check that is never shown is traffic for nothing. About has no switch of its own; while it is off, About's row says «Automatic checks off», and Check now works always.
+- Test versions, under it, says which versions both the daily check and Check now look for (K46).
 - Rejected: a second switch, in About (two copies of the one setting); a separate «check» and a separate «show» (K46 rejected that too).
 
 ## TV

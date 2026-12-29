@@ -10,10 +10,18 @@ import '../repositories/notice_repository.dart';
 import '../repositories/settings_repository.dart';
 import 'release_manifest.dart';
 
-/// The one address the app asks about its own releases: the asset of the
-/// latest GitHub release, no API and no identifier.
+/// What the app asks about its own full releases: the asset of the latest
+/// GitHub release, no API and no identifier.
 const releaseManifestUrl =
     'https://$releaseRepositoryHost$releaseRepositoryPath/releases/latest/download/release.json';
+
+/// The feed of the releases, pre-releases included, that the check reads while
+/// test versions are on.
+const releaseFeedUrl =
+    'https://$releaseRepositoryHost$releaseRepositoryPath/releases.atom';
+
+/// The most the feed is read from: it carries the notes of its ten entries.
+const releaseFeedBytes = 512 * 1024;
 
 /// How long the check waits for the answer.
 const releaseCheckTimeout = Duration(seconds: 10);
@@ -24,9 +32,32 @@ const releaseCheckInterval = Duration(days: 1);
 /// Google Play's installer package, which an install from Play reports.
 const googlePlayInstaller = 'com.android.vending';
 
-/// Reads the release description: null while no full release is out, and throws
-/// when it cannot be reached.
-typedef ReleaseFetcher = Future<String?> Function();
+/// Reads one of the release addresses: null when nothing is published there, and
+/// throws when it cannot be reached.
+typedef ReleaseFetcher = Future<String?> Function(Uri address);
+
+/// Whether test versions are offered: the user's choice, else on in a
+/// pre-release and off in a full one.
+bool offersTestVersions({required bool? chosen, required String running}) =>
+    chosen ?? isPreReleaseVersion(running);
+
+// The notes inside an entry are escaped, so only the feed's own ids match.
+final _feedEntryId = RegExp(
+  r'<id>tag:github\.com,2008:Repository/\d+/v([^<\s]+)</id>',
+);
+
+/// The versions the release [feed] names, the newest first.
+List<String> releaseVersionsIn(String feed) => [
+  for (final entry in _feedEntryId.allMatches(feed))
+    if (isReleaseVersion(entry.group(1)!)) entry.group(1)!,
+]..sort(
+  (a, b) =>
+      isNewerVersion(a, b)
+          ? -1
+          : isNewerVersion(b, a)
+          ? 1
+          : 0,
+);
 
 /// What a check came to.
 sealed class UpdateCheckResult {
@@ -66,7 +97,7 @@ class AppUpdateChecker {
     required SettingsRepository settings,
     required NoticeRepository notices,
     required DateTime Function() clock,
-    ReleaseFetcher fetch = fetchReleaseManifest,
+    ReleaseFetcher fetch = fetchReleaseAnswer,
     bool Function()? throughTunnel,
   }) : _settings = settings,
        _notices = notices,
@@ -167,22 +198,21 @@ class AppUpdateChecker {
   }
 
   Future<UpdateCheckResult> _check(bool windowFollows) async {
-    final String? body;
+    final ReleaseManifest? release;
     try {
-      body = await _fetch();
+      final testVersions = offersTestVersions(
+        chosen: (await _settings.read()).testVersions,
+        running: runningVersion,
+      );
+      release =
+          testVersions ? await _newestPublished() : await _latestFullRelease();
     } on Object {
       return const UpdateCheckFailed();
     }
-    if (body == null) {
-      // A full release running means that one was out, so its absence is a fault.
-      if (!isPreReleaseVersion(runningVersion)) {
-        return const UpdateCheckFailed();
-      }
+    if (release == null) {
       await _notices.clearNewVersion();
       return const UpdateCheckCurrent();
     }
-    final release = ReleaseManifest.tryParse(body);
-    if (release == null) return const UpdateCheckFailed();
 
     var offered = isNewerVersion(release.version, runningVersion);
     if (offered && !release.play) {
@@ -208,20 +238,55 @@ class AppUpdateChecker {
       Err() => const UpdateCheckFailed(),
     };
   }
+
+  /// The latest full release, or null while none is out.
+  Future<ReleaseManifest?> _latestFullRelease() async {
+    final body = await _fetch(Uri.parse(releaseManifestUrl));
+    if (body != null) return _described(body);
+    // A full release running means that one was out, so its absence is a fault.
+    if (!isPreReleaseVersion(runningVersion)) {
+      throw const FormatException('no full release');
+    }
+    return null;
+  }
+
+  /// The newest published release above the running one, or null. The feed also
+  /// names the tag of a release still in draft, which has no description yet:
+  /// the next version down stands in for it.
+  Future<ReleaseManifest?> _newestPublished() async {
+    final feed = await _fetch(Uri.parse(releaseFeedUrl));
+    final versions = releaseVersionsIn(feed ?? '');
+    if (versions.isEmpty) throw const FormatException('no release in the feed');
+    for (final version in versions) {
+      if (!isNewerVersion(version, runningVersion)) break;
+      final body = await _fetch(releaseManifestUri(version));
+      if (body == null) continue;
+      final release = _described(body);
+      if (release.version != version) {
+        throw const FormatException('another version described');
+      }
+      return release;
+    }
+    return null;
+  }
+
+  ReleaseManifest _described(String body) =>
+      ReleaseManifest.tryParse(body) ??
+      (throw const FormatException('not a release description'));
 }
 
-/// The release description from [address], by default [releaseManifestUrl],
-/// without cookies or credentials, held to a short timeout and a size limit.
+/// The answer of [address], without cookies or credentials, held to a short
+/// timeout and to the size of the feed or of a release's description.
 ///
-/// GitHub's «latest» leaves out drafts and pre-releases. With a full release out
-/// it redirects to that release's asset, so a `404` with no redirect says that
-/// there is none, and one after a redirect that the release lacks the file.
-Future<String?> fetchReleaseManifest([Uri? address]) async {
+/// GitHub's «latest» leaves out drafts and pre-releases. A published release
+/// redirects to its asset, so a `404` with no redirect says that there is none,
+/// and one after a redirect that the release lacks the file.
+Future<String?> fetchReleaseAnswer(Uri address) async {
+  final limit =
+      address.path.endsWith('.atom') ? releaseFeedBytes : releaseManifestBytes;
   final client = HttpClient()..connectionTimeout = releaseCheckTimeout;
   try {
-    final request = await client
-        .getUrl(address ?? Uri.parse(releaseManifestUrl))
-        .timeout(releaseCheckTimeout);
+    final request = await client.getUrl(address).timeout(releaseCheckTimeout);
     final response = await request.close().timeout(releaseCheckTimeout);
     if (response.statusCode == HttpStatus.notFound &&
         response.redirects.isEmpty) {
@@ -233,7 +298,7 @@ Future<String?> fetchReleaseManifest([Uri? address]) async {
     final bytes = <int>[];
     await for (final chunk in response.timeout(releaseCheckTimeout)) {
       bytes.addAll(chunk);
-      if (bytes.length > releaseManifestBytes) {
+      if (bytes.length > limit) {
         throw const HttpException('answer too large');
       }
     }

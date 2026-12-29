@@ -13,8 +13,9 @@ Cutting a release on a machine: the `release` skill.
   builds the AAB, `Glitch-<version>.aab`, and uploads it nowhere. GitHub Releases carries the APKs, the Windows
   installer and portable ZIP, the corresponding source archive, their SHA-256 sums and
   `release.json`, and the app's daily update check
-  reads that asset (`releases/latest/download/release.json`, no GitHub API). The published names are
-  `Glitch-<version>-<abi>.apk`, `Glitch-<version>-universal.apk`, `Glitch-<version>.exe`,
+  reads that asset (`releases/latest/download/release.json`, or by the tag `releases.atom` names for test
+  versions, no GitHub API). The published names are `Glitch-<version>-<abi>.apk`,
+  `Glitch-<version>-universal.apk`, `Glitch-<version>.exe`,
   `Glitch-<version>-portable.zip` and `Glitch-<version>-sources.tar.gz`. `release.json`
   records the file name of each ABI's APK, and the app downloads that name, so an install of the universal APK is
   updated to its ABI's own. There is no S3 upload and
@@ -36,7 +37,8 @@ Cutting a release on a machine: the `release` skill.
   sets it over Flutter's own numbering of split APKs, and the release fails when an APK has another. The AAB carries the
   run number alone.
 - A candidate's page is a GitHub pre-release, and `releases/latest` leaves those out: the update check offers it
-  to nobody. A candidate's install is offered the final, and takes a later candidate by hand. Until a first
+  only where Test versions is on, by default in a candidate (`docs/map/data.md`, *Schema 56*). A test tag's
+  pre-release, once published, is offered there too. With the switch off, until a first
   final is published the address answers 404 with no redirect, and a candidate says it is up to date; a final
   takes that answer for a failed check.
 - A tag is built only from a commit the merge queue passed: `release.yml`'s first job asks for a successful

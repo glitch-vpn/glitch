@@ -15,6 +15,7 @@ import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/updates/app_update_checker.dart';
 import '../../../data/vpn/autostart_permissions.dart';
 import '../../../data/vpn/system_consents.dart';
 import '../../../i18n/translations.g.dart';
@@ -74,8 +75,8 @@ List<Widget> notificationsSection(BuildContext context, WidgetRef ref) => [
     ),
 ];
 
-/// One F19 block: App updates as a switch, and Announcements as a row whose
-/// value opens the providers' list. Each row carries the glyph of its notice in
+/// One F19 block: App updates and Test versions as switches, and Announcements
+/// as a row whose value opens the providers' list. Each row carries the glyph of its notice in
 /// the centre.
 class NotificationsBlock extends ConsumerWidget {
   const NotificationsBlock({super.key});
@@ -86,6 +87,10 @@ class NotificationsBlock extends ConsumerWidget {
     final icons = context.tokens.icons;
     final preferences = ref.watch(preferencesProvider).value;
     final appUpdates = preferences?.appUpdateChecks ?? true;
+    final testVersions = offersTestVersions(
+      chosen: preferences?.testVersions,
+      running: ref.watch(appVersionProvider),
+    );
     final summary = ref.watch(announcementsSummaryProvider);
 
     return GlitchSettingsGroup(
@@ -95,6 +100,12 @@ class NotificationsBlock extends ConsumerWidget {
           label: t.notification.channelUpdates,
           value: appUpdates,
           write: (repository) => repository.setAppUpdateChecks(!appUpdates),
+        ),
+        SettingToggleRow(
+          icon: icons.download,
+          label: t.settings.notifications.testVersions,
+          value: testVersions,
+          write: (repository) => repository.setTestVersions(!testVersions),
         ),
         if (summary.total > 0)
           GlitchSettingsRow(

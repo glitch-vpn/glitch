@@ -241,7 +241,7 @@ void main() {
     );
     await pressKeys(tester, [_down, _down, _down]);
     await openTvNoticeSettings(tester);
-    await pressKeys(tester, [_down]);
+    await pressKeys(tester, [_down, _down]);
   });
 
   // TV132: Announcements in place, the D-pad on All providers.

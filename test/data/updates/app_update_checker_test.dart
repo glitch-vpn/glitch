@@ -34,6 +34,8 @@ void main() {
   late DateTime now;
   late int fetches;
   late String? Function() answer;
+  late List<String> asked;
+  Map<String, String? Function()>? pages;
   var fromPlay = false;
   var fromPlayThrows = false;
 
@@ -50,9 +52,10 @@ void main() {
     settings: settings,
     notices: NoticeRepository(db, clock: () => now),
     clock: () => now,
-    fetch: () async {
+    fetch: (address) async {
       fetches++;
-      return answer();
+      asked.add('$address');
+      return pages == null ? answer() : pages!['$address']?.call();
     },
   );
 
@@ -61,6 +64,8 @@ void main() {
     settings = SettingsRepository(db);
     now = DateTime(2026, 12, 4, 9);
     fetches = 0;
+    asked = [];
+    pages = null;
     fromPlay = false;
     answer = _release;
   });
@@ -138,6 +143,7 @@ void main() {
   });
 
   test('while no full release is out a candidate is up to date', () async {
+    await settings.setTestVersions(false);
     answer = () => null;
     expect(
       await checker(running: '1.0.0-rc.1').checkNow(),
@@ -155,6 +161,152 @@ void main() {
     expect((await standing()).single.version, '1.4.0');
   });
 
+  group('test versions', () {
+    String feed(List<String> tags, {String notes = ''}) => [
+      '<feed><id>tag:github.com,2008:https://github.com/glitch-vpn/glitch/releases</id>',
+      for (final tag in tags)
+        '<entry><id>tag:github.com,2008:Repository/1/$tag</id>'
+            '<content type="html">$notes</content></entry>',
+      '</feed>',
+    ].join('\n');
+
+    void publish(List<String> versions, {List<String> drafts = const []}) {
+      pages = {
+        releaseFeedUrl:
+            () => feed([
+              for (final version in [...drafts, ...versions]) 'v$version',
+            ]),
+        for (final version in versions)
+          '${releaseManifestUri(version)}': () => _release(version: version),
+      };
+    }
+
+    test('a candidate is told of the newest one, whatever the order', () async {
+      publish(['1.0.0-rc.2', '1.0.0-rc.10', '1.0.0-rc.4', '1.0.0-rc.9']);
+
+      final result = await checker(running: '1.0.0-rc.4').checkDaily();
+
+      expect((result as UpdateCheckFound).release.version, '1.0.0-rc.10');
+      expect((await standing()).single.version, '1.0.0-rc.10');
+      expect(asked, [
+        'https://github.com/glitch-vpn/glitch/releases.atom',
+        'https://github.com/glitch-vpn/glitch/releases/download/v1.0.0-rc.10/release.json',
+      ]);
+    });
+
+    test('a full release newer than a candidate is the one offered', () async {
+      publish(['1.0.0-rc.5', '1.0.0', '1.0.0-rc.6']);
+
+      final result = await checker(running: '1.0.0-rc.4').checkNow();
+
+      expect((result as UpdateCheckFound).release.version, '1.0.0');
+    });
+
+    test('the newest one running is up to date, with one request', () async {
+      publish(['1.0.0-rc.4', '1.0.0-rc.3']);
+
+      expect(
+        await checker(running: '1.0.0-rc.4').checkNow(),
+        isA<UpdateCheckCurrent>(),
+      );
+      expect(asked, [releaseFeedUrl]);
+    });
+
+    test(
+      'a draft\'s tag gives way to the published version under it',
+      () async {
+        publish(['1.0.0-rc.5', '1.0.0-rc.4'], drafts: ['1.0.0-rc.6']);
+
+        final older = await checker(running: '1.0.0-rc.4').checkNow();
+        expect((older as UpdateCheckFound).release.version, '1.0.0-rc.5');
+
+        expect(
+          await checker(running: '1.0.0-rc.5').checkNow(),
+          isA<UpdateCheckCurrent>(),
+        );
+        expect(await standing(), isEmpty);
+      },
+    );
+
+    test('tags that are no version and tags the notes quote are not read', () {
+      const quoted =
+          '&lt;id&gt;tag:github.com,2008:Repository/1/v9.0.0&lt;/id&gt; v8.0.0';
+      expect(
+        releaseVersionsIn(
+          feed([
+            'nightly',
+            'v1.0',
+            'v1.0.0/../x',
+            'v1.0.0-rc.1',
+          ], notes: quoted),
+        ),
+        ['1.0.0-rc.1'],
+      );
+    });
+
+    test('no usable tag, no feed, or another version described is a failure, '
+        'and the notice stays', () async {
+      publish(['1.0.0-rc.5']);
+      final updates = checker(running: '1.0.0-rc.4');
+      await updates.checkNow();
+
+      for (final broken in <Map<String, String? Function()>>[
+        {
+          releaseFeedUrl: () => feed(['nightly']),
+        },
+        {releaseFeedUrl: () => null},
+        {releaseFeedUrl: () => throw const HttpException('too large')},
+        {
+          releaseFeedUrl: () => feed(['v1.0.0-rc.6']),
+          '${releaseManifestUri('1.0.0-rc.6')}':
+              () => _release(version: '1.0.0-rc.7'),
+        },
+      ]) {
+        pages = broken;
+        expect(await updates.checkNow(), isA<UpdateCheckFailed>());
+        expect((await standing()).single.version, '1.0.0-rc.5');
+      }
+    });
+
+    test(
+      'unset follows the running version, and a choice outlives it',
+      () async {
+        Future<String> askedBy(String running) async {
+          asked.clear();
+          await checker(running: running).checkNow();
+          return asked.first;
+        }
+
+        publish(['1.0.0-rc.4']);
+        expect(await askedBy('1.0.0-rc.4'), releaseFeedUrl);
+        expect(await askedBy('1.0.0'), releaseManifestUrl);
+
+        await settings.setTestVersions(true);
+        expect(await askedBy('1.0.0'), releaseFeedUrl);
+
+        await settings.setTestVersions(false);
+        expect(await askedBy('1.1.0-rc.1'), releaseManifestUrl);
+      },
+    );
+
+    test(
+      'switched off, the next check takes the test version\'s notice',
+      () async {
+        publish(['1.0.0-rc.5']);
+        final updates = checker(running: '1.0.0-rc.4');
+        await updates.checkNow();
+        final before = asked.length;
+
+        await settings.setTestVersions(false);
+        expect(asked, hasLength(before));
+        expect(await standing(), hasLength(1));
+
+        expect(await updates.checkNow(), isA<UpdateCheckCurrent>());
+        expect(await standing(), isEmpty);
+      },
+    );
+  });
+
   group('GitHub\'s answer', () {
     late HttpServer server;
 
@@ -170,13 +322,18 @@ void main() {
         if (request.uri.path == '/busy') {
           response.statusCode = HttpStatus.serviceUnavailable;
         }
+        if (request.uri.path.startsWith('/large')) {
+          response
+            ..statusCode = HttpStatus.ok
+            ..write('x' * (int.parse(request.uri.queryParameters['bytes']!)));
+        }
         unawaited(response.close());
       });
     });
     tearDown(() => server.close(force: true));
 
     Future<String?> fetch(String path) =>
-        fetchReleaseManifest(Uri.parse('http://127.0.0.1:${server.port}$path'));
+        fetchReleaseAnswer(Uri.parse('http://127.0.0.1:${server.port}$path'));
 
     test('404 at the address itself says no full release is out', () async {
       expect(await fetch('/none'), isNull);
@@ -186,6 +343,24 @@ void main() {
       expect(fetch('/latest-lacks-file'), throwsA(isA<HttpException>()));
       expect(fetch('/busy'), throwsA(isA<HttpException>()));
     });
+
+    test(
+      'the feed may be longer than a description, up to its limit',
+      () async {
+        expect(
+          await fetch('/large.atom?bytes=${releaseManifestBytes + 1}'),
+          hasLength(releaseManifestBytes + 1),
+        );
+        await expectLater(
+          fetch('/large.json?bytes=${releaseManifestBytes + 1}'),
+          throwsA(isA<HttpException>()),
+        );
+        await expectLater(
+          fetch('/large.atom?bytes=${releaseFeedBytes + 1}'),
+          throwsA(isA<HttpException>()),
+        );
+      },
+    );
   });
 
   test(
@@ -317,7 +492,7 @@ void main() {
         settings: settings,
         notices: NoticeRepository(db, clock: () => now),
         clock: () => now,
-        fetch: () async {
+        fetch: (_) async {
           stampedDuringFetch = (await settings.read()).lastAppUpdateCheckAt;
           return _release();
         },

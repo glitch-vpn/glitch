@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
+import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
@@ -83,11 +84,16 @@ void main() {
     ))!;
   }
 
-  Future<void> pumpSettings(WidgetTester tester, ShellMode mode) async {
+  Future<void> pumpSettings(
+    WidgetTester tester,
+    ShellMode mode, {
+    String appVersion = '1.0.0',
+  }) async {
     await pumpScreen(
       tester,
       const SettingsScreen(),
       mode: mode,
+      appVersion: appVersion,
       overrides: overrides(),
       // The screen shows its loader until the preferences stream emits, and that
       // stream rebuilds on a ticker: frames are pumped by hand instead.
@@ -164,6 +170,36 @@ void main() {
 
         expect(await storedSwitch(tester, (p) => p.appUpdateChecks), isFalse);
       });
+
+      for (final (version, initial) in [
+        ('1.0.0', false),
+        ('1.0.0-rc.4', true),
+      ]) {
+        screenTest('Test versions starts as $version has it, and is stored', (
+          tester,
+        ) async {
+          final label = _labels.settings.notifications.testVersions;
+          await pumpSettings(tester, mode, appVersion: version);
+          await reveal(tester, label);
+          expect(
+            tester
+                .widget<GlitchRowToggle>(
+                  find.descendant(
+                    of: find.widgetWithText(GlitchSettingsRow, label),
+                    matching: find.byType(GlitchRowToggle),
+                  ),
+                )
+                .value,
+            initial,
+          );
+
+          await tester.tap(find.text(label));
+          await pumpFrames(tester);
+
+          final stored = await tester.runAsync(settings.read);
+          expect(stored!.testVersions, !initial);
+        });
+      }
 
       screenTest(
         'All providers off greys the providers and keeps their picks; on '

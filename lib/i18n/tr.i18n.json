@@ -922,6 +922,7 @@
     "notifications": {
       "announcementsOn": "$on / $total açık",
       "off": "Kapalı",
+      "testVersions": "Test sürümleri",
       "systemSection": "Sistem bildirimleri",
       "sound": "Sesli",
       "silent": "Sessiz"

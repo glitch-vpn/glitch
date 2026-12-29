@@ -1776,6 +1776,7 @@ class _Translations$settings$notifications$ru extends Translations$settings$noti
 	// Translations
 	@override String announcementsOn({required Object on, required Object total}) => '${on} из ${total} включено';
 	@override String get off => 'Выкл';
+	@override String get testVersions => 'Тестовые версии';
 	@override String get systemSection => 'Системные уведомления';
 	@override String get sound => 'Со звуком';
 	@override String get silent => 'Без звука';
@@ -3487,6 +3488,7 @@ extension on TranslationsRu {
 			'settings.killSwitch.notKept' => 'Kill switch выключен. Изменение не сохранено.',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} из ${total} включено',
 			'settings.notifications.off' => 'Выкл',
+			'settings.notifications.testVersions' => 'Тестовые версии',
 			'settings.notifications.systemSection' => 'Системные уведомления',
 			'settings.notifications.sound' => 'Со звуком',
 			'settings.notifications.silent' => 'Без звука',

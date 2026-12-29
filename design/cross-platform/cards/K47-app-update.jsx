@@ -524,7 +524,7 @@ XP.specs.K47 = () => (
     />
     <span style={SPEC_HEAD}>One switch, in Settings › Notifications (K46)</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="phone · K46 section (UM9): App updates — first row">{updateStage(<div style={{ padding: 16 }}><NotificationsSection /></div>, 390, 212)}</Specimen>
+      <Specimen caption="phone · K46 section (UM9): App updates — first row">{updateStage(<div style={{ padding: 16 }}><NotificationsSection /></div>, 390, 260)}</Specimen>
       <Specimen caption="off — the About row says so">{updateStage(<div style={{ padding: 16 }}><UpdateRow state="off" /></div>, 390, 88)}</Specimen>
     </div>
     <SpecRules columns={3} rules={rulesFrom('cards/K47-app-update.rules.md')} />
