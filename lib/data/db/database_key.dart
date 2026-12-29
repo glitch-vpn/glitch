@@ -37,6 +37,21 @@ class DatabaseKeyLost extends DatabaseKeyUnavailable {
 
   final Future<bool> Function() reset;
   bool get windowsPassword => reason == windowsBadKeyState;
+
+  /// The sealed bytes are there and refused, so putting them or the account
+  /// back can open the store.
+  bool get canReturn => reason != 'missing' && reason != 'MissingSealingKey';
+}
+
+/// SQLite read the file and found it damaged, or not a database under its key.
+class DatabaseDamaged implements Exception {
+  const DatabaseDamaged(this.resultCode, this.reset);
+
+  final int resultCode;
+  final Future<bool> Function() reset;
+
+  @override
+  String toString() => 'DatabaseDamaged($resultCode)';
 }
 
 class DatabaseCipherMissing implements Exception {
@@ -98,7 +113,7 @@ class DatabaseKey {
 
   Future<String> _obtain(File database, bool Function() expired) async {
     final directory = database.parent;
-    final keyFile = File(p.join(directory.path, 'database_key', 'sealed'));
+    final keyFile = _keyFile(database);
     try {
       if (await _sealedKey(keyFile, database) case final key?) return key;
 
@@ -109,7 +124,7 @@ class DatabaseKey {
       if (databaseExists) throw await _lost(database, keyFile, null, 'missing');
       final key = _generate();
       final sealed = await _protection.seal(utf8.encode(key));
-      if (await _open(sealed) != key) {
+      if (await open(sealed) != key) {
         throw const KeyProtectionFailure('read back');
       }
       // A database that appeared during sealing has its own key.
@@ -118,7 +133,7 @@ class DatabaseKey {
             (throw const DatabaseKeyUnavailable('missing'));
       }
       if (await _publish(sealed, keyFile, directory, expired)) return key;
-      return await _open(await keyFile.readAsBytes());
+      return await open(await keyFile.readAsBytes());
     } on DatabaseKeyUnavailable {
       rethrow;
     } on Object catch (error) {
@@ -130,22 +145,60 @@ class DatabaseKey {
     final sealed = await _readUnlessAbsent(keyFile, within: database.parent);
     if (sealed == null) return null;
     try {
-      return await _open(sealed);
+      return await open(sealed);
     } catch (error) {
       if (!rejectedSealedKey(error)) rethrow;
       throw await _lost(database, keyFile, sealed, _reasonOf(error));
     }
   }
 
-  // A path can already belong to another store by the time the question
-  // is answered. Include uncheckpointed changes in the comparison.
   Future<DatabaseKeyLost> _lost(
     File database,
     File keyFile,
     Uint8List? sealed,
     String reason,
-  ) async {
+  ) async => DatabaseKeyLost(
+    reason,
+    await _resetWhile(database, sealed, (current) async {
+      if (current == null) return true;
+      try {
+        await open(current).timeout(databaseKeyReadTimeout);
+        return false;
+      } catch (error) {
+        return rejectedSealedKey(error) && _reasonOf(error) == reason;
+      }
+    }),
+  );
+
+  static File _keyFile(File database) =>
+      File(p.join(database.parent.path, 'database_key', 'sealed'));
+
+  /// The reset of a [database] that SQLite calls damaged. [closeStore] lets go
+  /// of the caller's own connection, and [stillDamaged] reads the file again
+  /// with the sealed key.
+  Future<Future<bool> Function()> resetDamaged(
+    File database, {
+    required Future<void> Function() closeStore,
+    required Future<bool> Function(Uint8List? sealed) stillDamaged,
+  }) async => _resetWhile(
+    database,
+    await _readUnlessAbsent(_keyFile(database), within: database.parent),
+    stillDamaged,
+    closeStore: closeStore,
+  );
+
+  /// Deletes the store only while its files are those seen now and
+  /// [stillRefused] confirms the refusal under the exclusive lock.
+  // A path can already belong to another store by the time the question
+  // is answered. Include uncheckpointed changes in the comparison.
+  Future<Future<bool> Function()> _resetWhile(
+    File database,
+    Uint8List? sealed,
+    Future<bool> Function(Uint8List? sealed) stillRefused, {
+    Future<void> Function()? closeStore,
+  }) async {
     final directory = database.parent;
+    final keyFile = _keyFile(database);
     final journal = File('${database.path}-journal');
     final wal = File('${database.path}-wal');
     Future<List<(int, DateTime)?>> identity() async => [
@@ -160,22 +213,14 @@ class DatabaseKey {
     Future<bool> reset() async {
       StoreLock? lock;
       try {
+        await closeStore?.call();
         lock = StoreLock(database, exclusive: true);
         final current = await _readUnlessAbsent(keyFile, within: directory);
         if (!listEquals(sealed, current) ||
             !listEquals(seen, await identity())) {
           return false;
         }
-        if (current != null) {
-          try {
-            await _open(current).timeout(databaseKeyReadTimeout);
-            return false;
-          } catch (error) {
-            if (!rejectedSealedKey(error) || _reasonOf(error) != reason) {
-              return false;
-            }
-          }
-        }
+        if (!await stillRefused(current)) return false;
         if (_protection case final AndroidKeyProtection android) {
           await android.forgetStore(databaseKeyReadTimeout);
         }
@@ -207,7 +252,7 @@ class DatabaseKey {
       }
     }
 
-    return DatabaseKeyLost(reason, reset);
+    return reset;
   }
 
   static final _partFolder = RegExp(r'^database_key\.part[a-zA-Z0-9]{6}$');
@@ -272,7 +317,7 @@ class DatabaseKey {
     }
   }
 
-  Future<String> _open(Uint8List sealed) async {
+  Future<String> open(Uint8List sealed) async {
     final key = utf8.decode(await _protection.open(sealed));
     _requireKey(key);
     return key;

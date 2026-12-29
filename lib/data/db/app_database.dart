@@ -1243,34 +1243,145 @@ QueryExecutor openEncryptedDatabase({
     final directory = await folders.supportDirectory();
     final file = File(p.join(directory.path, 'glitch.db'));
     // A portable copy's database has no key, so anyone with the drive can read it.
-    if (folders.portableDataDirectory != null) {
-      return NativeDatabase(file, setup: _portableDatabaseSetup());
-    }
+    final portable = folders.portableDataDirectory != null;
 
     StoreLock? lock;
     try {
       lock = StoreLock(file);
     } on SqliteException catch (error) {
       if (error.resultCode == SqlError.SQLITE_BUSY) {
+        if (portable) rethrow;
         throw const DatabaseKeyUnavailable('busy');
       }
     }
     try {
-      final key = await DatabaseKey(
-        keyProtection ?? defaultKeyProtection(),
-      ).obtain(database: file);
+      final databaseKey = DatabaseKey(keyProtection ?? defaultKeyProtection());
+      final key = portable ? null : await databaseKey.obtain(database: file);
 
       // Opened on this isolate rather than a background one: the sqlite3mc build
       // arrives as a native asset, and resolving it from a spawned isolate races
       // with the embedder's own initialisation, so the open succeeds only some of
       // the time. The workload here is a few hundred rows.
-      final store = NativeDatabase(file, setup: encryptedDatabaseSetup(key));
-      return lock == null ? store : store.interceptWith(lock);
+      final store = _openStore(file, key);
+      final watched = store.interceptWith(
+        _DamageWatch(
+          (readAgain) => databaseKey.resetDamaged(
+            file,
+            closeStore: () async {
+              await store.close();
+              lock?.release();
+            },
+            stillDamaged:
+                (sealed) async => readAgain(
+                  _openStore(
+                    file,
+                    portable
+                        ? null
+                        : await databaseKey
+                            .open(sealed!)
+                            .timeout(databaseKeyReadTimeout),
+                  ),
+                ),
+          ),
+        ),
+      );
+      return lock == null ? watched : watched.interceptWith(lock);
     } catch (_) {
       lock?.release();
       rethrow;
     }
   });
+}
+
+NativeDatabase _openStore(File file, String? key) => NativeDatabase(
+  file,
+  setup: key == null ? _portableDatabaseSetup() : encryptedDatabaseSetup(key),
+);
+
+/// Turns SQLite's word that the file is damaged, on opening, migrating or
+/// reading, into a [DatabaseDamaged] whose reset first repeats what failed.
+class _DamageWatch extends QueryInterceptor {
+  _DamageWatch(this._resetFor);
+
+  final Future<Future<bool> Function()> Function(
+    Future<bool> Function(QueryExecutor store) readAgain,
+  )
+  _resetFor;
+
+  /// The reset closes the store first; a read that meets it closed still
+  /// answers with the damage.
+  DatabaseDamaged? _beingReset;
+
+  @override
+  Future<bool> ensureOpen(QueryExecutor executor, QueryExecutorUser user) =>
+      _watch(() => executor.ensureOpen(user), (_) async {});
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _watch(
+    () => executor.runSelect(statement, args),
+    (store) => store.runSelect(statement, args),
+  );
+
+  Future<T> _watch<T>(
+    Future<T> Function() run,
+    Future<void> Function(QueryExecutor store) repeat,
+  ) async {
+    if (_beingReset case final damaged?) throw damaged;
+    try {
+      return await run();
+    } on Object catch (error, stackTrace) {
+      final code = _damageCode(error);
+      if (code == null) rethrow;
+      final Future<bool> Function() reset;
+      try {
+        reset = await _resetFor((store) async {
+          final again = AppDatabase(store);
+          try {
+            await store.ensureOpen(again);
+            await repeat(store);
+            return false;
+          } on Object catch (error) {
+            return _damageCode(error) == code;
+          } finally {
+            await again.close();
+          }
+        });
+      } on Object {
+        // Files that cannot be looked at are not offered for deletion.
+        Error.throwWithStackTrace(error, stackTrace);
+      }
+      late final DatabaseDamaged damaged;
+      damaged = DatabaseDamaged(code, () {
+        _beingReset = damaged;
+        return reset();
+      });
+      Error.throwWithStackTrace(damaged, stackTrace);
+    }
+  }
+
+  /// The extended code of `SQLITE_CORRUPT` or `SQLITE_NOTADB`; null for every
+  /// other error, under which the servers may still be there.
+  static int? _damageCode(Object error) {
+    final code = switch (error) {
+      SqliteException(:final extendedResultCode) => extendedResultCode,
+      DatabaseStepFailed(:final resultCode) => resultCode,
+      DatabaseKeyRejected(:final resultCode) => resultCode,
+      _ => null,
+    };
+    return switch (code) {
+      final code?
+          when const {
+            SqlError.SQLITE_CORRUPT,
+            SqlError.SQLITE_NOTADB,
+          }.contains(code & 0xff) =>
+        code,
+      _ => null,
+    };
+  }
 }
 
 DatabaseSetup _portableDatabaseSetup() => (database) {

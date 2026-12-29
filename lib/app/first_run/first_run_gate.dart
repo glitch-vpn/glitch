@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../../core/l10n/failure_text.dart';
 import '../../core/layout/shell_mode.dart';
@@ -46,7 +47,8 @@ Future<void> firstPageKnown(ProviderContainer container) async {
   settings.close();
 }
 
-/// A locked key takes precedence over both the first run and Home.
+/// A store that cannot be opened takes precedence over both the first run and
+/// Home. One whose servers alone are damaged leaves a running session its Home.
 class FirstRunGate extends ConsumerWidget {
   const FirstRunGate({required this.child, super.key});
 
@@ -56,12 +58,24 @@ class FirstRunGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => switch (ref.watch(
     firstRunDoneProvider,
   )) {
-    true => child,
-    false => const FirstRunStepper(),
+    final done? => switch (ref.watch(
+      configGroupsProvider.select((groups) => groups.error),
+    )) {
+      final StoreUnreadable failure
+          when failure.reset != null &&
+              !ref.watch(
+                connectionPhaseProvider.select((phase) => phase.carriesSession),
+              ) =>
+        _LockedStore(failure: failure, read: configGroupsProvider),
+      _ => done ? child : const FirstRunStepper(),
+    },
     null when ref.watch(preferencesProvider).hasError => switch (ref
         .watch(preferencesProvider)
         .error) {
-      final StoreKeyUnavailable failure => _LockedStore(failure: failure),
+      final StoreFailure failure
+          when failure is StoreKeyUnavailable ||
+              failure is StoreUnreadable && failure.reset != null =>
+        _LockedStore(failure: failure, read: preferencesProvider),
       _ => child,
     },
     null
@@ -98,9 +112,12 @@ class _OpeningWindow extends StatelessWidget {
 
 /// OM27–OM29 and OS5–OS7. The question belongs to the store that failed.
 class _LockedStore extends ConsumerStatefulWidget {
-  const _LockedStore({required this.failure});
+  const _LockedStore({required this.failure, required this.read});
 
-  final StoreKeyUnavailable failure;
+  final StoreFailure failure;
+
+  /// The read that failed.
+  final ProviderListenable<AsyncValue<Object?>> read;
   static const _lockSize = 32.0;
   static const _buttonWidth = 120.0;
 
@@ -113,9 +130,14 @@ enum _Action { asking, deleting, reopening, retrying }
 class _LockedStoreState extends ConsumerState<_LockedStore> {
   _Action? _action;
 
+  Future<bool> Function()? get _reset => switch (widget.failure) {
+    StoreKeyUnavailable(:final reset) || StoreUnreadable(:final reset) => reset,
+    _ => null,
+  };
+
   Future<void> _act({required bool delete}) async {
     if (_action != null) return;
-    final reset = delete ? widget.failure.reset : null;
+    final reset = delete ? _reset : null;
     var deleted = false;
     if (reset != null) {
       final t = context.t;
@@ -156,8 +178,8 @@ class _LockedStoreState extends ConsumerState<_LockedStore> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(preferencesProvider, (_, next) {
-      if (next is AsyncError &&
+    ref.listen(widget.read, (_, next) {
+      if ((next is AsyncError || next.retrying) &&
           (_action == _Action.reopening || _action == _Action.retrying)) {
         setState(() => _action = null);
       }
@@ -169,8 +191,15 @@ class _LockedStoreState extends ConsumerState<_LockedStore> {
     final retrying = _action == _Action.retrying;
     final deleting =
         _action == _Action.deleting || _action == _Action.reopening;
-    final both = widget.failure.windowsPassword;
-    final onlyReset = !both && widget.failure.reset != null;
+    final (:windowsPassword, :canReturn) = switch (widget.failure) {
+      StoreKeyUnavailable(:final windowsPassword, :final canReturn) => (
+        windowsPassword: windowsPassword,
+        canReturn: windowsPassword || canReturn,
+      ),
+      _ => (windowsPassword: false, canReturn: true),
+    };
+    final both = canReturn && _reset != null;
+    final onlyReset = !both && _reset != null;
     void primary() => _act(delete: onlyReset);
     final width =
         mode.isWide ? NoServersNotice.wideWidth : NoServersNotice.phoneWidth;
@@ -196,7 +225,7 @@ class _LockedStoreState extends ConsumerState<_LockedStore> {
                       widget.failure.localized(context.t),
                       centred: true,
                     ),
-                    if (widget.failure.windowsPassword) ...[
+                    if (windowsPassword) ...[
                       SizedBox(height: metrics.spacingSm),
                       Text(
                         words.windowsPassword,
