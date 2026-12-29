@@ -304,6 +304,21 @@ void main() {
         await close(tester);
       });
 
+      testWidgets('Update all names the subscription over the limit', (
+        tester,
+      ) async {
+        await open(tester, [
+          FetchResponse.failed(const AnswerTooLarge()),
+          fetchResponse(503),
+        ]);
+        await updateAll(tester);
+        final message =
+            tester.widget<GlitchToast>(find.byType(GlitchToast)).message;
+        expect(message, contains('Subscription is too large'));
+        expect(message, contains(count(n: 1)));
+        await close(tester);
+      });
+
       testWidgets('offline is already explained on Home', (tester) async {
         await open(tester, [
           FetchResponse.failed(

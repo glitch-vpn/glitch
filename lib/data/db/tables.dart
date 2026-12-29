@@ -13,8 +13,14 @@ enum ProviderKind { manual, subscription }
 enum SubscriptionState { ok, transient, paymentRequired, rejected, ended }
 
 /// Why an update was refused, where the answer said more than the status does:
-/// by the provider, or by the app for an [insecureRedirect].
-enum RefusalReason { deviceLimit, trafficUsed, ended, insecureRedirect }
+/// by the provider or by the app.
+enum RefusalReason {
+  deviceLimit,
+  trafficUsed,
+  ended,
+  insecureRedirect,
+  tooLarge,
+}
 
 /// What a notice says. An announcement is the provider's own text; the rest
 /// are the client's: an update the provider refused for good, and a release of

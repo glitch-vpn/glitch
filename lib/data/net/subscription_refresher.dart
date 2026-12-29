@@ -691,13 +691,7 @@ class SubscriptionRefresher {
         // are the provider's to change on their own: a `304` reads no headers,
         // so the address comes from the row.
         final attached =
-            profile == null
-                ? null
-                : await _attachProfile(
-                  providerId,
-                  profile.json,
-                  profile.source,
-                );
+            profile == null ? null : await _attachProfile(providerId, profile);
 
         return _then(
           await _subscriptions.touchFetched(
@@ -899,16 +893,12 @@ class SubscriptionRefresher {
       case RoutingWithdrawn():
         return _withdrawProfile(providerId);
       case RoutingProfileDelivered(:final json):
-        return _attachProfile(providerId, json, source);
+        return _attachProfile(providerId, (payload: Ok(json), source: source));
       case RoutingProfileAt(:final url):
         final attached =
             profile == null
                 ? const _AppliedCarrier()
-                : await _attachProfile(
-                  providerId,
-                  profile.json,
-                  profile.source,
-                );
+                : await _attachProfile(providerId, profile);
         return _AppliedCarrier(
           autoroutingUrl: _urlAllowed(url, source) ? url : null,
           refusal: attached.refusal,
@@ -958,21 +948,23 @@ class SubscriptionRefresher {
 
   Future<_AppliedCarrier> _attachProfile(
     int providerId,
-    String json,
-    NamingSource source,
+    _Profile profile,
   ) async {
-    // The profile is as large as its sender cares to make it, and a header
-    // carries no cap of its own.
-    final read =
+    final read = switch (profile.payload) {
+      Ok(value: final json) =>
         await parseOnWorker(json, readProviderProfile) ??
-        const Err<RuleGroupContent, RoutingProfileFailure>(
-          RoutingProfileMalformed(),
-        );
+            const Err<RuleGroupContent, RoutingProfileFailure>(
+              RoutingProfileMalformed(),
+            ),
+      Err(:final failure) => Err<RuleGroupContent, RoutingProfileFailure>(
+        failure,
+      ),
+    };
     switch (read) {
       case Err(:final failure):
         return _AppliedCarrier(refusal: RoutingLinkProfileRefused(failure));
       case Ok(:final value):
-        switch (_dialableContent(value, source)) {
+        switch (_dialableContent(value, profile.source)) {
           case Err(:final failure):
             return _AppliedCarrier(refusal: failure);
           case Ok(value: final content):
@@ -1092,18 +1084,22 @@ class SubscriptionRefresher {
       within: within,
     );
     final status = response.status;
+    if (status is AnswerTooLarge) {
+      return (payload: _profileTooLarge, source: source);
+    }
     if (status is! StatusCode || status.value != 200) return null;
 
     // Read on a worker for the reason the subscription body is: it arrives under
     // the same 8 MB ceiling, and this runs on a sweep the user did not ask for.
-    final json = await parseBytesOnWorker(
+    final payload = await parseBytesOnWorker(
       response.body,
       _deliveredProfile,
       allowMalformed: true,
+      tooLarge: _profileTooLarge,
     );
-    if (json == null) return null;
+    if (payload == null) return null;
     return (
-      json: json,
+      payload: payload,
       source: source.after(
         everyHopOnUsersNetwork: response.everyHopOnUsersNetwork,
         anyHopHttps: response.anyHopHttps,
@@ -1366,7 +1362,12 @@ class _Answer {
   }
 }
 
-typedef _Profile = ({String json, NamingSource source});
+typedef _ProfilePayload = Result<String, RoutingProfileFailure>;
+typedef _Profile = ({_ProfilePayload payload, NamingSource source});
+
+const _profileTooLarge = Err<String, RoutingProfileFailure>(
+  RoutingProfileTooLarge(),
+);
 
 typedef _SecondList = ({List<ParsedServer> servers, bool mayBeCut});
 
@@ -1439,7 +1440,9 @@ class _AppliedCarrier {
   final bool setAside;
 }
 
-String? _deliveredProfile(String text) => switch (routingDeliveryFrom(text)) {
-  RoutingProfileDelivered(:final json) => json,
+_ProfilePayload? _deliveredProfile(String text) => switch (routingDeliveryFrom(
+  text,
+)) {
+  RoutingProfileDelivered(:final json) => Ok(json),
   RoutingProfileAt() || RoutingWithdrawn() || null => null,
 };

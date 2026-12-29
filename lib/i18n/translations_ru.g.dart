@@ -1286,6 +1286,7 @@ class _Translations$subscription$noServers$ru extends Translations$subscription$
 	@override String get trafficUsed => 'Трафик исчерпан';
 	@override String resets({required Object date}) => 'Сброс ${date}';
 	@override String get noSubscription => 'По ссылке нет подписки';
+	@override String get tooLarge => 'Подписка слишком большая';
 	@override String get insecureRedirect => 'Ссылка ведёт на небезопасный http';
 	@override String get unsupportedFormat => 'Формат серверов не поддерживается';
 	@override String get killSwitch => 'Загрузка заблокирована Kill switch';
@@ -3065,6 +3066,7 @@ extension on TranslationsRu {
 			'subscription.noServers.trafficUsed' => 'Трафик исчерпан',
 			'subscription.noServers.resets' => ({required Object date}) => 'Сброс ${date}',
 			'subscription.noServers.noSubscription' => 'По ссылке нет подписки',
+			'subscription.noServers.tooLarge' => 'Подписка слишком большая',
 			'subscription.noServers.insecureRedirect' => 'Ссылка ведёт на небезопасный http',
 			'subscription.noServers.unsupportedFormat' => 'Формат серверов не поддерживается',
 			'subscription.noServers.killSwitch' => 'Загрузка заблокирована Kill switch',
@@ -3334,9 +3336,9 @@ extension on TranslationsRu {
 			'settings.routing.entryKind.app' => 'Приложение',
 			'settings.routing.entryKind.country' => 'Страна',
 			'settings.routing.entryKind.ip' => 'IP-адрес',
-			'settings.routing.entryStatus.ipOnly' => 'Только IP',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryStatus.ipOnly' => 'Только IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Заменяет правило ${provider}',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} МБ',
 			'settings.routing.entryLeftOut.android' => 'Не поддерживается на Android',

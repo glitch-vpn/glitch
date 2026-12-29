@@ -14,6 +14,10 @@ sealed class RoutingProfileFailure {
   const RoutingProfileFailure();
 }
 
+final class RoutingProfileTooLarge extends RoutingProfileFailure {
+  const RoutingProfileTooLarge();
+}
+
 final class RoutingProfileMalformed extends RoutingProfileFailure {
   const RoutingProfileMalformed();
 
@@ -467,7 +471,7 @@ Result<void, RoutingProfileFailure> _classifyInto(
     switch (_classify(entry, outcome)) {
       case Ok(:final value):
         if (tally != null && ++tally.ruleCount > maximumProfileRules) {
-          return const Err(RoutingProfileMalformed());
+          return const Err(RoutingProfileTooLarge());
         }
         into.add(value);
       case Err(:final failure):

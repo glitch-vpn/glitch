@@ -656,6 +656,10 @@ class SubscriptionRepository {
   }
 
   NoServers? _answerOf(Subscription row) => switch (row.keptListReason) {
+    RefusalReason.tooLarge => const NoServers(
+      NoServersReason.tooLarge,
+      keepsServers: true,
+    ),
     RefusalReason.deviceLimit => const NoServers(
       NoServersReason.deviceLimit,
       keepsServers: true,

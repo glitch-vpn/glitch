@@ -1056,7 +1056,7 @@ void main() {
         await reopened.refreshDueNow();
         expect(transport.calls, isEmpty);
         final told = subscriptions.noServersOf(id)!;
-        expect(told.reason, NoServersReason.unreachable);
+        expect(told.reason, NoServersReason.tooLarge);
         expect(told.nextTryAt, until);
 
         await reopened.refreshNow(id);

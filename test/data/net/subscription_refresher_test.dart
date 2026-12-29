@@ -1101,7 +1101,13 @@ Endpoint = awg.example.invalid:51820
           );
 
           expect(outcome.failure!.kind, FetchFailureKind.tooLarge);
-          expect(outcome.noServers!.reason, NoServersReason.unreachable);
+          expect(outcome.noServers!.reason, NoServersReason.tooLarge);
+          final saved =
+              (await SubscriptionRepository(db).watchAll().first).single;
+          expect(
+            saved.line(AppLocale.en.buildSync().subscription, now),
+            'Subscription is too large',
+          );
           expect(outcome.held!.until, now.add(rejectedRetryInterval));
           final row = (await subscriptions.read(id))!;
           expect(row.state, SubscriptionState.transient);
@@ -2068,32 +2074,98 @@ Endpoint = awg.example.invalid:51820
     });
 
     test(
-      'a profile of too many rules is refused, and the stored rules stay',
+      'an oversized profile is refused without losing the server update',
       () async {
-        final id = await create();
-        await seed(id);
-
-        final result = await refresherWith([
-          fetchResponse(200, body: oneServerLink, headers: _autorouting),
-          fetchResponse(
-            200,
-            body: jsonEncode({
-              'proxy': [for (var i = 0; i <= maximumProfileRules; i++) 'r$i.b'],
-            }),
-          ),
-        ]).refresh(id);
-
-        expect(
-          valueOf(result).routingRefused,
-          isA<RoutingLinkProfileRefused>().having(
-            (refused) => refused.failure,
-            'failure',
-            isA<RoutingProfileMalformed>(),
-          ),
-        );
-        expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+        final profile = jsonEncode({
+          'proxy': [for (var i = 0; i <= maximumProfileRules; i++) 'r$i.b'],
+        });
+        for (final responses in [
+          [
+            fetchResponse(
+              200,
+              body: _servers(2),
+              headers: {'routing': profile},
+            ),
+          ],
+          for (final answer in [
+            fetchResponse(200, body: profile),
+            FetchResponse.failed(const AnswerTooLarge()),
+          ])
+            [
+              fetchResponse(200, body: _servers(2), headers: _autorouting),
+              answer,
+            ],
+        ]) {
+          final id = await create();
+          await seed(id);
+          await configs.addConfigs(oneServerLink, providerId: id);
+          final outcome = valueOf(await refresherWith(responses).refresh(id));
+          expect(outcome.failure, isNull);
+          expect(
+            outcome.routingRefused,
+            isA<RoutingLinkProfileRefused>().having(
+              (refused) => refused.failure,
+              'failure',
+              isA<RoutingProfileTooLarge>(),
+            ),
+          );
+          expect(
+            (await serversOf(id)).map((server) => server.host),
+            unorderedEquals(['h0.example', 'h1.example']),
+          );
+          expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
+        }
       },
     );
+
+    test(
+      'an oversized profile does not turn a 304 into a failed fetch',
+      () async {
+        final id = await create();
+        final refresher = refresherWith([
+          fetchResponse(200, body: oneServerLink, headers: _autorouting),
+          fetchResponse(200, body: nativeRoutingBase64),
+          fetchResponse(304),
+          FetchResponse.failed(const AnswerTooLarge()),
+        ]);
+        await refresher.refresh(id);
+
+        final outcome = valueOf(await refresher.refresh(id));
+
+        expect(outcome.failure, isNull);
+        expect(outcome.held, isNull);
+        expect(outcome.routingRefused, isA<RoutingLinkProfileRefused>());
+        expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+        expect((await serversOf(id)).single.rawLink, oneServerLink);
+        expect((await groupOf(id))!.name, 'example-rules');
+      },
+    );
+
+    test('an oversized profile does not keep an ended list', () async {
+      final id = await create();
+      await configs.addConfigs(oneServerLink, providerId: id);
+      final expiry = now.subtract(const Duration(days: 1));
+      final outcome = valueOf(
+        await refresherWith([
+          fetchResponse(
+            200,
+            headers: {
+              ..._autorouting,
+              'profile-title': 'Ended',
+              'subscription-userinfo':
+                  'upload=0; download=1; total=1; '
+                  'expire=${expiry.millisecondsSinceEpoch ~/ 1000}',
+            },
+          ),
+          FetchResponse.failed(const AnswerTooLarge()),
+        ]).refresh(id),
+      );
+
+      expect(outcome.failure, isNull);
+      expect(outcome.noServers?.reason, NoServersReason.ended);
+      expect(await serversOf(id), isEmpty);
+      expect((await subscriptions.read(id))!.expiresAt!.toUtc(), expiry);
+    });
 
     test('a 200 keeps the autorouting address it named', () async {
       final id = await create();

@@ -327,7 +327,7 @@ void main() {
       );
       expect(
         failureOf(read(maximumProfileRules)),
-        isA<RoutingProfileMalformed>(),
+        isA<RoutingProfileTooLarge>(),
       );
     });
 

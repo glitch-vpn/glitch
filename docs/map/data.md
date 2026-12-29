@@ -629,11 +629,12 @@ break device counting when a provider moves domains.
 - One answer gives at most 20,000 servers (`maximumAnsweredServers`) and one profile of a provider 50,000 rules
   (`maximumProfileRules`), counted on the worker, since every start reads them all again. An answer of more, like a body
   over the 8 MB, is `AnswerTooLarge`: the servers from before stay, it is recorded as a try, in the background too, the first
-  fetch does not ask again, and the app waits a day (`RetryHolds`, with no status) unless the person presses. It is told in the
-  words of an address that is not reached. One the worker could not finish, out of time or not started, is a failure that may
-  pass. Lists that may be cut short add servers only up to the same number and still take none away. A profile of
-  more reads as a malformed one, and the group stands. Of each resolver list the first 16 entries count, none longer than
-  512 characters, as in a file; the rest is left out and counted.
+  fetch does not ask again, and the app waits a day (`RetryHolds`, with no status) unless the person presses. Add and Update say
+  «Subscription is too large». One the worker could not finish, out of time or not started, is a failure that may
+  pass. Lists that may be cut short add servers only up to the same number and still take none away. A profile with
+  more than 50,000 rules or an `autorouting` answer over 8 MB is refused with the same wording through
+  `routingRefused`. The existing profile stays in place and the server list is processed as usual. Of each resolver
+  list the first 16 entries count, none longer than 512 characters, as in a file. The rest are left out and counted.
 - Plain-http subscriptions stay in the automatic refresh. The insecure mark covers the `routing` header too.
   The checks on a provider's `direct` entries above apply on every transport.
 - An address a response names may reach the user's own network only when the subscription itself
@@ -1006,8 +1007,9 @@ break device counting when a provider moves domains.
   good ones. A server format the app cannot read remains `unreadable`: a list whose links are all of an unknown scheme, or a
   broken Clash or WireGuard configuration. `http(s)://` and `tg://` lines, and prose with an address in it, are a message's.
   `direct` alone, `[]` and an empty `outbounds` say nothing, and the list stands.
-- With servers, schema 55 keeps the device limit, the past end or the spent allowance on the subscription and, for spent
-  traffic, the answer's expiry and reset instants. The same write replaces or clears them with the outcome.
+- With servers, the subscription keeps the reason for an oversized answer, an insecure redirect, a device limit,
+  a past end or a spent allowance. For spent traffic it also keeps the expiry and reset instants. The same write
+  replaces or clears them with the outcome.
   After a restart and a background fetch the row supplies those facts even when a `410` stops the schedule.
   No provider text or address is part of that record. The refusal's notice keeps the same reason in its own row
   (`Notices.refusalReason`), so it says why after the update recovers.

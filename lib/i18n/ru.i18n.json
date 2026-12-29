@@ -342,6 +342,7 @@
       "trafficUsed": "Трафик исчерпан",
       "resets": "Сброс $date",
       "noSubscription": "По ссылке нет подписки",
+      "tooLarge": "Подписка слишком большая",
       "insecureRedirect": "Ссылка ведёт на небезопасный http",
       "unsupportedFormat": "Формат серверов не поддерживается",
       "killSwitch": "Загрузка заблокирована Kill switch",
