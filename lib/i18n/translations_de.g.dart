@@ -2428,6 +2428,7 @@ class _Translations$settings$routing$route$de extends Translations$settings$rout
 	@override String get title => 'Weiterleiten an';
 	@override String get server => 'Server';
 	@override String get chain => 'Kette';
+	@override String get discardChain => 'Die Kette wird nicht gespeichert.';
 	@override String get chooseServer => 'Server wählen';
 	@override String get choose => 'Wählen';
 	@override String get addServer => 'Server hinzufügen';
@@ -3251,6 +3252,7 @@ extension on TranslationsDe {
 			'settings.routing.route.title' => 'Weiterleiten an',
 			'settings.routing.route.server' => 'Server',
 			'settings.routing.route.chain' => 'Kette',
+			'settings.routing.route.discardChain' => 'Die Kette wird nicht gespeichert.',
 			'settings.routing.route.chooseServer' => 'Server wählen',
 			'settings.routing.route.choose' => 'Wählen',
 			'settings.routing.route.addServer' => 'Server hinzufügen',
@@ -3264,9 +3266,9 @@ extension on TranslationsDe {
 			'settings.routing.entryKind.country' => 'Land',
 			'settings.routing.entryKind.ip' => 'IP-Adresse',
 			'settings.routing.entryStatus.ipOnly' => 'Nur IP',
-			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Überschreibt die Regel von ${provider}',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Überschreibt die Regel von ${provider}',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Auf Android nicht unterstützt',
 			'settings.routing.entryLeftOut.proxy' => 'Im Proxy-Modus nicht unterstützt',

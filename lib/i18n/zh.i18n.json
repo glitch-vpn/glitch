@@ -692,6 +692,7 @@
         "title": "路由至",
         "server": "服务器",
         "chain": "代理链",
+        "discardChain": "代理链将不会保存。",
         "chooseServer": "选择服务器",
         "choose": "选择",
         "addServer": "添加服务器",

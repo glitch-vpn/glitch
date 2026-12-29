@@ -702,6 +702,7 @@
         "title": "Route to",
         "server": "Server",
         "chain": "Chain",
+        "discardChain": "The chain won't be saved.",
         "chooseServer": "Choose a server",
         "choose": "Choose",
         "addServer": "Add server",

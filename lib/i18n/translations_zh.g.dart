@@ -2406,6 +2406,7 @@ class _Translations$settings$routing$route$zh extends Translations$settings$rout
 	@override String get title => '路由至';
 	@override String get server => '服务器';
 	@override String get chain => '代理链';
+	@override String get discardChain => '代理链将不会保存。';
 	@override String get chooseServer => '选择服务器';
 	@override String get choose => '选择';
 	@override String get addServer => '添加服务器';
@@ -3228,6 +3229,7 @@ extension on TranslationsZh {
 			'settings.routing.route.title' => '路由至',
 			'settings.routing.route.server' => '服务器',
 			'settings.routing.route.chain' => '代理链',
+			'settings.routing.route.discardChain' => '代理链将不会保存。',
 			'settings.routing.route.chooseServer' => '选择服务器',
 			'settings.routing.route.choose' => '选择',
 			'settings.routing.route.addServer' => '添加服务器',
@@ -3241,9 +3243,9 @@ extension on TranslationsZh {
 			'settings.routing.entryKind.country' => '国家/地区',
 			'settings.routing.entryKind.ip' => 'IP 地址',
 			'settings.routing.entryStatus.ipOnly' => '仅 IP',
-			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '覆盖 ${provider} 的规则',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '覆盖 ${provider} 的规则',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android 不支持',
 			'settings.routing.entryLeftOut.proxy' => '代理模式下不支持',

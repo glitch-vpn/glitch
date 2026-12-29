@@ -702,6 +702,7 @@
         "title": "Weiterleiten an",
         "server": "Server",
         "chain": "Kette",
+        "discardChain": "Die Kette wird nicht gespeichert.",
         "chooseServer": "Server wählen",
         "choose": "Wählen",
         "addServer": "Server hinzufügen",

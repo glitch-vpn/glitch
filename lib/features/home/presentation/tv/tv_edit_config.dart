@@ -8,13 +8,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/layout/shell_mode.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/ui/discard_changes.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
-import '../../../../core/ui/glitch_container_route.dart';
 import '../../../../core/ui/own_route.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_link_screen.dart';
@@ -116,16 +115,7 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
 
   Future<void> _onPop(bool didPop) async {
     if (didPop || _saving || _arrived == null) return;
-    final translations = context.t;
-    final discard = await showGlitchDialog(
-      context,
-      title: translations.editConfig.discard.title,
-      body: translations.editConfig.discard.body,
-      cancel: translations.common.cancel,
-      verb: translations.editConfig.discard.verb,
-      icon: context.tokens.icons.editConfig,
-      mode: context.shellMode,
-    );
+    final discard = await DiscardChanges.editConfig.confirm(context);
     if (discard && mounted) closeOwnRoute(context);
   }
 

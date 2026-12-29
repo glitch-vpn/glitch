@@ -2494,6 +2494,7 @@ class _Translations$settings$routing$route$ru extends Translations$settings$rout
 	@override String get title => 'Маршрут';
 	@override String get server => 'Сервер';
 	@override String get chain => 'Цепочка';
+	@override String get discardChain => 'Цепочка не сохранится.';
 	@override String get chooseServer => 'Выберите сервер';
 	@override String get choose => 'Выбрать';
 	@override String get addServer => 'Добавить сервер';
@@ -3319,6 +3320,7 @@ extension on TranslationsRu {
 			'settings.routing.route.title' => 'Маршрут',
 			'settings.routing.route.server' => 'Сервер',
 			'settings.routing.route.chain' => 'Цепочка',
+			'settings.routing.route.discardChain' => 'Цепочка не сохранится.',
 			'settings.routing.route.chooseServer' => 'Выберите сервер',
 			'settings.routing.route.choose' => 'Выбрать',
 			'settings.routing.route.addServer' => 'Добавить сервер',
@@ -3332,9 +3334,9 @@ extension on TranslationsRu {
 			'settings.routing.entryKind.country' => 'Страна',
 			'settings.routing.entryKind.ip' => 'IP-адрес',
 			'settings.routing.entryStatus.ipOnly' => 'Только IP',
-			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Заменяет правило ${provider}',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Заменяет правило ${provider}',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} МБ',
 			'settings.routing.entryLeftOut.android' => 'Не поддерживается на Android',
 			'settings.routing.entryLeftOut.proxy' => 'Не поддерживается в режиме прокси',

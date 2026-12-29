@@ -702,6 +702,7 @@
         "title": "Enrutar a",
         "server": "Servidor",
         "chain": "Cadena",
+        "discardChain": "La cadena no se guardará.",
         "chooseServer": "Elegir servidor",
         "choose": "Elegir",
         "addServer": "Añadir servidor",

@@ -361,6 +361,7 @@ areas:
       - test/golden/goldens/route_to_*
       - test/golden/goldens/route_form_*
       - test/golden/goldens/route_whatapplies_*
+      - test/golden/goldens/discard_chain_*
       - test/golden/goldens/routing_import_*
       - test/golden/goldens/app_picker_*
       - test/golden/goldens/process_picker_*
@@ -654,6 +655,7 @@ areas:
     what: The shared kit — surface, glyph slot, buttons, toggles, selects, menus, settings groups, segmented controls, cards, toasts, badges — shared ground
     paths:
       - lib/core/ui/glitch_*.dart
+      - lib/core/ui/discard_changes.dart
       - lib/core/ui/own_route.dart
       - lib/core/ui/overlay_back.dart
       - test/core/ui/whole_line_scale_test.dart

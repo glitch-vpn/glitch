@@ -693,6 +693,7 @@
         "title": "Yönlendirme hedefi",
         "server": "Sunucu",
         "chain": "Zincir",
+        "discardChain": "Zincir kaydedilmeyecek.",
         "chooseServer": "Sunucu seç",
         "choose": "Seç",
         "addServer": "Sunucu ekle",
