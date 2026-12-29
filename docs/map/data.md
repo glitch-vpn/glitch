@@ -1378,7 +1378,8 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   or its folder is not there and the data folder is (`_isAbsence`): Dart's `PathNotFoundException` stands for a dead
   network path too. A missing key, ERROR_INVALID_DATA, permanent invalidation or a failed authentication tag
   offers Start over. Through Android 11 a null lookup needs a working temporary key and another null lookup.
-  NTE_BAD_KEY_STATE adds Try again since sign-in can restore access. Timeouts, locked devices, thrown lookups,
+  Try again stands before it wherever the sealed bytes are there and refused, since the file or the account can
+  come back; NTE_BAD_KEY_STATE adds the password hint. A missing file or keystore key has Start over alone. Timeouts, locked devices, thrown lookups,
   unknown errors and failures making or checking an unpublished key offer only Try again.
   `KeyProtection` (`key_protection.dart`) seals and opens through DPAPI over
   FFI on Windows, in an isolate of its own, `packages/database_key` on Android, where every
@@ -1399,7 +1400,8 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   failure; the next read comes from a table change or Riverpod's timed retry.
 - **Delete data needs the same closed store.** Connections share a SQLite lock on `glitch.db.lock`
   from before the key read through close. Only a busy lock blocks opening. Delete data needs the exclusive lock
-  to recheck the sealed bytes, the size and modification time of the database, journal and WAL and the refusal.
+  to recheck the sealed bytes and the refusal. For a lost key the size and modification time of the database,
+  journal and WAL must match too; a damaged store, which the app may still write to, is read again instead.
   Android cleanup is best effort (`platform.md`). Unfinished key publications and retry times go first, then
   the sealed file, SQLite side files and database. A lone sealed file goes last. Interruption leaves a closed
   store that can be confirmed again or a fresh start. Every attempt reopens. Portable copies skip the key.
