@@ -120,12 +120,13 @@ parseRoutingFile(String json) {
 /// nothing to apply is refused as [RoutingProfileEmpty].
 ///
 /// Whole-profile faults stay refusals: text that is not JSON, a document that is
-/// not an object, a rule list that is not a list, a `routes` that does not read
-/// (leaving one route out would send its sites elsewhere).
+/// not an object, a rule list that is not a list, more than
+/// [maximumProfileRules], a `routes` that does not read (leaving one route out
+/// would send its sites elsewhere).
 Result<RuleGroupContent, RoutingProfileFailure> readProviderProfile(
   String json,
 ) {
-  final tally = _DroppedEntries();
+  final tally = _ProviderTally();
   final RuleGroupContent content;
   switch (_parse(json, tally: tally)) {
     case Ok(:final value):
@@ -136,17 +137,29 @@ Result<RuleGroupContent, RoutingProfileFailure> readProviderProfile(
 
   final read = content
       .withRules(_applicable(content.rules, tally))
-      .withDroppedEntries(tally.count);
+      .withDroppedEntries(tally.droppedCount);
   return read.isEmpty ? const Err(RoutingProfileEmpty()) : Ok(read);
 }
 
-class _DroppedEntries {
-  int count = 0;
+class _ProviderTally {
+  int droppedCount = 0;
+
+  /// The entries read as rules, of all the lists together.
+  int ruleCount = 0;
 }
+
+/// The most rules one profile of a provider may hold, a number chosen here:
+/// every start reads each of them again, and a longer list belongs in a geo file.
+const maximumProfileRules = 50000;
+
+/// The most resolvers one list of a file or of a provider's profile gives, and
+/// the longest address or name it gives: the panel draws each of them whole.
+const maximumProfileResolvers = 16;
+const maximumProfileEntry = 512;
 
 Result<RuleGroupContent, RoutingProfileFailure> _parse(
   String json, {
-  required _DroppedEntries? tally,
+  required _ProviderTally? tally,
 }) {
   final Object? decoded;
   try {
@@ -185,7 +198,7 @@ Result<RuleGroupContent, RoutingProfileFailure> _parse(
 /// a `direct` block of prefix length zero, `direct` blocks that together cover a
 /// family, and a negated `geoip` (everything but a country) in `direct` all
 /// go. An IPv4 address written as IPv6 goes whatever its outcome.
-List<RuleSpec> _applicable(List<RuleSpec> rules, _DroppedEntries tally) {
+List<RuleSpec> _applicable(List<RuleSpec> rules, _ProviderTally tally) {
   bool directIp(RuleSpec rule) =>
       rule.kind == RuleKind.ip && rule.outcome == RuleOutcome.direct;
 
@@ -201,7 +214,7 @@ List<RuleSpec> _applicable(List<RuleSpec> rules, _DroppedEntries tally) {
             rule.kind == RuleKind.geoip &&
             rule.value.trim().startsWith('!'));
     if (refused) {
-      tally.count++;
+      tally.droppedCount++;
     } else {
       kept.add(rule);
     }
@@ -216,7 +229,7 @@ List<RuleSpec> _applicable(List<RuleSpec> rules, _DroppedEntries tally) {
   final remaining = <RuleSpec>[];
   for (final rule in kept) {
     if (directIp(rule) && covered.contains(addressFamilyOf(rule.value))) {
-      tally.count++;
+      tally.droppedCount++;
     } else {
       remaining.add(rule);
     }
@@ -229,7 +242,7 @@ bool _isLegacy(Map<String, Object?> map) =>
 
 Result<RuleGroupContent, RoutingProfileFailure> _parseNative(
   Map<String, Object?> map,
-  _DroppedEntries? tally,
+  _ProviderTally? tally,
 ) {
   final rules = <RuleSpec>[];
   for (final (key, outcome) in const [
@@ -249,7 +262,7 @@ Result<RuleGroupContent, RoutingProfileFailure> _parseNative(
     dnsServers = _encodeStrings(_stringsOf(dns['servers'], tally));
     dnsDirectServers = _encodeStrings(_stringsOf(dns['directServers'], tally));
   } else if (map['dns'] != null) {
-    tally?.count++;
+    tally?.droppedCount++;
   }
 
   return Ok(
@@ -267,7 +280,7 @@ Result<RuleGroupContent, RoutingProfileFailure> _parseNative(
 
 Result<RuleGroupContent, RoutingProfileFailure> _parseLegacy(
   Map<String, Object?> map,
-  _DroppedEntries? tally,
+  _ProviderTally? tally,
 ) {
   final rules = <RuleSpec>[];
   for (final (keys, outcome) in const [
@@ -326,7 +339,7 @@ const _maximumRouteName = maximumDisplayedText + 32;
 /// entry two routes hold stays with the first, which the core would follow.
 Result<List<RuleSpec>, RoutingProfileFailure> _routesOf(
   Object? routes,
-  _DroppedEntries? tally,
+  _ProviderTally? tally,
 ) {
   if (tally == null) return Err(RoutingRuleUnclassified('routes'));
   if (routes is! List || routes.length > maximumRoutes) {
@@ -391,7 +404,7 @@ Result<void, RoutingProfileFailure> _classifyInto(
   Object? raw,
   RuleOutcome outcome,
   List<RuleSpec> into,
-  _DroppedEntries? tally,
+  _ProviderTally? tally,
 ) {
   if (raw == null) return const Ok(null);
   if (raw is! List) return const Err(RoutingProfileMalformed());
@@ -399,15 +412,18 @@ Result<void, RoutingProfileFailure> _classifyInto(
   for (final entry in raw) {
     if (entry is! String) {
       if (tally == null) return const Err(RoutingProfileMalformed());
-      tally.count++;
+      tally.droppedCount++;
       continue;
     }
     switch (_classify(entry, outcome)) {
       case Ok(:final value):
+        if (tally != null && ++tally.ruleCount > maximumProfileRules) {
+          return const Err(RoutingProfileMalformed());
+        }
         into.add(value);
       case Err(:final failure):
         if (tally == null) return Err(failure);
-        tally.count++;
+        tally.droppedCount++;
     }
   }
   return const Ok(null);
@@ -447,7 +463,7 @@ Result<RuleSpec, RoutingProfileFailure> _classify(
 List<String> _pick(
   Map<String, Object?> map,
   List<String> keys,
-  _DroppedEntries? tally,
+  _ProviderTally? tally,
 ) {
   final values = <String>[];
   for (final key in keys) {
@@ -455,24 +471,29 @@ List<String> _pick(
     if (_text(map[key]) case final value?) {
       values.add(value);
     } else {
-      tally?.count++;
+      tally?.droppedCount++;
     }
   }
   return values;
 }
 
-List<String> _stringsOf(Object? value, _DroppedEntries? tally) {
+List<String> _stringsOf(Object? value, _ProviderTally? tally) {
   if (value == null) return const [];
   if (value is! List) {
-    tally?.count++;
+    tally?.droppedCount++;
     return const [];
   }
   final strings = <String>[];
   for (final entry in value) {
-    if (entry is String && entry.trim().isNotEmpty) {
-      strings.add(entry.trim());
+    final text = _text(entry);
+    final fits =
+        tally == null ||
+        strings.length < maximumProfileResolvers &&
+            (text?.length ?? 0) <= maximumProfileEntry;
+    if (text != null && fits) {
+      strings.add(text);
     } else {
-      tally?.count++;
+      tally?.droppedCount++;
     }
   }
   return strings;
@@ -480,9 +501,9 @@ List<String> _stringsOf(Object? value, _DroppedEntries? tally) {
 
 /// A geo address that is present but not text, or blank, is counted among the
 /// entries left out.
-String? _geoAddress(Object? value, _DroppedEntries? tally) {
+String? _geoAddress(Object? value, _ProviderTally? tally) {
   final address = _text(value);
-  if (address == null && value != null) tally?.count++;
+  if (address == null && value != null) tally?.droppedCount++;
   return address;
 }
 
@@ -495,9 +516,9 @@ String? _text(Object? value) {
   return trimmed.isEmpty ? null : trimmed;
 }
 
-String? _strategy(Object? value, _DroppedEntries? tally) {
+String? _strategy(Object? value, _ProviderTally? tally) {
   final strategy = _text(value)?.toLowerCase();
-  if (strategy == null && value != null) tally?.count++;
+  if (strategy == null && value != null) tally?.droppedCount++;
   return strategy;
 }
 

@@ -21,7 +21,8 @@ enum NoServersReason {
   offline,
 
   /// The device has a network and the address did not answer on it: no name, a
-  /// refused, broken or timed-out connection, a failed handshake.
+  /// refused, broken or timed-out connection, a failed handshake. So is told an
+  /// answer the app does not take, too large or one it could not finish reading.
   unreachable,
 
   /// The provider's server answered a `5xx`, a `408` or a `429`.
@@ -247,7 +248,7 @@ NoServers noServersIn({
 }) {
   final code = switch (status) {
     StatusCode(:final value) => value,
-    TransportFailed() || InsecureRedirect() => null,
+    TransportFailed() || InsecureRedirect() || AnswerTooLarge() => null,
   };
   if (code == 304) return const NoServers(NoServersReason.empty);
   final failure =

@@ -110,6 +110,10 @@ void main() {
       );
     });
 
+    test('an answer too large is not retried', () {
+      expect(_delay(fetchFailureOf(const AnswerTooLarge())), isNull);
+    });
+
     test('a 404 and any other 4xx are not retried', () {
       expect(_delay(_status(404)), isNull);
       expect(_delay(_status(403)), isNull);

@@ -552,7 +552,7 @@ void main() {
   });
 
   group('a body past the size cap', () {
-    test('is abandoned as a transport failure', () async {
+    test('is told as an answer that is too large', () async {
       final server = await serve((request) {
         request.response
           ..add(List.filled(64 * 1024, 0x61))
@@ -563,7 +563,7 @@ void main() {
         maximumBodyBytes: 4096,
       ).getForUser(urlOf(server));
 
-      expect(response.status, isA<TransportFailed>());
+      expect(response.status, isA<AnswerTooLarge>());
     });
 
     test('a body up to the cap is delivered whole', () async {

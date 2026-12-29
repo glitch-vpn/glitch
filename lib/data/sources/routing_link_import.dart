@@ -317,18 +317,13 @@ Future<Result<RoutingLinkImport, RoutingLinkRefusal>?> readRoutingFileOnWorker(
   String profileJson,
 ) => parseOnWorker(profileJson, readRoutingFile);
 
-/// The most resolvers one list of a file gives, and the longest address or name
-/// it gives: the panel draws each of them whole.
-const maximumFileResolvers = 16;
-const maximumFileEntry = 512;
-
 /// Whether an import may name the geo address [url]. A login is refused in a
 /// file's: the request would carry it to a device of the home network that the
 /// file's author chose.
 bool importedGeoAddressAllowed(String url, {required bool fromFile}) =>
     fromFile
         ? isFetchableUrl(url) &&
-            url.trim().length <= maximumFileEntry &&
+            url.trim().length <= maximumProfileEntry &&
             Uri.parse(url.trim()).userInfo.isEmpty
         : linkGeoAddressAllowed(url);
 
@@ -344,10 +339,11 @@ importedResolvers(Iterable<String> entries, {required bool fromFile}) {
   for (final entry in entries) {
     final reads =
         (isDnsServerAddress(entry) || strict.kept.contains(entry)) &&
-        entry.length <= maximumFileEntry &&
+        entry.length <= maximumProfileEntry &&
         !holdsUrlUnsafe(entry) &&
         (!entry.contains('://') || addressHost(entry).isNotEmpty);
-    if (reads && (kept.length < maximumFileResolvers || kept.contains(entry))) {
+    if (reads &&
+        (kept.length < maximumProfileResolvers || kept.contains(entry))) {
       kept.add(entry);
     } else {
       refused.add(entry);
@@ -366,11 +362,11 @@ bool resolverMayBypassVpn(String resolver) =>
 
 /// Whether a file may set the DNS record [name] to [addresses].
 bool fileRecordAllowed(String name, List<String> addresses) =>
-    name.length <= maximumFileEntry &&
+    name.length <= maximumProfileEntry &&
     isDnsRecordDomain(name) &&
     !holdsUrlUnsafe(name.trim()) &&
     addresses.isNotEmpty &&
-    addresses.length <= maximumFileResolvers &&
+    addresses.length <= maximumProfileResolvers &&
     addresses.every(isDnsRecordAddress);
 
 /// The addresses of a record as a file wrote them, one or a list; null when the

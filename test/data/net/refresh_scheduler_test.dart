@@ -1026,6 +1026,46 @@ void main() {
         expect(transport.calls, hasLength(1));
       });
 
+      test('an answer too large is asked again in a day or by the person, '
+          'after a restart too', () async {
+        final id = await stored();
+        final folder = Directory.systemTemp.createTempSync('glitch_holds');
+        addTearDown(() => folder.deleteSync(recursive: true));
+        RetryHolds holds() => RetryHolds(directory: () async => folder);
+        final tooLarge = FetchResponse.failed(const AnswerTooLarge());
+        await schedulerWith(
+          responses: [tooLarge],
+          holds: holds(),
+        ).refreshDueNow();
+        final until = clock.add(rejectedRetryInterval);
+        expect(subscriptions.noServersOf(id)!.nextTryAt, until);
+
+        subscriptions = SubscriptionRepository(db);
+        final reopened = schedulerWith(
+          responses: [tooLarge],
+          holds: holds(),
+          network: network,
+        );
+        addTearDown(reopened.stop);
+        reopened.start();
+        await settle();
+        network.arrive();
+        await settle();
+        clock = until.subtract(const Duration(seconds: 1));
+        await reopened.appReturned();
+        await reopened.refreshDueNow();
+        expect(transport.calls, isEmpty);
+        final told = subscriptions.noServersOf(id)!;
+        expect(told.reason, NoServersReason.unreachable);
+        expect(told.nextTryAt, until);
+
+        await reopened.refreshNow(id);
+        expect(transport.calls, hasLength(1));
+        clock = clock.add(rejectedRetryInterval);
+        await reopened.refreshDueNow();
+        expect(transport.calls, hasLength(2));
+      });
+
       test('a try that reached nobody leaves the Retry-After standing, and an '
           'answer replaces it', () async {
         final id = await stored();

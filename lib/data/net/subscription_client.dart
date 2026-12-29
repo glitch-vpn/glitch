@@ -91,6 +91,18 @@ class FetchResponse {
   final Map<String, String> headers;
   final Uint8List body;
 
+  /// The same answer without its body and headers, which [status] says why the
+  /// app did not take.
+  FetchResponse unreadAs(FetchStatus status) => FetchResponse(
+    status: status,
+    everyHopOnUsersNetwork: everyHopOnUsersNetwork,
+    anyHopHttps: anyHopHttps,
+    asked: asked,
+    redirected: redirected,
+    movedTo: movedTo,
+    redirectMove: redirectMove,
+  );
+
   @override
   String toString() => 'FetchResponse($status, ${body.length} bytes)';
 }
@@ -260,12 +272,15 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
             final routeFailed = error != null && error is! _BodyTooLarge;
             return (
               outcome: FetchResponse.failed(
-                error == null && trail.endedAtInsecureRedirect
-                    ? const InsecureRedirect()
-                    : TransportFailed(
-                      transportFailureOf(error),
-                      chosenRoute: routeFailed ? chosenRoute : null,
-                    ),
+                switch (error) {
+                  null when trail.endedAtInsecureRedirect =>
+                    const InsecureRedirect(),
+                  _BodyTooLarge() => const AnswerTooLarge(),
+                  _ => TransportFailed(
+                    transportFailureOf(error),
+                    chosenRoute: routeFailed ? chosenRoute : null,
+                  ),
+                },
                 trail: trail,
                 localRoute: localRoute,
               ),
@@ -375,7 +390,9 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
           leave.isCancelled
               ? const BrokenOff()
               : _letThroughEndOf(error, isUsed: leave.isUsed);
-      return failed(transportFailureOf(error));
+      return error is _BodyTooLarge
+          ? FetchResponse.failed(const AnswerTooLarge(), trail: trail)
+          : failed(transportFailureOf(error));
     } finally {
       leave.taken.stop();
       deadline?.cancel();
@@ -531,8 +548,7 @@ String _headerText(String value) {
 const _cutHandshake = 'Connection terminated during handshake';
 
 /// A body that outran [HttpSubscriptionTransport._maximumBodyBytes]. It never
-/// leaves the transport: like any unfinished fetch it becomes a transient
-/// failure, so the caller keeps the list it has and retries.
+/// leaves the transport, which tells it as [AnswerTooLarge].
 class _BodyTooLarge implements Exception {
   const _BodyTooLarge();
 }

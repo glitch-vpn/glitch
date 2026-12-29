@@ -48,7 +48,8 @@ SubscriptionBody withoutSignedOnlyServers(SubscriptionBody body) {
 /// Reads a subscription response body in whichever of the documented
 /// shapes it arrived in. Metadata comes back even when nothing parsed, so a
 /// body that carries only `#` lines still names and dates the subscription.
-/// 3x-ui's notes are told from servers by what came with them, [headers].
+/// 3x-ui's notes are told from servers by what came with them, [headers]. A list
+/// is read up to the first server past [maximumAnsweredServers].
 SubscriptionBody parseSubscriptionBody(
   String raw, {
   SubscriptionMetadata headers = SubscriptionMetadata.empty,
@@ -162,6 +163,7 @@ SubscriptionBody _readLines(String body) {
   final exportBudget = ImportExpansionBudget();
 
   for (final line in splitBlobEntries(body)) {
+    if (reader.servers.length > maximumAnsweredServers) break;
     if (line.startsWith('#')) {
       hashLines.add(line);
       continue;
