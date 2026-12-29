@@ -108,22 +108,26 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
       mode: mode,
       // A session can start or end while the question stands.
       child: Consumer(
-        builder:
-            (context, ref, _) => GlitchDialog(
-              title: labels.title(identity: name),
-              body: switch (ref.watch(connectionPhaseProvider)) {
-                final phase when !phase.carriesSession => labels.offBody,
-                _ when ref.watch(sessionReadsAsProxyProvider) =>
-                  labels.proxyBody,
-                _ => labels.body,
-              },
-              cancel: context.t.common.cancel,
-              verb: labels.action,
-              icon: context.tokens.icons.disguise,
-              tone: GlitchDialogTone.neutral,
-              desktop: mode.isDesktopScope,
-              tablet: mode == ShellMode.tablet,
-            ),
+        builder: (context, ref, _) {
+          final status = switch (ref.watch(connectionPhaseProvider)) {
+            final phase when !phase.carriesSession => labels.offBody,
+            _ when ref.watch(sessionReadsAsProxyProvider) => labels.proxyBody,
+            _ => labels.body,
+          };
+          return GlitchDialog(
+            title: labels.title(identity: name),
+            body:
+                identity == LauncherIdentity.glitch
+                    ? status
+                    : labels.disclosure(status: status),
+            cancel: context.t.common.cancel,
+            verb: labels.action,
+            icon: context.tokens.icons.disguise,
+            tone: GlitchDialogTone.neutral,
+            desktop: mode.isDesktopScope,
+            tablet: mode == ShellMode.tablet,
+          );
+        },
       ),
     );
     _asking = false;

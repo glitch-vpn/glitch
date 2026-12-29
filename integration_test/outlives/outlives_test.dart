@@ -144,7 +144,9 @@ void main() {
 
   // These leave the app or Android changed, so they are the last, and in this
   // order: a new install takes half a minute.
-  outlives('A disguise takes the tile, and keeps the VPN', (glitch) async {
+  outlives('A disguise hides the name, takes the tile and keeps the VPN', (
+    glitch,
+  ) async {
     // Under its other name the app has another icon to open.
     addTearDown(() => runInAndroid('pm uninstall $installedApp'));
     await glitch.putTileInShade();
@@ -159,6 +161,19 @@ void main() {
     await glitch.tileSays('state=0');
     expect(await glitch.siteOpens(), glitch.server.page);
     expect(await runInAndroid(_vpnNetwork), before);
+    await _checkDisguisedNotification(glitch);
+
+    await glitch.disconnectInNotification(title: t.notification.connected);
+    expect(await glitch.vpnNetworks(), isEmpty);
+    await runInAndroid(
+      'cmd statusbar collapse; am start -W -n $installedApp/$installedApp.launcher.Weather',
+    );
+    await glitch.press(t.accessibility.connect);
+    await glitch.see(t.connectionInfo.state.connected);
+    expect(
+      await runInAndroid(_connectedVpn),
+      matches(RegExp(r'VpnTransportInfo\{[^}]*sessionId=VPN[,}]')),
+    );
   });
 
   outlives('An update over a connected app keeps its servers and the VPN', (
@@ -237,6 +252,22 @@ const _noActivity =
 /// gives moves by a second between two calls, so it is not asked for.
 const _vpnAndProcess = '$_vpnNetwork; pidof $installedApp';
 
+/// Android adds the installed name above the notification. The active record
+/// holds the app's own words, including expanded text, actions and channel.
+Future<void> _checkDisguisedNotification(InstalledGlitch glitch) async {
+  expect(await glitch.notifications(settleAt: 1), 1);
+  const record =
+      'cmd notification get "\$(cmd notification list | grep -F \'|$installedApp|\')"';
+  final title = 'android.title=String (${t.notification.connected})';
+  await glitch.waitFor(record, title);
+  final notification = await runInAndroid(record);
+  expect(notification, contains(title));
+  expect(notification, contains('"${t.notification.disconnectAction}"'));
+  expect(notification, contains('mName=${t.notification.channel},'));
+  expect(notification, isNot(contains(t.appName)));
+}
+
+const _connectedVpn = "dumpsys connectivity | grep 'VPN CONNECTED'";
+
 /// Android gives every VPN that comes up a number of its own.
-const _vpnNetwork =
-    "dumpsys connectivity | grep 'VPN CONNECTED' | grep -o 'network{[0-9]*}'";
+const _vpnNetwork = "$_connectedVpn | grep -o 'network{[0-9]*}'";

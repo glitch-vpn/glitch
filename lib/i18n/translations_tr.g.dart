@@ -1622,7 +1622,7 @@ class _Translations$settings$mimic$tr extends Translations$settings$mimic$en {
 
 	// Translations
 	@override String get title => 'Başka uygulama gibi göster';
-	@override String get description => 'Uygulamanın adını ve simgesini değiştirir';
+	@override String get description => 'Ana ekrandaki ad ve simge';
 	@override String get weather => 'Fast Weather';
 	@override String get camera => 'Easy Cam';
 	@override String get glitch => _root.appName;
@@ -2548,6 +2548,7 @@ class _Translations$settings$mimic$confirm$tr extends Translations$settings$mimi
 	@override String get action => 'Geç';
 	@override String get proxyBody => 'Uygulama kapanır. Proxy açık kalır.';
 	@override String get offBody => 'Uygulama kapanır.';
+	@override String disclosure({required Object status}) => '${status} Android, bildirimlerde ve uygulama listesinde ${_root.appName} adını göstermeye devam eder.';
 }
 
 // Path: settings.about.licences
@@ -3318,7 +3319,7 @@ extension on TranslationsTr {
 			'settings.engine.auto' => 'OTOMATİK',
 			'settings.engine.unavailable' => 'Bu derlemede yok',
 			'settings.mimic.title' => 'Başka uygulama gibi göster',
-			'settings.mimic.description' => 'Uygulamanın adını ve simgesini değiştirir',
+			'settings.mimic.description' => 'Ana ekrandaki ad ve simge',
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => _root.appName,
@@ -3327,6 +3328,7 @@ extension on TranslationsTr {
 			'settings.mimic.confirm.action' => 'Geç',
 			'settings.mimic.confirm.proxyBody' => 'Uygulama kapanır. Proxy açık kalır.',
 			'settings.mimic.confirm.offBody' => 'Uygulama kapanır.',
+			'settings.mimic.confirm.disclosure' => ({required Object status}) => '${status} Android, bildirimlerde ve uygulama listesinde ${_root.appName} adını göstermeye devam eder.',
 			'settings.updates.title' => 'Güncellemeleri indir',
 			'settings.updates.description' => 'Abonelikler ve geo dosyaları',
 			'settings.updates.direct' => 'Doğrudan',

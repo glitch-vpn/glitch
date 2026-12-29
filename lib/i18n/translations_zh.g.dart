@@ -1621,7 +1621,7 @@ class _Translations$settings$mimic$zh extends Translations$settings$mimic$en {
 
 	// Translations
 	@override String get title => '伪装成其他应用';
-	@override String get description => '更改应用名称和图标';
+	@override String get description => '主屏幕上的名称和图标';
 	@override String get weather => 'Fast Weather';
 	@override String get camera => 'Easy Cam';
 	@override String get glitch => _root.appName;
@@ -2546,6 +2546,7 @@ class _Translations$settings$mimic$confirm$zh extends Translations$settings$mimi
 	@override String get action => '切换';
 	@override String get proxyBody => '应用将关闭，代理保持开启。';
 	@override String get offBody => '应用将关闭。';
+	@override String disclosure({required Object status}) => '${status}Android 仍会在通知和应用列表中显示 ${_root.appName}。';
 }
 
 // Path: settings.about.licences
@@ -3316,7 +3317,7 @@ extension on TranslationsZh {
 			'settings.engine.auto' => '自动',
 			'settings.engine.unavailable' => '此版本未包含',
 			'settings.mimic.title' => '伪装成其他应用',
-			'settings.mimic.description' => '更改应用名称和图标',
+			'settings.mimic.description' => '主屏幕上的名称和图标',
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => _root.appName,
@@ -3325,6 +3326,7 @@ extension on TranslationsZh {
 			'settings.mimic.confirm.action' => '切换',
 			'settings.mimic.confirm.proxyBody' => '应用将关闭，代理保持开启。',
 			'settings.mimic.confirm.offBody' => '应用将关闭。',
+			'settings.mimic.confirm.disclosure' => ({required Object status}) => '${status}Android 仍会在通知和应用列表中显示 ${_root.appName}。',
 			'settings.updates.title' => '下载更新',
 			'settings.updates.description' => '订阅和 geo 文件',
 			'settings.updates.direct' => '直连',

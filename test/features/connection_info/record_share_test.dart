@@ -27,6 +27,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../support/copy_button.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/inspector_host.dart';
+import '../../support/launcher_identity.dart';
 import '../../support/pump_screen.dart';
 
 /// K31: Share in Logs and the Routing Inspector opens the preview of what
@@ -41,6 +42,7 @@ void main() {
   late List<XFile> handed;
 
   setUp(() {
+    answerLauncherIdentity(disguised: false);
     vpn = FakeVpnService();
     shared = [];
     copied = [];

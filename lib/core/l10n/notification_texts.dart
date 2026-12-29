@@ -10,7 +10,8 @@ import 'proxy_session.dart';
 
 /// The words of the tunnel notification in the language slang currently holds.
 /// A proxy's title gives its mode and any known address, and nothing under it
-/// says «Connected» (K46). A tunnel keeps the app name.
+/// says «Connected» (K46). Android substitutes the live state for a disguised
+/// tunnel's title, including when the app has closed (NM103).
 VpnNotificationTexts notificationTexts(Translations t, {SessionProxy? proxy}) =>
     VpnNotificationTexts(
       title:

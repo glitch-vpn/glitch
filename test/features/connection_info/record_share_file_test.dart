@@ -26,6 +26,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../support/copy_button.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/inspector_host.dart';
+import '../../support/launcher_identity.dart';
 import '../../support/pump_screen.dart';
 
 Future<Directory> _unusedCacheDirectory() =>
@@ -33,6 +34,7 @@ Future<Directory> _unusedCacheDirectory() =>
 
 void main() {
   setUpAll(loadAppFonts);
+  setUp(() => answerLauncherIdentity(disguised: false));
 
   test('keeps the newest whole lines that fit, oldest first', () {
     expect(

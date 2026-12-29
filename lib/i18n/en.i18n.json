@@ -840,7 +840,7 @@
     },
     "mimic": {
       "title": "Disguise as app",
-      "description": "Changes the app's name and icon",
+      "description": "Home screen name and icon",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
       "glitch": "@:appName",
@@ -849,7 +849,8 @@
         "body": "The app closes. The VPN stays on.",
         "action": "Switch",
         "proxyBody": "The app closes. The proxy stays on.",
-        "offBody": "The app closes."
+        "offBody": "The app closes.",
+        "disclosure": "$status Android still shows @:appName in notifications and the app list."
       }
     },
     "updates": {

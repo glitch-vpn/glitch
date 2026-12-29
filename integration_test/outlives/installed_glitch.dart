@@ -179,31 +179,34 @@ class InstalledGlitch {
 
   /// Android may show the notification folded, and drops a press that meets a
   /// change of its words, one a second, or closes the shade on it: the press is
-  /// made until the app hears it.
-  Future<void> disconnectInNotification() async {
+  /// made until the app hears it. The notification is found by its [title]: the
+  /// app's name, or the state alone under a disguise.
+  Future<void> disconnectInNotification({String? title}) async {
     addTearDown(() => runInAndroid('cmd statusbar collapse'));
     final button = AndroidSelector(
       contentDescription: t.notification.disconnectAction,
       applicationPackage: _shade,
     );
+    final waited = Stopwatch()..start();
     do {
+      if (waited.elapsed > _patience) fail('Disconnect was never heard');
       await runInAndroid('cmd statusbar expand-notifications');
       final folded = (await _views(button)).isEmpty;
-      await (folded ? _unfoldNotification() : tap(button));
+      await (folded ? _unfoldNotification(title ?? t.appName) : tap(button));
       await Future<void>.delayed(const Duration(seconds: 1));
     } while ((await logged('action=.*ACTION_DISCONNECT ')).isEmpty);
   }
 
-  /// The button that unfolds a notification stands beside the app's name.
-  Future<void> _unfoldNotification() async {
-    final names = await _views(
-      AndroidSelector(textStartsWith: t.appName, applicationPackage: _shade),
+  /// The button that unfolds a notification stands beside its title.
+  Future<void> _unfoldNotification(String title) async {
+    final titles = await _views(
+      AndroidSelector(textStartsWith: title, applicationPackage: _shade),
     );
     final buttons = await _views(
       AndroidSelector(resourceName: 'android:id/expand_button'),
     );
-    if (names.isEmpty || buttons.isEmpty) return;
-    final heights = names.map((name) => name.visibleCenter.y);
+    if (titles.isEmpty || buttons.isEmpty) return;
+    final heights = titles.map((title) => title.visibleCenter.y);
     num apart(AndroidNativeView button) =>
         heights.map((height) => (height - button.visibleCenter.y).abs()).min;
     await _tapAt(minBy(buttons, apart)!.visibleCenter);

@@ -840,7 +840,7 @@
     },
     "mimic": {
       "title": "Als App tarnen",
-      "description": "Ändert Namen und Symbol der App",
+      "description": "Name und Symbol auf dem Startbildschirm",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
       "glitch": "@:appName",
@@ -849,7 +849,8 @@
         "body": "Die App wird geschlossen. Das VPN bleibt aktiv.",
         "action": "Wechseln",
         "proxyBody": "Die App wird geschlossen. Der Proxy bleibt aktiv.",
-        "offBody": "Die App wird geschlossen."
+        "offBody": "Die App wird geschlossen.",
+        "disclosure": "$status Android zeigt @:appName weiterhin in Benachrichtigungen und in der App-Liste an."
       }
     },
     "updates": {

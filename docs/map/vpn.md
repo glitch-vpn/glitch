@@ -301,8 +301,13 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   `proxyCredentials` and its `proxyPort` are a proxy-mode session's and have nothing to do with it.
 - Every `connect()` takes `notification: VpnNotificationTexts`, built from slang's `notification.*`
   keys (`notificationTexts`, `lib/core/l10n/notification_texts.dart`) in the language slang holds
-  then; the title is also the session name in Android's VPN settings. A change of language while a
-  tunnel runs goes through `updateNotification(texts:)`.
+  then. A change of language while a tunnel runs goes through `updateNotification(texts:)`.
+  Android normally uses the title for the notification and the VPN session. Under a launcher disguise
+  the notification takes the live state as its title immediately (NM103), with `VPN` standing in
+  before the first words arrive. The proxy keeps its mode and address. Android takes the session
+  name when it opens a tunnel. Changing the server, engine or rules can reuse the same interface,
+  which keeps its name. The next tunnel Android opens takes `VPN` under a disguise (NM105) or
+  the usual title once the disguise is off. Disconnect followed by Connect always opens a new tunnel.
 - `connect()` does not ask for the notification permission. The plugin only raises Android's prompt
   (`requestNotificationPermission` answers before the user has) and cannot say whether it is granted or open
   the page that changes it, so the app's own channel `io.github.glitchvpn/notifications` (`MainActivity`,

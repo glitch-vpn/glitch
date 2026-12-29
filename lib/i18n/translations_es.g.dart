@@ -1640,7 +1640,7 @@ class _Translations$settings$mimic$es extends Translations$settings$mimic$en {
 
 	// Translations
 	@override String get title => 'Disfrazar como app';
-	@override String get description => 'Cambia el nombre y el icono de la app';
+	@override String get description => 'Nombre e icono en la pantalla de inicio';
 	@override String get weather => 'Fast Weather';
 	@override String get camera => 'Easy Cam';
 	@override String get glitch => _root.appName;
@@ -2568,6 +2568,7 @@ class _Translations$settings$mimic$confirm$es extends Translations$settings$mimi
 	@override String get action => 'Cambiar';
 	@override String get proxyBody => 'La app se cierra. El proxy sigue activo.';
 	@override String get offBody => 'La app se cierra.';
+	@override String disclosure({required Object status}) => '${status} Android sigue mostrando ${_root.appName} en las notificaciones y en la lista de apps.';
 }
 
 // Path: settings.about.licences
@@ -3339,7 +3340,7 @@ extension on TranslationsEs {
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'No está en esta compilación',
 			'settings.mimic.title' => 'Disfrazar como app',
-			'settings.mimic.description' => 'Cambia el nombre y el icono de la app',
+			'settings.mimic.description' => 'Nombre e icono en la pantalla de inicio',
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => _root.appName,
@@ -3348,6 +3349,7 @@ extension on TranslationsEs {
 			'settings.mimic.confirm.action' => 'Cambiar',
 			'settings.mimic.confirm.proxyBody' => 'La app se cierra. El proxy sigue activo.',
 			'settings.mimic.confirm.offBody' => 'La app se cierra.',
+			'settings.mimic.confirm.disclosure' => ({required Object status}) => '${status} Android sigue mostrando ${_root.appName} en las notificaciones y en la lista de apps.',
 			'settings.updates.title' => 'Descargar actualizaciones',
 			'settings.updates.description' => 'Suscripciones y archivos geo',
 			'settings.updates.direct' => 'Directo',

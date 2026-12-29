@@ -176,8 +176,15 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   `MainActivity`; the activity keeps the deep-link filter and has no launcher filter. The native
   `LauncherDisguise` channel (`io.github.glitchvpn/launcher`) answers `getIdentity` and `setIdentity` with
   `glitch`, `weather` or `camera`. It enables the replacement before disabling other aliases, persists
-  the choice in private preferences, and reconciles an interrupted switch on read. The Dart bridge
-  is `lib/app/launcher_disguise.dart`; unsupported platforms never invoke the channel. Each alias
+  the choice in private preferences, and reconciles an interrupted switch on read. The read-only
+  `isDisguised` lets Save and Share omit the `glitch-` prefix from diagnostics, logs and routes,
+  including the share sheet's title. The Dart bridge is `lib/app/launcher_disguise.dart`;
+  unsupported platforms never invoke the channel.
+  At process start, before even a headless service can post, and after an alias change,
+  `LauncherDisguise.refresh` sets the plugin's neutral session name and clears tagged notices
+  (including failed connects) under a disguise. The ongoing service has no tag. Recents takes
+  the alias label in place of Flutter's title. Android still owns the installed app label above
+  notifications and in its lists of apps and VPNs (NM103–NM105). Each alias
   carries the `io.flutter.embedding.android.NormalTheme` `<meta-data>` of `MainActivity`:
   `FlutterActivity` leaves `LaunchTheme` for it by reading the component the activity was started as,
   and an alias has none of its own. Without it the activity stays on `LaunchTheme`, whose

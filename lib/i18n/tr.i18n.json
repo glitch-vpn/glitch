@@ -828,7 +828,7 @@
     },
     "mimic": {
       "title": "Başka uygulama gibi göster",
-      "description": "Uygulamanın adını ve simgesini değiştirir",
+      "description": "Ana ekrandaki ad ve simge",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
       "glitch": "@:appName",
@@ -837,7 +837,8 @@
         "body": "Uygulama kapanır. VPN açık kalır.",
         "action": "Geç",
         "proxyBody": "Uygulama kapanır. Proxy açık kalır.",
-        "offBody": "Uygulama kapanır."
+        "offBody": "Uygulama kapanır.",
+        "disclosure": "$status Android, bildirimlerde ve uygulama listesinde @:appName adını göstermeye devam eder."
       }
     },
     "updates": {

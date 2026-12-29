@@ -4,8 +4,10 @@
 
 import 'package:flutter/services.dart';
 
-// Channels more than one file of the app talks to; each name is also a constant
-// in `MainActivity.kt`.
+// Channels more than one file of the app talks to.
+
+/// LauncherDisguise.kt handles getIdentity, setIdentity and isDisguised.
+const launcherChannel = MethodChannel('io.github.glitchvpn/launcher');
 
 /// `DOCUMENTS_CHANNEL`: saving a file through the system's picker, reading a
 /// picked file up to a limit, and whether any app opens a document.
